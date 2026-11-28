@@ -184,7 +184,12 @@ public class MainActivity extends Activity {
     }
 
     private void openFullSite() {
-        if (webView != null) webView.loadUrl(SITE_URL);
+        try {
+            Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse(SITE_URL));
+            startActivity(browser);
+        } catch (Exception error) {
+            Toast.makeText(this, "تعذر فتح الموقع. تأكد من وجود متصفح على الهاتف.", Toast.LENGTH_LONG).show();
+        }
     }
 
     private boolean handleExternalScheme(Uri uri) {
