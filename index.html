@@ -41662,32 +41662,39 @@ html body #videoBoxFixed #sakUmmKulthumAudio{
 })();
 </script>
 
-<!-- sakaker-floating-app-download: fixed Android APK download button -->
-<style id="sakaker-app-download-style">
-#sakakerAppDownload{
+<!-- sakaker-camel-download: single Android APK 1.0.3 button -->
+<style id="sakaker-camel-download-style">
+#sakakerCamelDownload{
   position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));
-  z-index:1000000;width:68px;height:68px;display:flex;align-items:center;justify-content:center;
-  padding:0;border:1px solid rgba(125,235,255,.92);border-radius:50%;
-  color:#f4ffff;text-decoration:none;font:700 12px/1.2 system-ui,sans-serif;
-  background:radial-gradient(circle at 32% 25%,rgba(147,245,255,.98),rgba(12,130,163,.98) 42%,rgba(3,45,79,.99) 100%);
-  box-shadow:0 5px 22px rgba(0,0,0,.34),0 0 18px rgba(25,205,235,.42),inset 0 0 12px rgba(255,255,255,.24);
-  -webkit-tap-highlight-color:transparent;backdrop-filter:blur(10px);overflow:visible;
+  z-index:1000000;width:82px;height:82px;display:flex;align-items:center;justify-content:center;
+  padding:5px;border:1px solid rgba(255,226,145,.95);border-radius:50%;
+  color:#251b08;text-decoration:none;background:radial-gradient(circle at 32% 25%,#fff1b6,#e8c76a 48%,#9b6c1d 100%);
+  box-shadow:0 5px 22px rgba(0,0,0,.38),0 0 18px rgba(232,199,106,.42),inset 0 0 12px rgba(255,255,255,.3);
+  -webkit-tap-highlight-color:transparent;overflow:visible;transition:transform .2s,filter .2s;
 }
-#sakakerAppDownload::before{content:"";position:absolute;inset:-5px;border:1px solid rgba(105,225,255,.45);border-radius:50%;box-shadow:0 0 14px rgba(42,207,255,.25);pointer-events:none}
-#sakakerAppDownload .sak-app-icon{width:100%;height:100%;display:grid;place-items:center;font-size:37px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,20,45,.55));}
-#sakakerAppDownload .sak-app-copy{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;white-space:nowrap;padding:6px 10px;border:1px solid rgba(125,235,255,.55);border-radius:14px;background:rgba(3,39,61,.94);color:#f4ffff;box-shadow:0 3px 12px rgba(0,0,0,.25);}
-#sakakerAppDownload .sak-app-note{font-size:9px;font-weight:500;opacity:.82}
-#sakakerAppDownload:focus-visible{outline:3px solid #f5d76e;outline-offset:5px}
-#sakakerAppDownload:hover{transform:translateY(-2px);filter:brightness(1.08)}
-@media(max-width:480px){#sakakerAppDownload{left:max(10px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));width:62px;height:62px}#sakakerAppDownload .sak-app-icon{font-size:34px}}
+#sakakerCamelDownload:focus-visible{outline:3px solid #f5e5b0;outline-offset:5px}
+#sakakerCamelDownload:hover{transform:translateY(-3px);filter:brightness(1.08)}
+#sakakerCamelDownload svg{display:block;width:100%;height:100%;overflow:visible}
+#sakakerCamelDownload .sak-camel-label{
+  position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);
+  white-space:nowrap;padding:6px 10px;border:1px solid #e8c76a;border-radius:12px;
+  background:rgba(24,20,10,.96);color:#ffe6a0;font:800 11px/1.2 system-ui,sans-serif;
+  box-shadow:0 3px 12px rgba(0,0,0,.3)
+}
+@media(max-width:480px){#sakakerCamelDownload{left:max(10px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));width:74px;height:74px}}
 </style>
-<a id="sakakerAppDownload"
-   href="https://raw.githubusercontent.com/sakakera-a11y/sakaker/37d308eb13f28cf4f34f50fd0590e2536081bdf1/Sakaker-Official-debug-latest.apk"
-   download="Sakaker-Official-debug-latest.apk"
-   aria-label="تحميل تطبيق سكاكر الرسمي"
-   title="تحميل تطبيق سكاكر الرسمي">
-  <span class="sak-app-icon" aria-hidden="true">🐋</span>
-  <span class="sak-app-copy"><span>تحميل التطبيق</span></span>
+<a id="sakakerCamelDownload"
+   href="https://github.com/sakakera-a11y/sakaker/releases/download/android-v1.0.3/sakaker-official.apk"
+   aria-label="تحميل تطبيق سكاكر الإصدار 1.0.3"
+   title="تحميل تطبيق سكاكر الإصدار 1.0.3">
+  <svg viewBox="0 0 120 100" role="img" aria-label="جمل ذهبي بسنام واحد ورقبة طويلة">
+    <defs><linearGradient id="sakCamelGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4bd"/><stop offset=".48" stop-color="#e8c76a"/><stop offset="1" stop-color="#94651b"/></linearGradient></defs>
+    <path fill="url(#sakCamelGold)" stroke="#fff0b0" stroke-width="1.5" stroke-linejoin="round"
+      d="M10 58 Q13 49 25 49 L39 49 Q45 44 47 34 Q49 24 58 24 Q67 24 70 36 Q73 44 81 46 L86 39 Q89 31 91 20 L92 9 Q93 4 98 5 L103 8 L99 14 L99 24 Q98 38 92 49 L89 57 L96 61 L99 88 L93 88 L87 68 L75 67 L72 88 L66 88 L65 67 L39 66 L35 88 L29 88 L29 65 L19 65 L16 88 L10 88 L12 63 Z"/>
+    <path d="M96 7 Q103 2 108 8 L103 12 L98 12" fill="url(#sakCamelGold)" stroke="#fff0b0" stroke-width="1.2"/>
+    <path d="M18 52 Q33 45 43 51" fill="none" stroke="#fff0b0" stroke-width="1.2" opacity=".8"/>
+  </svg>
+  <span class="sak-camel-label">تحميل 1.0.3</span>
 </a>
 
 </body>
