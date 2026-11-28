@@ -6,12 +6,10 @@ import android.app.DownloadManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
-import android.provider.Settings;
+import android.view.View;
 import android.webkit.CookieManager;
-import android.webkit.DownloadListener;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -19,15 +17,9 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.view.Gravity;
-import android.widget.Button;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 import android.widget.Toast;
-import androidx.browser.customtabs.CustomTabsIntent;
 
 public class MainActivity extends Activity {
-    private static final int OVERLAY_REQUEST = 7104;
     private static final int FILE_CHOOSER_REQUEST = 7105;
     private static final int WEB_PERMISSION_REQUEST = 7106;
     private WebView webView;
@@ -35,46 +27,26 @@ public class MainActivity extends Activity {
     private PermissionRequest pendingWebPermissionRequest;
     private static final String SITE_URL = "https://sakaker.co/";
 
+    private void enableFullscreen() {
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    }
+
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(0xFF04191C);
-        getWindow().setNavigationBarColor(0xFF04191C);
-
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(0xFF041216);
-
-        LinearLayout header = new LinearLayout(this);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(12, 6, 12, 6);
-        header.setBackgroundColor(0xFF07383A);
-
-        TextView title = new TextView(this);
-        title.setText("✦ سكاكر | SAKAKER");
-        title.setTextColor(0xFF9CFFEA);
-        title.setTextSize(18);
-        title.setTypeface(null, 1);
-        header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-
-        Button fullSite = new Button(this);
-        fullSite.setText("الموقع الكامل");
-        fullSite.setOnClickListener(v -> openFullSite());
-        header.addView(fullSite);
-
-        Button channel = new Button(this);
-        channel.setText("القناة");
-        channel.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW,
-                Uri.parse(FloatingChannelService.CHANNEL_URL))));
-        header.addView(channel);
-        root.addView(header);
-
+        enableFullscreen();
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
         settings.setLoadsImagesAutomatically(true);
-        settings.setMediaPlaybackRequiresUserGesture(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setSupportMultipleWindows(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setAllowFileAccess(false);
@@ -82,8 +54,7 @@ public class MainActivity extends Activity {
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
-        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
-        // Some sites restrict embedded WebViews; identify as the regular Android browser.
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         String browserAgent = settings.getUserAgentString().replace("; wv", "");
         settings.setUserAgentString(browserAgent);
         CookieManager.getInstance().setAcceptCookie(true);
@@ -93,11 +64,8 @@ public class MainActivity extends Activity {
             @Override public void onReceivedError(WebView view, WebResourceRequest request,
                     android.webkit.WebResourceError error) {
                 super.onReceivedError(view, request, error);
-                if (request.isForMainFrame()) {
-                    Toast.makeText(MainActivity.this,
-                            "تعذر تحميل موقع سكاكر. تحقق من الإنترنت واضغط الرئيسية لإعادة المحاولة.",
-                            Toast.LENGTH_LONG).show();
-                }
+                if (request.isForMainFrame()) Toast.makeText(MainActivity.this,
+                        "تعذر تحميل سكاكر. تحقق من الإنترنت.", Toast.LENGTH_LONG).show();
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return handleExternalScheme(request.getUrl());
@@ -112,8 +80,7 @@ public class MainActivity extends Activity {
                 if (filePathCallback != null) filePathCallback.onReceiveValue(null);
                 filePathCallback = callback;
                 try {
-                    Intent picker = params.createIntent();
-                    startActivityForResult(picker, FILE_CHOOSER_REQUEST);
+                    startActivityForResult(params.createIntent(), FILE_CHOOSER_REQUEST);
                     return true;
                 } catch (Exception error) {
                     filePathCallback = null;
@@ -121,7 +88,6 @@ public class MainActivity extends Activity {
                     return false;
                 }
             }
-
             @Override public void onPermissionRequest(PermissionRequest request) {
                 runOnUiThread(() -> requestWebPermissions(request));
             }
@@ -144,45 +110,15 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, "تعذر بدء التنزيل", Toast.LENGTH_SHORT).show();
             }
         });
+        setContentView(webView);
         webView.loadUrl(SITE_URL);
-        root.addView(webView, new LinearLayout.LayoutParams(-1, 0, 1));
-
-        LinearLayout footer = new LinearLayout(this);
-        footer.setPadding(8, 4, 8, 4);
-        footer.setBackgroundColor(0xFF07383A);
-        Button home = new Button(this);
-        home.setText("الرئيسية");
-        home.setOnClickListener(v -> webView.loadUrl(SITE_URL));
-        footer.addView(home, new LinearLayout.LayoutParams(0, -2, 1));
-        Button back = new Button(this);
-        back.setText("رجوع");
-        back.setOnClickListener(v -> { if (webView.canGoBack()) webView.goBack(); });
-        footer.addView(back, new LinearLayout.LayoutParams(0, -2, 1));
-        Button floating = new Button(this);
-        floating.setText("نافذة القناة");
-        floating.setOnClickListener(v -> startFloating());
-        footer.addView(floating, new LinearLayout.LayoutParams(0, -2, 1));
-        root.addView(footer);
-        setContentView(root);
-    }
-
-    private void openFullSite() {
-        try {
-            CustomTabsIntent tabs = new CustomTabsIntent.Builder().build();
-            tabs.launchUrl(this, Uri.parse(SITE_URL));
-        } catch (Exception error) {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(SITE_URL)));
-        }
     }
 
     private boolean handleExternalScheme(Uri uri) {
         String scheme = uri.getScheme();
         if (scheme == null || "http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) return false;
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, uri));
-        } catch (Exception ignored) {
-            Toast.makeText(this, "لا يوجد تطبيق مناسب لفتح هذا الرابط", Toast.LENGTH_SHORT).show();
-        }
+        try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
+        catch (Exception ignored) { Toast.makeText(this, "لا يوجد تطبيق مناسب للرابط", Toast.LENGTH_SHORT).show(); }
         return true;
     }
 
@@ -196,9 +132,8 @@ public class MainActivity extends Activity {
                     && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
                 needed.add(Manifest.permission.CAMERA);
         }
-        if (needed.isEmpty()) {
-            request.grant(request.getResources());
-        } else {
+        if (needed.isEmpty()) request.grant(request.getResources());
+        else {
             pendingWebPermissionRequest = request;
             requestPermissions(needed.toArray(new String[0]), WEB_PERMISSION_REQUEST);
         }
@@ -215,21 +150,8 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void startFloating() {
-        if (!Settings.canDrawOverlays(this)) {
-            Intent permission = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:" + getPackageName()));
-            startActivityForResult(permission, OVERLAY_REQUEST);
-            return;
-        }
-        Intent service = new Intent(this, FloatingChannelService.class);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(service);
-        else startService(service);
-    }
-
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (request == OVERLAY_REQUEST && Settings.canDrawOverlays(this)) startFloating();
         if (request == FILE_CHOOSER_REQUEST && filePathCallback != null) {
             Uri[] results = null;
             if (result == RESULT_OK && data != null) {
@@ -237,9 +159,7 @@ public class MainActivity extends Activity {
                     int count = data.getClipData().getItemCount();
                     results = new Uri[count];
                     for (int i = 0; i < count; i++) results[i] = data.getClipData().getItemAt(i).getUri();
-                } else if (data.getData() != null) {
-                    results = new Uri[]{data.getData()};
-                }
+                } else if (data.getData() != null) results = new Uri[]{data.getData()};
             }
             filePathCallback.onReceiveValue(results);
             filePathCallback = null;
