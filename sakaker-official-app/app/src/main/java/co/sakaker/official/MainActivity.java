@@ -6,10 +6,12 @@ import android.app.DownloadManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
-import android.view.View;
+import android.provider.Settings;
 import android.webkit.CookieManager;
+import android.webkit.DownloadListener;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -17,10 +19,14 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
-import org.json.JSONObject;
 
 public class MainActivity extends Activity {
+    private static final int OVERLAY_REQUEST = 7104;
     private static final int FILE_CHOOSER_REQUEST = 7105;
     private static final int WEB_PERMISSION_REQUEST = 7106;
     private WebView webView;
@@ -28,58 +34,69 @@ public class MainActivity extends Activity {
     private PermissionRequest pendingWebPermissionRequest;
     private static final String SITE_URL = "https://sakaker.co/";
 
-    private void enableFullscreen() {
-        getWindow().getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_FULLSCREEN
-                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
-    }
-
-    // This visual layer is applied only inside the installed Android app.
-    // The public website, its whale button, links and language switch remain unchanged.
     private void applyGoldSilverTheme(WebView view) {
-        String css =
-                ":root{color-scheme:dark;--bg:#17130a!important;--gold:#d6b45b!important;"
-                + "--accent:#d6b45b!important;--text:#d3d3d3!important;--silver:#d3d3d3!important;}"
+        String css = ":root{color-scheme:dark;--bg:#17130a!important;--gold:#d6b45b!important;--accent:#d6b45b!important;--text:#d3d3d3!important;--silver:#d3d3d3!important;}"
                 + "html,body{background-color:#17130a!important;color:#d3d3d3!important;}"
                 + "body{background-image:radial-gradient(ellipse at top,#30230d 0%,#17130a 72%)!important;}"
                 + "body *:not(svg):not(path):not(img):not(video):not(canvas){color:#d3d3d3!important;}"
-                + "a{ text-decoration-color:#b99a4b!important;}"
-                + "button,[role=button],input[type=button],input[type=submit]{"
-                + "background:linear-gradient(135deg,#8e6d25,#493611)!important;"
-                + "border:1px solid #d6b45b!important;color:#eeeeee!important;}"
-                + "input,textarea,select{background-color:#211a0e!important;"
-                + "border-color:#a8893d!important;color:#d3d3d3!important;}"
-                + "article,[class*='card'],[class*='panel'],[class*='modal'],[class*='folder']{"
-                + "border-color:rgba(214,180,91,.48)!important;}";
-        String js = "(function(){var id='sakaker-gold-silver-theme';"
-                + "var old=document.getElementById(id);if(old)old.remove();"
-                + "var s=document.createElement('style');s.id=id;s.textContent="
-                + JSONObject.quote(css) + ";(document.head||document.documentElement).appendChild(s);})();";
+                + "a{text-decoration-color:#b99a4b!important;}"
+                + "button,[role=button],input[type=button],input[type=submit]{background:linear-gradient(135deg,#8e6d25,#493611)!important;border:1px solid #d6b45b!important;color:#eeeeee!important;}"
+                + "input,textarea,select{background-color:#211a0e!important;border-color:#a8893d!important;color:#d3d3d3!important;}"
+                + "article,[class*=card],[class*=panel],[class*=modal],[class*=folder]{border-color:rgba(214,180,91,.48)!important;}";
+        String js = "(function(){var id='sakaker-gold-silver-theme';var old=document.getElementById(id);if(old)old.remove();var s=document.createElement('style');s.id=id;s.textContent="
+                + org.json.JSONObject.quote(css) + ";(document.head||document.documentElement).appendChild(s);})();";
         view.evaluateJavascript(js, null);
     }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        enableFullscreen();
+        getWindow().setStatusBarColor(0xFF04191C);
+        getWindow().setNavigationBarColor(0xFF04191C);
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(0xFF041216);
+
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(12, 6, 12, 6);
+        header.setBackgroundColor(0xFF07383A);
+
+        TextView title = new TextView(this);
+        title.setText("✦ سكاكر | SAKAKER");
+        title.setTextColor(0xFF9CFFEA);
+        title.setTextSize(18);
+        title.setTypeface(null, 1);
+        header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+
+        Button fullSite = new Button(this);
+        fullSite.setText("الموقع الكامل");
+        fullSite.setOnClickListener(v -> openFullSite());
+        header.addView(fullSite);
+
+        Button channel = new Button(this);
+        channel.setText("القناة");
+        channel.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW,
+                Uri.parse(FloatingChannelService.CHANNEL_URL))));
+        header.addView(channel);
+        root.addView(header);
+
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
         settings.setLoadsImagesAutomatically(true);
-        settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setSupportMultipleWindows(true);
-        settings.setJavaScriptCanOpenWindowsAutomatically(true);
+        settings.setMediaPlaybackRequiresUserGesture(true);
+        settings.setSupportMultipleWindows(false);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
-        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        // Some sites restrict embedded WebViews; identify as the regular Android browser.
         String browserAgent = settings.getUserAgentString().replace("; wv", "");
         settings.setUserAgentString(browserAgent);
         CookieManager.getInstance().setAcceptCookie(true);
@@ -93,8 +110,11 @@ public class MainActivity extends Activity {
             @Override public void onReceivedError(WebView view, WebResourceRequest request,
                     android.webkit.WebResourceError error) {
                 super.onReceivedError(view, request, error);
-                if (request.isForMainFrame()) Toast.makeText(MainActivity.this,
-                        "تعذر تحميل سكاكر. تحقق من الإنترنت.", Toast.LENGTH_LONG).show();
+                if (request.isForMainFrame()) {
+                    Toast.makeText(MainActivity.this,
+                            "تعذر تحميل موقع سكاكر. تحقق من الإنترنت واضغط الرئيسية لإعادة المحاولة.",
+                            Toast.LENGTH_LONG).show();
+                }
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return handleExternalScheme(request.getUrl());
@@ -104,37 +124,13 @@ public class MainActivity extends Activity {
             }
         });
         webView.setWebChromeClient(new WebChromeClient() {
-            // Route popup authentication pages into the primary WebView instead of a blank window.
-            @Override public boolean onCreateWindow(WebView view, boolean isDialog,
-                    boolean isUserGesture, android.os.Message resultMsg) {
-                WebView popup = new WebView(MainActivity.this);
-                popup.getSettings().setJavaScriptEnabled(true);
-                popup.getSettings().setDomStorageEnabled(true);
-                popup.setWebViewClient(new WebViewClient() {
-                    @Override public boolean shouldOverrideUrlLoading(WebView popupView,
-                            WebResourceRequest request) {
-                        webView.loadUrl(request.getUrl().toString());
-                        popup.destroy();
-                        return true;
-                    }
-                    @Override public boolean shouldOverrideUrlLoading(WebView popupView, String url) {
-                        webView.loadUrl(url);
-                        popup.destroy();
-                        return true;
-                    }
-                });
-                android.webkit.WebView.WebViewTransport transport =
-                        (android.webkit.WebView.WebViewTransport) resultMsg.obj;
-                transport.setWebView(popup);
-                resultMsg.sendToTarget();
-                return true;
-            }
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
                     FileChooserParams params) {
                 if (filePathCallback != null) filePathCallback.onReceiveValue(null);
                 filePathCallback = callback;
                 try {
-                    startActivityForResult(params.createIntent(), FILE_CHOOSER_REQUEST);
+                    Intent picker = params.createIntent();
+                    startActivityForResult(picker, FILE_CHOOSER_REQUEST);
                     return true;
                 } catch (Exception error) {
                     filePathCallback = null;
@@ -142,6 +138,7 @@ public class MainActivity extends Activity {
                     return false;
                 }
             }
+
             @Override public void onPermissionRequest(PermissionRequest request) {
                 runOnUiThread(() -> requestWebPermissions(request));
             }
@@ -164,15 +161,40 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, "تعذر بدء التنزيل", Toast.LENGTH_SHORT).show();
             }
         });
-        setContentView(webView);
         webView.loadUrl(SITE_URL);
+        root.addView(webView, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        LinearLayout footer = new LinearLayout(this);
+        footer.setPadding(8, 4, 8, 4);
+        footer.setBackgroundColor(0xFF07383A);
+        Button home = new Button(this);
+        home.setText("الرئيسية");
+        home.setOnClickListener(v -> webView.loadUrl(SITE_URL));
+        footer.addView(home, new LinearLayout.LayoutParams(0, -2, 1));
+        Button back = new Button(this);
+        back.setText("رجوع");
+        back.setOnClickListener(v -> { if (webView.canGoBack()) webView.goBack(); });
+        footer.addView(back, new LinearLayout.LayoutParams(0, -2, 1));
+        Button floating = new Button(this);
+        floating.setText("نافذة القناة");
+        floating.setOnClickListener(v -> startFloating());
+        footer.addView(floating, new LinearLayout.LayoutParams(0, -2, 1));
+        root.addView(footer);
+        setContentView(root);
+    }
+
+    private void openFullSite() {
+        if (webView != null) webView.loadUrl(SITE_URL);
     }
 
     private boolean handleExternalScheme(Uri uri) {
         String scheme = uri.getScheme();
         if (scheme == null || "http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) return false;
-        try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
-        catch (Exception ignored) { Toast.makeText(this, "لا يوجد تطبيق مناسب للرابط", Toast.LENGTH_SHORT).show(); }
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (Exception ignored) {
+            Toast.makeText(this, "لا يوجد تطبيق مناسب لفتح هذا الرابط", Toast.LENGTH_SHORT).show();
+        }
         return true;
     }
 
@@ -186,8 +208,9 @@ public class MainActivity extends Activity {
                     && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
                 needed.add(Manifest.permission.CAMERA);
         }
-        if (needed.isEmpty()) request.grant(request.getResources());
-        else {
+        if (needed.isEmpty()) {
+            request.grant(request.getResources());
+        } else {
             pendingWebPermissionRequest = request;
             requestPermissions(needed.toArray(new String[0]), WEB_PERMISSION_REQUEST);
         }
@@ -204,8 +227,21 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void startFloating() {
+        if (!Settings.canDrawOverlays(this)) {
+            Intent permission = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getPackageName()));
+            startActivityForResult(permission, OVERLAY_REQUEST);
+            return;
+        }
+        Intent service = new Intent(this, FloatingChannelService.class);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(service);
+        else startService(service);
+    }
+
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == OVERLAY_REQUEST && Settings.canDrawOverlays(this)) startFloating();
         if (request == FILE_CHOOSER_REQUEST && filePathCallback != null) {
             Uri[] results = null;
             if (result == RESULT_OK && data != null) {
@@ -213,7 +249,9 @@ public class MainActivity extends Activity {
                     int count = data.getClipData().getItemCount();
                     results = new Uri[count];
                     for (int i = 0; i < count; i++) results[i] = data.getClipData().getItemAt(i).getUri();
-                } else if (data.getData() != null) results = new Uri[]{data.getData()};
+                } else if (data.getData() != null) {
+                    results = new Uri[]{data.getData()};
+                }
             }
             filePathCallback.onReceiveValue(results);
             filePathCallback = null;
