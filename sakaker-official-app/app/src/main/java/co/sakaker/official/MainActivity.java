@@ -33,7 +33,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private PermissionRequest pendingWebPermissionRequest;
-    private static final String SITE_URL = "https://www.sakaker.co/";
+    private static final String SITE_URL = "https://sakaker.co/";
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
