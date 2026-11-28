@@ -10,6 +10,9 @@ on:
       - "feature/sakaker-official-android-app"
       - "main"
 
+permissions:
+  contents: write
+
 jobs:
   android-build:
     runs-on: ubuntu-latest
@@ -47,6 +50,20 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           gradle -p sakaker-official-app :app:assembleDebug :app:assembleRelease :app:bundleRelease
+      - name: Prepare website download APK
+        run: |
+          mkdir -p website-download
+          cp sakaker-official-app/app/build/outputs/apk/debug/app-debug.apk website-download/sakaker-official.apk
+      - name: Publish Android APK download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-v1.0.2
+          name: Sakaker Official Android 1.0.2
+          body: |
+            نسخة أندرويد قابلة للتثبيت مباشرة.
+            هذه نسخة Debug موقعة بمفتاح Android debug؛ ليست نسخة متجر Google Play.
+          files: website-download/sakaker-official.apk
+          fail_on_unmatched_files: true
       - name: Upload Android test and unsigned release packages
         uses: actions/upload-artifact@v4
         with:
