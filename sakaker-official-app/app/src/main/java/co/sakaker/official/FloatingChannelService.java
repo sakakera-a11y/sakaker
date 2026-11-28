@@ -62,23 +62,25 @@ public class FloatingChannelService extends Service {
 
         LinearLayout shell = new LinearLayout(this);
         shell.setOrientation(LinearLayout.VERTICAL);
-        shell.setBackgroundColor(0xF20A2225);
+        shell.setBackgroundColor(0xF217130A);
         shell.setElevation(18f);
 
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(12, 5, 8, 5);
-        bar.setBackgroundColor(0xFF07383A);
+        bar.setBackgroundColor(0xFF493611);
 
         TextView label = new TextView(this);
         label.setText("✦ سكاكر أوفيكل");
-        label.setTextColor(0xFF9CFFEA);
+        label.setTextColor(0xFFD3D3D3);
         label.setTextSize(15);
         label.setTypeface(null, 1);
         bar.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
 
         Button close = new Button(this);
         close.setText("إغلاق");
+        close.setTextColor(0xFFD3D3D3);
+        close.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF8E6D25));
         close.setOnClickListener(v -> stopSelf());
         bar.addView(close);
         shell.addView(bar, new LinearLayout.LayoutParams(-1, -2));

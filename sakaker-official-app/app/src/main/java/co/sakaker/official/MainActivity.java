@@ -18,6 +18,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 7105;
@@ -35,6 +36,30 @@ public class MainActivity extends Activity {
                 | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                 | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                 | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    }
+
+    // This visual layer is applied only inside the installed Android app.
+    // The public website, its whale button, links and language switch remain unchanged.
+    private void applyGoldSilverTheme(WebView view) {
+        String css =
+                ":root{color-scheme:dark;--bg:#17130a!important;--gold:#d6b45b!important;"
+                + "--accent:#d6b45b!important;--text:#d3d3d3!important;--silver:#d3d3d3!important;}"
+                + "html,body{background-color:#17130a!important;color:#d3d3d3!important;}"
+                + "body{background-image:radial-gradient(ellipse at top,#30230d 0%,#17130a 72%)!important;}"
+                + "body *:not(svg):not(path):not(img):not(video):not(canvas){color:#d3d3d3!important;}"
+                + "a{ text-decoration-color:#b99a4b!important;}"
+                + "button,[role=button],input[type=button],input[type=submit]{"
+                + "background:linear-gradient(135deg,#8e6d25,#493611)!important;"
+                + "border:1px solid #d6b45b!important;color:#eeeeee!important;}"
+                + "input,textarea,select{background-color:#211a0e!important;"
+                + "border-color:#a8893d!important;color:#d3d3d3!important;}"
+                + "article,[class*='card'],[class*='panel'],[class*='modal'],[class*='folder']{"
+                + "border-color:rgba(214,180,91,.48)!important;}";
+        String js = "(function(){var id='sakaker-gold-silver-theme';"
+                + "var old=document.getElementById(id);if(old)old.remove();"
+                + "var s=document.createElement('style');s.id=id;s.textContent="
+                + JSONObject.quote(css) + ";(document.head||document.documentElement).appendChild(s);})();";
+        view.evaluateJavascript(js, null);
     }
 
     @Override public void onCreate(Bundle state) {
@@ -61,6 +86,10 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
         webView.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                applyGoldSilverTheme(view);
+            }
             @Override public void onReceivedError(WebView view, WebResourceRequest request,
                     android.webkit.WebResourceError error) {
                 super.onReceivedError(view, request, error);
