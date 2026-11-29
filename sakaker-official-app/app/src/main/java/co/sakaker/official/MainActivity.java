@@ -35,14 +35,16 @@ public class MainActivity extends Activity {
     private static final String SITE_URL = "https://sakaker.co/";
 
     private void applyGoldSilverTheme(WebView view) {
+        // Keep the app's gold/charcoal shell without repainting the site's icon dock
+        // or the Entertainment Station dialog and its controls.
         String css = ":root{color-scheme:dark;--bg:#17130a!important;--gold:#d6b45b!important;--accent:#d6b45b!important;--text:#d3d3d3!important;--silver:#d3d3d3!important;}"
                 + "html,body{background-color:#17130a!important;color:#d3d3d3!important;}"
                 + "body{background-image:radial-gradient(ellipse at top,#30230d 0%,#17130a 72%)!important;}"
-                + "body *:not(svg):not(path):not(img):not(video):not(canvas){color:#d3d3d3!important;}"
-                + "a{text-decoration-color:#b99a4b!important;}"
-                + "button,[role=button],input[type=button],input[type=submit]{background:linear-gradient(135deg,#8e6d25,#493611)!important;border:1px solid #d6b45b!important;color:#eeeeee!important;}"
-                + "input,textarea,select{background-color:#211a0e!important;border-color:#a8893d!important;color:#d3d3d3!important;}"
-                + "article,[class*=card],[class*=panel],[class*=modal],[class*=folder]{border-color:rgba(214,180,91,.48)!important;}";
+                + "body *:not(svg):not(path):not(img):not(video):not(canvas):not(#sakakerAllIconsDock):not(#sakakerAllIconsDock *):not(#sakEntertainmentStationRuntime):not(#sakEntertainmentStationRuntime *){color:#d3d3d3!important;}"
+                + "a:not(#sakakerAllIconsDock a):not(#sakEntertainmentStationRuntime a){text-decoration-color:#b99a4b!important;}"
+                + "button:not(#sakakerAllIconsDock button):not(#sakEntertainmentStationRuntime button):not(#sakEntertainmentStationRuntime *) ,[role=button]:not(#sakakerAllIconsDock [role=button]):not(#sakEntertainmentStationRuntime [role=button]),input[type=button]:not(#sakEntertainmentStationRuntime input),input[type=submit]:not(#sakEntertainmentStationRuntime input){background:linear-gradient(135deg,#8e6d25,#493611)!important;border:1px solid #d6b45b!important;color:#eeeeee!important;}"
+                + "input:not(#sakEntertainmentStationRuntime input),textarea:not(#sakEntertainmentStationRuntime textarea),select:not(#sakEntertainmentStationRuntime select){background-color:#211a0e!important;border-color:#a8893d!important;color:#d3d3d3!important;}"
+                + "article:not(#sakakerAllIconsDock *):not(#sakEntertainmentStationRuntime *),[class*=card]:not(#sakakerAllIconsDock *):not(#sakEntertainmentStationRuntime *),[class*=panel]:not(#sakakerAllIconsDock *):not(#sakEntertainmentStationRuntime *),[class*=modal]:not(#sakakerAllIconsDock *):not(#sakEntertainmentStationRuntime *),[class*=folder]:not(#sakakerAllIconsDock *){border-color:rgba(214,180,91,.48)!important;}";
         String js = "(function(){var id='sakaker-gold-silver-theme';var old=document.getElementById(id);if(old)old.remove();var s=document.createElement('style');s.id=id;s.textContent="
                 + org.json.JSONObject.quote(css) + ";(document.head||document.documentElement).appendChild(s);})();";
         view.evaluateJavascript(js, null);
