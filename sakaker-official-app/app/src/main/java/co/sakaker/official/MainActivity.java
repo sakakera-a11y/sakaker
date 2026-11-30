@@ -104,8 +104,9 @@ public class MainActivity extends Activity {
 
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(14, 10, 14, 10);\n        header.setBackgroundColor(0xFF102D26);\n        header.setElevation(8);
-        header.setBackgroundColor(0xFF07383A);
+        header.setPadding(14, 10, 14, 10);
+        header.setBackgroundColor(0xFF102D26);
+        header.setElevation(8);
 
         TextView title = new TextView(this);
         title.setText("✦ قلعة أبو القمر زمرد | Abwalqmrzmrd Castle ✦");
@@ -280,8 +281,8 @@ public class MainActivity extends Activity {
         root.addView(webContainer, new LinearLayout.LayoutParams(-1, 0, 1));
 
         LinearLayout footer = new LinearLayout(this);
-        footer.setPadding(8, 6, 8, 6);\n        footer.setBackgroundColor(0xFF102D26);
-        footer.setBackgroundColor(0xFF07383A);
+        footer.setPadding(8, 6, 8, 6);
+        footer.setBackgroundColor(0xFF102D26);
         Button home = new Button(this);
         home.setText("الرئيسية | Home");
         home.setOnClickListener(v -> webView.loadUrl(SITE_URL));
