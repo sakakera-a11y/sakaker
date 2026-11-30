@@ -34,6 +34,8 @@ public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 7105;
     private static final int WEB_PERMISSION_REQUEST = 7106;
     private WebView webView;
+    private WebView popupWebView;
+    private FrameLayout webContainer;
     private LinearLayout appRoot;
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
@@ -130,8 +132,10 @@ public class MainActivity extends Activity {
         settings.setDatabaseEnabled(true);
         settings.setLoadsImagesAutomatically(true);
         settings.setMediaPlaybackRequiresUserGesture(true);
-        settings.setSupportMultipleWindows(false);
-        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        // Firebase popup authentication needs a real secondary WebView window.
+        // Without it Android can leave a blank white surface above the signed-in site.
+        settings.setSupportMultipleWindows(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
         settings.setUseWideViewPort(true);
@@ -166,6 +170,50 @@ public class MainActivity extends Activity {
             }
         });
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onCreateWindow(WebView view, boolean isDialog,
+                    boolean isUserGesture, android.os.Message resultMsg) {
+                closePopupWindow(popupWebView);
+                WebView popup = new WebView(MainActivity.this);
+                popupWebView = popup;
+                WebSettings popupSettings = popup.getSettings();
+                popupSettings.setJavaScriptEnabled(true);
+                popupSettings.setDomStorageEnabled(true);
+                popupSettings.setDatabaseEnabled(true);
+                popupSettings.setSupportMultipleWindows(true);
+                popupSettings.setJavaScriptCanOpenWindowsAutomatically(true);
+                popupSettings.setLoadsImagesAutomatically(true);
+                popupSettings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+                popupSettings.setUserAgentString(settings.getUserAgentString());
+                CookieManager.getInstance().setAcceptCookie(true);
+                CookieManager.getInstance().setAcceptThirdPartyCookies(popup, true);
+                popup.setBackgroundColor(Color.WHITE);
+                popup.setWebViewClient(new WebViewClient() {
+                    @Override public boolean shouldOverrideUrlLoading(WebView child, WebResourceRequest request) {
+                        return handleExternalScheme(request.getUrl());
+                    }
+                    @Override public boolean shouldOverrideUrlLoading(WebView child, String url) {
+                        return handleExternalScheme(Uri.parse(url));
+                    }
+                });
+                popup.setWebChromeClient(new WebChromeClient() {
+                    @Override public void onCloseWindow(WebView window) {
+                        closePopupWindow(window);
+                    }
+                    @Override public void onPermissionRequest(PermissionRequest request) {
+                        runOnUiThread(() -> requestWebPermissions(request));
+                    }
+                });
+                webContainer.addView(popup, new FrameLayout.LayoutParams(-1, -1));
+                popup.bringToFront();
+                WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+                transport.setWebView(popup);
+                resultMsg.sendToTarget();
+                return true;
+            }
+
+            @Override public void onCloseWindow(WebView window) {
+                closePopupWindow(window);
+            }
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
                     FileChooserParams params) {
                 if (filePathCallback != null) filePathCallback.onReceiveValue(null);
@@ -220,7 +268,10 @@ public class MainActivity extends Activity {
             }
         });
         webView.loadUrl(SITE_URL);
-        root.addView(webView, new LinearLayout.LayoutParams(-1, 0, 1));
+        webContainer = new FrameLayout(this);
+        webContainer.setBackgroundColor(0xFF041216);
+        webContainer.addView(webView, new FrameLayout.LayoutParams(-1, -1));
+        root.addView(webContainer, new LinearLayout.LayoutParams(-1, 0, 1));
 
         LinearLayout footer = new LinearLayout(this);
         footer.setPadding(8, 4, 8, 4);
@@ -239,6 +290,18 @@ public class MainActivity extends Activity {
         footer.addView(floating, new LinearLayout.LayoutParams(0, -2, 1));
         root.addView(footer);
         setContentView(root);
+    }
+
+    private void closePopupWindow(WebView window) {
+        if (window == null) return;
+        try {
+            if (window.getParent() instanceof FrameLayout) {
+                ((FrameLayout) window.getParent()).removeView(window);
+            }
+        } catch (Exception ignored) { }
+        try { window.stopLoading(); window.destroy(); } catch (Exception ignored) { }
+        if (popupWebView == window) popupWebView = null;
+        if (webView != null) webView.bringToFront();
     }
 
     private void openFullSite() {
@@ -323,6 +386,7 @@ public class MainActivity extends Activity {
 
     @Override public void onBackPressed() {
         if (customView != null) { exitCustomView(); return; }
+        if (popupWebView != null) { closePopupWindow(popupWebView); return; }
         if (webView != null && webView.canGoBack()) webView.goBack();
         else super.onBackPressed();
     }
@@ -330,6 +394,7 @@ public class MainActivity extends Activity {
     @Override protected void onDestroy() {
         if (filePathCallback != null) { filePathCallback.onReceiveValue(null); filePathCallback = null; }
         if (pendingWebPermissionRequest != null) { pendingWebPermissionRequest.deny(); pendingWebPermissionRequest = null; }
+        if (popupWebView != null) { closePopupWindow(popupWebView); }
         if (webView != null) { webView.destroy(); webView = null; }
         super.onDestroy();
     }
