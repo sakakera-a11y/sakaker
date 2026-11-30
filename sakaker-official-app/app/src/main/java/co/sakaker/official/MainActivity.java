@@ -274,9 +274,10 @@ public class MainActivity extends Activity {
         });
         webView.loadUrl(SITE_URL);
         webContainer = new FrameLayout(this);
-        webContainer.setBackgroundColor(0xFFB99A4B);\n        webContainer.setPadding(2, 2, 2, 2);
+        webContainer.setBackgroundColor(0xFFB99A4B);
+        webContainer.setPadding(2, 2, 2, 2);
         webContainer.addView(webView, new FrameLayout.LayoutParams(-1, -1));
-        root.addView(webContainer, new LinearLayout.LayoutParams(-1, 0, 1));\n        // Emerald-and-gold app frame surrounding the website view.
+        root.addView(webContainer, new LinearLayout.LayoutParams(-1, 0, 1));
 
         LinearLayout footer = new LinearLayout(this);
         footer.setPadding(8, 6, 8, 6);\n        footer.setBackgroundColor(0xFF102D26);
