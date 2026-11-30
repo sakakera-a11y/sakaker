@@ -13,7 +13,6 @@ dependencies {
 
 android {
     namespace = "co.sakaker.official"
-    compileSdk = 35
 
     signingConfigs {
         create("release") {
@@ -27,11 +26,12 @@ android {
     }
 
     defaultConfig {
+        // Independent package: installs alongside the older Web2App package.
         applicationId = "co.sakaker.official"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "2.1"
+        versionCode = 1
+        versionName = "1.0"
     }
 
     buildTypes {
