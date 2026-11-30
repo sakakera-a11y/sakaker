@@ -37,7 +37,37 @@
       <span class="sak-apk-ar">تحميل تطبيق سكاكر</span>
       <span class="sak-apk-en">Download Sakaker App</span>
     </a>
-    <p class="version">النسخة الكاملة الجديدة من تطبيق سكاكر</p>
+    <p class="version" id="sakakerDownloadStatus" role="status" aria-live="polite">النسخة الكاملة الجديدة من تطبيق سكاكر</p>
+    <script>
+      (function () {
+        var link = document.getElementById('sakakerApkDownload');
+        var status = document.getElementById('sakakerDownloadStatus');
+        var ua = navigator.userAgent || '';
+        var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var isAndroid = /Android/i.test(ua);
+        if (isIOS) {
+          link.removeAttribute('href');
+          link.removeAttribute('download');
+          link.setAttribute('aria-disabled', 'true');
+          link.style.cursor = 'default';
+          link.style.opacity = '.85';
+          link.querySelector('.sak-apk-ar').textContent = 'نسخة iPhone قيد التجهيز';
+          link.querySelector('.sak-apk-en').textContent = 'iPhone version coming soon';
+          status.textContent = document.documentElement.lang.toLowerCase().startsWith('en') || document.documentElement.dir === 'ltr'
+            ? 'The iPhone build is being prepared. Android APK cannot be installed on iPhone.'
+            : 'نعمل على تجهيز نسخة iPhone. ملف Android APK لا يعمل على أجهزة iPhone.';
+        } else if (isAndroid) {
+          status.textContent = document.documentElement.lang.toLowerCase().startsWith('en') || document.documentElement.dir === 'ltr'
+            ? 'Android version — APK download'
+            : 'نسخة Android — تحميل ملف التطبيق';
+        } else {
+          status.textContent = document.documentElement.lang.toLowerCase().startsWith('en') || document.documentElement.dir === 'ltr'
+            ? 'Open this page on Android to download the APK, or on iPhone to check iOS availability.'
+            : 'افتح الصفحة من جهاز Android لتحميل APK، أو من iPhone لمعرفة حالة نسخة iOS.';
+        }
+      })();
+    </script>
     <a class="back" href="/">العودة إلى موقع سكاكر</a>
   </main>
 </body>
