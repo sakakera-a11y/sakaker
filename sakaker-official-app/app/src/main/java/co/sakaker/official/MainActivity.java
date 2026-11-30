@@ -43,6 +43,30 @@ public class MainActivity extends Activity {
     private PermissionRequest pendingWebPermissionRequest;
     private static final String SITE_URL = "https://sakaker.co/";
 
+    private void attachDownloadHandler(WebView target) {
+        target.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
+            try {
+                Uri downloadUri = Uri.parse(url);
+                DownloadManager.Request request = new DownloadManager.Request(downloadUri);
+                if (mimeType != null) request.setMimeType(mimeType);
+                String cookie = CookieManager.getInstance().getCookie(url);
+                if (cookie != null && !cookie.isEmpty()) request.addRequestHeader("Cookie", cookie);
+                if (userAgent != null) request.addRequestHeader("User-Agent", userAgent);
+                request.setTitle(android.webkit.URLUtil.guessFileName(url, contentDisposition, mimeType));
+                request.setDescription("تنزيل من سكاكر | Sakaker download");
+                request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,
+                        android.webkit.URLUtil.guessFileName(url, contentDisposition, mimeType));
+                DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+                if (manager == null) throw new IllegalStateException("Download service unavailable");
+                manager.enqueue(request);
+                Toast.makeText(this, "بدأ التنزيل | Download started", Toast.LENGTH_SHORT).show();
+            } catch (Exception ex) {
+                Toast.makeText(this, "تعذر بدء التنزيل | Download failed", Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
     private void applyGoldSilverTheme(WebView view) {
         // Keep the app's gold/charcoal shell without repainting the site's icon dock
         // or the Entertainment Station dialog and its controls.
@@ -192,7 +216,7 @@ public class MainActivity extends Activity {
                 popupSettings.setUserAgentString(settings.getUserAgentString());
                 CookieManager.getInstance().setAcceptCookie(true);
                 CookieManager.getInstance().setAcceptThirdPartyCookies(popup, true);
-                popup.setBackgroundColor(Color.WHITE);
+                popup.setBackgroundColor(Color.WHITE);\n                attachDownloadHandler(popup);
                 popup.setWebViewClient(new WebViewClient() {
                     @Override public boolean shouldOverrideUrlLoading(WebView child, WebResourceRequest request) {
                         return handleExternalScheme(request.getUrl());
@@ -255,25 +279,7 @@ public class MainActivity extends Activity {
 
             @Override public void onHideCustomView() { exitCustomView(); }
         });
-        webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
-            try {
-                DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
-                request.setMimeType(mimeType);
-                String cookie = CookieManager.getInstance().getCookie(url);
-                if (cookie != null && !cookie.isEmpty()) request.addRequestHeader("Cookie", cookie);
-                request.addRequestHeader("User-Agent", userAgent);
-                request.setTitle("تنزيل من سكاكر");
-                request.setDescription("جارٍ تنزيل الملف");
-                request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-                request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,
-                        android.webkit.URLUtil.guessFileName(url, contentDisposition, mimeType));
-                ((DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(request);
-                Toast.makeText(this, "بدأ التنزيل", Toast.LENGTH_SHORT).show();
-            } catch (Exception error) {
-                Toast.makeText(this, "تعذر بدء التنزيل", Toast.LENGTH_SHORT).show();
-            }
-        });
-        webView.loadUrl(SITE_URL);
+        attachDownloadHandler(webView);\n        webView.loadUrl(SITE_URL);
         webContainer = new FrameLayout(this);
         webContainer.setBackgroundColor(0xFFB99A4B);
         webContainer.setPadding(2, 2, 2, 2);
