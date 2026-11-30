@@ -58,15 +58,18 @@ jobs:
           mkdir -p website-download
           cp sakaker-official-app/app/build/outputs/apk/release/app-release.apk website-download/SAKAKER.apk
           cp sakaker-official-app/app/build/outputs/bundle/release/app-release.aab website-download/SAKAKER.aab
-          apksigner verify --verbose website-download/SAKAKER.apk
+          BUILD_TOOLS_VERSION="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)"
+          APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose website-download/SAKAKER.apk
 
       - name: Publish independent Android release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v1.0
-          name: قلعة أبو القمر زمرد — Android 1.0
+          tag_name: android-v3.0
+          name: قلعة أبو القمر زمرد — Android 3.0
           body: |
-            أول إصدار مستقل لتطبيق قلعة أبو القمر زمرد.
+            الإصدار المستقل 3.0 لتطبيق قلعة أبو القمر زمرد.
             Package: co.sakaker.official
             يتضمن نافذة تسجيل دخول مدمجة وقابلة للتمرير داخل التطبيق فقط.
             هذا التطبيق مستقل عن نسخة Web2App القديمة ويمكن تثبيته بجانبها.
@@ -79,7 +82,7 @@ jobs:
       - name: Keep packages as build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: sakaker-independent-android-1.0
+          name: sakaker-independent-android-3.0
           path: |
             website-download/SAKAKER.apk
             website-download/SAKAKER.aab
