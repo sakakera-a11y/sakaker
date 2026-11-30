@@ -99,17 +99,17 @@ public class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         appRoot = root;
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(0xFF041216);
+        root.setBackgroundColor(0xFF071A17);\n        root.setPadding(5, 5, 5, 5);
 
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(12, 6, 12, 6);
+        header.setPadding(14, 10, 14, 10);\n        header.setBackgroundColor(0xFF102D26);\n        header.setElevation(8);
         header.setBackgroundColor(0xFF07383A);
 
         TextView title = new TextView(this);
-        title.setText("✦ سكاكر | SAKAKER");
+        title.setText("✦ قلعة أبو القمر زمرد | Abwalqmrzmrd Castle ✦");
         title.setTextColor(0xFF9CFFEA);
-        title.setTextSize(18);
+        title.setTextSize(16);
         title.setTypeface(null, 1);
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
 
@@ -269,23 +269,23 @@ public class MainActivity extends Activity {
         });
         webView.loadUrl(SITE_URL);
         webContainer = new FrameLayout(this);
-        webContainer.setBackgroundColor(0xFF041216);
+        webContainer.setBackgroundColor(0xFFB99A4B);\n        webContainer.setPadding(2, 2, 2, 2);
         webContainer.addView(webView, new FrameLayout.LayoutParams(-1, -1));
-        root.addView(webContainer, new LinearLayout.LayoutParams(-1, 0, 1));
+        root.addView(webContainer, new LinearLayout.LayoutParams(-1, 0, 1));\n        // Emerald-and-gold app frame surrounding the website view.
 
         LinearLayout footer = new LinearLayout(this);
-        footer.setPadding(8, 4, 8, 4);
+        footer.setPadding(8, 6, 8, 6);\n        footer.setBackgroundColor(0xFF102D26);
         footer.setBackgroundColor(0xFF07383A);
         Button home = new Button(this);
-        home.setText("الرئيسية");
+        home.setText("الرئيسية | Home");
         home.setOnClickListener(v -> webView.loadUrl(SITE_URL));
         footer.addView(home, new LinearLayout.LayoutParams(0, -2, 1));
         Button back = new Button(this);
-        back.setText("رجوع");
+        back.setText("رجوع | Back");
         back.setOnClickListener(v -> { if (webView.canGoBack()) webView.goBack(); });
         footer.addView(back, new LinearLayout.LayoutParams(0, -2, 1));
         Button floating = new Button(this);
-        floating.setText("نافذة القناة");
+        floating.setText("نافذة القناة | Channel");
         floating.setOnClickListener(v -> startFloating());
         footer.addView(floating, new LinearLayout.LayoutParams(0, -2, 1));
         root.addView(footer);
