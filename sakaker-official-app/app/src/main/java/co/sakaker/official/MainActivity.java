@@ -3,6 +3,7 @@ package co.sakaker.official;
 import android.Manifest;
 import android.app.Activity;
 import android.app.DownloadManager;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -42,6 +43,70 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> filePathCallback;
     private PermissionRequest pendingWebPermissionRequest;
     private static final String SITE_URL = "https://sakaker.co/";
+    private static final String UPDATE_INFO_URL = "https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/app-update.json";
+
+
+    private void checkForAppUpdate() {
+        new Thread(() -> {
+            java.net.HttpURLConnection connection = null;
+            try {
+                connection = (java.net.HttpURLConnection) new java.net.URL(UPDATE_INFO_URL).openConnection();
+                connection.setConnectTimeout(5000);
+                connection.setReadTimeout(5000);
+                connection.setRequestMethod("GET");
+                connection.setUseCaches(false);
+                StringBuilder response = new StringBuilder();
+                try (java.io.BufferedReader reader = new java.io.BufferedReader(
+                        new java.io.InputStreamReader(connection.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) response.append(line);
+                }
+                org.json.JSONObject info = new org.json.JSONObject(response.toString());
+                int latestCode = info.optInt("latestVersionCode", 0);
+                int minimumCode = info.optInt("minimumVersionCode", 1);
+                String latestName = info.optString("latestVersionName", "");
+                String downloadUrl = info.optString("downloadUrl", "https://sakaker.co/download-app.html");
+                android.content.pm.PackageInfo packageInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+                long installedLongCode = Build.VERSION.SDK_INT >= 28 ? packageInfo.getLongVersionCode() : packageInfo.versionCode;
+                int installedCode = installedLongCode > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) installedLongCode;
+                if (latestCode <= installedCode) return;
+                boolean required = installedCode < minimumCode;
+                android.content.SharedPreferences prefs = getSharedPreferences("sakaker_app_updates", MODE_PRIVATE);
+                if (!required && prefs.getInt("dismissed_version_code", 0) >= latestCode) return;
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    boolean english = getResources().getConfiguration().getLocales().get(0).getLanguage().toLowerCase().startsWith("en");
+                    String titleText = english ? "Sakaker update available" : "يتوفر تحديث لتطبيق سكاكر";
+                    String messageText = english
+                            ? "A newer version (" + latestName + ") is available. Update the app for the latest improvements."
+                            : "يتوفر إصدار أحدث (" + latestName + "). حدّث التطبيق للاستفادة من التحسينات الجديدة.";
+                    AlertDialog.Builder dialog = new AlertDialog.Builder(MainActivity.this)
+                            .setTitle(titleText)
+                            .setMessage(messageText)
+                            .setPositiveButton(english ? "Update now" : "تحديث الآن", (d, which) -> {
+                                try {
+                                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl)));
+                                } catch (Exception error) {
+                                    Toast.makeText(MainActivity.this,
+                                            english ? "Could not open the download page" : "تعذر فتح صفحة التحميل",
+                                            Toast.LENGTH_LONG).show();
+                                }
+                            });
+                    if (!required) {
+                        dialog.setNegativeButton(english ? "Later" : "لاحقاً", (d, which) ->
+                                prefs.edit().putInt("dismissed_version_code", latestCode).apply());
+                    } else {
+                        dialog.setCancelable(false);
+                    }
+                    dialog.show();
+                });
+            } catch (Exception ignored) {
+                // Update checks are best-effort and never block app startup.
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        }, "sakaker-update-check").start();
+    }
 
     private void applyGoldSilverTheme(WebView view) {
         // Keep the app's gold/charcoal shell without repainting the site's icon dock
@@ -290,6 +355,7 @@ public class MainActivity extends Activity {
         footer.addView(floating, new LinearLayout.LayoutParams(0, -2, 1));
         root.addView(footer);
         setContentView(root);
+        checkForAppUpdate();
     }
 
     private void closePopupWindow(WebView window) {
