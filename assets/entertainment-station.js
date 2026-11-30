@@ -135,6 +135,39 @@ function installStyle(){
       margin-inline:auto!important;box-sizing:border-box!important;
     }
     html body #sakMusicPlayer .sak-music-box *{max-width:100%;box-sizing:border-box}
+    /* Glass instrument controls with a clear pink pressed glow. */
+    html body #sakMusicPlayer :is(button,[role="button"],.key,.piano-key,.music-key,.note-key,[data-note]){
+      position:relative!important;isolation:isolate;
+      border:1px solid rgba(255,190,231,.58)!important;
+      border-radius:12px!important;
+      background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.07) 48%,rgba(38,20,48,.30))!important;
+      color:#fff7fd!important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,145,215,.12),
+                 0 4px 14px rgba(8,8,25,.24),0 0 9px rgba(255,137,210,.12)!important;
+      backdrop-filter:blur(12px) saturate(145%)!important;
+      -webkit-backdrop-filter:blur(12px) saturate(145%)!important;
+      transition:background .12s ease,box-shadow .12s ease,border-color .12s ease,transform .12s ease!important;
+      -webkit-tap-highlight-color:transparent;
+      touch-action:manipulation;
+    }
+    html body #sakMusicPlayer :is(button,[role="button"],.key,.piano-key,.music-key,.note-key,[data-note]):is(:active,[aria-pressed="true"],.active,.selected){
+      border-color:rgba(255,153,218,.98)!important;
+      background:linear-gradient(145deg,rgba(255,191,232,.68),rgba(255,77,177,.42) 55%,rgba(126,37,111,.52))!important;
+      color:#fff!important;
+      box-shadow:inset 0 0 13px rgba(255,255,255,.26),0 0 10px rgba(255,104,195,.92),
+                 0 0 24px rgba(255,55,169,.72)!important;
+      transform:translateY(1px) scale(.985)!important;
+    }
+    html body #sakMusicPlayer :is(button,[role="button"],.key,.piano-key,.music-key,.note-key,[data-note]):focus-visible{
+      outline:2px solid #ff9bd8!important;outline-offset:2px!important;
+      box-shadow:0 0 0 3px rgba(255,105,190,.22),0 0 18px rgba(255,105,190,.55)!important;
+    }
+    @media(hover:hover){
+      html body #sakMusicPlayer :is(button,[role="button"],.key,.piano-key,.music-key,.note-key,[data-note]):hover{
+        border-color:rgba(255,190,231,.9)!important;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 0 15px rgba(255,125,204,.34)!important;
+      }
+    }
     html body #sakMusicPlayer iframe,html body #sakMusicPlayer video,html body #sakMusicPlayer canvas{
       max-width:100%!important;
     }
