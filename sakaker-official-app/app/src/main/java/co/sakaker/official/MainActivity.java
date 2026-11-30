@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
     private static final int WEB_PERMISSION_REQUEST = 7106;
     private WebView webView;
     private WebView popupWebView;
+    private boolean popupAuthCallbackSeen = false;
     private FrameLayout popupContainer;
     private FrameLayout webContainer;
     private LinearLayout appRoot;
@@ -147,8 +148,7 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
-        settings.setLoadsImagesAutomatically(true);
-        settings.setMediaPlaybackRequiresUserGesture(true);
+        settings.setLoadsImagesAutomatically(true);        settings.setMediaPlaybackRequiresUserGesture(true);
         // Firebase popup authentication needs a real secondary WebView window.
         // Without it Android can leave a blank white surface above the signed-in site.
         settings.setSupportMultipleWindows(true);
@@ -190,6 +190,7 @@ public class MainActivity extends Activity {
             @Override public boolean onCreateWindow(WebView view, boolean isDialog,
                     boolean isUserGesture, android.os.Message resultMsg) {
                 closePopupWindow(popupWebView);
+                popupAuthCallbackSeen = false;
                 WebView popup = new WebView(MainActivity.this);
                 popupWebView = popup;
                 WebSettings popupSettings = popup.getSettings();
@@ -203,7 +204,8 @@ public class MainActivity extends Activity {
                 popupSettings.setUserAgentString(settings.getUserAgentString());
                 CookieManager.getInstance().setAcceptCookie(true);
                 CookieManager.getInstance().setAcceptThirdPartyCookies(popup, true);
-                popup.setBackgroundColor(Color.WHITE);
+                // Avoid exposing a white flash while the identity provider returns to the app.
+                popup.setBackgroundColor(0xFF071A17);
                 attachDownloadHandler(popup);
                 popup.setWebViewClient(new WebViewClient() {
                     @Override public boolean shouldOverrideUrlLoading(WebView child, WebResourceRequest request) {
@@ -212,13 +214,34 @@ public class MainActivity extends Activity {
                     @Override public boolean shouldOverrideUrlLoading(WebView child, String url) {
                         return handleExternalScheme(Uri.parse(url));
                     }
+                    @Override public void onPageStarted(WebView child, String url,
+                            android.graphics.Bitmap favicon) {
+                        super.onPageStarted(child, url, favicon);
+                        // Record the Firebase OAuth callback even if WebView immediately
+                        // navigates the popup to about:blank after the callback completes.
+                        if (url != null && url.contains("/__/auth/handler")) {
+                            popupAuthCallbackSeen = true;
+                        }
+                    }
                     @Override public void onPageFinished(WebView child, String url) {
                         super.onPageFinished(child, url);
-                        // Firebase's hosted auth handler is the successful end of the popup flow.
                         if (url != null && url.contains("/__/auth/handler")) {
+                            popupAuthCallbackSeen = true;
+                        }
+                        // Firebase completes sign-in in the opener. Android WebView may leave
+                        // the child window on a blank document instead of closing it itself.
+                        boolean blankAfterCallback = popupAuthCallbackSeen && url != null
+                                && ("about:blank".equalsIgnoreCase(url)
+                                || "data:text/html,chromewebdata".equalsIgnoreCase(url));
+                        if (popupAuthCallbackSeen && (url != null && url.contains("/__/auth/handler")
+                                || blankAfterCallback)) {
                             new android.os.Handler(getMainLooper()).postDelayed(() -> {
-                                if (popupWebView == child) closePopupWindow(child);
-                            }, 1800);
+                                if (popupWebView == child && popupAuthCallbackSeen) {
+                                    closePopupWindow(child);
+                                    popupAuthCallbackSeen = false;
+                                    if (webView != null) webView.bringToFront();
+                                }
+                            }, 650);
                         }
                     }
                 });
@@ -233,7 +256,7 @@ public class MainActivity extends Activity {
                 // Keep a native close control above the secondary auth window.
                 // Some identity-provider flows finish on a blank page without calling window.close().
                 popupContainer = new FrameLayout(MainActivity.this);
-                popupContainer.setBackgroundColor(Color.WHITE);
+                popupContainer.setBackgroundColor(0xFF071A17);
                 popupContainer.addView(popup, new FrameLayout.LayoutParams(-1, -1));
                 Button closePopup = new Button(MainActivity.this);
                 closePopup.setText("×");
@@ -416,8 +439,7 @@ public class MainActivity extends Activity {
             boolean allowed = grantResults.length > 0;
             for (int result : grantResults) allowed &= result == PackageManager.PERMISSION_GRANTED;
             if (allowed) pendingWebPermissionRequest.grant(pendingWebPermissionRequest.getResources());
-            else pendingWebPermissionRequest.deny();
-            pendingWebPermissionRequest = null;
+            else pendingWebPermissionRequest.deny();            pendingWebPermissionRequest = null;
         }
     }
 
