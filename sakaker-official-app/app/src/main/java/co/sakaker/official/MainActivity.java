@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
     private static final int WEB_PERMISSION_REQUEST = 7106;
     private WebView webView;
     private WebView popupWebView;
+    private FrameLayout popupContainer;
     private FrameLayout webContainer;
     private LinearLayout appRoot;
     private View customView;
@@ -225,6 +226,15 @@ public class MainActivity extends Activity {
                     @Override public boolean shouldOverrideUrlLoading(WebView child, String url) {
                         return handleExternalScheme(Uri.parse(url));
                     }
+                    @Override public void onPageFinished(WebView child, String url) {
+                        super.onPageFinished(child, url);
+                        // Firebase's hosted auth handler is the successful end of the popup flow.
+                        if (url != null && url.contains("/__/auth/handler")) {
+                            new android.os.Handler(getMainLooper()).postDelayed(() -> {
+                                if (popupWebView == child) closePopupWindow(child);
+                            }, 1800);
+                        }
+                    }
                 });
                 popup.setWebChromeClient(new WebChromeClient() {
                     @Override public void onCloseWindow(WebView window) {
@@ -234,8 +244,30 @@ public class MainActivity extends Activity {
                         runOnUiThread(() -> requestWebPermissions(request));
                     }
                 });
-                webContainer.addView(popup, new FrameLayout.LayoutParams(-1, -1));
-                popup.bringToFront();
+                // Keep a native close control above the secondary auth window.
+                // Some identity-provider flows finish on a blank page without calling window.close().
+                popupContainer = new FrameLayout(MainActivity.this);
+                popupContainer.setBackgroundColor(Color.WHITE);
+                popupContainer.addView(popup, new FrameLayout.LayoutParams(-1, -1));
+                Button closePopup = new Button(MainActivity.this);
+                closePopup.setText("×");
+                closePopup.setTextSize(26);
+                closePopup.setAllCaps(false);
+                closePopup.setContentDescription("إغلاق نافذة تسجيل الدخول");
+                closePopup.setTextColor(Color.WHITE);
+                closePopup.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF174D3B));
+                closePopup.setMinWidth(0);
+                closePopup.setMinimumWidth(0);
+                closePopup.setMinHeight(0);
+                closePopup.setMinimumHeight(0);
+                FrameLayout.LayoutParams closeParams =
+                        new FrameLayout.LayoutParams(52, 52, Gravity.TOP | Gravity.END);
+                closeParams.setMargins(0, 12, 12, 0);
+                popupContainer.addView(closePopup, closeParams);
+                closePopup.setOnClickListener(v -> closePopupWindow(popup));
+                webContainer.addView(popupContainer, new FrameLayout.LayoutParams(-1, -1));
+                popupContainer.bringToFront();
+                closePopup.bringToFront();
                 WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
                 transport.setWebView(popup);
                 resultMsg.sendToTarget();
@@ -310,12 +342,17 @@ public class MainActivity extends Activity {
     private void closePopupWindow(WebView window) {
         if (window == null) return;
         try {
-            if (window.getParent() instanceof FrameLayout) {
+            if (popupContainer != null && popupContainer.getParent() instanceof FrameLayout) {
+                ((FrameLayout) popupContainer.getParent()).removeView(popupContainer);
+            } else if (window.getParent() instanceof FrameLayout) {
                 ((FrameLayout) window.getParent()).removeView(window);
             }
         } catch (Exception ignored) { }
         try { window.stopLoading(); window.destroy(); } catch (Exception ignored) { }
-        if (popupWebView == window) popupWebView = null;
+        if (popupWebView == window) {
+            popupWebView = null;
+            popupContainer = null;
+        }
         if (webView != null) webView.bringToFront();
     }
 
