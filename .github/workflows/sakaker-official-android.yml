@@ -6,9 +6,11 @@ on:
     paths:
       - "sakaker-official-app/**"
       - ".github/workflows/sakaker-official-android.yml"
+      - ".github/scripts/patch_app_login_modal.py"
     branches:
       - "main"
       - "fix/android-signed-release-ios-web-app"
+      - "fix/android-login-modal-compact-scroll"
 
 permissions:
   contents: write
@@ -25,6 +27,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+
+      - name: Apply app-only compact scrollable login window
+        run: python3 .github/scripts/patch_app_login_modal.py
 
       - name: Validate release signing secrets
         env:
@@ -60,11 +65,11 @@ jobs:
       - name: Publish signed Android release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v2.0
-          name: قلعة أبو القمر زمرد Android 2.0
+          tag_name: android-v2.1
+          name: قلعة أبو القمر زمرد Android 2.1
           body: |
-            إصدار Android 2.0 الرسمي الموقّع بمفتاح الإصدار.
-            ملف APK مناسب للتثبيت والتحديث بشرط أن يكون مفتاح التوقيع هو نفسه المستخدم في النسخة المثبتة.
+            تحديث Android 2.1: نافذة تسجيل دخول مدمجة وقابلة للتمرير داخل التطبيق.
+            ملف APK مناسب للتحديث فقط إذا كان التطبيق المثبت يحمل package name ومفتاح التوقيع نفسيهما.
           files: |
             website-download/SAKAKER.apk
             website-download/SAKAKER.aab
@@ -74,7 +79,7 @@ jobs:
       - name: Keep release packages as build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: sakaker-android-2.0-signed-release
+          name: sakaker-android-2.1-signed-release
           path: |
             website-download/SAKAKER.apk
             website-download/SAKAKER.aab
