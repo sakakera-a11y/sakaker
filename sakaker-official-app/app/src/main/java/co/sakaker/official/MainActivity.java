@@ -148,7 +148,8 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
-        settings.setLoadsImagesAutomatically(true);        settings.setMediaPlaybackRequiresUserGesture(true);
+        settings.setLoadsImagesAutomatically(true);
+        settings.setMediaPlaybackRequiresUserGesture(true);
         // Firebase popup authentication needs a real secondary WebView window.
         // Without it Android can leave a blank white surface above the signed-in site.
         settings.setSupportMultipleWindows(true);
@@ -439,7 +440,8 @@ public class MainActivity extends Activity {
             boolean allowed = grantResults.length > 0;
             for (int result : grantResults) allowed &= result == PackageManager.PERMISSION_GRANTED;
             if (allowed) pendingWebPermissionRequest.grant(pendingWebPermissionRequest.getResources());
-            else pendingWebPermissionRequest.deny();            pendingWebPermissionRequest = null;
+            else pendingWebPermissionRequest.deny();
+            pendingWebPermissionRequest = null;
         }
     }
 
