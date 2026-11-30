@@ -23,8 +23,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: sakaker-official-capacitor/package.json
 
       - name: Install Capacitor
         run: npm install
@@ -38,6 +36,8 @@ jobs:
       - name: Add iOS privacy descriptions
         run: |
           PLIST="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0.6" "$PLIST" || /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string 1.0.6" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 6" "$PLIST" || /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string 6" "$PLIST"
           /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Allow Sakaker to use the camera when you choose to capture or upload content.'" "$PLIST" || true
           /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'Allow Sakaker to use the microphone for supported audio and video features.'" "$PLIST" || true
           /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Allow Sakaker to select photos and videos to upload.'" "$PLIST" || true
