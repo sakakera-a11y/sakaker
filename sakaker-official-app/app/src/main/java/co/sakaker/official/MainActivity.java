@@ -244,53 +244,30 @@ public class MainActivity extends Activity {
                         runOnUiThread(() -> requestWebPermissions(request));
                     }
                 });
-                // A native toolbar stays above the auth WebView, even when Google
-                // renders a blank/error page or the popup cannot complete.
+                // Keep a native close control above the secondary auth window.
+                // Some identity-provider flows finish on a blank page without calling window.close().
                 popupContainer = new FrameLayout(MainActivity.this);
                 popupContainer.setBackgroundColor(Color.WHITE);
                 popupContainer.addView(popup, new FrameLayout.LayoutParams(-1, -1));
-
-                int popupBarHeight = (int) (58 * getResources().getDisplayMetrics().density + 0.5f);
-                LinearLayout popupBar = new LinearLayout(MainActivity.this);
-                popupBar.setOrientation(LinearLayout.HORIZONTAL);
-                popupBar.setGravity(Gravity.CENTER_VERTICAL);
-                popupBar.setPadding((int)(12 * getResources().getDisplayMetrics().density),
-                        0, (int)(8 * getResources().getDisplayMetrics().density), 0);
-                popupBar.setBackgroundColor(0xFF102D26);
-                popupBar.setElevation(32 * getResources().getDisplayMetrics().density);
-
-                TextView popupTitle = new TextView(MainActivity.this);
-                popupTitle.setText("تسجيل الدخول باستخدام Google");
-                popupTitle.setTextColor(0xFFFFE8A6);
-                popupTitle.setTextSize(15);
-                popupTitle.setGravity(Gravity.CENTER_VERTICAL);
-                popupBar.addView(popupTitle, new LinearLayout.LayoutParams(0, -1, 1));
-
                 Button closePopup = new Button(MainActivity.this);
                 closePopup.setText("×");
-                closePopup.setTextSize(25);
+                closePopup.setTextSize(26);
                 closePopup.setAllCaps(false);
                 closePopup.setContentDescription("إغلاق نافذة تسجيل الدخول");
                 closePopup.setTextColor(Color.WHITE);
-                closePopup.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF8B2525));
+                closePopup.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF174D3B));
                 closePopup.setMinWidth(0);
                 closePopup.setMinimumWidth(0);
                 closePopup.setMinHeight(0);
                 closePopup.setMinimumHeight(0);
-                closePopup.setPadding(0, 0, 0, 0);
-                LinearLayout.LayoutParams closeButtonParams = new LinearLayout.LayoutParams(
-                        (int)(46 * getResources().getDisplayMetrics().density),
-                        (int)(46 * getResources().getDisplayMetrics().density));
-                popupBar.addView(closePopup, closeButtonParams);
-
-                FrameLayout.LayoutParams popupBarParams =
-                        new FrameLayout.LayoutParams(-1, popupBarHeight, Gravity.TOP);
-                popupContainer.addView(popupBar, popupBarParams);
+                FrameLayout.LayoutParams closeParams =
+                        new FrameLayout.LayoutParams(52, 52, Gravity.TOP | Gravity.END);
+                closeParams.setMargins(0, 12, 12, 0);
+                popupContainer.addView(closePopup, closeParams);
                 closePopup.setOnClickListener(v -> closePopupWindow(popup));
                 webContainer.addView(popupContainer, new FrameLayout.LayoutParams(-1, -1));
                 popupContainer.bringToFront();
-                popupBar.bringToFront();
-                popupBar.setElevation(32 * getResources().getDisplayMetrics().density);
+                closePopup.bringToFront();
                 WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
                 transport.setWebView(popup);
                 resultMsg.sendToTarget();
