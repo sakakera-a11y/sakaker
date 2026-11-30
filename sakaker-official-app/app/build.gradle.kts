@@ -12,6 +12,8 @@ dependencies {
 }
 
 android {
+    // Required by the Android Gradle Plugin; keep aligned with targetSdk.
+    compileSdk = 35
     namespace = "co.sakaker.official"
 
     signingConfigs {
