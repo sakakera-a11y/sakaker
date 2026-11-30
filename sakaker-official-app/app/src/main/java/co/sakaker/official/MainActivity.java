@@ -20,6 +20,10 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.view.Gravity;
+import android.view.View;
+import android.view.WindowManager;
+import android.graphics.Color;
+import android.widget.FrameLayout;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -30,6 +34,9 @@ public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 7105;
     private static final int WEB_PERMISSION_REQUEST = 7106;
     private WebView webView;
+    private LinearLayout appRoot;
+    private View customView;
+    private WebChromeClient.CustomViewCallback customViewCallback;
     private ValueCallback<Uri[]> filePathCallback;
     private PermissionRequest pendingWebPermissionRequest;
     private static final String SITE_URL = "https://sakaker.co/";
@@ -40,13 +47,45 @@ public class MainActivity extends Activity {
         String css = ":root{color-scheme:dark;--bg:#17130a!important;--gold:#d6b45b!important;--accent:#d6b45b!important;--text:#d3d3d3!important;--silver:#d3d3d3!important;}"
                 + "html,body{background-color:#17130a!important;color:#d3d3d3!important;}"
                 + "body{background-image:radial-gradient(ellipse at top,#30230d 0%,#17130a 72%)!important;}"
-                + "body *:not(svg):not(path):not(img):not(video):not(canvas):not(#sakakerAllIconsDock):not(#sakakerAllIconsDock *):not(#sakEntertainmentStationRuntime):not(#sakEntertainmentStationRuntime *){color:#d3d3d3!important;}"
-                + "a:not(#sakakerAllIconsDock a):not(#sakEntertainmentStationRuntime a){text-decoration-color:#b99a4b!important;}"
-                + "button:not(#sakakerAllIconsDock button):not(#sakEntertainmentStationRuntime button):not(#sakEntertainmentStationRuntime *) ,[role=button]:not(#sakakerAllIconsDock [role=button]):not(#sakEntertainmentStationRuntime [role=button]),input[type=button]:not(#sakEntertainmentStationRuntime input),input[type=submit]:not(#sakEntertainmentStationRuntime input){background:linear-gradient(135deg,#8e6d25,#493611)!important;border:1px solid #d6b45b!important;color:#eeeeee!important;}"
-                + "input:not(#sakEntertainmentStationRuntime input),textarea:not(#sakEntertainmentStationRuntime textarea),select:not(#sakEntertainmentStationRuntime select){background-color:#211a0e!important;border-color:#a8893d!important;color:#d3d3d3!important;}"
-                + "article:not(#sakakerAllIconsDock *):not(#sakEntertainmentStationRuntime *),[class*=card]:not(#sakakerAllIconsDock *):not(#sakEntertainmentStationRuntime *),[class*=panel]:not(#sakakerAllIconsDock *):not(#sakEntertainmentStationRuntime *),[class*=modal]:not(#sakakerAllIconsDock *):not(#sakEntertainmentStationRuntime *),[class*=folder]:not(#sakakerAllIconsDock *){border-color:rgba(214,180,91,.48)!important;}";
+                + "body *:not(svg):not(path):not(img):not(video):not(canvas):not(#sakakerAllIconsDock):not(#sakakerAllIconsDock *):not(#sakEntertainmentStationRuntime):not(#sakEntertainmentStationRuntime *):not(#sakCastleGameModal *):not(#sakPongArena *):not(#sakEmeraldChess *){color:#d3d3d3!important;}"
+                + "a:not(#sakakerAllIconsDock a):not(#sakEntertainmentStationRuntime a):not(#sakCastleGameModal a):not(#sakPongArena a):not(#sakEmeraldChess a){text-decoration-color:#b99a4b!important;}"
+                + "button:not(#sakakerAllIconsDock button):not(#sakEntertainmentStationRuntime button):not(#sakEntertainmentStationRuntime *):not(#sakCastleGameModal button):not(#sakPongArena button):not(#sakEmeraldChess button),[role=button]:not(#sakakerAllIconsDock [role=button]):not(#sakEntertainmentStationRuntime [role=button]):not(#sakCastleGameModal [role=button]):not(#sakPongArena [role=button]):not(#sakEmeraldChess [role=button]){background:linear-gradient(135deg,#8e6d25,#493611)!important;border:1px solid #d6b45b!important;color:#eeeeee!important;}"
+                + "input:not(#sakEntertainmentStationRuntime input):not(#sakCastleGameModal input):not(#sakPongArena input):not(#sakEmeraldChess input),textarea:not(#sakEntertainmentStationRuntime textarea):not(#sakCastleGameModal textarea):not(#sakPongArena textarea):not(#sakEmeraldChess textarea),select:not(#sakEntertainmentStationRuntime select):not(#sakCastleGameModal select):not(#sakPongArena select):not(#sakEmeraldChess select){background-color:#211a0e!important;border-color:#a8893d!important;color:#d3d3d3!important;}"
+                + "article:not(#sakakerAllIconsDock *):not(#sakEntertainmentStationRuntime *):not(#sakCastleGameModal *):not(#sakPongArena *):not(#sakEmeraldChess *),[class*=card]:not(#sakakerAllIconsDock *):not(#sakEntertainmentStationRuntime *):not(#sakCastleGameModal *):not(#sakPongArena *):not(#sakEmeraldChess *),[class*=panel]:not(#sakakerAllIconsDock *):not(#sakEntertainmentStationRuntime *):not(#sakCastleGameModal *):not(#sakPongArena *):not(#sakEmeraldChess *),[class*=modal]:not(#sakakerAllIconsDock *):not(#sakEntertainmentStationRuntime *):not(#sakCastleGameModal *):not(#sakPongArena *):not(#sakEmeraldChess *),[class*=folder]:not(#sakakerAllIconsDock *):not(#sakCastleGameModal *):not(#sakPongArena *):not(#sakEmeraldChess *){border-color:rgba(214,180,91,.48)!important;}";
         String js = "(function(){var id='sakaker-gold-silver-theme';var old=document.getElementById(id);if(old)old.remove();var s=document.createElement('style');s.id=id;s.textContent="
                 + org.json.JSONObject.quote(css) + ";(document.head||document.documentElement).appendChild(s);})();";
+        view.evaluateJavascript(js, null);
+        installDialogCloseFallback(view);
+    }
+
+
+    private void exitCustomView() {
+        if (customView == null) return;
+        try {
+            if (customView.getParent() instanceof FrameLayout) {
+                ((FrameLayout) customView.getParent()).removeView(customView);
+            }
+        } catch (Exception ignored) { }
+        customView = null;
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        getWindow().getDecorView().setSystemUiVisibility(0);
+        setContentView(appRoot);
+        if (customViewCallback != null) {
+            customViewCallback.onCustomViewHidden();
+            customViewCallback = null;
+        }
+    }
+
+    private void installDialogCloseFallback(WebView view) {
+        String js = "(function(){if(window.__sakAppCloseFallback)return;window.__sakAppCloseFallback=true;"
+          + "var q='dialog[open],[role=dialog],.modal.show,.modal[aria-modal=true]';"
+          + "function visible(e){var r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
+          + "function scan(){document.querySelectorAll(q).forEach(function(e){if(!visible(e)||e.dataset.sakAppCloseReady==='1')return;"
+          + "if(e.querySelector('button[aria-label*=close i],button[title*=close i],button[data-bs-dismiss=modal],[data-dismiss=modal],.btn-close,.close,[aria-label=إغلاق],[aria-label=Close]'))return;"
+          + "e.dataset.sakAppCloseReady='1';var b=document.createElement('button');b.type='button';b.textContent='×';b.setAttribute('aria-label',document.documentElement.lang==='en'?'Close':'إغلاق');"
+          + "b.style.cssText='position:absolute!important;top:8px!important;right:8px!important;z-index:2147483647!important;width:42px!important;height:42px!important;min-width:42px!important;padding:0!important;border:1px solid #f2d27c!important;border-radius:50%!important;background:#172b2b!important;color:white!important;font:30px/1 Arial!important;cursor:pointer!important;';"
+          + "if(getComputedStyle(e).position==='static')e.style.position='relative';e.appendChild(b);b.addEventListener('click',function(){if(e.tagName==='DIALOG'&&e.open){e.close();return;}e.hidden=true;e.setAttribute('aria-hidden','true');e.style.setProperty('display','none','important');document.body.style.overflow='';e.dispatchEvent(new CustomEvent('sakaker:app-close',{bubbles:true}));});"
+          + "});}scan();new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','open','aria-hidden']});})();";
         view.evaluateJavascript(js, null);
     }
 
@@ -56,6 +95,7 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(0xFF04191C);
 
         LinearLayout root = new LinearLayout(this);
+        appRoot = root;
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(0xFF041216);
 
@@ -144,6 +184,22 @@ public class MainActivity extends Activity {
             @Override public void onPermissionRequest(PermissionRequest request) {
                 runOnUiThread(() -> requestWebPermissions(request));
             }
+
+            @Override public void onShowCustomView(View view, CustomViewCallback callback) {
+                if (customView != null) { callback.onCustomViewHidden(); return; }
+                customView = view;
+                customViewCallback = callback;
+                FrameLayout fullscreen = new FrameLayout(MainActivity.this);
+                fullscreen.setBackgroundColor(Color.BLACK);
+                fullscreen.addView(view, new FrameLayout.LayoutParams(-1, -1));
+                setContentView(fullscreen);
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+                getWindow().getDecorView().setSystemUiVisibility(
+                        View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+            }
+
+            @Override public void onHideCustomView() { exitCustomView(); }
         });
         webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
             try {
@@ -266,6 +322,7 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
+        if (customView != null) { exitCustomView(); return; }
         if (webView != null && webView.canGoBack()) webView.goBack();
         else super.onBackPressed();
     }
