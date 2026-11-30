@@ -1,0 +1,65 @@
+name: Build Sakaker Official iPhone app (Capacitor)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "feature/sakaker-iphone-capacitor"
+    paths:
+      - "sakaker-official-capacitor/**"
+      - ".github/workflows/sakaker-official-capacitor-ios.yml"
+
+jobs:
+  ios-build:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: sakaker-official-capacitor
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Capacitor
+        run: npm install
+
+      - name: Generate iOS project
+        run: npx cap add ios
+
+      - name: Sync Capacitor plugins and configuration
+        run: npx cap sync ios
+
+      - name: Add iOS privacy descriptions
+        run: |
+          PLIST="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0.6" "$PLIST" || /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string 1.0.6" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 6" "$PLIST" || /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string 6" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Allow Sakaker to use the camera when you choose to capture or upload content.'" "$PLIST" || true
+          /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'Allow Sakaker to use the microphone for supported audio and video features.'" "$PLIST" || true
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Allow Sakaker to select photos and videos to upload.'" "$PLIST" || true
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryAddUsageDescription string 'Allow Sakaker to save content when requested.'" "$PLIST" || true
+
+      - name: Build unsigned iOS device app
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj \
+            -scheme App \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath "$GITHUB_WORKSPACE/build/ios" \
+            CODE_SIGNING_ALLOWED=NO build
+
+      - name: Package unsigned app
+        run: |
+          cd "$GITHUB_WORKSPACE/build/ios/Build/Products/Release-iphoneos"
+          /usr/bin/zip -r "$GITHUB_WORKSPACE/SakakerOfficial-iPhone-unsigned.zip" App.app
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sakaker-official-iphone-unsigned
+          path: SakakerOfficial-iPhone-unsigned.zip
+          if-no-files-found: error
