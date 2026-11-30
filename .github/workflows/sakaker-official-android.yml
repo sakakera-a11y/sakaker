@@ -1,4 +1,4 @@
-name: Build Emerald Castle Android app
+name: Build and publish signed Sakaker Android app
 
 on:
   workflow_dispatch:
@@ -7,18 +7,15 @@ on:
       - "sakaker-official-app/**"
       - ".github/workflows/sakaker-official-android.yml"
     branches:
-      - "feature/sakaker-official-android-app"
-      - "fix/android-site-icons-station"
       - "main"
+      - "fix/android-signed-release-ios-web-app"
 
 permissions:
   contents: write
 
 jobs:
-  android-build:
+  android-release:
     runs-on: ubuntu-latest
-    env:
-      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -28,49 +25,57 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Prepare Android release signing key
-        id: signing
-        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' }}
-        run: |
-          set +e
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$RUNNER_TEMP/sakaker-release.jks"
-          result=$?
-          if [ "$result" -eq 0 ] && [ -s "$RUNNER_TEMP/sakaker-release.jks" ]; then
-            echo "keystore_path=$RUNNER_TEMP/sakaker-release.jks" >> "$GITHUB_OUTPUT"
-            echo "Signing key decoded successfully."
-          else
-            rm -f "$RUNNER_TEMP/sakaker-release.jks"
-            echo "keystore_path=" >> "$GITHUB_OUTPUT"
-            echo "::warning::Signing key could not be decoded. Building unsigned release packages and debug APK."
-          fi
-      - name: Build debug APK and release packages
+
+      - name: Validate release signing secrets
         env:
-          ANDROID_KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          gradle -p sakaker-official-app :app:assembleDebug :app:assembleRelease :app:bundleRelease
-      - name: Prepare website download APK
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "::error::Missing ANDROID_KEYSTORE_BASE64"; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "::error::Missing ANDROID_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "::error::Missing ANDROID_KEY_ALIAS"; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "::error::Missing ANDROID_KEY_PASSWORD"; exit 1; }
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$RUNNER_TEMP/sakaker-release.jks"
+          test -s "$RUNNER_TEMP/sakaker-release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/sakaker-release.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          echo "Release keystore and alias validated."
+
+      - name: Build signed release APK and AAB
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/sakaker-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
+          gradle -p sakaker-official-app :app:assembleRelease :app:bundleRelease
           mkdir -p website-download
-          cp sakaker-official-app/app/build/outputs/apk/debug/app-debug.apk website-download/sakaker-official.apk
-      - name: Publish Android APK download
+          cp sakaker-official-app/app/build/outputs/apk/release/app-release.apk website-download/SAKAKER.apk
+          cp sakaker-official-app/app/build/outputs/bundle/release/app-release.aab website-download/SAKAKER.aab
+          apksigner verify --verbose website-download/SAKAKER.apk
+
+      - name: Publish signed Android release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-v2.0
           name: قلعة أبو القمر زمرد Android 2.0
           body: |
-            الإصدار 2.0: إعادة تسمية التطبيق إلى قلعة أبو القمر زمرد، مع تحسين إطار التطبيق ودعم العربية والإنجليزية وإصلاح روابط الأخبار والتنزيلات داخل النوافذ المنبثقة.
-            هذه نسخة Debug موقعة بمفتاح Android debug؛ ليست نسخة متجر Google Play.
-          files: website-download/sakaker-official.apk
+            إصدار Android 2.0 الرسمي الموقّع بمفتاح الإصدار.
+            ملف APK مناسب للتثبيت والتحديث بشرط أن يكون مفتاح التوقيع هو نفسه المستخدم في النسخة المثبتة.
+          files: |
+            website-download/SAKAKER.apk
+            website-download/SAKAKER.aab
+          overwrite_files: true
           fail_on_unmatched_files: true
-      - name: Upload Android test and unsigned release packages
+
+      - name: Keep release packages as build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: emerald-castle-android-2.0-builds
+          name: sakaker-android-2.0-signed-release
           path: |
-            sakaker-official-app/app/build/outputs/apk/debug/app-debug.apk
-            sakaker-official-app/app/build/outputs/apk/release/*.apk
-            sakaker-official-app/app/build/outputs/bundle/release/*.aab
+            website-download/SAKAKER.apk
+            website-download/SAKAKER.aab
           if-no-files-found: error
