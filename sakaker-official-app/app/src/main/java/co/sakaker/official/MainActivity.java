@@ -216,7 +216,8 @@ public class MainActivity extends Activity {
                 popupSettings.setUserAgentString(settings.getUserAgentString());
                 CookieManager.getInstance().setAcceptCookie(true);
                 CookieManager.getInstance().setAcceptThirdPartyCookies(popup, true);
-                popup.setBackgroundColor(Color.WHITE);\n                attachDownloadHandler(popup);
+                popup.setBackgroundColor(Color.WHITE);
+                attachDownloadHandler(popup);
                 popup.setWebViewClient(new WebViewClient() {
                     @Override public boolean shouldOverrideUrlLoading(WebView child, WebResourceRequest request) {
                         return handleExternalScheme(request.getUrl());
@@ -279,7 +280,8 @@ public class MainActivity extends Activity {
 
             @Override public void onHideCustomView() { exitCustomView(); }
         });
-        attachDownloadHandler(webView);\n        webView.loadUrl(SITE_URL);
+        attachDownloadHandler(webView);
+        webView.loadUrl(SITE_URL);
         webContainer = new FrameLayout(this);
         webContainer.setBackgroundColor(0xFFB99A4B);
         webContainer.setPadding(2, 2, 2, 2);
