@@ -118,6 +118,39 @@ function installStyle(){
       #sakEntertainmentGridRuntime .sak-ent-item{min-height:62px;flex-direction:row;justify-content:flex-start;text-align:start;padding:8px}
       #sakEntertainmentGridRuntime .sak-ent-symbol{font-size:25px}
     }
+    /* Music player: fit the actual phone viewport in both orientations. */
+    html body #sakMusicPlayer{
+      position:fixed!important;inset:0!important;
+      width:100vw!important;width:100dvw!important;
+      max-width:100vw!important;max-width:100dvw!important;
+      max-height:100vh!important;max-height:100dvh!important;
+      box-sizing:border-box!important;overflow-x:hidden!important;overflow-y:auto!important;
+      overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+      padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
+              max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;
+    }
+    html body #sakMusicPlayer .sak-music-box{
+      width:min(100%,1100px)!important;min-width:0!important;max-width:100%!important;
+      max-height:calc(100dvh - 16px)!important;overflow-x:hidden!important;overflow-y:auto!important;
+      margin-inline:auto!important;box-sizing:border-box!important;
+    }
+    html body #sakMusicPlayer .sak-music-box *{max-width:100%;box-sizing:border-box}
+    html body #sakMusicPlayer iframe,html body #sakMusicPlayer video,html body #sakMusicPlayer canvas{
+      max-width:100%!important;
+    }
+    @media(orientation:landscape) and (max-height:600px){
+      html body #sakMusicPlayer{
+        align-items:flex-start!important;justify-content:center!important;
+        padding:4px max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left))!important;
+      }
+      html body #sakMusicPlayer .sak-music-box{
+        width:min(96vw,1100px)!important;max-height:calc(100dvh - 8px)!important;
+        margin-block:0!important;padding:clamp(6px,1.5vh,12px)!important;
+      }
+      html body #sakMusicPlayer .sak-music-box :is(button,input,select){
+        min-height:34px;
+      }
+    }
     html body #sakakerAllIconsDock #sakEmeraldChessIcon,
     html body #sakEmeraldChessIcon{
       position:relative!important;inset:auto!important;flex:0 0 clamp(54px,7vw,76px)!important;
