@@ -135,38 +135,84 @@ function installStyle(){
       margin-inline:auto!important;box-sizing:border-box!important;
     }
     html body #sakMusicPlayer .sak-music-box *{max-width:100%;box-sizing:border-box}
-    /* Glass instrument controls with a clear pink pressed glow. */
-    html body #sakMusicPlayer :is(button,[role="button"],.key,.piano-key,.music-key,.note-key,[data-note]){
-      position:relative!important;isolation:isolate;
-      border:1px solid rgba(255,190,231,.58)!important;
+    /* Glass instrument controls: target both legacy and current music hosts,
+       including the actual emerald piano key classes (emKey/emWhite/emBlack). */
+    html body :is(#sakMusicPlayer,#emeraldMusicHost) :is(
+      button,[role="button"],.key,.piano-key,.music-key,.note-key,[data-note],
+      .emKey,.emWhite,.emBlack
+    ){
+      position:relative!important;isolation:isolate!important;
+      border:1px solid rgba(177,255,226,.72)!important;
       border-radius:12px!important;
-      background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.07) 48%,rgba(38,20,48,.30))!important;
-      color:#fff7fd!important;
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,145,215,.12),
-                 0 4px 14px rgba(8,8,25,.24),0 0 9px rgba(255,137,210,.12)!important;
-      backdrop-filter:blur(12px) saturate(145%)!important;
-      -webkit-backdrop-filter:blur(12px) saturate(145%)!important;
+      background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(125,255,220,.14) 46%,rgba(8,49,57,.34))!important;
+      color:#f4fff9!important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.48),inset 0 -1px 0 rgba(114,255,211,.2),
+                 0 4px 14px rgba(0,12,22,.25),0 0 11px rgba(77,255,211,.2)!important;
+      backdrop-filter:blur(14px) saturate(165%)!important;
+      -webkit-backdrop-filter:blur(14px) saturate(165%)!important;
       transition:background .12s ease,box-shadow .12s ease,border-color .12s ease,transform .12s ease!important;
-      -webkit-tap-highlight-color:transparent;
-      touch-action:manipulation;
+      -webkit-tap-highlight-color:transparent;touch-action:manipulation;
     }
-    html body #sakMusicPlayer :is(button,[role="button"],.key,.piano-key,.music-key,.note-key,[data-note]):is(:active,[aria-pressed="true"],.active,.selected){
-      border-color:rgba(255,153,218,.98)!important;
-      background:linear-gradient(145deg,rgba(255,191,232,.68),rgba(255,77,177,.42) 55%,rgba(126,37,111,.52))!important;
+    html body #emeraldMusicHost .emWhite{
+      background:linear-gradient(145deg,rgba(255,255,255,.48),rgba(211,255,241,.22) 55%,rgba(81,177,157,.18))!important;
+      color:#f8fff9!important;border-color:rgba(224,255,246,.86)!important;
+    }
+    html body #emeraldMusicHost .emBlack{
+      background:linear-gradient(145deg,rgba(10,48,48,.72),rgba(3,23,35,.55) 58%,rgba(11,76,66,.52))!important;
+      color:#edfff8!important;border-color:rgba(129,255,218,.72)!important;
+    }
+    html body :is(#sakMusicPlayer,#emeraldMusicHost) :is(
+      button,[role="button"],.key,.piano-key,.music-key,.note-key,[data-note],
+      .emKey,.emWhite,.emBlack
+    ):is(:active,[aria-pressed="true"],.active,.selected){
+      border-color:rgba(255,220,139,.98)!important;
+      background:linear-gradient(145deg,rgba(255,241,190,.64),rgba(25,190,145,.42) 55%,rgba(11,91,75,.54))!important;
       color:#fff!important;
-      box-shadow:inset 0 0 13px rgba(255,255,255,.26),0 0 10px rgba(255,104,195,.92),
-                 0 0 24px rgba(255,55,169,.72)!important;
+      box-shadow:inset 0 0 13px rgba(255,255,255,.3),0 0 10px rgba(111,255,213,.9),
+                 0 0 24px rgba(255,207,105,.56)!important;
       transform:translateY(1px) scale(.985)!important;
     }
-    html body #sakMusicPlayer :is(button,[role="button"],.key,.piano-key,.music-key,.note-key,[data-note]):focus-visible{
-      outline:2px solid #ff9bd8!important;outline-offset:2px!important;
-      box-shadow:0 0 0 3px rgba(255,105,190,.22),0 0 18px rgba(255,105,190,.55)!important;
+    html body :is(#sakMusicPlayer,#emeraldMusicHost) :is(
+      button,[role="button"],.key,.piano-key,.music-key,.note-key,[data-note],
+      .emKey,.emWhite,.emBlack
+    ):focus-visible{
+      outline:2px solid #ffe08c!important;outline-offset:2px!important;
+      box-shadow:0 0 0 3px rgba(255,220,139,.22),0 0 18px rgba(93,255,207,.55)!important;
     }
     @media(hover:hover){
-      html body #sakMusicPlayer :is(button,[role="button"],.key,.piano-key,.music-key,.note-key,[data-note]):hover{
-        border-color:rgba(255,190,231,.9)!important;
-        box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 0 15px rgba(255,125,204,.34)!important;
+      html body :is(#sakMusicPlayer,#emeraldMusicHost) :is(
+        button,[role="button"],.key,.piano-key,.music-key,.note-key,[data-note],
+        .emKey,.emWhite,.emBlack
+      ):hover{
+        border-color:rgba(255,225,157,.94)!important;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.52),0 0 15px rgba(104,255,214,.38)!important;
       }
+    }
+    /* The music window and piano now reflow for short landscape phone screens. */
+    html body #emeraldMusicHost{
+      box-sizing:border-box!important;max-width:100vw!important;max-width:100dvw!important;
+      max-height:100vh!important;max-height:100dvh!important;
+      overflow:auto!important;overscroll-behavior:contain!important;
+      -webkit-overflow-scrolling:touch!important;
+    }
+    html body #emeraldMusicHost .emBox{
+      width:min(96vw,1100px)!important;max-width:100%!important;min-width:0!important;
+      max-height:calc(100dvh - 16px)!important;overflow-x:hidden!important;overflow-y:auto!important;
+      box-sizing:border-box!important;margin-inline:auto!important;
+    }
+    html body #emeraldMusicHost .emTopbar{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important}
+    html body #emeraldMusicHost .emKeysWrap{max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important}
+    @media(orientation:landscape) and (max-height:600px){
+      html body #emeraldMusicHost{
+        padding:4px max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left))!important;
+      }
+      html body #emeraldMusicHost .emBox{
+        width:min(98vw,1200px)!important;max-height:calc(100dvh - 8px)!important;
+        padding:clamp(6px,1.5vh,12px)!important;
+      }
+      html body #emeraldMusicHost .emTopbar{flex-direction:row!important;justify-content:space-between!important}
+      html body #emeraldMusicHost .emKeysWrap{max-height:42dvh!important}
+      html body #emeraldMusicHost :is(button,input,select){min-height:34px}
     }
     html body #sakMusicPlayer iframe,html body #sakMusicPlayer video,html body #sakMusicPlayer canvas{
       max-width:100%!important;
