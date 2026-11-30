@@ -140,20 +140,6 @@ public class MainActivity extends Activity {
         title.setTypeface(null, 1);
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
 
-        Button fullSite = new Button(this);
-        fullSite.setText("فتح الموقع | Open site");
-        fullSite.setTextColor(0xFFFFE8A6);
-        fullSite.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF174D3B));
-        fullSite.setOnClickListener(v -> openFullSite());
-        header.addView(fullSite);
-
-        Button channel = new Button(this);
-        channel.setText("القناة | Channel");
-        channel.setTextColor(0xFFFFE8A6);
-        channel.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF174D3B));
-        channel.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW,
-                Uri.parse(FloatingChannelService.CHANNEL_URL))));
-        header.addView(channel);
         root.addView(header);
 
         webView = new WebView(this);
@@ -336,6 +322,36 @@ public class MainActivity extends Activity {
         floating.setOnClickListener(v -> startFloating());
         footer.addView(floating, new LinearLayout.LayoutParams(0, -2, 1));
         root.addView(footer);
+
+        // Dedicated native action strip below the app content; it never overlays the WebView.
+        LinearLayout quickLinks = new LinearLayout(this);
+        quickLinks.setOrientation(LinearLayout.HORIZONTAL);
+        quickLinks.setGravity(Gravity.CENTER);
+        quickLinks.setPadding(8, 5, 8, 5);
+        quickLinks.setBackgroundColor(0xFF071A17);
+
+        Button fullSiteLink = new Button(this);
+        fullSiteLink.setText("فتح الموقع بالكامل");
+        fullSiteLink.setTextSize(13);
+        fullSiteLink.setAllCaps(false);
+        fullSiteLink.setTextColor(0xFFFFE8A6);
+        fullSiteLink.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF174D3B));
+        fullSiteLink.setOnClickListener(v -> openFullSite());
+        quickLinks.addView(fullSiteLink, new LinearLayout.LayoutParams(0, -2, 1));
+
+        Button officialChannelLink = new Button(this);
+        officialChannelLink.setText("قناة سكاكر أوفيكل");
+        officialChannelLink.setTextSize(13);
+        officialChannelLink.setAllCaps(false);
+        officialChannelLink.setTextColor(0xFFFFE8A6);
+        officialChannelLink.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF493611));
+        officialChannelLink.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW,
+                Uri.parse(FloatingChannelService.CHANNEL_URL))));
+        LinearLayout.LayoutParams channelParams = new LinearLayout.LayoutParams(0, -2, 1);
+        channelParams.setMargins(6, 0, 0, 0);
+        quickLinks.addView(officialChannelLink, channelParams);
+
+        root.addView(quickLinks);
         setContentView(root);
     }
 
