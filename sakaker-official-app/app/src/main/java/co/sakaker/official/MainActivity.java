@@ -99,7 +99,8 @@ public class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         appRoot = root;
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(0xFF071A17);\n        root.setPadding(5, 5, 5, 5);
+        root.setBackgroundColor(0xFF071A17);
+        root.setPadding(5, 5, 5, 5);
 
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
@@ -114,12 +115,16 @@ public class MainActivity extends Activity {
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
 
         Button fullSite = new Button(this);
-        fullSite.setText("الموقع الكامل");
+        fullSite.setText("فتح الموقع | Open site");
+        fullSite.setTextColor(0xFFFFE8A6);
+        fullSite.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF174D3B));
         fullSite.setOnClickListener(v -> openFullSite());
         header.addView(fullSite);
 
         Button channel = new Button(this);
-        channel.setText("القناة");
+        channel.setText("القناة | Channel");
+        channel.setTextColor(0xFFFFE8A6);
+        channel.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF174D3B));
         channel.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW,
                 Uri.parse(FloatingChannelService.CHANNEL_URL))));
         header.addView(channel);
