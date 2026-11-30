@@ -1,4 +1,4 @@
-name: Build and publish signed Sakaker Android app
+name: Build and publish independent Sakaker Android app
 
 on:
   workflow_dispatch:
@@ -9,8 +9,6 @@ on:
       - ".github/scripts/patch_app_login_modal.py"
     branches:
       - "main"
-      - "fix/android-signed-release-ios-web-app"
-      - "fix/android-login-modal-compact-scroll"
 
 permissions:
   contents: write
@@ -31,7 +29,7 @@ jobs:
       - name: Apply app-only compact scrollable login window
         run: python3 .github/scripts/patch_app_login_modal.py
 
-      - name: Validate release signing secrets
+      - name: Validate independent app signing key
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -46,9 +44,9 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$RUNNER_TEMP/sakaker-release.jks"
           test -s "$RUNNER_TEMP/sakaker-release.jks"
           keytool -list -keystore "$RUNNER_TEMP/sakaker-release.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
-          echo "Release keystore and alias validated."
+          echo "Independent app signing key validated."
 
-      - name: Build signed release APK and AAB
+      - name: Build signed independent APK and AAB
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/sakaker-release.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -62,24 +60,26 @@ jobs:
           cp sakaker-official-app/app/build/outputs/bundle/release/app-release.aab website-download/SAKAKER.aab
           apksigner verify --verbose website-download/SAKAKER.apk
 
-      - name: Publish signed Android release
+      - name: Publish independent Android release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v2.1
-          name: قلعة أبو القمر زمرد Android 2.1
+          tag_name: android-v1.0
+          name: قلعة أبو القمر زمرد — Android 1.0
           body: |
-            تحديث Android 2.1: نافذة تسجيل دخول مدمجة وقابلة للتمرير داخل التطبيق.
-            ملف APK مناسب للتحديث فقط إذا كان التطبيق المثبت يحمل package name ومفتاح التوقيع نفسيهما.
+            أول إصدار مستقل لتطبيق قلعة أبو القمر زمرد.
+            Package: co.sakaker.official
+            يتضمن نافذة تسجيل دخول مدمجة وقابلة للتمرير داخل التطبيق فقط.
+            هذا التطبيق مستقل عن نسخة Web2App القديمة ويمكن تثبيته بجانبها.
           files: |
             website-download/SAKAKER.apk
             website-download/SAKAKER.aab
           overwrite_files: true
           fail_on_unmatched_files: true
 
-      - name: Keep release packages as build artifacts
+      - name: Keep packages as build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: sakaker-android-2.1-signed-release
+          name: sakaker-independent-android-1.0
           path: |
             website-download/SAKAKER.apk
             website-download/SAKAKER.aab
