@@ -4,71 +4,71 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#071311">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="سكاكر">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>تحميل تطبيق سكاكر الرسمي | Sakaker Official App</title>
   <style>
     :root{color-scheme:dark;--bg:#071311;--gold:#e8c76a;--silver:#d8dce0}
     *{box-sizing:border-box}
     body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at top,#18352c 0,var(--bg) 65%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--silver)}
     main{width:min(100%,560px);padding:30px 20px;text-align:center;border:1px solid #b99b4c66;border-radius:24px;background:#0b1c18ef;box-shadow:0 18px 60px #0008}
-    h1{margin:4px 0 24px;color:var(--gold);font-size:clamp(25px,6vw,35px)}
-    #sakakerApkDownload{display:inline-flex;align-items:center;justify-content:center;gap:9px;margin:0 auto;padding:7px 10px;border:0;border-radius:0;background:transparent;box-shadow:none;color:#22c55e;text-decoration:none;font:800 clamp(16px,3.5vw,21px)/1.4 system-ui,sans-serif;white-space:nowrap;-webkit-tap-highlight-color:transparent;animation:sakakerApkColorCycle 20s steps(1,end) infinite}
-    #sakakerApkDownload svg{width:1.25em;height:1.25em;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-    #sakakerApkDownload:focus-visible{outline:2px solid currentColor;outline-offset:4px}
-    #sakakerApkDownload .sak-apk-en{display:none}
-    html[lang^="en"] #sakakerApkDownload .sak-apk-ar,html[dir="ltr"] #sakakerApkDownload .sak-apk-ar{display:none}
-    html[lang^="en"] #sakakerApkDownload .sak-apk-en,html[dir="ltr"] #sakakerApkDownload .sak-apk-en{display:inline}
-    @keyframes sakakerApkColorCycle{
-      0%,4.99%{color:#22c55e}5%,9.99%{color:#06b6d4}10%,14.99%{color:#3b82f6}15%,19.99%{color:#8b5cf6}
-      20%,24.99%{color:#d946ef}25%,29.99%{color:#ec4899}30%,34.99%{color:#f43f5e}35%,39.99%{color:#ef4444}
-      40%,44.99%{color:#f97316}45%,49.99%{color:#f59e0b}50%,54.99%{color:#eab308}55%,59.99%{color:#84cc16}
-      60%,64.99%{color:#10b981}65%,69.99%{color:#14b8a6}70%,74.99%{color:#0ea5e9}75%,79.99%{color:#6366f1}
-      80%,84.99%{color:#a855f7}85%,89.99%{color:#c026d3}90%,94.99%{color:#fb7185}95%,100%{color:#f8fafc}
-    }
-    @media(prefers-reduced-motion:reduce){#sakakerApkDownload{animation:none;color:#22c55e}}
-    .version{margin:22px 0 0;color:#c7d0cb;font-size:14px}
+    h1{margin:4px 0 12px;color:var(--gold);font-size:clamp(25px,6vw,35px)}
+    p{line-height:1.8}
+    .choice{display:flex;flex-direction:column;gap:14px;margin:24px auto 12px;max-width:390px}
+    .download{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 18px;border:1px solid #d6b45b88;border-radius:16px;background:linear-gradient(135deg,#173d31,#10251f);color:#e9d28c;text-decoration:none;font-weight:800;font-size:18px;box-shadow:0 8px 24px #0005}
+    .download.android{color:#72e6ad;border-color:#22c55e77}
+    .download:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+    .download svg{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+    .note{margin:18px 0 0;color:#c7d0cb;font-size:14px}
+    .instructions{margin:16px 0;padding:14px;border:1px solid #b99b4c55;border-radius:14px;background:#071311;color:#e3e5df;text-align:start}
+    .instructions[hidden]{display:none}
     .back{display:inline-block;margin-top:22px;color:var(--gold);text-decoration:none}
   </style>
 </head>
 <body>
   <main>
     <h1>تطبيق سكاكر الرسمي</h1>
-    <a id="sakakerApkDownload" href="https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/SAKAKER.apk" download="SAKAKER.apk" aria-label="تحميل تطبيق سكاكر / Download Sakaker App" title="تحميل تطبيق سكاكر / Download Sakaker App">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 17v3h16v-3"/></svg>
-      <span class="sak-apk-ar">تحميل تطبيق سكاكر</span>
-      <span class="sak-apk-en">Download Sakaker App</span>
-    </a>
-    <p class="version" id="sakakerDownloadStatus" role="status" aria-live="polite">النسخة الكاملة الجديدة من تطبيق سكاكر</p>
-    <script>
-      (function () {
-        var link = document.getElementById('sakakerApkDownload');
-        var status = document.getElementById('sakakerDownloadStatus');
-        var ua = navigator.userAgent || '';
-        var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
-          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        var isAndroid = /Android/i.test(ua);
-        if (isIOS) {
-          link.removeAttribute('href');
-          link.removeAttribute('download');
-          link.setAttribute('aria-disabled', 'true');
-          link.style.cursor = 'default';
-          link.style.opacity = '.85';
-          link.querySelector('.sak-apk-ar').textContent = 'نسخة iPhone قيد التجهيز';
-          link.querySelector('.sak-apk-en').textContent = 'iPhone version coming soon';
-          status.textContent = document.documentElement.lang.toLowerCase().startsWith('en') || document.documentElement.dir === 'ltr'
-            ? 'The iPhone build is being prepared. Android APK cannot be installed on iPhone.'
-            : 'نعمل على تجهيز نسخة iPhone. ملف Android APK لا يعمل على أجهزة iPhone.';
-        } else if (isAndroid) {
-          status.textContent = document.documentElement.lang.toLowerCase().startsWith('en') || document.documentElement.dir === 'ltr'
-            ? 'Android version — APK download'
-            : 'نسخة Android — تحميل ملف التطبيق';
-        } else {
-          status.textContent = document.documentElement.lang.toLowerCase().startsWith('en') || document.documentElement.dir === 'ltr'
-            ? 'Open this page on Android to download the APK, or on iPhone to check iOS availability.'
-            : 'افتح الصفحة من جهاز Android لتحميل APK، أو من iPhone لمعرفة حالة نسخة iOS.';
-        }
-      })();
-    </script>
+    <p>اختر النسخة المناسبة لجهازك</p>
+    <div class="choice">
+      <a class="download android" id="androidDownload" href="https://github.com/sakakera-a11y/sakaker/releases/latest/download/SAKAKER.apk">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 17v3h16v-3"/></svg>
+        <span>تحميل تطبيق Android</span>
+      </a>
+      <a class="download" id="iosOpen" href="/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>
+        <span>تشغيل سكاكر على iPhone / iPad</span>
+      </a>
+    </div>
+    <section class="instructions" id="iosInstructions" hidden aria-live="polite">
+      <strong>إضافة سكاكر إلى شاشة iPhone:</strong>
+      <ol>
+        <li>افتح الموقع في متصفح Safari.</li>
+        <li>اضغط زر المشاركة أسفل الشاشة.</li>
+        <li>اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».</li>
+      </ol>
+      <p>ستظهر أيقونة سكاكر على الشاشة ويمكن فتح الموقع منها بواجهة مستقلة. هذه نسخة ويب وليست ملف Android أو تطبيق iOS من المتجر.</p>
+    </section>
+    <p class="note" id="downloadStatus" role="status" aria-live="polite">Android: ملف التطبيق | iPhone: تشغيل الموقع كتطبيق ويب</p>
     <a class="back" href="/">العودة إلى موقع سكاكر</a>
   </main>
+  <script>
+    (function(){
+      var ua=navigator.userAgent||'';
+      var ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+      var android=/Android/i.test(ua);
+      var iosLink=document.getElementById('iosOpen');
+      var info=document.getElementById('iosInstructions');
+      var status=document.getElementById('downloadStatus');
+      iosLink.addEventListener('click',function(){
+        if(ios){info.hidden=false;status.textContent='اتبع خطوات Safari لإضافة سكاكر إلى الشاشة الرئيسية.';}
+      });
+      if(ios){iosLink.textContent='افتح سكاكر واتبع خطوات الإضافة للشاشة الرئيسية';info.hidden=false;status.textContent='نسخة الويب متاحة الآن على iPhone وiPad.';}
+      else if(android){iosLink.textContent='معاينة نسخة الويب';status.textContent='جهاز Android: حمّل ملف APK. خيار iPhone مخصص لاستخدام الموقع كنسخة ويب.';}
+      else{status.textContent='اختر Android لتنزيل APK أو iPhone لتشغيل نسخة الويب.';}
+    })();
+  </script>
 </body>
 </html>
