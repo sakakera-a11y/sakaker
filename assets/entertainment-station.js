@@ -38,35 +38,108 @@ function installStyle(){
     #sakEntertainmentStationRuntime[hidden]{display:none!important}
     #sakEntertainmentStationRuntime{
       position:fixed!important;inset:0!important;z-index:2147483647!important;
-      display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;
-      background:rgba(0,9,15,.80);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+      display:flex;align-items:center;justify-content:center;
+      padding: max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right))
+               max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+      overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+      box-sizing:border-box;background:rgba(0,9,15,.84);
+      backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
       font-family:Tajawal,Tahoma,Arial,sans-serif;color:#effff8;
     }
     #sakEntertainmentStationRuntime *{box-sizing:border-box}
     #sakEntertainmentStationRuntime .sak-ent-panel{
-      width:min(650px,calc(100vw - 22px));max-height:calc(100dvh - 24px);overflow:auto;
-      padding:18px;border:1px solid rgba(164,255,222,.78);border-radius:24px;
-      background:linear-gradient(145deg,rgba(4,40,45,.97),rgba(4,15,29,.98) 62%,rgba(66,43,11,.95));
+      width:min(880px,100%);max-width:100%;
+      max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);
+      overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+      -webkit-overflow-scrolling:touch;scrollbar-gutter:stable;
+      padding:clamp(12px,2.2vw,22px);border:1px solid rgba(164,255,222,.78);
+      border-radius:clamp(16px,2.5vw,24px);
+      background:linear-gradient(145deg,rgba(4,40,45,.98),rgba(4,15,29,.99) 62%,rgba(66,43,11,.96));
       box-shadow:0 0 18px rgba(84,255,216,.58),0 0 42px rgba(255,211,84,.20);
+      margin:auto;
     }
-    #sakEntertainmentStationRuntime .sak-ent-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
-    #sakEntertainmentStationRuntime h2{margin:0;color:#eafff6;font-size:clamp(18px,4vw,26px);text-shadow:0 0 10px rgba(101,255,220,.72)}
-    #sakEntertainmentCloseRuntime{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid #ffe28a;background:rgba(35,15,11,.88);color:#fff;font-size:25px;cursor:pointer}
-    #sakEntertainmentGridRuntime{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    #sakEntertainmentStationRuntime .sak-ent-head{
+      position:sticky;top:0;z-index:2;display:flex;align-items:center;
+      justify-content:space-between;gap:12px;margin:0 0 16px;padding:2px 0 10px;
+      background:linear-gradient(180deg,rgba(4,32,37,.98),rgba(4,32,37,.90));
+    }
+    #sakEntertainmentStationRuntime h2{
+      margin:0;color:#eafff6;font-size:clamp(18px,3vw,27px);
+      line-height:1.35;text-shadow:0 0 10px rgba(101,255,220,.72);
+    }
+    #sakEntertainmentCloseRuntime{
+      flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;
+      border-radius:50%;border:1px solid #ffe28a;background:rgba(35,15,11,.92);
+      color:#fff;font-size:25px;cursor:pointer;touch-action:manipulation;
+    }
+    #sakEntertainmentGridRuntime{
+      display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:clamp(8px,1.5vw,14px);align-items:stretch;
+    }
     #sakEntertainmentGridRuntime .sak-ent-item{
-      min-height:92px;border:1px solid rgba(152,255,225,.60);border-radius:18px;
-      background:linear-gradient(145deg,rgba(0,82,77,.78),rgba(7,29,45,.92));color:#fff;
-      cursor:pointer;padding:12px;display:flex;align-items:center;justify-content:center;gap:10px;
-      flex-direction:column;text-align:center;font:800 15px/1.3 Tajawal,Tahoma,Arial,sans-serif;
+      min-width:0;min-height:112px;border:1px solid rgba(152,255,225,.60);
+      border-radius:18px;background:linear-gradient(145deg,rgba(0,82,77,.82),rgba(7,29,45,.96));
+      color:#fff;cursor:pointer;padding:clamp(10px,1.5vw,16px);
+      display:flex;align-items:center;justify-content:center;gap:10px;flex-direction:column;
+      text-align:center;white-space:normal;overflow-wrap:anywhere;
+      font:800 clamp(13px,1.35vw,16px)/1.35 Tajawal,Tahoma,Arial,sans-serif;
       box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 13px rgba(63,255,217,.22);
+      touch-action:manipulation; -webkit-tap-highlight-color:transparent;
     }
-    #sakEntertainmentGridRuntime .sak-ent-item:hover,#sakEntertainmentGridRuntime .sak-ent-item:focus-visible{filter:brightness(1.12);outline:2px solid #ffe99e;outline-offset:2px}
-    #sakEntertainmentGridRuntime .sak-ent-symbol{font-size:32px;line-height:1}
-    @media(max-width:700px){
-      #sakEntertainmentStationRuntime{padding:7px}
-      #sakEntertainmentStationRuntime .sak-ent-panel{padding:13px;border-radius:18px}
-      #sakEntertainmentGridRuntime{grid-template-columns:1fr;gap:9px}
-      #sakEntertainmentGridRuntime .sak-ent-item{min-height:68px;flex-direction:row;justify-content:flex-start;text-align:start}
+    #sakEntertainmentGridRuntime .sak-ent-symbol{font-size:clamp(27px,3vw,36px);line-height:1}
+    #sakEntertainmentGridRuntime .sak-ent-item:hover,
+    #sakEntertainmentGridRuntime .sak-ent-item:focus-visible{
+      filter:brightness(1.12);outline:2px solid #ffe99e;outline-offset:2px;
+    }
+    @media(max-width:900px){
+      #sakEntertainmentGridRuntime{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+    @media(max-width:620px){
+      #sakEntertainmentStationRuntime{align-items:flex-start;padding:7px}
+      #sakEntertainmentStationRuntime .sak-ent-panel{
+        width:100%;max-height:calc(100vh - 14px);max-height:calc(100dvh - 14px);
+        padding:12px;border-radius:18px;
+      }
+      #sakEntertainmentGridRuntime{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+      #sakEntertainmentGridRuntime .sak-ent-item{min-height:88px;border-radius:14px}
+    }
+    @media(max-width:360px){
+      #sakEntertainmentGridRuntime{grid-template-columns:1fr}
+      #sakEntertainmentGridRuntime .sak-ent-item{min-height:64px;flex-direction:row;justify-content:flex-start;text-align:start}
+    }
+    @media(max-height:520px) and (orientation:landscape){
+      #sakEntertainmentStationRuntime{align-items:flex-start;padding:5px}
+      #sakEntertainmentStationRuntime .sak-ent-panel{
+        max-height:calc(100vh - 10px);max-height:calc(100dvh - 10px);
+        padding:9px 12px;border-radius:14px;
+      }
+      #sakEntertainmentStationRuntime .sak-ent-head{margin-bottom:7px;padding-bottom:5px}
+      #sakEntertainmentGridRuntime{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+      #sakEntertainmentGridRuntime .sak-ent-item{min-height:62px;flex-direction:row;justify-content:flex-start;text-align:start;padding:8px}
+      #sakEntertainmentGridRuntime .sak-ent-symbol{font-size:25px}
+    }
+    html body #sakakerAllIconsDock #sakEmeraldChessIcon,
+    html body #sakEmeraldChessIcon{
+      position:relative!important;inset:auto!important;flex:0 0 clamp(54px,7vw,76px)!important;
+      width:clamp(54px,7vw,76px)!important;min-width:0!important;max-width:90px!important;
+      min-height:60px!important;height:auto!important;margin:0!important;padding:3px!important;
+      display:flex!important;align-items:center!important;justify-content:center!important;
+      flex-direction:column!important;gap:2px!important;overflow:visible!important;
+      background:transparent!important;box-shadow:none!important;transform:none!important;
+      cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation!important;
+    }
+    #sakEmeraldChessIcon svg,#sakEmeraldChessIcon img{
+      display:block;width:clamp(44px,5vw,66px);height:auto;max-height:54px;
+      object-fit:contain;overflow:visible;filter:drop-shadow(0 0 7px #a6ffdd);
+    }
+    #sakEmeraldChessIcon small{
+      display:block;max-width:100%;text-align:center;white-space:normal!important;
+      overflow-wrap:anywhere;font:700 clamp(8px,.85vw,11px)/1.2 Tajawal,Tahoma,Arial,sans-serif;
+      color:#d0ffec;text-shadow:0 0 7px #00dfab;
+    }
+    #sakEmeraldChessIcon:focus-visible{outline:2px solid #ffe399!important;outline-offset:3px;border-radius:10px!important}
+    @media(prefers-reduced-motion:reduce){
+      #sakEmeraldChessIcon svg,#sakEmeraldChessIcon img{animation:none!important}
     }
   `;
   document.head.appendChild(style);
