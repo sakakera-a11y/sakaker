@@ -44,8 +44,7 @@ public class MainActivity extends Activity {
     private void applyGoldSilverTheme(WebView view) {
         // Keep the app's gold/charcoal shell without repainting the site's icon dock
         // or the Entertainment Station dialog and its controls.
-        String css = 
-                + ":root{color-scheme:dark;--bg:#17130a!important;--gold:#d6b45b!important;--accent:#d6b45b!important;--text:#d3d3d3!important;--silver:#d3d3d3!important;}"
+        String css = ":root{color-scheme:dark;--bg:#17130a!important;--gold:#d6b45b!important;--accent:#d6b45b!important;--text:#d3d3d3!important;--silver:#d3d3d3!important;}"
                 + "html,body{background-color:#17130a!important;color:#d3d3d3!important;}"
                 + "body{background-image:radial-gradient(ellipse at top,#30230d 0%,#17130a 72%)!important;}"
                 + "body *:not(svg):not(path):not(img):not(video):not(canvas):not(#sakakerAllIconsDock):not(#sakakerAllIconsDock *):not(#sakEntertainmentStationRuntime):not(#sakEntertainmentStationRuntime *):not(#sakCastleGameModal *):not(#sakPongArena *):not(#sakEmeraldChess *){color:#d3d3d3!important;}"
