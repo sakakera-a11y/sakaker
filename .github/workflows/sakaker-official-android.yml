@@ -1,4 +1,4 @@
-name: Build Sakaker Official Android app
+name: Build Emerald Castle Android app
 
 on:
   workflow_dispatch:
@@ -58,17 +58,17 @@ jobs:
       - name: Publish Android APK download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v1.0.6
-          name: Sakaker Official Android 1.0.6
+          tag_name: android-v2.0
+          name: قلعة أبو القمر زمرد Android 2.0
           body: |
-            الإصدار 1.0.6: إصلاح نافذة تسجيل الدخول البيضاء في تطبيق أندرويد وتحسين إغلاق نوافذ المصادقة.
+            الإصدار 2.0: إعادة تسمية التطبيق إلى قلعة أبو القمر زمرد، مع تحسين إطار التطبيق ودعم العربية والإنجليزية وإصلاح روابط الأخبار والتنزيلات داخل النوافذ المنبثقة.
             هذه نسخة Debug موقعة بمفتاح Android debug؛ ليست نسخة متجر Google Play.
           files: website-download/sakaker-official.apk
           fail_on_unmatched_files: true
       - name: Upload Android test and unsigned release packages
         uses: actions/upload-artifact@v4
         with:
-          name: sakaker-official-android-builds
+          name: emerald-castle-android-2.0-builds
           path: |
             sakaker-official-app/app/build/outputs/apk/debug/app-debug.apk
             sakaker-official-app/app/build/outputs/apk/release/*.apk
