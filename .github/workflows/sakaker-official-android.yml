@@ -66,12 +66,12 @@ jobs:
       - name: Publish independent Android release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v3.0
-          name: قلعة أبو القمر زمرد — Android 3.0
+          tag_name: android-v3.1
+          name: قلعة أبو القمر زمرد — Android 3.1
           body: |
-            الإصدار المستقل 3.0 لتطبيق قلعة أبو القمر زمرد.
+            الإصدار المستقل 3.1: إصلاح نافذة تسجيل الدخول البيضاء وإضافة زر إغلاق ظاهر مع إغلاق تلقائي بعد انتهاء Firebase Auth Handler.
             Package: co.sakaker.official
-            يتضمن نافذة تسجيل دخول مدمجة وقابلة للتمرير داخل التطبيق فقط.
+            يتضمن نافذة تسجيل دخول مدمجة وقابلة للتمرير داخل التطبيق فقط، مع زر إغلاق أصلي فوق نافذة المصادقة.
             هذا التطبيق مستقل عن نسخة Web2App القديمة ويمكن تثبيته بجانبها.
           files: |
             website-download/SAKAKER.apk
@@ -82,7 +82,7 @@ jobs:
       - name: Keep packages as build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: sakaker-independent-android-3.0
+          name: sakaker-independent-android-3.1
           path: |
             website-download/SAKAKER.apk
             website-download/SAKAKER.aab
