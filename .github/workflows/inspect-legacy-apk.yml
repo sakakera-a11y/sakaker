@@ -1,0 +1,56 @@
+name: Inspect original SAKAKER Web2App package
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-legacy-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-legacy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install APK inspection tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apktool
+
+      - name: Decode and inspect the archived original APK
+        run: |
+          set -euo pipefail
+          test -s legacy/SAKAKER-Web2App-original.apk
+          mkdir -p migration-inspection
+          apktool d -f legacy/SAKAKER-Web2App-original.apk -o migration-inspection/legacy-decoded
+          aapt dump badging legacy/SAKAKER-Web2App-original.apk > migration-inspection/legacy-badging.txt
+          unzip -l legacy/SAKAKER-Web2App-original.apk > migration-inspection/legacy-archive-list.txt
+          {
+            echo "## Original APK metadata"
+            cat migration-inspection/legacy-badging.txt
+            echo
+            echo "## Extracted top-level folders"
+            find migration-inspection/legacy-decoded -maxdepth 2 -type d | sort
+            echo
+            echo "## Asset files"
+            find migration-inspection/legacy-decoded/assets -type f 2>/dev/null | sort || true
+            echo
+            echo "## Library files"
+            find migration-inspection/legacy-decoded/lib -type f 2>/dev/null | sort || true
+            echo
+            echo "## DEX files"
+            unzip -Z1 legacy/SAKAKER-Web2App-original.apk | grep -E '^classes([0-9]+)?\\.dex$' || true
+          } > migration-inspection/REPORT.md
+          cat migration-inspection/REPORT.md
+
+      - name: Upload decoded package for migration analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: sakaker-legacy-apk-inspection
+          path: migration-inspection/
+          if-no-files-found: error
+          retention-days: 14
