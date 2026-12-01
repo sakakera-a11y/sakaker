@@ -141,10 +141,10 @@ jobs:
       - name: Publish independent Android release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v3.7
-          name: قلعة أبو القمر زمرد — Android 3.7
+          tag_name: android-v3.8
+          name: قلعة أبو القمر زمرد — Android 3.8
           body: |
-            الإصدار 3.6: إعادة بناء تجربة التطبيق على Trusted Web Activity لعرض صفحة الدخول والموقع الكامل داخل تجربة SAKAKER، مع استخدام Chrome للمصادقة الآمنة عبر Google وFirebase بدلاً من WebView المضمّن الذي قد يمنع تسجيل الدخول.
+            الإصدار 3.8: واجهة فتح داخل التطبيق عبر Chrome Custom Tabs بشريط علوي بلون زمردي وعنوان الموقع، مع الإبقاء على سياق Chrome الأصلي لدعم تسجيل الدخول عبر Google وFirebase. لا يتم تحويل المستخدم تلقائياً إلى تطبيق متصفح خارجي عبر ACTION_VIEW.
             Package: co.sakaker.official
             تم الحفاظ على معرّف الحزمة ومفتاح التوقيع الحاليين لضمان التحديث فوق الإصدار السابق. ينشر البناء ملف Digital Asset Links للتحقق من فتح الموقع بملء الشاشة.
           files: |
@@ -156,7 +156,7 @@ jobs:
       - name: Keep packages as build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: sakaker-independent-android-3.7
+          name: sakaker-independent-android-3.8
           path: |
             website-download/SAKAKER.apk
             website-download/SAKAKER.aab

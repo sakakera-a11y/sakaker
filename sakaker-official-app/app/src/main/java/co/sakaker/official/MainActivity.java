@@ -1,94 +1,63 @@
 package co.sakaker.official;
 
 import android.app.Activity;
-import android.content.ComponentName;
-import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Toast;
 
-import androidx.browser.customtabs.CustomTabsCallback;
 import androidx.browser.customtabs.CustomTabsClient;
-import androidx.browser.customtabs.CustomTabsServiceConnection;
-import androidx.browser.customtabs.CustomTabsSession;
-import androidx.browser.trusted.TrustedWebActivityIntentBuilder;
+import androidx.browser.customtabs.CustomTabsIntent;
 
 /**
- * Launches the complete Sakaker website as a verified Trusted Web Activity.
- * Authentication runs in Chrome's real browser context, not an embedded WebView,
- * so Firebase/Google sign-in can complete using the normal browser popup flow.
+ * Opens Sakaker in a branded in-app Chrome Custom Tab.
+ *
+ * Custom Tabs retain Chrome's first-party browser context for Google/Firebase
+ * authentication while keeping the site inside the SAKAKER app task.
  */
 public class MainActivity extends Activity {
     private static final String SITE_URL = "https://sakaker.co/";
-        private CustomTabsClient tabsClient;
-    private CustomTabsServiceConnection tabsConnection;
-    private boolean launched = false;
+    private static final int EMERALD = 0xFF075E54;
+    private static final int DEEP_EMERALD = 0xFF04191C;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(0xFF04191C);
-        getWindow().setNavigationBarColor(0xFF04191C);
-        bindTrustedBrowser();
+        getWindow().setStatusBarColor(DEEP_EMERALD);
+        getWindow().setNavigationBarColor(DEEP_EMERALD);
+        openInAppFrame();
     }
 
-    private void bindTrustedBrowser() {
+    private void openInAppFrame() {
         String browserPackage = CustomTabsClient.getPackageName(this, null);
         if (browserPackage == null) {
-            openBrowserFallback();
+            Toast.makeText(
+                    this,
+                    "يلزم تثبيت متصفح يدعم علامات التبويب المخصصة مثل Chrome لفتح القلعة داخل التطبيق.",
+                    Toast.LENGTH_LONG
+            ).show();
             return;
         }
 
-        tabsConnection = new CustomTabsServiceConnection() {
-            @Override
-            public void onCustomTabsServiceConnected(ComponentName name, CustomTabsClient client) {
-                tabsClient = client;
-                tabsClient.warmup(0L);
-                CustomTabsSession session = tabsClient.newSession(new CustomTabsCallback());
-                if (session == null) {
-                    openBrowserFallback();
-                    return;
-                }
-                try {
-                    TrustedWebActivityIntentBuilder builder =
-                            new TrustedWebActivityIntentBuilder(Uri.parse(SITE_URL));
-                    startActivity(builder.build(session).getIntent());
-                    launched = true;
-                    finish();
-                } catch (Exception error) {
-                    openBrowserFallback();
-                }
-            }
-
-            @Override
-            public void onServiceDisconnected(ComponentName name) {
-                tabsClient = null;
-            }
-        };
-
-        boolean bound = CustomTabsClient.bindCustomTabsService(this, browserPackage, tabsConnection);
-        if (!bound) openBrowserFallback();
-    }
-
-    private void openBrowserFallback() {
-        if (launched || isFinishing()) return;
-        launched = true;
         try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(SITE_URL));
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(intent);
-            finish();
-        } catch (Exception error) {
-            Toast.makeText(this, "تعذر فتح موقع سكاكر. يرجى تثبيت Chrome أو تحديثه.", Toast.LENGTH_LONG).show();
-        }
-    }
+            CustomTabsIntent customTab = new CustomTabsIntent.Builder()
+                    .setShowTitle(true)
+                    .setToolbarColor(EMERALD)
+                    .setSecondaryToolbarColor(DEEP_EMERALD)
+                    .setColorScheme(CustomTabsIntent.COLOR_SCHEME_DARK)
+                    .setUrlBarHidingEnabled(false)
+                    .setShareState(CustomTabsIntent.SHARE_STATE_ON)
+                    .build();
 
-    @Override
-    protected void onDestroy() {
-        if (tabsConnection != null) {
-            try { unbindService(tabsConnection); } catch (Exception ignored) { }
-            tabsConnection = null;
+            // Pin the in-app tab to the selected Custom Tabs provider. Do not
+            // fall back to ACTION_VIEW, which would launch a separate browser app.
+            customTab.intent.setPackage(browserPackage);
+            customTab.launchUrl(this, Uri.parse(SITE_URL));
+        } catch (Exception error) {
+            Toast.makeText(
+                    this,
+                    "تعذر فتح القلعة داخل التطبيق. يرجى تحديث Chrome والمحاولة مجدداً.",
+                    Toast.LENGTH_LONG
+            ).show();
         }
-        super.onDestroy();
     }
 }
