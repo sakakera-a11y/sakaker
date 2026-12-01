@@ -98,9 +98,10 @@ jobs:
           path = Path("download-app.html")
           html = path.read_text(encoding="utf-8")
           version = os.environ["APP_VERSION"]
+          apk_url = "https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/SAKAKER.apk?v=" + version
           html, link_count = re.subn(
-              r'(id="androidDownload" href="[^"]*SAKAKER\.apk\?v=)[^"]*(")',
-              lambda m: m.group(1) + version + m.group(2), html, count=1)
+              r'(<a\\b[^>]*\\bid="androidDownload"[^>]*\\bhref=")[^"]*(")',
+              lambda m: m.group(1) + apk_url + m.group(2), html, count=1)
           html, label_count = re.subn(
               r'(id="androidVersion">)الإصدار [^<]*(</p>)',
               lambda m: m.group(1) + "الإصدار " + version + m.group(2), html, count=1)
@@ -144,7 +145,7 @@ jobs:
           tag_name: android-v3.9.2
           name: قلعة أبو القمر زمرد — Android 3.9.2
           body: |
-            الإصدار 3.9.2: إصلاح اكتشاف خدمة Chrome Custom Tabs على إصدارات Android الحديثة، وإضافة شاشة استرداد واضحة مع إعادة المحاولة وخيار فتح الموقع بمتصفح خارجي عند تعذر التشغيل. يستمر استخدام سياق Chrome لدعم تسجيل الدخول عبر Google وFirebase.
+            الإصدار 3.9.2: فتح موقع sakaker.co مباشرة داخل WebView، وإضافة زر إغلاق لنافذة تسجيل الدخول، ومنع طلب أذونات الجهاز من محتوى الموقع. إذن الإنترنت فقط مطلوب لتحميل الموقع.
             Package: co.sakaker.official
             تم الحفاظ على معرّف الحزمة ومفتاح التوقيع الحاليين لضمان التحديث فوق الإصدار السابق. ينشر البناء ملف Digital Asset Links للتحقق من فتح الموقع بملء الشاشة.
           files: |
