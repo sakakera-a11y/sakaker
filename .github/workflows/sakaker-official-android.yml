@@ -126,3 +126,44 @@ jobs:
             website-download/SAKAKER.apk
             website-download/SAKAKER.aab
           if-no-files-found: error
+
+  inspect-legacy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install APK decoder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apktool
+      - name: Decode and inventory original Web2App
+        run: |
+          set -euo pipefail
+          test -s legacy/SAKAKER-Web2App-original.apk
+          mkdir -p migration-inspection
+          apktool d -f legacy/SAKAKER-Web2App-original.apk -o migration-inspection/decoded
+          aapt dump badging legacy/SAKAKER-Web2App-original.apk > migration-inspection/badging.txt
+          unzip -l legacy/SAKAKER-Web2App-original.apk > migration-inspection/archive-list.txt
+          {
+            echo "## APK metadata"
+            cat migration-inspection/badging.txt
+            echo
+            echo "## Assets"
+            find migration-inspection/decoded/assets -type f 2>/dev/null | sort || true
+            echo
+            echo "## Libraries"
+            find migration-inspection/decoded/lib -type f 2>/dev/null | sort || true
+            echo
+            echo "## Resources"
+            find migration-inspection/decoded/res -maxdepth 2 -type f 2>/dev/null | sort | head -300 || true
+            echo
+            echo "## Manifest"
+            cat migration-inspection/decoded/AndroidManifest.xml
+          } > migration-inspection/REPORT.md
+          cat migration-inspection/REPORT.md
+      - name: Upload decoded legacy package for migration analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: sakaker-legacy-apk-inspection
+          path: migration-inspection/
+          if-no-files-found: error
+          retention-days: 14
