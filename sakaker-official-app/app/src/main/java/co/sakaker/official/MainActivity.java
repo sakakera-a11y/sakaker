@@ -3,179 +3,199 @@ package co.sakaker.official;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.graphics.Typeface;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.Gravity;
-import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.view.View;
+import android.webkit.CookieManager;
+import android.webkit.GeolocationPermissions;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.ProgressBar;
 import android.widget.Toast;
 
-import androidx.browser.customtabs.CustomTabsClient;
-import androidx.browser.customtabs.CustomTabsIntent;
-
 /**
- * Opens Sakaker in a branded Chrome Custom Tab, preserving Chrome's browser
- * context for Google/Firebase sign-in. A visible recovery screen is shown if
- * Custom Tabs cannot be resolved or launched.
+ * Native WebView shell for Sakaker. Only INTERNET is declared in the manifest;
+ * web permission requests are denied so the app never prompts for device access.
  */
 public class MainActivity extends Activity {
     private static final String SITE_URL = "https://sakaker.co/";
-    private static final int EMERALD = 0xFF075E54;
     private static final int DEEP_EMERALD = 0xFF04191C;
-    private static final int GOLD = 0xFFE5C76B;
-    private boolean customTabLaunched = false;
-    private boolean returnedFromBrowser = false;
+    private WebView webView;
+    private ProgressBar progress;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().setStatusBarColor(DEEP_EMERALD);
         getWindow().setNavigationBarColor(DEEP_EMERALD);
-        openInAppFrame();
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        if (customTabLaunched) returnedFromBrowser = true;
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        if (returnedFromBrowser) {
-            returnedFromBrowser = false;
-            customTabLaunched = false;
-            showHomeScreen();
+        buildWebView();
+        if (state == null) {
+            webView.loadUrl(SITE_URL);
+        } else {
+            webView.restoreState(state);
         }
     }
 
-    private void openInAppFrame() {
-        try {
-            String browserPackage = CustomTabsClient.getPackageName(this, null);
-            if (browserPackage == null) {
-                showRecoveryScreen("لم يتم العثور على خدمة علامات التبويب في Chrome. تأكد من تحديث Chrome وتفعيله، ثم أعد المحاولة.");
-                return;
+    private void buildWebView() {
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(DEEP_EMERALD);
+
+        webView = new WebView(this);
+        webView.setBackgroundColor(Color.WHITE);
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setLoadsImagesAutomatically(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setSupportMultipleWindows(false);
+        settings.setMediaPlaybackRequiresUserGesture(true);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setGeolocationEnabled(false);
+        settings.setBuiltInZoomControls(false);
+        settings.setDisplayZoomControls(false);
+        settings.setSupportZoom(false);
+        settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(true);
+
+        CookieManager cookies = CookieManager.getInstance();
+        cookies.setAcceptCookie(true);
+        cookies.setAcceptThirdPartyCookies(webView, true);
+
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return routeUrl(request.getUrl());
             }
 
-            CustomTabsIntent customTab = new CustomTabsIntent.Builder()
-                    .setShowTitle(true)
-                    .setToolbarColor(EMERALD)
-                    .setSecondaryToolbarColor(DEEP_EMERALD)
-                    .setColorScheme(CustomTabsIntent.COLOR_SCHEME_DARK)
-                    .setUrlBarHidingEnabled(false)
-                    .setShareState(CustomTabsIntent.SHARE_STATE_ON)
-                    .build();
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return routeUrl(Uri.parse(url));
+            }
 
-            customTab.intent.setPackage(browserPackage);
-            returnedFromBrowser = false;
-            customTabLaunched = true;
-            customTab.launchUrl(this, Uri.parse(SITE_URL));
-        } catch (Exception error) {
-            customTabLaunched = false;
-            returnedFromBrowser = false;
-            showRecoveryScreen("تعذر تشغيل نافذة الموقع داخل التطبيق. يمكنك إعادة المحاولة أو فتح الموقع بالمتصفح.");
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                installLoginCloseButton();
+            }
+        });
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView view, int newProgress) {
+                progress.setProgress(newProgress);
+                progress.setVisibility(newProgress >= 100 ? View.GONE : View.VISIBLE);
+            }
+
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                // Do not show Android permission prompts from website content.
+                request.deny();
+            }
+
+            @Override
+            public void onGeolocationPermissionsShowPrompt(
+                    String origin, GeolocationPermissions.Callback callback) {
+                callback.invoke(origin, false, false);
+            }
+        });
+
+        progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        progress.setMax(100);
+        progress.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFFE5C76B));
+        progress.setBackgroundColor(0x00000000);
+
+        root.addView(webView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+        FrameLayout.LayoutParams progressParams = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, dp(3));
+        root.addView(progress, progressParams);
+        setContentView(root);
+    }
+
+    private boolean routeUrl(Uri uri) {
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
+        if ("http".equals(scheme) || "https".equals(scheme)) {
+            return false; // Keep website navigation, including sign-in redirects, in this WebView.
         }
-    }
-
-    private void showHomeScreen() {
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.CENTER);
-        root.setPadding(dp(28), dp(32), dp(28), dp(32));
-        root.setBackgroundColor(DEEP_EMERALD);
-
-        TextView title = new TextView(this);
-        title.setText("قلعة أبو القمر زمرد");
-        title.setTextColor(GOLD);
-        title.setTextSize(26);
-        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        title.setGravity(Gravity.CENTER);
-        root.addView(title, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        TextView description = new TextView(this);
-        description.setText("أُغلقت نافذة التصفح. يمكنك العودة إلى القلعة متى شئت.");
-        description.setTextColor(0xFFFFFFFF);
-        description.setTextSize(16);
-        description.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams descriptionParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        descriptionParams.topMargin = dp(20);
-        descriptionParams.bottomMargin = dp(28);
-        root.addView(description, descriptionParams);
-
-        Button reopen = new Button(this);
-        reopen.setText("العودة إلى القلعة");
-        reopen.setAllCaps(false);
-        reopen.setTextColor(0xFFFFFFFF);
-        reopen.setBackgroundTintList(android.content.res.ColorStateList.valueOf(EMERALD));
-        reopen.setOnClickListener(view -> openInAppFrame());
-        root.addView(reopen, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        setContentView(root);
-    }
-
-    private void showRecoveryScreen(String message) {
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.CENTER);
-        root.setPadding(dp(28), dp(32), dp(28), dp(32));
-        root.setBackgroundColor(DEEP_EMERALD);
-
-        TextView title = new TextView(this);
-        title.setText("قلعة أبو القمر زمرد");
-        title.setTextColor(GOLD);
-        title.setTextSize(24);
-        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        title.setGravity(Gravity.CENTER);
-        root.addView(title, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        TextView description = new TextView(this);
-        description.setText(message);
-        description.setTextColor(0xFFFFFFFF);
-        description.setTextSize(16);
-        description.setGravity(Gravity.CENTER);
-        description.setLineSpacing(dp(4), 1.0f);
-        LinearLayout.LayoutParams descriptionParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        descriptionParams.topMargin = dp(20);
-        descriptionParams.bottomMargin = dp(28);
-        root.addView(description, descriptionParams);
-
-        Button retry = new Button(this);
-        retry.setText("إعادة المحاولة");
-        retry.setAllCaps(false);
-        retry.setTextColor(0xFFFFFFFF);
-        retry.setBackgroundTintList(android.content.res.ColorStateList.valueOf(EMERALD));
-        retry.setOnClickListener(view -> openInAppFrame());
-        root.addView(retry, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        Button external = new Button(this);
-        external.setText("فتح الموقع في متصفح خارجي");
-        external.setAllCaps(false);
-        external.setOnClickListener(view -> openExternalBrowser());
-        LinearLayout.LayoutParams externalParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        externalParams.topMargin = dp(12);
-        root.addView(external, externalParams);
-
-        setContentView(root);
-    }
-
-    private void openExternalBrowser() {
+        if ("about".equals(scheme) || "javascript".equals(scheme) || "blob".equals(scheme)) {
+            return false;
+        }
         try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(SITE_URL));
+            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
             startActivity(intent);
         } catch (ActivityNotFoundException error) {
-            Toast.makeText(this, "لا يوجد متصفح متاح لفتح الموقع.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "لا يوجد تطبيق مناسب لفتح هذا الرابط.", Toast.LENGTH_SHORT).show();
         }
+        return true;
+    }
+
+    /**
+     * Adds a close control only to the site's existing login modal.
+     * Closing it hides the modal and leaves the current page untouched.
+     */
+    private void installLoginCloseButton() {
+        if (webView == null) return;
+        String js = "(function(){"
+                + "function addClose(){"
+                + "var overlay=document.getElementById('loginOverlay');"
+                + "var box=document.getElementById('loginBox');"
+                + "if(!overlay||!box||document.getElementById('sakakerAppLoginClose'))return;"
+                + "var b=document.createElement('button');"
+                + "b.id='sakakerAppLoginClose';b.type='button';b.setAttribute('aria-label','إغلاق نافذة تسجيل الدخول');"
+                + "b.textContent='×';"
+                + "b.style.cssText='position:sticky;top:0;float:left;z-index:2147483647;"
+                + "width:38px;height:38px;margin:0 0 8px 8px;border:1px solid #e5c76b;"
+                + "border-radius:50%;background:#075e54;color:#fff;font-size:27px;"
+                + "font-weight:bold;line-height:30px;cursor:pointer;box-shadow:0 2px 9px #0006';"
+                + "b.addEventListener('click',function(){overlay.hidden=true;"
+                + "overlay.style.setProperty('display','none','important');"
+                + "overlay.setAttribute('aria-hidden','true');});"
+                + "box.insertBefore(b,box.firstChild);"
+                + "}"
+                + "addClose();"
+                + "if(!window.__sakakerLoginCloseObserver){"
+                + "window.__sakakerLoginCloseObserver=new MutationObserver(addClose);"
+                + "window.__sakakerLoginCloseObserver.observe(document.documentElement,{childList:true,subtree:true});"
+                + "}"
+                + "})();";
+        webView.evaluateJavascript(js, null);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        if (webView != null) webView.saveState(outState);
+        super.onSaveInstanceState(outState);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (webView != null) {
+            webView.stopLoading();
+            webView.setWebChromeClient(null);
+            webView.setWebViewClient(null);
+            webView.destroy();
+            webView = null;
+        }
+        super.onDestroy();
     }
 
     private int dp(int value) {
