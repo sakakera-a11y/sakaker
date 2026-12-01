@@ -188,6 +188,46 @@ function installStyle(){
         box-shadow:inset 0 1px 0 rgba(255,255,255,.52),0 0 15px rgba(104,255,214,.38)!important;
       }
     }
+    /* Strong visible glass finish for the numbered piano keys shown in the music studio. */
+    html body #emeraldMusicHost .emKeysWrap :is(
+      .emWhite,.emBlack,.emKey,.key,.piano-key,.music-key,[data-note],
+      [class*="white"],[class*="White"],[class*="black"],[class*="Black"]
+    ){
+      position:relative!important;isolation:isolate!important;
+      border:1px solid rgba(177,255,239,.9)!important;
+      border-radius:13px!important;
+      color:#effffb!important;
+      background:linear-gradient(155deg,rgba(194,255,244,.34),rgba(20,150,145,.30) 48%,rgba(5,38,58,.52))!important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.72),inset 0 -8px 18px rgba(0,24,42,.18),
+                 0 0 9px rgba(83,255,226,.56),0 5px 16px rgba(0,8,25,.34)!important;
+      backdrop-filter:blur(18px) saturate(185%)!important;
+      -webkit-backdrop-filter:blur(18px) saturate(185%)!important;
+      text-shadow:0 1px 4px rgba(0,15,28,.9)!important;
+    }
+    html body #emeraldMusicHost .emKeysWrap :is(.emWhite,[class*="white"],[class*="White"]){
+      background:linear-gradient(155deg,rgba(229,255,250,.58),rgba(102,231,212,.38) 48%,rgba(15,93,112,.52))!important;
+      border-color:rgba(225,255,249,.98)!important;
+      color:#f5fffd!important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.88),inset 0 -9px 18px rgba(0,40,60,.22),
+                 0 0 12px rgba(95,255,225,.68),0 5px 17px rgba(0,8,25,.36)!important;
+    }
+    html body #emeraldMusicHost .emKeysWrap :is(.emBlack,[class*="black"],[class*="Black"]){
+      background:linear-gradient(145deg,rgba(35,91,94,.88),rgba(2,19,34,.91) 60%,rgba(9,69,73,.86))!important;
+      border-color:rgba(120,255,225,.82)!important;
+      color:#eafff8!important;
+      box-shadow:inset 0 1px 0 rgba(218,255,246,.3),0 0 11px rgba(65,255,218,.42),
+                 0 6px 17px rgba(0,0,0,.48)!important;
+    }
+    html body #emeraldMusicHost .emKeysWrap :is(
+      .emWhite,.emBlack,.emKey,.key,.piano-key,.music-key,[data-note],
+      [class*="white"],[class*="White"],[class*="black"],[class*="Black"]
+    ):is(:active,.active,.selected,[aria-pressed="true"]){
+      border-color:#ffe7a1!important;
+      background:linear-gradient(145deg,rgba(255,239,184,.78),rgba(29,208,171,.62),rgba(8,79,88,.72))!important;
+      box-shadow:inset 0 0 16px rgba(255,255,255,.38),0 0 14px rgba(107,255,224,.95),
+                 0 0 26px rgba(255,211,119,.7)!important;
+      transform:translateY(1px) scale(.985)!important;
+    }
     /* The music window and piano now reflow for short landscape phone screens. */
     html body #emeraldMusicHost{
       box-sizing:border-box!important;max-width:100vw!important;max-width:100dvw!important;
