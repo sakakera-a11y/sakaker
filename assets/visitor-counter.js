@@ -54,7 +54,7 @@
       (document.body || document.documentElement).appendChild(root);
     }
     const metrics = [
-      ["svcToday", "📅", "زوار اليوم (UTC)", "Today's visitors (UTC)"],
+      ["svcToday", "📅", "زيارات اليوم", "Today's visits"],
       ["svcOnline", "🟢", "متصل الآن", "Online now"]
     ];
     for (const [id, icon, ar, en] of metrics) {
@@ -100,11 +100,12 @@
     online?.closest(".svc-item")?.classList.add("svc-online-stable");
   }
   const sessionId = storedId(sessionStorage, "sakaker_d1_session_id");
+  const visitorId = storedId(localStorage, "sakaker_d1_visitor_id");
   async function refresh() {
     try {
       const response = await fetch(ENDPOINT, {
         method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
-        body: JSON.stringify({ sessionId })
+        body: JSON.stringify({ sessionId, visitorId })
       });
       if (!response.ok) throw new Error("Visitor API returned " + response.status);
       display(await response.json());
