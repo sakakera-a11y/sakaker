@@ -73,20 +73,20 @@ jobs:
           if git diff --cached --quiet; then
             echo "The latest APK is already published."
           else
-            git commit -m "Publish Sakaker Android 3.3 APK"
+            git commit -m "Publish Sakaker Android 3.4 APK"
             git push origin HEAD:main
           fi
 
       - name: Publish independent Android release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v3.3
-          name: قلعة أبو القمر زمرد — Android 3.3
+          tag_name: android-v3.4
+          name: قلعة أبو القمر زمرد — Android 3.4
           body: |
-            الإصدار المستقل 3.3: تحسين تسجيل الدخول ووضوح القراءة، مع الحفاظ على لوحة الموسيقى الزجاجية المضيئة. تعارض ألوان التطبيق مع مفاتيح البيانو الزجاجية المضيئة، مع الحفاظ على نافذة تسجيل الدخول المدمجة وإغلاقها بعد انتهاء Firebase Auth Handler. كما ينشر ملف APK الموقّع الجديد مباشرة في مسار زر التحميل بالموقع.
+            الإصدار 3.4: استبدال واجهة التطبيق الداخلية بتجربة SAKAKER القديمة كاملة داخل إطار التطبيق الرسمي، بصفحة موقع كاملة دون شريط أزرار إضافي، مع دعم تحديث الصفحة بالسحب، والحفاظ على تسجيل الدخول عبر Firebase ووضوح نافذته. تم الإبقاء على هوية التطبيق وتوقيعه ومعرّف الحزمة co.sakaker.official.
             Package: co.sakaker.official
             يتضمن نافذة تسجيل دخول مدمجة وقابلة للتمرير داخل التطبيق فقط، مع زر إغلاق أصلي فوق نافذة المصادقة.
-            هذا التطبيق مستقل عن نسخة Web2App القديمة ويمكن تثبيته بجانبها.
+            هذا الإصدار يضم تجربة Web2App القديمة داخل تطبيق SAKAKER الرسمي 3.4، ولا يحتاج إلى تثبيت التطبيق القديم بجانبه.
           files: |
             website-download/SAKAKER.apk
             website-download/SAKAKER.aab
@@ -96,7 +96,7 @@ jobs:
       - name: Keep packages as build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: sakaker-independent-android-3.2
+          name: sakaker-independent-android-3.4
           path: |
             website-download/SAKAKER.apk
             website-download/SAKAKER.aab
