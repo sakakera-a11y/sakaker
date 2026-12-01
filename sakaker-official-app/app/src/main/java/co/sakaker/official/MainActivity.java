@@ -6,6 +6,9 @@ import android.app.DownloadManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.webkit.GeolocationPermissions;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
@@ -33,6 +36,7 @@ public class MainActivity extends Activity {
     private static final int OVERLAY_REQUEST = 7104;
     private static final int FILE_CHOOSER_REQUEST = 7105;
     private static final int WEB_PERMISSION_REQUEST = 7106;
+    private static final int LOCATION_PERMISSION_REQUEST = 7107;
     private WebView webView;
     private WebView popupWebView;
     private boolean popupAuthCallbackSeen = false;
@@ -43,6 +47,11 @@ public class MainActivity extends Activity {
     private WebChromeClient.CustomViewCallback customViewCallback;
     private ValueCallback<Uri[]> filePathCallback;
     private PermissionRequest pendingWebPermissionRequest;
+    private GeolocationPermissions.Callback pendingGeolocationCallback;
+    private String pendingGeolocationOrigin;
+    private ConnectivityManager connectivityManager;
+    private ConnectivityManager.NetworkCallback networkCallback;
+    private boolean showingOfflinePage = false;
     private static final String SITE_URL = "https://sakaker.co/";
     private LegacyAppConfig legacyConfig;
 
@@ -148,6 +157,7 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
+        settings.setGeolocationEnabled(true);
         settings.setLoadsImagesAutomatically(true);
         settings.setMediaPlaybackRequiresUserGesture(true);
         // Firebase popup authentication needs a real secondary WebView window.
@@ -174,7 +184,9 @@ public class MainActivity extends Activity {
             @Override public void onReceivedError(WebView view, WebResourceRequest request,
                     android.webkit.WebResourceError error) {
                 super.onReceivedError(view, request, error);
-                if (request.isForMainFrame()) {
+                if (request.isForMainFrame() && !showingOfflinePage) {
+                    showingOfflinePage = true;
+                    view.loadUrl("file:///android_asset/legacy/no_internet.html");
                     Toast.makeText(MainActivity.this,
                             "تعذر تحميل موقع سكاكر. تحقق من الإنترنت واضغط الرئيسية لإعادة المحاولة.",
                             Toast.LENGTH_LONG).show();
@@ -188,6 +200,10 @@ public class MainActivity extends Activity {
             }
         });
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                handleGeolocationPrompt(origin, callback);
+            }
+
             @Override public boolean onCreateWindow(WebView view, boolean isDialog,
                     boolean isUserGesture, android.os.Message resultMsg) {
                 closePopupWindow(popupWebView);
@@ -198,6 +214,7 @@ public class MainActivity extends Activity {
                 popupSettings.setJavaScriptEnabled(true);
                 popupSettings.setDomStorageEnabled(true);
                 popupSettings.setDatabaseEnabled(true);
+                popupSettings.setGeolocationEnabled(true);
                 popupSettings.setSupportMultipleWindows(true);
                 popupSettings.setJavaScriptCanOpenWindowsAutomatically(true);
                 popupSettings.setLoadsImagesAutomatically(true);
@@ -209,6 +226,9 @@ public class MainActivity extends Activity {
                 popup.setBackgroundColor(0xFF071A17);
                 attachDownloadHandler(popup);
                 popup.setWebViewClient(new WebViewClient() {
+                    @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                        handleGeolocationPrompt(origin, callback);
+                    }
                     @Override public boolean shouldOverrideUrlLoading(WebView child, WebResourceRequest request) {
                         return handleExternalScheme(request.getUrl());
                     }
@@ -348,6 +368,37 @@ public class MainActivity extends Activity {
 
         webView.loadUrl(legacyConfig.getWebsiteUrl());
         setContentView(root);
+        registerNetworkMonitor();
+    }
+
+    private void handleGeolocationPrompt(String origin, GeolocationPermissions.Callback callback) {
+        boolean granted = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        if (granted) {
+            callback.invoke(origin, true, false);
+            return;
+        }
+        if (pendingGeolocationCallback != null) pendingGeolocationCallback.invoke(pendingGeolocationOrigin, false, false);
+        pendingGeolocationOrigin = origin;
+        pendingGeolocationCallback = callback;
+        requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, LOCATION_PERMISSION_REQUEST);
+    }
+
+    private void registerNetworkMonitor() {
+        connectivityManager = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        if (connectivityManager == null) return;
+        networkCallback = new ConnectivityManager.NetworkCallback() {
+            @Override public void onAvailable(Network network) {
+                runOnUiThread(() -> {
+                    if (showingOfflinePage && webView != null) {
+                        showingOfflinePage = false;
+                        webView.loadUrl(legacyConfig.getWebsiteUrl());
+                    }
+                });
+            }
+        };
+        try { connectivityManager.registerDefaultNetworkCallback(networkCallback); }
+        catch (Exception ignored) { networkCallback = null; }
     }
 
     private void closePopupWindow(WebView window) {
@@ -407,6 +458,14 @@ public class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == LOCATION_PERMISSION_REQUEST && pendingGeolocationCallback != null) {
+            boolean allowed = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                    || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+            pendingGeolocationCallback.invoke(pendingGeolocationOrigin, allowed, false);
+            pendingGeolocationCallback = null;
+            pendingGeolocationOrigin = null;
+            return;
+        }
         if (requestCode == WEB_PERMISSION_REQUEST && pendingWebPermissionRequest != null) {
             boolean allowed = grantResults.length > 0;
             for (int result : grantResults) allowed &= result == PackageManager.PERMISSION_GRANTED;
@@ -457,6 +516,8 @@ public class MainActivity extends Activity {
     @Override protected void onDestroy() {
         if (filePathCallback != null) { filePathCallback.onReceiveValue(null); filePathCallback = null; }
         if (pendingWebPermissionRequest != null) { pendingWebPermissionRequest.deny(); pendingWebPermissionRequest = null; }
+        if (pendingGeolocationCallback != null) { pendingGeolocationCallback.invoke(pendingGeolocationOrigin, false, false); pendingGeolocationCallback = null; }
+        if (connectivityManager != null && networkCallback != null) { try { connectivityManager.unregisterNetworkCallback(networkCallback); } catch (Exception ignored) { } networkCallback = null; }
         if (popupWebView != null) { closePopupWindow(popupWebView); }
         if (webView != null) { webView.destroy(); webView = null; }
         super.onDestroy();

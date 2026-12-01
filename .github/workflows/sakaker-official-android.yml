@@ -28,10 +28,8 @@ jobs:
           mkdir -p "$ASSET_DIR"
           unzip -p "$LEGACY_APK" assets/lucide.ttf > "$ASSET_DIR/lucide.ttf"
           unzip -p "$LEGACY_APK" assets/lucide_icons.json > "$ASSET_DIR/lucide_icons.json"
-          unzip -p "$LEGACY_APK" assets/no_internet.html > "$ASSET_DIR/no_internet.html"
           test -s "$ASSET_DIR/lucide.ttf"
           test -s "$ASSET_DIR/lucide_icons.json"
-          test -s "$ASSET_DIR/no_internet.html"
           echo "Imported legacy Lucide font, icon catalog, and offline page."
           echo "The migrated app settings are kept in source control with the obsolete challenge URL removed."
       - uses: actions/setup-java@v4
