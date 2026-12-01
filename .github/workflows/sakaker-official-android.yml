@@ -122,10 +122,10 @@ jobs:
           tag_name: android-v3.5
           name: قلعة أبو القمر زمرد — Android 3.5
           body: |
-            الإصدار 3.5: استبدال واجهة التطبيق الداخلية بتجربة SAKAKER القديمة كاملة داخل إطار التطبيق الرسمي، بصفحة موقع كاملة دون شريط أزرار إضافي، مع دعم تحديث الصفحة بالسحب، والحفاظ على تسجيل الدخول عبر Firebase ووضوح نافذته. تم الإبقاء على هوية التطبيق وتوقيعه ومعرّف الحزمة co.sakaker.official.
+            الإصدار 3.5: دمج موارد وإعدادات Web2App القديمة القابلة للنقل داخل تطبيق SAKAKER الرسمي، مع عرض الموقع كاملاً، وتحديث الصفحة بالسحب، ودعم تحديد الموقع الجغرافي، وصفحة انقطاع اتصال عربية مع إعادة المحاولة تلقائياً. تم الحفاظ على تسجيل الدخول عبر Firebase وواجهة التطبيق الحالية وتوقيعه ومعرّف الحزمة co.sakaker.official.
             Package: co.sakaker.official
             يتضمن نافذة تسجيل دخول مدمجة وقابلة للتمرير داخل التطبيق فقط، مع زر إغلاق أصلي فوق نافذة المصادقة.
-            هذا الإصدار يضم تجربة Web2App القديمة داخل تطبيق SAKAKER الرسمي 3.4، ولا يحتاج إلى تثبيت التطبيق القديم بجانبه.
+            هذا الإصدار لا يحتاج إلى تثبيت التطبيق القديم بجانبه. وقد أُبقي ملف APK القديم محفوظاً في legacy/SAKAKER-Web2App-original.apk للرجوع إليه.
           files: |
             website-download/SAKAKER.apk
             website-download/SAKAKER.aab
@@ -135,7 +135,7 @@ jobs:
       - name: Keep packages as build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: sakaker-independent-android-3.4
+          name: sakaker-independent-android-3.5
           path: |
             website-download/SAKAKER.apk
             website-download/SAKAKER.aab
