@@ -63,13 +63,27 @@ jobs:
           test -x "$APKSIGNER"
           "$APKSIGNER" verify --verbose website-download/SAKAKER.apk
 
+      - name: Publish latest APK to the website download button
+        run: |
+          set -euo pipefail
+          cp website-download/SAKAKER.apk SAKAKER.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add SAKAKER.apk
+          if git diff --cached --quiet; then
+            echo "The latest APK is already published."
+          else
+            git commit -m "Publish Sakaker Android 3.2 APK"
+            git push origin HEAD:main
+          fi
+
       - name: Publish independent Android release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v3.1
-          name: قلعة أبو القمر زمرد — Android 3.1
+          tag_name: android-v3.2
+          name: قلعة أبو القمر زمرد — Android 3.2
           body: |
-            الإصدار المستقل 3.1: إصلاح نافذة تسجيل الدخول البيضاء وإضافة زر إغلاق ظاهر مع إغلاق تلقائي بعد انتهاء Firebase Auth Handler.
+            الإصدار المستقل 3.2: إصلاح نافذة تسجيل الدخول البيضاء وإضافة زر إغلاق ظاهر مع إغلاق تلقائي بعد انتهاء Firebase Auth Handler.
             Package: co.sakaker.official
             يتضمن نافذة تسجيل دخول مدمجة وقابلة للتمرير داخل التطبيق فقط، مع زر إغلاق أصلي فوق نافذة المصادقة.
             هذا التطبيق مستقل عن نسخة Web2App القديمة ويمكن تثبيته بجانبها.
@@ -82,7 +96,7 @@ jobs:
       - name: Keep packages as build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: sakaker-independent-android-3.1
+          name: sakaker-independent-android-3.2
           path: |
             website-download/SAKAKER.apk
             website-download/SAKAKER.aab
