@@ -5239,21 +5239,6 @@ birdBtn.addEventListener('click',async e=>{
       </div>
 
     </div>
-
-  
-    <div
-      class="icon-card"
-      id="sakakerOfficialYoutubeCard"
-      onclick="if(window.openSakakerOfficialYoutubeStation)window.openSakakerOfficialYoutubeStation();"
-      role="button"
-      tabindex="0"
-      aria-label="قناة SAKAKER Official على YouTube"
-    >
-      <div class="sak-youtube-mark" aria-hidden="true">▶</div>
-      <div class="icon-label">SAKAKER Official</div>
-      <div class="sub">قناة YouTube الرسمية</div>
-    </div>
-
 </section>
 
 </main>
@@ -28634,52 +28619,34 @@ html body #emeraldMusicHost .emMixControls{
 ========================================================= */
 html body #emeraldMusicHost .emBtn{
   min-height:33px !important;
-
   padding:5px 9px !important;
-
-  border:1px solid rgba(255,255,255,.16) !important;
-  border-radius:9px !important;
-
-  background:#14181d !important;
-
-  color:#f7f9fb !important;
-
-  box-shadow:none !important;
-
+  border:1px solid rgba(255,255,255,.30) !important;
+  border-radius:12px !important;
+  background:linear-gradient(135deg,rgba(255,255,255,.19),rgba(255,255,255,.055)) !important;
+  color:#f7fbff !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 5px 16px rgba(0,0,0,.16) !important;
+  backdrop-filter:blur(14px) saturate(155%) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(155%) !important;
   font-size:8px !important;
   font-weight:800 !important;
-
   cursor:pointer !important;
-
   touch-action:manipulation !important;
-
-  transition:
-    transform .12s ease,
-    background .12s ease,
-    border-color .12s ease !important;
+  transition:transform .12s ease,background .12s ease,border-color .12s ease,box-shadow .12s ease !important;
 }
-
 html body #emeraldMusicHost .emBtn:hover{
   transform:translateY(-1px) !important;
-
-  background:#1b2026 !important;
-  border-color:rgba(255,255,255,.38) !important;
-
-  box-shadow:none !important;
+  background:linear-gradient(135deg,rgba(255,255,255,.27),rgba(255,255,255,.10)) !important;
+  border-color:rgba(255,255,255,.52) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 7px 20px rgba(0,0,0,.20) !important;
 }
-
 html body #emeraldMusicHost .emBtn.emActive{
-  background:#edf1f5 !important;
-
-  color:#14181d !important;
-
-  border-color:#fff !important;
-
-  box-shadow:none !important;
+  background:linear-gradient(135deg,rgba(105,238,208,.34),rgba(255,255,255,.13)) !important;
+  color:#ffffff !important;
+  border-color:rgba(157,255,232,.72) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 0 16px rgba(62,220,190,.20) !important;
 }
-
 html body #emeraldMusicHost .emBtn.emWarn{
-  border-color:rgba(255,205,105,.38) !important;
+  border-color:rgba(255,205,105,.50) !important;
 }
 
 html body #emeraldMusicHost .emBadge{
@@ -41667,18 +41634,8 @@ html body #videoBoxFixed #sakUmmKulthumAudio{
   document.addEventListener('keydown',onEscape,{once:true});
  }
  function onEscape(e){if(e.key==='Escape')closeModal();else document.addEventListener('keydown',onEscape,{once:true})}
- function addCard(){
-  const host=document.querySelector('main .cards');
-  if(!host||$('sakakerOfficialYoutubeCard'))return;
-  const card=document.createElement('div');card.id='sakakerOfficialYoutubeCard';card.className='icon-card';
-  card.setAttribute('role','button');card.setAttribute('tabindex','0');
-  card.innerHTML='<div class="sak-youtube-mark" aria-hidden="true">▶</div><div class="icon-label"></div><div class="sub"></div>';
-  const update=()=>{const w=words();card.querySelector('.icon-label').textContent=w.card;card.querySelector('.sub').textContent=w.cardSub;card.setAttribute('aria-label',w.card+' — '+w.cardSub);card.title=w.card;};
-  update();card.addEventListener('click',openModal);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openModal();}});
-  host.appendChild(card);
- }
  window.openSakakerOfficialYoutubeStation=openModal;
- function init(){addCard();if(!$('sakakerOfficialYoutubeModal'))ensureModal();}
+ function init(){if(!$('sakakerOfficialYoutubeModal'))ensureModal();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
  const observer=new MutationObserver(()=>{const card=$('sakakerOfficialYoutubeCard');if(card){const w=words();card.querySelector('.icon-label').textContent=w.card;card.querySelector('.sub').textContent=w.cardSub;card.setAttribute('aria-label',w.card+' — '+w.cardSub);}const modal=$('sakakerOfficialYoutubeModal');if(modal&&modal.classList.contains('is-open')){const w=words();modal.querySelector('.sak-yt-title').textContent=w.title;modal.querySelector('.sak-yt-intro').textContent=w.subtitle;modal.querySelector('.sak-yt-subscribe').textContent='▶ '+w.subscribe;modal.querySelector('.sak-yt-visit').textContent='↗ '+w.visit;modal.querySelector('.sak-yt-share').textContent='↗ '+w.share;modal.querySelector('.sak-yt-note').textContent=w.note;}});
  observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
