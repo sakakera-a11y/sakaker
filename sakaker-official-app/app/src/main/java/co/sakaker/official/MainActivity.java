@@ -226,9 +226,6 @@ public class MainActivity extends Activity {
                 popup.setBackgroundColor(0xFF071A17);
                 attachDownloadHandler(popup);
                 popup.setWebViewClient(new WebViewClient() {
-                    @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
-                        handleGeolocationPrompt(origin, callback);
-                    }
                     @Override public boolean shouldOverrideUrlLoading(WebView child, WebResourceRequest request) {
                         return handleExternalScheme(request.getUrl());
                     }
@@ -267,6 +264,9 @@ public class MainActivity extends Activity {
                     }
                 });
                 popup.setWebChromeClient(new WebChromeClient() {
+                    @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                        handleGeolocationPrompt(origin, callback);
+                    }
                     @Override public void onCloseWindow(WebView window) {
                         closePopupWindow(window);
                     }
