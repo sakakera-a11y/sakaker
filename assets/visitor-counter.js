@@ -26,6 +26,25 @@
     style.textContent = "html body #sakakerRightStats{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}";
     (document.head || document.documentElement).appendChild(style);
   }
+  function removeLifetimeTotal() {
+    const total = document.getElementById("svcTotal");
+    if (total) {
+      const item = total.closest(".svc-item");
+      const previous = item?.previousElementSibling;
+      const next = item?.nextElementSibling;
+      item?.remove();
+      if (previous?.classList.contains("svc-sep")) previous.remove();
+      else if (next?.classList.contains("svc-sep")) next.remove();
+    }
+    document.querySelectorAll("#" + ROOT_ID + " [data-ar*='إجمالي الزوار'],#" + ROOT_ID + " [data-en*='Unique Visitors']").forEach(node => {
+      const item = node.closest(".svc-item");
+      const previous = item?.previousElementSibling;
+      const next = item?.nextElementSibling;
+      item?.remove();
+      if (previous?.classList.contains("svc-sep")) previous.remove();
+      else if (next?.classList.contains("svc-sep")) next.remove();
+    });
+  }
   function ensureUi() {
     let root = document.getElementById(ROOT_ID);
     if (!root) {
@@ -93,7 +112,10 @@
   }
   function start() {
     hideLegacyEyeCounter();
-    ensureUi(); updateLabels(); refresh(); window.setInterval(refresh, ACTIVE_REFRESH_MS);
+    removeLifetimeTotal();
+    ensureUi();
+    removeLifetimeTotal();
+    updateLabels(); refresh(); window.setInterval(refresh, ACTIVE_REFRESH_MS);
     const observer = new MutationObserver(updateLabels);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   }
