@@ -20,8 +20,7 @@ import androidx.browser.trusted.TrustedWebActivityIntentBuilder;
  */
 public class MainActivity extends Activity {
     private static final String SITE_URL = "https://sakaker.co/";
-    private static final int TWA_REQUEST = 7301;
-    private CustomTabsClient tabsClient;
+        private CustomTabsClient tabsClient;
     private CustomTabsServiceConnection tabsConnection;
     private boolean launched = false;
 
@@ -53,8 +52,9 @@ public class MainActivity extends Activity {
                 try {
                     TrustedWebActivityIntentBuilder builder =
                             new TrustedWebActivityIntentBuilder(Uri.parse(SITE_URL));
-                    builder.build(session).launchActivity(MainActivity.this, TWA_REQUEST);
+                    startActivity(builder.build(session).getIntent());
                     launched = true;
+                    finish();
                 } catch (Exception error) {
                     openBrowserFallback();
                 }
@@ -81,12 +81,6 @@ public class MainActivity extends Activity {
         } catch (Exception error) {
             Toast.makeText(this, "تعذر فتح موقع سكاكر. يرجى تثبيت Chrome أو تحديثه.", Toast.LENGTH_LONG).show();
         }
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == TWA_REQUEST) finish();
     }
 
     @Override
