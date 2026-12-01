@@ -140,6 +140,41 @@ function installLibraryBridge(){
   },true);
 }
 
-function init(){installStableLoginVideo();installLibraryBridge();}
+
+function installLoginPopupCloseButton(){
+  const install=()=>{
+    const overlay=document.getElementById('loginOverlay');
+    const box=document.getElementById('loginBox');
+    if(!overlay||!box)return;
+    let button=document.getElementById('sakLoginPopupClose');
+    if(!button){
+      button=document.createElement('button');
+      button.id='sakLoginPopupClose';
+      button.type='button';
+      button.textContent='×';
+      button.setAttribute('aria-label','إغلاق نافذة تسجيل الدخول');
+      button.style.cssText='position:absolute!important;inset-inline-end:10px!important;top:10px!important;z-index:2147483647!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;padding:0!important;border:1px solid rgba(255,226,138,.95)!important;border-radius:50%!important;background:rgba(5,24,29,.96)!important;color:#ffe28a!important;font:700 28px/34px Arial,sans-serif!important;text-align:center!important;cursor:pointer!important;box-shadow:0 2px 12px rgba(0,0,0,.35)!important;touch-action:manipulation!important';
+      button.addEventListener('click',event=>{
+        event.preventDefault();
+        event.stopPropagation();
+        overlay.hidden=true;
+        overlay.style.setProperty('display','none','important');
+      });
+      box.insertBefore(button,box.firstChild);
+      if(getComputedStyle(box).position==='static')box.style.setProperty('position','relative','important');
+      box.style.setProperty('padding-top','52px','important');
+    }
+    const english=(document.documentElement.lang||'').toLowerCase().startsWith('en');
+    button.setAttribute('aria-label',english?'Close sign-in window':'إغلاق نافذة تسجيل الدخول');
+    button.title=english?'Close':'إغلاق';
+  };
+  install();
+  const observer=new MutationObserver(install);
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  const langObserver=new MutationObserver(install);
+  langObserver.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+}
+
+function init(){installStableLoginVideo();installLoginPopupCloseButton();installLibraryBridge();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
