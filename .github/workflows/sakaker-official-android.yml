@@ -64,7 +64,16 @@ jobs:
         run: |
           set -euo pipefail
           cp website-download/SAKAKER.apk SAKAKER.apk
-          APP_VERSION="$(python3 -c 'import re; from pathlib import Path; s=Path("sakaker-official-app/app/build.gradle.kts").read_text(); m=re.search(r\'versionName\\s*=\\s*"([^"]+)"\', s); assert m, "versionName not found"; print(m.group(1))')"
+          APP_VERSION="$(python3 - <<'PY'
+          import re
+          from pathlib import Path
+          source = Path("sakaker-official-app/app/build.gradle.kts").read_text()
+          match = re.search(r'versionName\s*=\s*"([^"]+)"', source)
+          if not match:
+              raise SystemExit("versionName not found in Gradle")
+          print(match.group(1))
+          PY
+          )"
           export APP_VERSION
           python3 - <<'PY'
           import os, re
@@ -73,7 +82,7 @@ jobs:
           html = path.read_text(encoding="utf-8")
           version = os.environ["APP_VERSION"]
           html, link_count = re.subn(
-              r'(id="androidDownload" href="[^"]*SAKAKER\\.apk\\?v=)[^"]*(")',
+              r'(id="androidDownload" href="[^"]*SAKAKER\.apk\?v=)[^"]*(")',
               lambda m: m.group(1) + version + m.group(2), html, count=1)
           html, label_count = re.subn(
               r'(id="androidVersion">)الإصدار [^<]*(</p>)',
@@ -89,7 +98,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "The latest APK is already published."
           else
-            git commit -m "Publish Sakaker Android 3.4 APK"
+            git commit -m "Publish Sakaker Android ${APP_VERSION} APK and website version"
             git push origin HEAD:main
           fi
 
