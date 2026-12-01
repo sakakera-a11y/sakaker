@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> filePathCallback;
     private PermissionRequest pendingWebPermissionRequest;
     private static final String SITE_URL = "https://sakaker.co/";
+    private LegacyAppConfig legacyConfig;
 
     private void attachDownloadHandler(WebView target) {
         target.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
@@ -130,6 +131,7 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        legacyConfig = LegacyAppConfig.load(this);
         getWindow().setStatusBarColor(0xFF04191C);
         getWindow().setNavigationBarColor(0xFF04191C);
 
@@ -335,6 +337,7 @@ public class MainActivity extends Activity {
                     || event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
                 float distance = pullStartY[0] < 0 ? 0 : event.getY() - pullStartY[0];
                 if (event.getAction() == android.view.MotionEvent.ACTION_UP
+                        && legacyConfig.isPullRefreshEnabled()
                         && webView.getScrollY() == 0 && distance > 120f) {
                     webView.reload();
                 }
@@ -343,7 +346,7 @@ public class MainActivity extends Activity {
             return false;
         });
 
-        webView.loadUrl(SITE_URL);
+        webView.loadUrl(legacyConfig.getWebsiteUrl());
         setContentView(root);
     }
 
