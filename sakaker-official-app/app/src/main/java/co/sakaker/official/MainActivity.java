@@ -122,26 +122,13 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(0xFF04191C);
         getWindow().setNavigationBarColor(0xFF04191C);
 
+        // The old SAKAKER Web2App experience is the app's full-screen content.
+        // Keep the 3.3 native shell identity, but remove the newer header/footer UI.
         LinearLayout root = new LinearLayout(this);
         appRoot = root;
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(0xFF071A17);
-        root.setPadding(5, 5, 5, 5);
-
-        LinearLayout header = new LinearLayout(this);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(14, 10, 14, 10);
-        header.setBackgroundColor(0xFF102D26);
-        header.setElevation(8);
-
-        TextView title = new TextView(this);
-        title.setText("✦ قلعة أبو القمر زمرد | Abwalqmrzmrd Castle ✦");
-        title.setTextColor(0xFF9CFFEA);
-        title.setTextSize(16);
-        title.setTypeface(null, 1);
-        header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-
-        root.addView(header);
+        root.setPadding(0, 0, 0, 0);
 
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
@@ -169,7 +156,7 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                applyGoldSilverTheme(view);
+                installDialogCloseFallback(view);
             }
             @Override public void onReceivedError(WebView view, WebResourceRequest request,
                     android.webkit.WebResourceError error) {
@@ -323,59 +310,29 @@ public class MainActivity extends Activity {
             @Override public void onHideCustomView() { exitCustomView(); }
         });
         attachDownloadHandler(webView);
-        webView.loadUrl(SITE_URL);
         webContainer = new FrameLayout(this);
-        webContainer.setBackgroundColor(0xFFB99A4B);
-        webContainer.setPadding(2, 2, 2, 2);
+        webContainer.setBackgroundColor(0xFF071A17);
         webContainer.addView(webView, new FrameLayout.LayoutParams(-1, -1));
-        root.addView(webContainer, new LinearLayout.LayoutParams(-1, 0, 1));
+        root.addView(webContainer, new LinearLayout.LayoutParams(-1, -1));
 
-        LinearLayout footer = new LinearLayout(this);
-        footer.setPadding(8, 6, 8, 6);
-        footer.setBackgroundColor(0xFF102D26);
-        Button home = new Button(this);
-        home.setText("الرئيسية | Home");
-        home.setOnClickListener(v -> webView.loadUrl(SITE_URL));
-        footer.addView(home, new LinearLayout.LayoutParams(0, -2, 1));
-        Button back = new Button(this);
-        back.setText("رجوع | Back");
-        back.setOnClickListener(v -> { if (webView.canGoBack()) webView.goBack(); });
-        footer.addView(back, new LinearLayout.LayoutParams(0, -2, 1));
-        Button floating = new Button(this);
-        floating.setText("نافذة القناة | Channel");
-        floating.setOnClickListener(v -> startFloating());
-        footer.addView(floating, new LinearLayout.LayoutParams(0, -2, 1));
-        root.addView(footer);
+        // Match the old Web2App pull-to-refresh behavior without adding visible controls.
+        final float[] pullStartY = {-1f};
+        webView.setOnTouchListener((v, event) -> {
+            if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                pullStartY[0] = event.getY();
+            } else if (event.getAction() == android.view.MotionEvent.ACTION_UP
+                    || event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                float distance = pullStartY[0] < 0 ? 0 : event.getY() - pullStartY[0];
+                if (event.getAction() == android.view.MotionEvent.ACTION_UP
+                        && webView.getScrollY() == 0 && distance > 120f) {
+                    webView.reload();
+                }
+                pullStartY[0] = -1f;
+            }
+            return false;
+        });
 
-        // Dedicated native action strip below the app content; it never overlays the WebView.
-        LinearLayout quickLinks = new LinearLayout(this);
-        quickLinks.setOrientation(LinearLayout.HORIZONTAL);
-        quickLinks.setGravity(Gravity.CENTER);
-        quickLinks.setPadding(8, 5, 8, 5);
-        quickLinks.setBackgroundColor(0xFF071A17);
-
-        Button fullSiteLink = new Button(this);
-        fullSiteLink.setText("فتح الموقع بالكامل");
-        fullSiteLink.setTextSize(13);
-        fullSiteLink.setAllCaps(false);
-        fullSiteLink.setTextColor(0xFFFFE8A6);
-        fullSiteLink.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF174D3B));
-        fullSiteLink.setOnClickListener(v -> openFullSite());
-        quickLinks.addView(fullSiteLink, new LinearLayout.LayoutParams(0, -2, 1));
-
-        Button officialChannelLink = new Button(this);
-        officialChannelLink.setText("قناة سكاكر أوفيكل");
-        officialChannelLink.setTextSize(13);
-        officialChannelLink.setAllCaps(false);
-        officialChannelLink.setTextColor(0xFFFFE8A6);
-        officialChannelLink.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF493611));
-        officialChannelLink.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW,
-                Uri.parse(FloatingChannelService.CHANNEL_URL))));
-        LinearLayout.LayoutParams channelParams = new LinearLayout.LayoutParams(0, -2, 1);
-        channelParams.setMargins(6, 0, 0, 0);
-        quickLinks.addView(officialChannelLink, channelParams);
-
-        root.addView(quickLinks);
+        webView.loadUrl(SITE_URL);
         setContentView(root);
     }
 
