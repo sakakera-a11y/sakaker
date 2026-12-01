@@ -60,13 +60,32 @@ jobs:
           test -x "$APKSIGNER"
           "$APKSIGNER" verify --verbose website-download/SAKAKER.apk
 
-      - name: Publish latest APK to the website download button
+      - name: Publish APK and synchronize website version label
         run: |
           set -euo pipefail
           cp website-download/SAKAKER.apk SAKAKER.apk
+          APP_VERSION="$(python3 -c 'import re; from pathlib import Path; s=Path("sakaker-official-app/app/build.gradle.kts").read_text(); m=re.search(r\'versionName\\s*=\\s*"([^"]+)"\', s); assert m, "versionName not found"; print(m.group(1))')"
+          export APP_VERSION
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          path = Path("download-app.html")
+          html = path.read_text(encoding="utf-8")
+          version = os.environ["APP_VERSION"]
+          html, link_count = re.subn(
+              r'(id="androidDownload" href="[^"]*SAKAKER\\.apk\\?v=)[^"]*(")',
+              lambda m: m.group(1) + version + m.group(2), html, count=1)
+          html, label_count = re.subn(
+              r'(id="androidVersion">)الإصدار [^<]*(</p>)',
+              lambda m: m.group(1) + "الإصدار " + version + m.group(2), html, count=1)
+          if link_count != 1 or label_count != 1:
+              raise SystemExit("Could not synchronize the Android download URL and version label")
+          path.write_text(html, encoding="utf-8")
+          print(f"Website download label synchronized to Android {version}")
+          PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add SAKAKER.apk
+          git add SAKAKER.apk download-app.html
           if git diff --cached --quiet; then
             echo "The latest APK is already published."
           else
