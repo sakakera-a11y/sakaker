@@ -100,7 +100,7 @@ jobs:
           version = os.environ["APP_VERSION"]
           apk_url = "https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/SAKAKER.apk?v=" + version
           html, link_count = re.subn(
-              r'(<a\\b[^>]*\\bid="androidDownload"[^>]*\\bhref=")[^"]*(")',
+              r'(<a\b[^>]*\bid="androidDownload"[^>]*\bhref=")[^"]*(")',
               lambda m: m.group(1) + apk_url + m.group(2), html, count=1)
           html, label_count = re.subn(
               r'(id="androidVersion">)الإصدار [^<]*(</p>)',
