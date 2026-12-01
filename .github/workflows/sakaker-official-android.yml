@@ -75,6 +75,9 @@ jobs:
           "$APKSIGNER" verify --verbose website-download/SAKAKER.apk
 
       - name: Publish APK and synchronize website version label
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           set -euo pipefail
           cp website-download/SAKAKER.apk SAKAKER.apk
@@ -106,9 +109,27 @@ jobs:
           path.write_text(html, encoding="utf-8")
           print(f"Website download label synchronized to Android {version}")
           PY
+          # Publish the signing-certificate association required for fullscreen TWA mode.
+          mkdir -p .well-known
+          SHA256_FINGERPRINT="$(keytool -list -v -keystore "$RUNNER_TEMP/sakaker-release.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" | awk -F': ' '/SHA256:/{print $2; exit}' | tr -d ':')"
+          test -n "$SHA256_FINGERPRINT" || { echo "::error::Could not read signing certificate SHA-256"; exit 1; }
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          data = [{
+              "relation": ["delegate_permission/common.handle_all_urls"],
+              "target": {
+                  "namespace": "android_app",
+                  "package_name": "co.sakaker.official",
+                  "sha256_cert_fingerprints": [os.environ["SHA256_FINGERPRINT"]]
+              }
+          }]
+          Path(".well-known/assetlinks.json").write_text(
+              json.dumps(data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add SAKAKER.apk download-app.html
+          git add SAKAKER.apk download-app.html .well-known/assetlinks.json
           if git diff --cached --quiet; then
             echo "The latest APK is already published."
           else
@@ -119,13 +140,12 @@ jobs:
       - name: Publish independent Android release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v3.5
-          name: قلعة أبو القمر زمرد — Android 3.5
+          tag_name: android-v3.6
+          name: قلعة أبو القمر زمرد — Android 3.6
           body: |
-            الإصدار 3.5: دمج موارد وإعدادات Web2App القديمة القابلة للنقل داخل تطبيق SAKAKER الرسمي، مع عرض الموقع كاملاً، وتحديث الصفحة بالسحب، ودعم تحديد الموقع الجغرافي، وصفحة انقطاع اتصال عربية مع إعادة المحاولة تلقائياً. تم الحفاظ على تسجيل الدخول عبر Firebase وواجهة التطبيق الحالية وتوقيعه ومعرّف الحزمة co.sakaker.official.
+            الإصدار 3.6: إعادة بناء تجربة التطبيق على Trusted Web Activity لعرض صفحة الدخول والموقع الكامل داخل تجربة SAKAKER، مع استخدام Chrome للمصادقة الآمنة عبر Google وFirebase بدلاً من WebView المضمّن الذي قد يمنع تسجيل الدخول.
             Package: co.sakaker.official
-            يتضمن نافذة تسجيل دخول مدمجة وقابلة للتمرير داخل التطبيق فقط، مع زر إغلاق أصلي فوق نافذة المصادقة.
-            هذا الإصدار لا يحتاج إلى تثبيت التطبيق القديم بجانبه. وقد أُبقي ملف APK القديم محفوظاً في legacy/SAKAKER-Web2App-original.apk للرجوع إليه.
+            تم الحفاظ على معرّف الحزمة ومفتاح التوقيع الحاليين لضمان التحديث فوق الإصدار السابق. ينشر البناء ملف Digital Asset Links للتحقق من فتح الموقع بملء الشاشة.
           files: |
             website-download/SAKAKER.apk
             website-download/SAKAKER.aab
@@ -135,7 +155,7 @@ jobs:
       - name: Keep packages as build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: sakaker-independent-android-3.5
+          name: sakaker-independent-android-3.6
           path: |
             website-download/SAKAKER.apk
             website-download/SAKAKER.aab
