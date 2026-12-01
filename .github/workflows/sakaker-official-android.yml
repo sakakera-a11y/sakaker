@@ -113,6 +113,7 @@ jobs:
           mkdir -p .well-known
           SHA256_FINGERPRINT="$(keytool -list -v -keystore "$RUNNER_TEMP/sakaker-release.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" | awk -F': ' '/SHA256:/{print $2; exit}' | tr -d ':')"
           test -n "$SHA256_FINGERPRINT" || { echo "::error::Could not read signing certificate SHA-256"; exit 1; }
+          export SHA256_FINGERPRINT
           python3 - <<'PY'
           import json, os
           from pathlib import Path
