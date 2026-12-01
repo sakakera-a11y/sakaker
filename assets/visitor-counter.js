@@ -65,8 +65,6 @@
       const label = document.createElement("span"); label.className = "svc-label";
       label.dataset.ar = ar; label.dataset.en = en; label.textContent = english() ? en : ar;
       const value = document.createElement("strong"); value.id = id; value.textContent = "—";
-      if (id === "svcToday") value.title = english()
-        ? "Cloudflare daily rollup uses UTC dates." : "إحصاء Cloudflare اليومي يعتمد تاريخ UTC.";
       item.append(glyph, label, value); root.appendChild(item);
     }
     if (!document.getElementById(STYLE_ID)) {
