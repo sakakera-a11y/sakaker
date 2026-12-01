@@ -26,6 +26,8 @@ public class MainActivity extends Activity {
     private static final int EMERALD = 0xFF075E54;
     private static final int DEEP_EMERALD = 0xFF04191C;
     private static final int GOLD = 0xFFE5C76B;
+    private boolean customTabLaunched = false;
+    private boolean returnedFromBrowser = false;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -33,6 +35,22 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(DEEP_EMERALD);
         getWindow().setNavigationBarColor(DEEP_EMERALD);
         openInAppFrame();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (customTabLaunched) returnedFromBrowser = true;
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (returnedFromBrowser) {
+            returnedFromBrowser = false;
+            customTabLaunched = false;
+            showHomeScreen();
+        }
     }
 
     private void openInAppFrame() {
@@ -53,10 +71,53 @@ public class MainActivity extends Activity {
                     .build();
 
             customTab.intent.setPackage(browserPackage);
+            returnedFromBrowser = false;
+            customTabLaunched = true;
             customTab.launchUrl(this, Uri.parse(SITE_URL));
         } catch (Exception error) {
+            customTabLaunched = false;
+            returnedFromBrowser = false;
             showRecoveryScreen("تعذر تشغيل نافذة الموقع داخل التطبيق. يمكنك إعادة المحاولة أو فتح الموقع بالمتصفح.");
         }
+    }
+
+    private void showHomeScreen() {
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setGravity(Gravity.CENTER);
+        root.setPadding(dp(28), dp(32), dp(28), dp(32));
+        root.setBackgroundColor(DEEP_EMERALD);
+
+        TextView title = new TextView(this);
+        title.setText("قلعة أبو القمر زمرد");
+        title.setTextColor(GOLD);
+        title.setTextSize(26);
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        title.setGravity(Gravity.CENTER);
+        root.addView(title, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView description = new TextView(this);
+        description.setText("أُغلقت نافذة التصفح. يمكنك العودة إلى القلعة متى شئت.");
+        description.setTextColor(0xFFFFFFFF);
+        description.setTextSize(16);
+        description.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams descriptionParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        descriptionParams.topMargin = dp(20);
+        descriptionParams.bottomMargin = dp(28);
+        root.addView(description, descriptionParams);
+
+        Button reopen = new Button(this);
+        reopen.setText("العودة إلى القلعة");
+        reopen.setAllCaps(false);
+        reopen.setTextColor(0xFFFFFFFF);
+        reopen.setBackgroundTintList(android.content.res.ColorStateList.valueOf(EMERALD));
+        reopen.setOnClickListener(view -> openInAppFrame());
+        root.addView(reopen, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        setContentView(root);
     }
 
     private void showRecoveryScreen(String message) {
