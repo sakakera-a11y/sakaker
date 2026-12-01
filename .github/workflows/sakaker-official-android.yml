@@ -26,9 +26,6 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Apply app-only compact scrollable login window
-        run: python3 .github/scripts/patch_app_login_modal.py
-
       - name: Validate independent app signing key
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
