@@ -12,7 +12,6 @@ dependencies {
 }
 
 android {
-    // Required by the Android Gradle Plugin; keep aligned with targetSdk.
     compileSdk = 35
     namespace = "co.sakaker.official"
 
@@ -28,12 +27,11 @@ android {
     }
 
     defaultConfig {
-        // Independent package: installs alongside the older Web2App package.
         applicationId = "co.sakaker.official"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "3.5"
+        versionCode = 9
+        versionName = "3.6"
     }
 
     buildTypes {
