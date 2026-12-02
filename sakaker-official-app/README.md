@@ -1,19 +1,27 @@
-# Sakaker Official — Android starter
+# SAKAKER Official Android app
 
-This is a separate Android application project. It does not modify the website or its existing Sakaker Official icon.
+The Android application is a native shell for the SAKAKER website. The current release line is **3.9.3** (package `co.sakaker.official`).
 
-## Current implementation
-- Opens the public YouTube channel at https://www.youtube.com/@sakakera.
-- Requests Android's explicit "Display over other apps" permission before showing a movable floating window.
-- Keeps a foreground notification while the floating player service is active.
+## What the app currently does
+- Loads `https://sakaker.co/` in an Android WebView.
+- Supports the site's JavaScript and local web storage needed by its web experience.
+- Shows a top loading progress indicator and preserves WebView navigation state.
+- Adds a close control to the site's existing login modal.
+- Keeps Google/Firebase sign-in hosts in the app's navigation allowlist; unrelated web links open in the external browser.
+- Denies web-origin camera, microphone, and location permission requests.
+- Rejects TLS certificate errors and enables Android WebView Safe Browsing.
 
-## Build
-Open this folder in Android Studio (Giraffe or newer) with JDK 17 and Android SDK 35, then build the **debug** APK.
+## Security boundaries
+- Only SAKAKER and the explicitly listed Google/Firebase identity hosts are allowed to navigate inside the WebView. Review this list if the site's authentication provider changes.
+- File and content-provider access are disabled; mixed HTTP/HTTPS content is blocked.
+- JavaScript is enabled because the SAKAKER website requires it. No native JavaScript bridge is exposed.
+- Third-party cookies remain enabled for the current authentication flow. Test login/logout after changing this setting.
+- External HTTP(S) destinations are handed to the device browser. Unsupported or dangerous schemes (including `file:`, `content:`, and arbitrary `intent:`) are not launched.
 
-A debug APK is for device testing only. A release APK/AAB needs a signing key and a release build configuration before Play Store distribution.
+## Build and release
+Use Android Studio, JDK 17, and Android SDK 35. Build with the Gradle wrapper / project Gradle configuration. A release build is signed in CI using the repository's configured Android signing secrets; never commit the keystore or passwords.
 
-## Important limitations
-- The floating window is an Android overlay. Android requires the user to grant the special overlay permission in Settings.
-- YouTube may restrict playback inside embedded WebViews on some devices/accounts. The channel link is used as a starting point; test playback on a real Android device before treating this as release-ready.
-- This Android project does not produce an iPhone app. iOS needs a separate Xcode/Swift project. Picture-in-Picture on iOS requires a supported media playback source; a YouTube channel page cannot simply be wrapped in AVPlayer.
-- No website deployment is performed by this project.
+The release workflow publishes the APK and AAB and synchronizes the website's version/download label. Test the release APK on a physical Android device, especially Google sign-in, back navigation, external links, and network/certificate failure.
+
+## Legacy code
+The old floating YouTube overlay implementation is not part of the current main activity flow. It is retained only as legacy source pending cleanup; it must not be documented as an active app feature or advertised as working.
