@@ -17,23 +17,10 @@ function installStyle(){
   const style=document.createElement('style');
   style.id='sakEntertainmentRuntimeStyle';
   style.textContent=`
+    /* Entertainment Station is an overlay only: never hide or collapse existing launchers. */
     body:not(.locked) [data-sak-entertainment-grouped="1"],
-    body:not(.locked) .sakaker-utility-slot[data-sak-entertainment-hidden="1"],
-    body:not(.locked) #sakakerAllIconsDock .sakaker-utility-slot[data-sakaker-util="siteBackground"],
-    body:not(.locked) #sakSiteBackgroundBtn,
-    body:not(.locked) #sakSeaSoundButton,
-    body:not(.locked) #bird-sound-btn,
-    body:not(.locked) #sakakerBirdSoundBtn{
-      display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;
-    }
-    body:not(.locked) #sakakerAllIconsDock .sakaker-utility-slot:empty{
-      display:none!important;flex:0 0 0!important;width:0!important;min-width:0!important;max-width:0!important;
-      height:0!important;min-height:0!important;max-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;
-    }
-    body:not(.locked) #sakakerAllIconsDock .sakaker-utility-slot[data-sak-entertainment-hidden="1"],
-    body:not(.locked) #sakakerAllIconsDock .sakaker-utility-slot[data-sakaker-util="siteBackground"]{
-      flex:0 0 0!important;width:0!important;min-width:0!important;max-width:0!important;
-      height:0!important;min-height:0!important;max-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;
+    body:not(.locked) .sakaker-utility-slot[data-sak-entertainment-hidden="1"]{
+      display:initial!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
     }
     #sakEntertainmentStationRuntime[hidden]{display:none!important}
     #sakEntertainmentStationRuntime{
@@ -342,10 +329,11 @@ function findChatLauncher(){
 }
 
 function groupOne(el){
-  if(!el||el===stationButton||el.closest('#sakEntertainmentStationRuntime'))return;
-  el.dataset.sakEntertainmentGrouped='1';
+  /* Keep launchers in their original locations and visible; the station is non-destructive. */
+  if(!el)return;
+  el.removeAttribute('data-sak-entertainment-grouped');
   const slot=el.closest('.sakaker-utility-slot');
-  if(slot)slot.dataset.sakEntertainmentHidden='1';
+  if(slot)slot.removeAttribute('data-sak-entertainment-hidden');
 }
 
 function groupLaunchers(){
@@ -360,13 +348,7 @@ function compactDock(){
   const dock=$('sakakerAllIconsDock');
   if(!dock)return;
 
-  const backgroundSlot=dock.querySelector('.sakaker-utility-slot[data-sakaker-util="siteBackground"]');
-  if(backgroundSlot)backgroundSlot.dataset.sakEntertainmentHidden='1';
-
-  dock.querySelectorAll('.sakaker-utility-slot').forEach(slot=>{
-    if(slot.querySelector('[data-sak-entertainment-grouped="1"]'))slot.dataset.sakEntertainmentHidden='1';
-    if(!slot.firstElementChild)slot.remove();
-  });
+  /* Do not mark, hide, or remove any existing icon slot when opening the station. */
 
   const station=$('sakEmeraldChessIcon');
   const businessSlot=dock.querySelector('.sakaker-utility-slot[data-sakaker-util="business"]');
