@@ -17,9 +17,9 @@ import androidx.browser.customtabs.CustomTabsClient;
 import androidx.browser.customtabs.CustomTabsIntent;
 
 /**
- * Opens Sakaker in a branded Chrome Custom Tab, preserving Chrome's browser
- * context for Google/Firebase sign-in. A visible recovery screen is shown if
- * Custom Tabs cannot be resolved or launched.
+ * Keeps a real, visible app home screen beneath the branded Custom Tab.
+ * When the user closes the tab, Android returns to this screen instead of
+ * an empty native template. Chrome Custom Tabs remain the website/sign-in mode.
  */
 public class MainActivity extends Activity {
     private static final String SITE_URL = "https://sakaker.co/";
@@ -32,14 +32,76 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         getWindow().setStatusBarColor(DEEP_EMERALD);
         getWindow().setNavigationBarColor(DEEP_EMERALD);
-        openInAppFrame();
+        showHomeScreen();
+        if (state == null) {
+            openInAppFrame();
+        }
+    }
+
+    private void showHomeScreen() {
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setGravity(Gravity.CENTER);
+        root.setPadding(dp(28), dp(32), dp(28), dp(32));
+        root.setBackgroundColor(DEEP_EMERALD);
+
+        TextView title = new TextView(this);
+        title.setText("سكاكر");
+        title.setTextColor(GOLD);
+        title.setTextSize(30);
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        title.setGravity(Gravity.CENTER);
+        root.addView(title, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText("قلعة أبو القمر زمرد");
+        subtitle.setTextColor(0xFFFFFFFF);
+        subtitle.setTextSize(19);
+        subtitle.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams subtitleParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        subtitleParams.topMargin = dp(12);
+        root.addView(subtitle, subtitleParams);
+
+        TextView description = new TextView(this);
+        description.setText("الموقع يفتح داخل التطبيق عبر Chrome Custom Tab. عند إغلاق نافذة الموقع ستعود إلى هذه الشاشة، ويمكنك فتح الموقع مجددًا من هنا.");
+        description.setTextColor(0xFFDCE8E5);
+        description.setTextSize(15);
+        description.setGravity(Gravity.CENTER);
+        description.setLineSpacing(dp(5), 1.0f);
+        LinearLayout.LayoutParams descriptionParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        descriptionParams.topMargin = dp(22);
+        descriptionParams.bottomMargin = dp(28);
+        root.addView(description, descriptionParams);
+
+        Button open = new Button(this);
+        open.setText("فتح الموقع داخل التطبيق");
+        open.setAllCaps(false);
+        open.setTextColor(0xFFFFFFFF);
+        open.setBackgroundTintList(android.content.res.ColorStateList.valueOf(EMERALD));
+        open.setOnClickListener(view -> openInAppFrame());
+        root.addView(open, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        Button external = new Button(this);
+        external.setText("فتح الموقع في متصفح خارجي");
+        external.setAllCaps(false);
+        external.setOnClickListener(view -> openExternalBrowser());
+        LinearLayout.LayoutParams externalParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        externalParams.topMargin = dp(12);
+        root.addView(external, externalParams);
+
+        setContentView(root);
     }
 
     private void openInAppFrame() {
         try {
             String browserPackage = CustomTabsClient.getPackageName(this, null);
             if (browserPackage == null) {
-                showRecoveryScreen("لم يتم العثور على خدمة علامات التبويب في Chrome. تأكد من تحديث Chrome وتفعيله، ثم أعد المحاولة.");
+                Toast.makeText(this, "خدمة Chrome Custom Tab غير متاحة. يمكنك المحاولة مجددًا أو فتح الموقع خارجيًا.", Toast.LENGTH_LONG).show();
                 return;
             }
 
@@ -54,63 +116,11 @@ public class MainActivity extends Activity {
 
             customTab.intent.setPackage(browserPackage);
             customTab.launchUrl(this, Uri.parse(SITE_URL));
-
-            // This Activity is only a launcher for the browser tab. Remove it
-            // from the foreground/task stack so returning from the tab cannot
-            // leave the user on an empty native template screen.
-            finish();
+            // Do not finish this Activity: its populated home screen stays
+            // underneath the Custom Tab and is restored when the tab closes.
         } catch (Exception error) {
-            showRecoveryScreen("تعذر تشغيل نافذة الموقع داخل التطبيق. يمكنك إعادة المحاولة أو فتح الموقع بالمتصفح.");
+            Toast.makeText(this, "تعذر فتح الموقع داخل التطبيق. يمكنك إعادة المحاولة.", Toast.LENGTH_LONG).show();
         }
-    }
-
-    private void showRecoveryScreen(String message) {
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.CENTER);
-        root.setPadding(dp(28), dp(32), dp(28), dp(32));
-        root.setBackgroundColor(DEEP_EMERALD);
-
-        TextView title = new TextView(this);
-        title.setText("قلعة أبو القمر زمرد");
-        title.setTextColor(GOLD);
-        title.setTextSize(24);
-        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        title.setGravity(Gravity.CENTER);
-        root.addView(title, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        TextView description = new TextView(this);
-        description.setText(message);
-        description.setTextColor(0xFFFFFFFF);
-        description.setTextSize(16);
-        description.setGravity(Gravity.CENTER);
-        description.setLineSpacing(dp(4), 1.0f);
-        LinearLayout.LayoutParams descriptionParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        descriptionParams.topMargin = dp(20);
-        descriptionParams.bottomMargin = dp(28);
-        root.addView(description, descriptionParams);
-
-        Button retry = new Button(this);
-        retry.setText("إعادة المحاولة");
-        retry.setAllCaps(false);
-        retry.setTextColor(0xFFFFFFFF);
-        retry.setBackgroundTintList(android.content.res.ColorStateList.valueOf(EMERALD));
-        retry.setOnClickListener(view -> openInAppFrame());
-        root.addView(retry, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        Button external = new Button(this);
-        external.setText("فتح الموقع في متصفح خارجي");
-        external.setAllCaps(false);
-        external.setOnClickListener(view -> openExternalBrowser());
-        LinearLayout.LayoutParams externalParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        externalParams.topMargin = dp(12);
-        root.addView(external, externalParams);
-
-        setContentView(root);
     }
 
     private void openExternalBrowser() {
