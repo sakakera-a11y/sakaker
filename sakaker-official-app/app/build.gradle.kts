@@ -30,8 +30,8 @@ android {
         applicationId = "co.sakaker.official"
         minSdk = 26
         targetSdk = 35
-        versionCode = 16
-        versionName = "3.9.4"
+        versionCode = 17
+        versionName = "3.9.5"
     }
 
     buildTypes {
