@@ -8,6 +8,7 @@ val releaseKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
 val releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
 
 dependencies {
+    implementation("androidx.browser:browser:1.8.0")
 }
 
 android {
@@ -29,8 +30,8 @@ android {
         applicationId = "co.sakaker.official"
         minSdk = 26
         targetSdk = 35
-        versionCode = 15
-        versionName = "3.9.3"
+        versionCode = 16
+        versionName = "3.9.4"
     }
 
     buildTypes {
