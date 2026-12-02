@@ -54,6 +54,11 @@ public class MainActivity extends Activity {
 
             customTab.intent.setPackage(browserPackage);
             customTab.launchUrl(this, Uri.parse(SITE_URL));
+
+            // This Activity is only a launcher for the browser tab. Remove it
+            // from the foreground/task stack so returning from the tab cannot
+            // leave the user on an empty native template screen.
+            finish();
         } catch (Exception error) {
             showRecoveryScreen("تعذر تشغيل نافذة الموقع داخل التطبيق. يمكنك إعادة المحاولة أو فتح الموقع بالمتصفح.");
         }
