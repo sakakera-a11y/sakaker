@@ -131,20 +131,26 @@ public class MainActivity extends Activity {
     }
 
     private boolean routeUrl(Uri uri) {
-        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
-        if ("http".equals(scheme) || "https".equals(scheme)) {
-            return false; // Keep website navigation, including sign-in redirects, in this WebView.
-        }
-        if ("about".equals(scheme) || "javascript".equals(scheme) || "blob".equals(scheme)) {
-            return false;
-        }
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(java.util.Locale.ROOT);
+        String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(java.util.Locale.ROOT);
+        if (("https".equals(scheme) || "http".equals(scheme)) && isTrustedWebHost(host)) return false;
+        if ("about".equals(scheme) || "javascript".equals(scheme) || "blob".equals(scheme)) return false;
+        if (!("https".equals(scheme) || "http".equals(scheme) || "mailto".equals(scheme)
+                || "tel".equals(scheme) || "sms".equals(scheme) || "geo".equals(scheme))) return true;
         try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
-            startActivity(intent);
-        } catch (ActivityNotFoundException error) {
-            Toast.makeText(this, "لا يوجد تطبيق مناسب لفتح هذا الرابط.", Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (ActivityNotFoundException | SecurityException error) {
+            Toast.makeText(this, "تعذر فتح الرابط في تطبيق خارجي.", Toast.LENGTH_SHORT).show();
         }
         return true;
+    }
+
+    private boolean isTrustedWebHost(String host) {
+        return "sakaker.co".equals(host) || "www.sakaker.co".equals(host)
+                || "accounts.google.com".equals(host) || "google.com".equals(host) || host.endsWith(".google.com")
+                || "gstatic.com".equals(host) || host.endsWith(".gstatic.com")
+                || "googleapis.com".equals(host) || host.endsWith(".googleapis.com")
+                || "firebaseapp.com".equals(host) || host.endsWith(".firebaseapp.com");
     }
 
     /**
