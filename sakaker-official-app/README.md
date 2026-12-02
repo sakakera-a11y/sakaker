@@ -1,6 +1,6 @@
 # SAKAKER Official Android app
 
-The Android application is a native shell for the SAKAKER website. The current release line is **3.9.3** (package `co.sakaker.official`).
+The Android application is a native shell for the SAKAKER website. The APK reviewed for this update identifies itself as **version 3.9** (version code **15**, package `co.sakaker.official`). This describes the uploaded APK, not a claim that it has passed full device testing.
 
 ## What the app currently does
 - Loads `https://sakaker.co/` in an Android WebView.
@@ -19,9 +19,11 @@ The Android application is a native shell for the SAKAKER website. The current r
 - External HTTP(S) destinations are handed to the device browser. Unsupported or dangerous schemes (including `file:`, `content:`, and arbitrary `intent:`) are not launched.
 
 ## Build and release
-Use Android Studio, JDK 17, and Android SDK 35. Build with the Gradle wrapper / project Gradle configuration. A release build is signed in CI using the repository's configured Android signing secrets; never commit the keystore or passwords.
+Use Android Studio, JDK 17, and Android SDK 35. Build with the Gradle wrapper / project Gradle configuration. Release signing is handled in CI using the repository's configured Android signing secrets; never commit the keystore or passwords.
 
-The release workflow publishes the APK and AAB and synchronizes the website's version/download label. Test the release APK on a physical Android device, especially Google sign-in, back navigation, external links, and network/certificate failure.
+**Version metadata note:** the APK manifest reports version name `3.9` and version code `15`. The current Gradle configuration specifies version name `3.9.3` with the same version code. Keep these values synchronized when producing the next APK so the README, source configuration, APK metadata, and website download label agree.
+
+Test release APKs on a physical Android device, especially Google sign-in, back navigation, external links, and network/certificate failure.
 
 ## Legacy code
 The old floating YouTube overlay implementation is not part of the current main activity flow. It is retained only as legacy source pending cleanup; it must not be documented as an active app feature or advertised as working.
