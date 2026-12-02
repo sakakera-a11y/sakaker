@@ -42,11 +42,12 @@ public class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
+        root.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
         root.setPadding(dp(28), dp(32), dp(28), dp(32));
         root.setBackgroundColor(DEEP_EMERALD);
 
         TextView title = new TextView(this);
-        title.setText("سكاكر");
+        title.setText(getString(R.string.app_title));
         title.setTextColor(GOLD);
         title.setTextSize(30);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
@@ -55,7 +56,7 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("قلعة أبو القمر زمرد");
+        subtitle.setText(getString(R.string.app_subtitle));
         subtitle.setTextColor(0xFFFFFFFF);
         subtitle.setTextSize(19);
         subtitle.setGravity(Gravity.CENTER);
@@ -65,7 +66,7 @@ public class MainActivity extends Activity {
         root.addView(subtitle, subtitleParams);
 
         TextView description = new TextView(this);
-        description.setText("الموقع يفتح داخل التطبيق عبر Chrome Custom Tab. عند إغلاق نافذة الموقع ستعود إلى هذه الشاشة، ويمكنك فتح الموقع مجددًا من هنا.");
+        description.setText(getString(R.string.home_description));
         description.setTextColor(0xFFDCE8E5);
         description.setTextSize(15);
         description.setGravity(Gravity.CENTER);
@@ -77,7 +78,7 @@ public class MainActivity extends Activity {
         root.addView(description, descriptionParams);
 
         Button open = new Button(this);
-        open.setText("فتح الموقع داخل التطبيق");
+        open.setText(getString(R.string.open_in_app));
         open.setAllCaps(false);
         open.setTextColor(0xFFFFFFFF);
         open.setBackgroundTintList(android.content.res.ColorStateList.valueOf(EMERALD));
@@ -86,7 +87,7 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         Button external = new Button(this);
-        external.setText("فتح الموقع في متصفح خارجي");
+        external.setText(getString(R.string.open_external));
         external.setAllCaps(false);
         external.setOnClickListener(view -> openExternalBrowser());
         LinearLayout.LayoutParams externalParams = new LinearLayout.LayoutParams(
@@ -101,7 +102,7 @@ public class MainActivity extends Activity {
         try {
             String browserPackage = CustomTabsClient.getPackageName(this, null);
             if (browserPackage == null) {
-                Toast.makeText(this, "خدمة Chrome Custom Tab غير متاحة. يمكنك المحاولة مجددًا أو فتح الموقع خارجيًا.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, getString(R.string.custom_tab_unavailable), Toast.LENGTH_LONG).show();
                 return;
             }
 
@@ -119,7 +120,7 @@ public class MainActivity extends Activity {
             // Do not finish this Activity: its populated home screen stays
             // underneath the Custom Tab and is restored when the tab closes.
         } catch (Exception error) {
-            Toast.makeText(this, "تعذر فتح الموقع داخل التطبيق. يمكنك إعادة المحاولة.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.open_failed), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -128,7 +129,7 @@ public class MainActivity extends Activity {
             Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(SITE_URL));
             startActivity(intent);
         } catch (ActivityNotFoundException error) {
-            Toast.makeText(this, "لا يوجد متصفح متاح لفتح الموقع.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.browser_unavailable), Toast.LENGTH_LONG).show();
         }
     }
 
