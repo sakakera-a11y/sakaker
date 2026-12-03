@@ -196,6 +196,13 @@ function styles(){
 '#sakCastleNewspaperDialog #cnPanel .cn-story a{display:block!important;color:#111!important;font-weight:900!important;text-shadow:none!important;overflow-wrap:anywhere!important}',
 '#sakCastleNewspaperDialog #cnPanel .cn-story .cn-meta,#sakCastleNewspaperDialog #cnPanel .cn-story .cn-desc{display:block!important;color:#222!important;visibility:visible!important;opacity:1!important}',
 '#sakCastleNewspaperDialog .cn-picture-label{color:#111!important}',
+'#sakCastleNewspaperDialog{background:linear-gradient(135deg,#ffe1e1 0%,#e4f5df 52%,#ffdede 100%)!important;border:2px solid #d77f7f!important;color:#111!important}',
+'#sakCastleNewspaperDialog .cn-head{background:linear-gradient(105deg,#ffc6c6,#c5edc8 55%,#ffd4d4)!important}',
+'#sakCastleNewspaperDialog .cn-body,#sakCastleNewspaperDialog #cnPanel{background:transparent!important;color:#111!important}',
+'#sakCastleNewspaperDialog .cn-tabs button,#sakCastleNewspaperDialog .cn-refresh{background:linear-gradient(120deg,#ffd0d0,#d2f0d2)!important;color:#111!important;border-color:#b97979!important}',
+'#sakCastleNewspaperDialog .cn-tabs button[aria-pressed=true]{background:linear-gradient(120deg,#f4aaaa,#a9dcae)!important;color:#111!important}',
+'#sakCastleNewspaperDialog .cn-empty,#sakCastleNewspaperDialog .cn-story,#sakCastleNewspaperDialog .cn-game{background:linear-gradient(125deg,#ffe7e7,#e3f6e2)!important;color:#111!important}',
+'#sakCastleNewspaperDialog .cn-meta,#sakCastleNewspaperDialog .cn-dateline,#sakCastleNewspaperDialog .cn-status{color:#111!important}',
 ].join('');
 }
 function dialog(){
@@ -348,6 +355,20 @@ async function loadNews(force=false){
      fresh=payload.items.map(item=>({
       title:String(item.title||'').trim(),link:safeUrl(String(item.link||'')),
       desc:String(item.desc||'').slice(0,240),date:String(item.date||''),
+      source:String(item.source||'مصادر الأخبار'),category:String(item.category||'world')
+     })).filter(item=>item.title&&item.link);
+     sourceStatus=Array.isArray(payload.sourceStatus)?payload.sourceStatus:[];
+    }
+   }
+  }catch(_){}
+  if(!fresh.length)try{
+   const mirror=await fetch('https://cdn.jsdelivr.net/gh/sakakera-a11y/sakaker@main/data/news.json?fresh='+Date.now(),{cache:'no-store',headers:{'Accept':'application/json'}});
+   if(mirror.ok){
+    const payload=await mirror.json();
+    if(Array.isArray(payload.items)){
+     fresh=payload.items.map(item=>({
+      title:String(item.title||'').trim(),link:safeUrl(String(item.link||'')),
+      desc:String(item.desc||'').replace(/<[^>]*>/g,' ').slice(0,240),date:String(item.date||''),
       source:String(item.source||'مصادر الأخبار'),category:String(item.category||'world')
      })).filter(item=>item.title&&item.link);
      sourceStatus=Array.isArray(payload.sourceStatus)?payload.sourceStatus:[];
