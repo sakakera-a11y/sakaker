@@ -5,7 +5,7 @@
   if(!window.__sakCastleNewspaperLoaded&&!document.getElementById('sakCastleNewspaperLegacyLoader')){
     const script=document.createElement('script');
     script.id='sakCastleNewspaperLegacyLoader';
-    script.src='/assets/castle-newspaper.js?v=20261203-red-green-news-reload3';
+    script.src='/assets/castle-newspaper.js?v=20261203-newspaper-fix3';
     script.async=true;
     document.head.appendChild(script);
   }
