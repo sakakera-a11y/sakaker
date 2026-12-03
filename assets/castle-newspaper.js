@@ -61,7 +61,10 @@ const siteUpdates=[
 let items=[],category='all',loading=false,lastLoad=0,found=new Set(),newsError='',sourceStatus=[];
 function mount(){
  const oldTopButton=$('sakNewsLaunch');if(oldTopButton)oldTopButton.remove();
- const previousLauncher=$('sakCastleNewspaperLauncher');if(previousLauncher)previousLauncher.remove();
+ // Keep the existing launcher. Replacing it on every observed DOM change
+ // creates another mutation and can trap the page in an observer loop.
+ const previousLauncher=$('sakCastleNewspaperLauncher');
+ if(previousLauncher&&previousLauncher.isConnected)return;
  const dock=$('sakakerUtilityDock');if(!dock)return;
  const b=document.createElement('button');b.id='sakCastleNewspaperLauncher';b.type='button';b.className='sak-ostrich-icon sakaker-dock-entry';b.dataset.sakakerDockKey='newspaper';const pageEn=String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');const launchLabel=pageEn?'Castle Newspaper':'صحيفة القلعة';b.title=launchLabel;b.setAttribute('aria-label',launchLabel);b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls','sakCastleNewspaperDialog');
  const art=document.createElement('span');art.className='sak-ostrich-art';const src=document.querySelector('#sakakerAllIconsDock .sak-ostrich-art svg');
@@ -581,12 +584,19 @@ function start(){
   }
  };
  new MutationObserver(m=>{
-  mount();
-  for(const x of m)for(const n of x.addedNodes)
-   if(n.nodeType===Node.ELEMENT_NODE){
+  let shouldMount=!$('sakCastleNewspaperLauncher');
+  for(const x of m){
+   for(const n of x.addedNodes){
+    if(n.nodeType!==Node.ELEMENT_NODE)continue;
+    if(n.id==='sakakerUtilityDock'||n.querySelector?.('#sakakerUtilityDock'))shouldMount=true;
     const d=$('sakCastleNewspaperDialog');
     if(d&&(d.contains(n)||n.contains?.(d)))applyLanguage(n);
    }
+   for(const n of x.removedNodes){
+    if(n.nodeType===Node.ELEMENT_NODE&&(n.id==='sakCastleNewspaperLauncher'||n.querySelector?.('#sakCastleNewspaperLauncher')))shouldMount=true;
+   }
+  }
+  if(shouldMount)mount();
  }).observe(document.body,{childList:true,subtree:true});
  new MutationObserver(syncLauncherLanguage).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  syncLauncherLanguage();
