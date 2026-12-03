@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const SAK_NEWSPAPER_BUILD='20261203-fix4';
+const SAK_NEWSPAPER_BUILD='20261203-fix5';
 if(window.__sakCastleNewspaperBuild===SAK_NEWSPAPER_BUILD)return;
 window.__sakCastleNewspaperLoaded=true;window.__sakCastleNewspaperBuild=SAK_NEWSPAPER_BUILD;
 const $=id=>document.getElementById(id);
@@ -203,6 +203,13 @@ function styles(){
 '#sakCastleNewspaperDialog .cn-tabs button[aria-pressed=true]{background:linear-gradient(120deg,#f4aaaa,#a9dcae)!important;color:#111!important}',
 '#sakCastleNewspaperDialog .cn-empty,#sakCastleNewspaperDialog .cn-story,#sakCastleNewspaperDialog .cn-game{background:linear-gradient(125deg,#ffe7e7,#e3f6e2)!important;color:#111!important}',
 '#sakCastleNewspaperDialog .cn-meta,#sakCastleNewspaperDialog .cn-dateline,#sakCastleNewspaperDialog .cn-status{color:#111!important}',
+'#sakCastleNewspaperDialog,#sakCastleNewspaperDialog .cn-head,#sakCastleNewspaperDialog .cn-body,#sakCastleNewspaperDialog #cnPanel{background:linear-gradient(135deg,#ffe1e1 0%,#e5f5df 52%,#ffdede 100%)!important;color:#111!important}',
+'#sakCastleNewspaperDialog .cn-head{background:linear-gradient(105deg,#ffc6c6,#c5edc8 55%,#ffd4d4)!important;border-bottom:2px solid #bd8585!important}',
+'#sakCastleNewspaperDialog h2,#sakCastleNewspaperDialog h3,#sakCastleNewspaperDialog p,#sakCastleNewspaperDialog label,#sakCastleNewspaperDialog .cn-meta,#sakCastleNewspaperDialog .cn-desc,#sakCastleNewspaperDialog .cn-story a,#sakCastleNewspaperDialog .cn-empty,#sakCastleNewspaperDialog .cn-dateline,#sakCastleNewspaperDialog .cn-status{color:#111!important;-webkit-text-fill-color:#111!important;text-shadow:none!important}',
+'#sakCastleNewspaperDialog .cn-story,#sakCastleNewspaperDialog .cn-empty,#sakCastleNewspaperDialog .cn-game,#sakCastleNewspaperDialog .cn-status{background:linear-gradient(120deg,#ffe8e8,#e2f4df)!important;border:1px solid #bd8585!important;color:#111!important}',
+'#sakCastleNewspaperDialog .cn-tabs button,#sakCastleNewspaperDialog .cn-refresh,#sakCastleNewspaperDialog .cn-close,#sakCastleNewspaperDialog .cn-action{background:linear-gradient(120deg,#ffd0d0,#d2f0d2)!important;border:1px solid #bd8585!important;color:#111!important;-webkit-text-fill-color:#111!important}',
+'#sakCastleNewspaperDialog .cn-tabs button[aria-pressed=true]{background:linear-gradient(120deg,#f4aaaa,#a9dcae)!important;color:#111!important}',
+'#sakCastleNewspaperDialog input{background:#fff!important;color:#111!important;border-color:#bd8585!important}',
 ].join('');
 }
 function dialog(){
