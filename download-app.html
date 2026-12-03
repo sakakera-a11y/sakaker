@@ -23,6 +23,7 @@
     .download:focus-visible{outline:2px solid currentColor;outline-offset:4px}
     .download svg{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
     .app-version{margin:-7px 0 2px;color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.2px}
+    .other-app-note{margin:0 auto 8px;max-width:390px;color:#d8e7df;font-size:13px;line-height:1.7;text-align:center}
     .note{margin:18px 0 0;color:#c7d0cb;font-size:14px}
     .instructions{margin:16px 0;padding:14px;border:1px solid #b99b4c55;border-radius:14px;background:#071311;color:#e3e5df;text-align:start}
     .instructions[hidden]{display:none}
@@ -39,6 +40,7 @@
         <span>تحميل تطبيق قلعة أبو القمر زمرد — Android</span>
       </a>
       <p class="app-version" id="androidVersion">الإصدار 3.9.7</p>
+      <p class="other-app-note" id="otherAppNote" lang="ar">يوجد إصدار آخر من تطبيق الموقع. لتحميله اضغط على زر «تحميل» الموجود أعلى صفحة الموقع.</p>
       <a class="download" id="iosOpen" href="/">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>
         <span>تشغيل القلعة على iPhone / iPad</span>
@@ -59,6 +61,11 @@
   <script>
     (function(){
       var ua=navigator.userAgent||'';
+      var pageLang=(navigator.language||'ar').toLowerCase().startsWith('en')?'en':'ar';
+      document.documentElement.lang=pageLang;
+      document.documentElement.dir=pageLang==='ar'?'rtl':'ltr';
+      var otherAppNote=document.getElementById('otherAppNote');
+      if(otherAppNote){otherAppNote.lang=pageLang;otherAppNote.textContent=pageLang==='en'?'Another version of the website app is available. To download it, tap the “Download” link at the top of the website.':'يوجد إصدار آخر من تطبيق الموقع. لتحميله اضغط على زر «تحميل» الموجود أعلى صفحة الموقع.';}
       var ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
       var android=/Android/i.test(ua);
       var iosLink=document.getElementById('iosOpen');
