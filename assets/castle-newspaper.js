@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const SAK_NEWSPAPER_BUILD='20261203-fix7';
+const SAK_NEWSPAPER_BUILD='20261203-fix8';
 if(window.__sakCastleNewspaperBuild===SAK_NEWSPAPER_BUILD)return;
 window.__sakCastleNewspaperLoaded=true;window.__sakCastleNewspaperBuild=SAK_NEWSPAPER_BUILD;
 const $=id=>document.getElementById(id);
@@ -52,6 +52,7 @@ const feeds=[
 ];
 const categories={all:'الكل',saudi:'السعودية',world:'العالم',economy:'الاقتصاد',sports:'الرياضة',tech:'التقنية',culture:'الثقافة والفنون',science:'العلوم',entertainment:'الترفيه',site:'أخبار الموقع'};
 const siteUpdates=[
+ {title:'تحديثات اليوم',enTitle:"Today's Updates",desc:'شهد الموقع اليوم مجموعة من التحديثات والتحسينات. نود التنويه إلى أن لعبة الثعبان لا تعمل حالياً، ونعمل على تحسينها وإعادتها للعمل قريباً.',enDesc:'The website received a number of updates and improvements today. Please note that the Snake game is currently unavailable while we work on improving it and restoring it soon.',date:'2026-12-03',source:'إدارة موقع سكاكر',category:'site',link:''},
  {title:'إضافة لعبتين جديدتين إلى المحطة الترفيهية',enTitle:'Two new games added to the Entertainment Station',desc:'تجري إضافة لعبتي الداما والثعبان إلى المحطة الترفيهية، إلى جانب البونج والشطرنج، مع مستويات لعب متدرجة.',enDesc:'Checkers and Snake are being added alongside Pong and Chess, with progressive difficulty levels.',date:'2026-11-25',source:'إدارة موقع سكاكر',category:'site',link:''},
  {title:'تطوير لعبة الثعبان ومعالجة مشكلة التحميل',enTitle:'Snake game loading improvements',desc:'نعمل على معالجة مشكلة تحميل لعبة الثعبان والتحقق من تشغيلها بصورة صحيحة على الهاتف والحاسوب.',enDesc:'We are addressing the Snake game loading issue and checking compatibility on phones and computers.',date:'2026-11-25',source:'تحديثات تقنية',category:'site',link:''},
  {title:'تحديث صحيفة القلعة والأخبار اليومية',enTitle:'Castle Newspaper and daily news updated',desc:'تم تحديث صحيفة القلعة بتاريخ اليوم، وتجديد موجز الأخبار وإضافة الأخبار اليومية من مصادر متعددة.',enDesc:'The Castle Newspaper has been dated for today, with refreshed headlines from multiple news sources.',date:'2026-11-25',source:'صحيفة القلعة',category:'site',link:''},
