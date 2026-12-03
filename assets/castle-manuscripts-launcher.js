@@ -1,7 +1,7 @@
 (()=>{'use strict';
 if(window.__sakCastleManuscriptsInstalled)return;window.__sakCastleManuscriptsInstalled=true;
 const BASE='/assets/castle-manuscripts/';
-const ICON=BASE+'file_00000000d1e4821189cb1113a3e8e296.png';
+const ICON='/assets/castle-manuscripts-download-icon.jpg';
 const FILES=[['castle-manuscripts-icon.jpg','مخطوطات القلعة','Castle Manuscripts'],['castle-manuscript-chinese.jpg','المخطوط الصيني','Chinese Manuscript'],['castle-manuscript-greek.jpg','المخطوط الإغريقي','Greek Manuscript']];
 const $=(s,r=document)=>r.querySelector(s),lang=()=>document.documentElement.lang==='en';
 function makeLauncher(){const tour=$('#sakCastleTourBtn');if(!tour||!$('#liveFlasher'))return false;let slot=$('#sakCastleManuscriptsSlot');if(!slot){slot=document.createElement('div');slot.id='sakCastleManuscriptsSlot';slot.dataset.sakakerUtil='castleManuscripts';slot.style.cssText='position:fixed;z-index:41;display:flex;align-items:center;justify-content:center;width:68px;height:78px;margin:0;padding:0;pointer-events:auto';document.body.appendChild(slot);}
