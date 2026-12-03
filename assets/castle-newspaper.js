@@ -392,13 +392,12 @@ async function loadNews(force=false){
    }
   }catch(_){}
   if(!fresh.length)try{
-   try{
-    const response=await fetchWithTimeout('/api/news?fresh='+Date.now(),{cache:'no-store',headers:{'Accept':'application/json'}},7000);
-    if(!response.ok)throw new Error('HTTP '+response.status);
-    const payload=await response.json();
-    sourceStatus=Array.isArray(payload.sourceStatus)?payload.sourceStatus:[];
-    if(Array.isArray(payload?.feeds))fresh=payload.feeds.flatMap(feed=>parse(feed.xml,feed));
-   }catch(_){}
+   const response=await fetchWithTimeout('/api/news?fresh='+Date.now(),{cache:'no-store',headers:{'Accept':'application/json'}},7000);
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const payload=await response.json();
+   sourceStatus=Array.isArray(payload.sourceStatus)?payload.sourceStatus:[];
+   if(Array.isArray(payload?.feeds))fresh=payload.feeds.flatMap(feed=>parse(feed.xml,feed));
+  }catch(_){}
   // Static GitHub Pages cannot execute Cloudflare Pages Functions. Fetch RSS feeds
   // through a CORS-enabled JSON bridge, with the legacy XML proxies as backup.
   if(!fresh.length){
