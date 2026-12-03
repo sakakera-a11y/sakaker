@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const SAK_NEWSPAPER_BUILD='20261203-fix5';
+const SAK_NEWSPAPER_BUILD='20261203-fix6';
 if(window.__sakCastleNewspaperBuild===SAK_NEWSPAPER_BUILD)return;
 window.__sakCastleNewspaperLoaded=true;window.__sakCastleNewspaperBuild=SAK_NEWSPAPER_BUILD;
 const $=id=>document.getElementById(id);
@@ -246,7 +246,8 @@ function applyNewspaperPalette(d){
 }
 function open(){styles();const d=dialog();applyNewspaperPalette(d);if(!d.open){try{d.showModal();}catch(_){d.setAttribute('open','');}}showTab('news');applyNewspaperPalette(d);if(!items.length||Date.now()-lastLoad>3*60*1000)loadNews(true);}
 function safeUrl(v){try{const u=new URL(v,location.href);return u.protocol==='https:'?u.href:'';}catch(_){return '';}}
-async function fetchText(url){const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error();return await r.text();}finally{clearTimeout(t);}}
+async function fetchWithTimeout(url,options={},timeoutMs=7000){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeoutMs);try{return await fetch(url,{...options,signal:c.signal});}finally{clearTimeout(t);}}
+async function fetchText(url){const r=await fetchWithTimeout(url,{cache:'no-store'},4000);if(!r.ok)throw Error();return await r.text();}
 async function fetchXml(feed){
  const proxies=['https://api.allorigins.win/raw?url=','https://api.codetabs.com/v1/proxy?quest=','https://corsproxy.io/?url='];
  for(const p of proxies){try{const txt=await fetchText(p+encodeURIComponent(feed.url));if(/<(rss|feed|rdf:RDF|\?xml)/i.test(txt.slice(0,1800)))return txt;}catch(_){}}
@@ -257,7 +258,7 @@ async function fetchFeedItems(feed){
  // Use a CORS-enabled RSS-to-JSON bridge first, then retain the existing public proxy fallbacks.
  try{
   const endpoint='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed.url);
-  const response=await fetch(endpoint,{cache:'no-store',headers:{'Accept':'application/json'}});
+  const response=await fetchWithTimeout(endpoint,{cache:'no-store',headers:{'Accept':'application/json'}},6000);
   if(response.ok){
    const data=await response.json();
    if(data.status==='ok'&&Array.isArray(data.items)){
@@ -313,7 +314,7 @@ function renderNewsTicker(host){
  const track=document.createElement('div');track.style.cssText='display:inline-flex!important;align-items:center!important;gap:28px!important;width:max-content!important;white-space:nowrap!important;animation:cnPaperTickerMove 65s linear infinite!important;';
  if(!document.getElementById('cnPaperTickerStyle')){const style=document.createElement('style');style.id='cnPaperTickerStyle';style.textContent='@keyframes cnPaperTickerMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){#sakCastleNewspaperDialog .cn-news-ticker-track{animation:none!important}}';document.head.appendChild(style);}
  const headlines=items.filter(x=>x&&x.title).slice(0,18);
- if(!headlines.length){const wait=document.createElement('span');wait.textContent=language==='en'?'Loading latest headlines…':'جارٍ جلب آخر الأخبار…';wait.style.cssText='color:#fff!important;font:700 12px Tahoma,Arial,sans-serif!important';track.appendChild(wait);}
+ if(!headlines.length){const wait=document.createElement('span');wait.textContent=loading?(language==='en'?'Loading latest headlines…':'جارٍ جلب آخر الأخبار…'):(newsError?(language==='en'?'News temporarily unavailable — use Refresh News to retry':'تعذر جلب الأخبار مؤقتاً — استخدم تحديث الأخبار للمحاولة مجدداً'):(language==='en'?'No headlines available right now':'لا توجد أخبار متاحة حالياً'));wait.style.cssText='color:#fff!important;font:700 12px Tahoma,Arial,sans-serif!important';track.appendChild(wait);}
  else for(let copy=0;copy<2;copy++)for(const item of headlines){const a=document.createElement('a');a.href=item.link;a.target='_blank';a.rel='noopener noreferrer';a.textContent=item.title;a.style.cssText='display:inline-flex!important;align-items:center!important;gap:7px!important;color:#f8fbff!important;text-decoration:none!important;font:700 12px/1.7 Tahoma,Arial,sans-serif!important;text-shadow:0 1px 4px #000!important';const dot=document.createElement('span');dot.textContent='◆';dot.style.color='#79e5cf';a.prepend(dot);track.appendChild(a);}
  track.className='cn-news-ticker-track';viewport.appendChild(track);bar.append(label,viewport);host.appendChild(bar);
 }
@@ -331,7 +332,7 @@ function renderNews(){
  if(sourceStatus.length){const summary=document.createElement('div');summary.className='cn-meta';const ok=sourceStatus.filter(x=>x.ok).length;summary.textContent=language==='en'?'Sources: '+ok+'/'+sourceStatus.length+' responding':'المصادر المتصلة: '+ok+' من '+sourceStatus.length;summary.title=sourceStatus.map(x=>x.name+': '+(x.ok?'OK':x.error||'Unavailable')).join(' · ');p.appendChild(summary);}
  if(newsError){const status=document.createElement('div');status.className='cn-status';status.setAttribute('role','status');status.textContent=language==='en'?(items.length?'Live update failed. Showing saved headlines.':'News sources are temporarily unavailable. Please try again.'):(items.length?'تعذر التحديث المباشر؛ نعرض الأخبار المحفوظة حالياً.':'مصادر الأخبار غير متاحة مؤقتاً. يرجى المحاولة مرة أخرى.');p.appendChild(status);}
  const list=category==='site'?siteUpdates.map(x=>({...x,title:language==='en'?x.enTitle:x.title,desc:language==='en'?x.enDesc:x.desc,source:language==='en'?'Sakaker Site Team':x.source})):items.filter(x=>category==='all'||x.category===category);
- if(!list.length){const e=document.createElement('div');e.className='cn-empty';e.textContent=loading?'جارٍ جلب الأخبار من المصادر…':'لا توجد أخبار متاحة حالياً؛ حاول التحديث لاحقاً.';p.appendChild(e);}
+ if(!list.length&&!loading){const e=document.createElement('div');e.className='cn-empty';e.textContent=newsError?(language==='en'?'No saved headlines could be loaded. Please try again later.':'تعذر تحميل الأخبار المحفوظة. يرجى المحاولة لاحقاً.'):(language==='en'?'No headlines are available right now.':'لا توجد أخبار متاحة حالياً؛ حاول التحديث لاحقاً.');p.appendChild(e);}
  list.forEach(x=>{const card=document.createElement('article');card.className='cn-story';const heading=document.createElement(x.link?'a':'strong');if(x.link){heading.href=x.link;heading.target='_blank';heading.rel='noopener noreferrer';}heading.textContent=x.title;card.appendChild(heading);const m=document.createElement('div');m.className='cn-meta';m.textContent=x.source+((language==='en'&&x.enDate)?' · '+x.enDate:(x.date?' · '+x.date:''));card.appendChild(m);if(x.desc){const d=document.createElement('div');d.className='cn-desc';d.textContent=x.desc;card.appendChild(d);}if(x.actionLink){const action=document.createElement('a');action.href=x.actionLink;action.className='cn-action';action.textContent=language==='en'?(x.enActionLabel||'Download App'):(x.actionLabel||'تحميل التطبيق');action.style.cssText='display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-top:9px';card.appendChild(action);}if(x.version){const version=document.createElement('div');version.className='cn-app-version';version.textContent=language==='en'?'Version '+x.version:'الإصدار '+x.version;version.style.cssText='margin-top:5px;font-size:12px;opacity:.82;text-align:center';card.appendChild(version);}p.appendChild(card);});
  applyLanguage(p);
  applyNewspaperPalette($('sakCastleNewspaperDialog'));
@@ -347,7 +348,7 @@ async function loadNews(force=false){
   // Prefer the GitHub Pages-compatible, scheduled static snapshot. This avoids
   // depending on browser CORS proxies or a Pages Function being available.
   try{
-   const snapshot=await fetch('/data/news.json?fresh='+Date.now(),{cache:'no-store',headers:{'Accept':'application/json'}});
+   const snapshot=await fetchWithTimeout('/data/news.json?fresh='+Date.now(),{cache:'no-store',headers:{'Accept':'application/json'}},6000);
    if(snapshot.ok){
     const payload=await snapshot.json();
     if(Array.isArray(payload.items)){
@@ -363,7 +364,7 @@ async function loadNews(force=false){
   // If the deployed site's /data path is missing or serves stale HTML, read the same
   // scheduled snapshot directly from this repository's public raw file.
   if(!fresh.length)try{
-   const remote=await fetch('https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/data/news.json?fresh='+Date.now(),{cache:'no-store',headers:{'Accept':'application/json'}});
+   const remote=await fetchWithTimeout('https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/data/news.json?fresh='+Date.now(),{cache:'no-store',headers:{'Accept':'application/json'}},7000);
    if(remote.ok){
     const payload=await remote.json();
     if(Array.isArray(payload.items)){
@@ -377,7 +378,7 @@ async function loadNews(force=false){
    }
   }catch(_){}
   if(!fresh.length)try{
-   const mirror=await fetch('https://cdn.jsdelivr.net/gh/sakakera-a11y/sakaker@main/data/news.json?fresh='+Date.now(),{cache:'no-store',headers:{'Accept':'application/json'}});
+   const mirror=await fetchWithTimeout('https://cdn.jsdelivr.net/gh/sakakera-a11y/sakaker@main/data/news.json?fresh='+Date.now(),{cache:'no-store',headers:{'Accept':'application/json'}},7000);
    if(mirror.ok){
     const payload=await mirror.json();
     if(Array.isArray(payload.items)){
@@ -391,15 +392,13 @@ async function loadNews(force=false){
    }
   }catch(_){}
   if(!fresh.length)try{
-   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
    try{
-    const response=await fetch('/api/news?fresh='+Date.now(),{signal:controller.signal,cache:'no-store',headers:{'Accept':'application/json'}});
+    const response=await fetchWithTimeout('/api/news?fresh='+Date.now(),{cache:'no-store',headers:{'Accept':'application/json'}},7000);
     if(!response.ok)throw new Error('HTTP '+response.status);
     const payload=await response.json();
     sourceStatus=Array.isArray(payload.sourceStatus)?payload.sourceStatus:[];
     if(Array.isArray(payload?.feeds))fresh=payload.feeds.flatMap(feed=>parse(feed.xml,feed));
-   }finally{clearTimeout(timer);}
-  }catch(_){}
+   }catch(_){}
   // Static GitHub Pages cannot execute Cloudflare Pages Functions. Fetch RSS feeds
   // through a CORS-enabled JSON bridge, with the legacy XML proxies as backup.
   if(!fresh.length){
