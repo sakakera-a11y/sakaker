@@ -41385,25 +41385,8 @@ html body #sakakerTopTools #sakCastleIndexIcon small{font-size:6px!important;lin
     font-weight:900;background:transparent;border:0;border-radius:50%;
     filter:drop-shadow(0 0 5px rgba(0,255,220,.65));cursor:pointer;pointer-events:auto;
   }
-  #sakakerTopCenterActions .launcher{
-    position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
-    display:inline-flex!important;flex:0 0 48px!important;width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;
-    max-width:48px!important;max-height:48px!important;margin:0!important;padding:0!important;transform:none!important;translate:none!important;
-    background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
-    overflow:visible!important;pointer-events:auto!important;cursor:pointer!important;
-  }
-  #sakakerTopCenterActions .launcher>span{display:none!important;visibility:hidden!important}
-  #sakakerTopCenterActions .launcher::after{content:none!important;display:none!important}
-  #sakakerTopCenterActions .launcher::before{
-    content:"★"!important;position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;
-    width:100%!important;height:100%!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
-    color:#ffe36a!important;-webkit-text-fill-color:#ffe36a!important;font:900 42px/1 Arial,sans-serif!important;
-    text-shadow:0 0 4px #fff,0 0 9px #ffe36a,0 0 19px #ffc928,0 0 30px #a86bff,0 0 40px #53dfff!important;
-    animation:sakMapExclusiveGlow 2.8s linear infinite alternate!important;pointer-events:none!important;z-index:5!important;
-  }
   #sakakerTopCenterActions .sakaker-top-download:focus-visible,
-  #sakakerTopCenterActions #emOpenBtn:focus-visible,
-  #sakakerTopCenterActions .launcher:focus-visible{outline:2px solid #ffd700!important;outline-offset:3px!important}
+  #sakakerTopCenterActions #emOpenBtn:focus-visible{outline:2px solid #ffd700!important;outline-offset:3px!important}
   @media(max-width:600px){
     #sakakerTopCenterActions{top:max(48px,calc(env(safe-area-inset-top) + 44px))!important;gap:10px!important}
     #sakakerTopCenterActions #emOpenBtn,#sakakerTopCenterActions .sakaker-top-download{
@@ -41416,29 +41399,23 @@ html body #sakakerTopTools #sakCastleIndexIcon small{font-size:6px!important;lin
 (function(){
   function mountTopActions(){
     var music=document.getElementById('emOpenBtn');
-    var map=document.querySelector('.launcher:not(#sakMusicIcon)');
+    if(!music)return false;
     var dock=document.getElementById('sakakerTopCenterActions');
     if(!dock){
       dock=document.createElement('div');dock.id='sakakerTopCenterActions';
-      dock.setAttribute('aria-label','إجراءات سريعة | Quick actions');
-      document.body.appendChild(dock);
-    }
-    if(music && music.parentElement!==dock)dock.insertBefore(music,dock.firstChild);
-    var download=dock.querySelector('.sakaker-top-download');
-    if(!download){
-      download=document.createElement('a');download.className='sakaker-top-download';
+      dock.setAttribute('aria-label','Quick actions');
+      var download=document.createElement('a');download.className='sakaker-top-download';
       download.href='https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/sakaker%20(1).apk?v=3.9.8';
       download.setAttribute('aria-label','تحميل تطبيق سكاكر | Download Sakaker app');
       download.setAttribute('title','تحميل التطبيق | Download app');
       download.setAttribute('download','sakaker-3.9.8.apk');download.rel='noopener';download.textContent='⇩';
-      dock.appendChild(download);
-    }
-    if(map && map.parentElement!==dock)dock.appendChild(map);
-    return !!download;
+      dock.appendChild(music);dock.appendChild(download);document.body.appendChild(dock);
+    }else if(music.parentElement!==dock){dock.insertBefore(music,dock.firstChild)}
+    return true;
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountTopActions,{once:true});
   else mountTopActions();
-  var tries=0;var retry=setInterval(function(){tries++;if(mountTopActions()||tries>=40)clearInterval(retry)},500);
+  var tries=0;var retry=setInterval(function(){tries++;if(mountTopActions()||tries>=20)clearInterval(retry)},500);
   new MutationObserver(function(){mountTopActions()}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
