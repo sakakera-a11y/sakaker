@@ -37983,7 +37983,6 @@ html body:not(.locked) #sakakerBusinessAd{
   function addMusic(){
     if(document.getElementById('sakMusicIcon'))return;
     const remote='https://cdn.freesound.org/previews/468/468452_1661766-hq.mp3';
-    const btn=document.createElement('button');btn.id='sakMusicIcon';btn.type='button';btn.className='launcher';btn.innerHTML='<span>🌊 صوت البحر</span>';document.body.append(btn);
     const modal=document.createElement('div');modal.id='sakMusicPlayer';
     modal.innerHTML='<div class="sak-music-box" role="dialog" aria-modal="true" aria-labelledby="sakMediaTitle"><button type="button" class="sak-close" data-media-label="close">×</button><h2 id="sakMediaTitle" data-media-text="title"></h2><p data-media-text="song"></p><div class="sak-media-actions"><button id="sakRemotePlay" type="button" data-media-text="remote"></button></div><label for="sakMediaFile" data-media-text="choose"></label><input id="sakMediaFile" type="file" accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.flac,.mp4,.m4v,.mov,.webm,.ogv"><p data-media-text="privacy"></p><audio id="sakNativeAudio" controls preload="none"></audio><video id="sakNativeVideo" controls playsinline preload="metadata" hidden></video><div class="sak-media-actions"><button id="sakMediaPlay" type="button" data-media-text="play"></button><button id="sakMediaPause" type="button" data-media-text="pause"></button><button id="sakMediaRestart" type="button" data-media-text="restart"></button></div><p id="sakMediaStatus" role="status" aria-live="polite"></p></div>';
     document.body.append(modal);
@@ -37999,8 +37998,8 @@ html body:not(.locked) #sakakerBusinessAd{
     function stopOld(){revision++;audio.pause();video.pause();for(const el of [audio,video]){el.removeAttribute('src');el.load()}if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}}
     function selectSource(url,isVideo){active=isVideo?video:audio;audio.hidden=isVideo;video.hidden=!isVideo;active.src=url;active.load();status('loading');}
     async function play(){if(!active.getAttribute('src'))selectSource(remote,false);const token=revision;try{await active.play();if(token===revision)status('playing')}catch(error){if(token!==revision||error.name==='AbortError')return;status(error.name==='NotAllowedError'?'blocked':objectUrl?'unsupported':'network')}}
-    btn.onclick=()=>{if(!modal.classList.contains('is-open'))previousOverflow=document.body.style.overflow;modal.classList.add('is-open');document.body.style.overflow='hidden';render();modal.querySelector('#sakRemotePlay').focus()};
-    function close(){audio.pause();video.pause();modal.classList.remove('is-open');document.body.style.overflow=previousOverflow;btn.focus()}
+    window.openSakMusicPlayer=()=>{if(!modal.classList.contains('is-open'))previousOverflow=document.body.style.overflow;modal.classList.add('is-open');document.body.style.overflow='hidden';render();modal.querySelector('#sakRemotePlay').focus()};
+    function close(){audio.pause();video.pause();modal.classList.remove('is-open');document.body.style.overflow=previousOverflow}
     modal.querySelector('.sak-close').onclick=close;modal.onclick=e=>{if(e.target===modal)close()};
     modal.querySelector('#sakRemotePlay').onclick=()=>{stopOld();selectedName='';picker.value='';selectSource(remote,false);play()};
     picker.onchange=()=>{const file=picker.files&&picker.files[0];if(!file)return;stopOld();selectedName=file.name;const isVideo=file.type.startsWith('video/')||/\.(mp4|m4v|mov|webm|ogv|mkv|avi)$/i.test(file.name);objectUrl=URL.createObjectURL(file);selectSource(objectUrl,isVideo);play();picker.value=''};
@@ -41204,7 +41203,7 @@ html body .sak-index-link span{font-size:22px!important}
   ['📜','حكم وأمثال','Wisdom & Proverbs',()=>call('openWisdomLibrary')],
   ['📰','أخبار الموقع','Site News',()=>call('openSiteNewsModal')],
   ['📺','البث والإذاعة','Live TV & Radio',()=>click('liveFlasher')],
-  ['⭐','المشغّل والمحوّل','Player & Converter',()=>click('sakMusicIcon')],
+  ['⭐','المشغّل والمحوّل','Player & Converter',()=>call('openSakMusicPlayer')],
   ['🎶','استديو الموسيقى','Music Studio',()=>click('emOpenBtn')],
   ['♟️','الشطرنج','Chess',()=>click('sakEmeraldChessIcon')],
   ['🏓','بونج','Pong',()=>click('pongGame-btn')],
