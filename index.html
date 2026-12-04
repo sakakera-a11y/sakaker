@@ -41995,6 +41995,67 @@ html body #sakakerTopTools #sakCastleIndexIcon small{font-size:6px!important;lin
 }
 </style>
 
+
+
+<!-- Top-center quick actions: Music Studio + direct app download -->
+<style id="sakaker-top-center-actions-style">
+  #sakakerTopCenterActions{
+    position:fixed!important;top:max(52px,calc(env(safe-area-inset-top) + 48px))!important;
+    left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;
+    display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+    gap:14px!important;width:max-content!important;max-width:calc(100vw - 24px)!important;
+    z-index:2147483647!important;pointer-events:none!important;
+  }
+  #sakakerTopCenterActions > *{pointer-events:auto!important}
+  #sakakerTopCenterActions #emOpenBtn{
+    position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+    transform:none!important;translate:none!important;width:48px!important;height:48px!important;
+    min-width:48px!important;min-height:48px!important;max-width:48px!important;max-height:48px!important;
+    margin:0!important;background:transparent!important;background-image:none!important;border:0!important;
+    box-shadow:none!important;border-radius:50%!important;display:flex!important;align-items:center!important;
+    justify-content:center!important;cursor:pointer!important;pointer-events:auto!important;
+  }
+  #sakakerTopCenterActions .sakaker-top-download{
+    width:48px;height:48px;min-width:48px;min-height:48px;display:inline-flex;
+    align-items:center;justify-content:center;color:#eaffff;text-decoration:none;font-size:30px;
+    font-weight:900;background:transparent;border:0;border-radius:50%;
+    filter:drop-shadow(0 0 5px rgba(0,255,220,.65));cursor:pointer;pointer-events:auto;
+  }
+  #sakakerTopCenterActions .sakaker-top-download:focus-visible,
+  #sakakerTopCenterActions #emOpenBtn:focus-visible{outline:2px solid #ffd700!important;outline-offset:3px!important}
+  @media(max-width:600px){
+    #sakakerTopCenterActions{top:max(48px,calc(env(safe-area-inset-top) + 44px))!important;gap:10px!important}
+    #sakakerTopCenterActions #emOpenBtn,#sakakerTopCenterActions .sakaker-top-download{
+      width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+      max-width:42px!important;max-height:42px!important}
+    #sakakerTopCenterActions .sakaker-top-download{font-size:27px}
+  }
+</style>
+<script id="sakaker-top-center-actions-script">
+(function(){
+  function mountTopActions(){
+    var music=document.getElementById('emOpenBtn');
+    if(!music)return false;
+    var dock=document.getElementById('sakakerTopCenterActions');
+    if(!dock){
+      dock=document.createElement('div');dock.id='sakakerTopCenterActions';
+      dock.setAttribute('aria-label','Quick actions');
+      var download=document.createElement('a');download.className='sakaker-top-download';
+      download.href='https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/sakaker%20(1).apk?v=3.9.8';
+      download.setAttribute('aria-label','تحميل تطبيق سكاكر | Download Sakaker app');
+      download.setAttribute('title','تحميل التطبيق | Download app');
+      download.setAttribute('download','sakaker-3.9.8.apk');download.rel='noopener';download.textContent='⇩';
+      dock.appendChild(music);dock.appendChild(download);document.body.appendChild(dock);
+    }else if(music.parentElement!==dock){dock.insertBefore(music,dock.firstChild)}
+    return true;
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountTopActions,{once:true});
+  else mountTopActions();
+  var tries=0;var retry=setInterval(function(){tries++;if(mountTopActions()||tries>=20)clearInterval(retry)},500);
+  new MutationObserver(function(){mountTopActions()}).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
 </body>
 </html>
 
