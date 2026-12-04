@@ -1,9 +1,9 @@
 /* SAKAKER — unified homepage icon dock.
    Preserve original nodes and handlers; collect every launcher into the closed dock. */
 (()=>{'use strict';
- if(window.__sakMainDockRequestedIconsV12)return;
+ if(window.__sakMainDockRequestedIconsV13)return;
  window.__sakMainDockRequestedIconsV12=true;
- const visibilityStyleId='sakaker-main-dock-visibility-v12';
+ const visibilityStyleId='sakaker-main-dock-visibility-v13';
  function ensureDockVisibilityStyle(){
   if(document.getElementById(visibilityStyleId))return;
   const style=document.createElement('style');style.id=visibilityStyleId;
@@ -61,7 +61,7 @@
   });
   document.querySelectorAll('.icon-card').forEach(n=>move(n,d));
   // Catch launchers and utility slots that are not .icon-card (the common source of stray icons).
-  document.querySelectorAll('.launcher,.sakaker-utility-slot').forEach(n=>move(n,d));
+  document.querySelectorAll('.launcher,.sakaker-utility-slot,.sakaker-dock-entry').forEach(n=>move(n,d));
   // Riddles lives in a legacy hidden learning dock; move its original button out.
   document.querySelectorAll('#sakLearningDock .sak-learning-launch[data-sak-activity="riddle"]').forEach(n=>move(n,d));
   // These launchers may be created after page load by their own feature modules.

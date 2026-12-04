@@ -1,5 +1,4 @@
-/* SAKAKER — standalone Castle Tour launcher.
-   Intentionally independent of the horizontally scrollable icon dock. */
+/* SAKAKER — Castle Tour launcher inside the unified homepage icon dock. */
 (()=>{'use strict';
 const ID='sakCastleTourBtn', STYLE='sakCastleTourButtonStyle', OVERLAY='sakCastleTourOverlay';
 const english=()=>String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
@@ -8,15 +7,12 @@ function installStyle(){
   const style=document.createElement('style');
   style.id=STYLE;
   style.textContent=[
-    /* Shared horizontal row for Castle Tour and Castle Manuscripts. */
-    'html body #sakCastleQuickLinks{position:relative!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:12px!important;width:max-content!important;max-width:calc(100vw - 20px)!important;min-height:82px!important;margin:8px auto 4px!important;padding:0 4px!important;direction:rtl!important;z-index:45!important;}',
-    'html body #sakCastleQuickLinks #sakCastleTourBtn{position:relative!important;inset:auto!important;display:flex!important;flex:0 0 72px!important;align-items:center!important;justify-content:center!important;width:72px!important;min-width:72px!important;max-width:72px!important;height:78px!important;min-height:78px!important;max-height:78px!important;margin:0!important;padding:0!important;transform:none!important;translate:none!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;cursor:pointer!important;touch-action:manipulation!important;background:transparent!important;background-color:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;clip-path:none!important;z-index:40!important;}',
+    'html body #sakakerAllIconsDock #sakCastleTourBtn{position:relative!important;inset:auto!important;display:flex!important;flex:0 0 58px!important;align-items:center!important;justify-content:center!important;width:58px!important;min-width:58px!important;max-width:58px!important;height:58px!important;min-height:58px!important;max-height:58px!important;margin:0!important;padding:0!important;transform:none!important;translate:none!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;cursor:pointer!important;touch-action:manipulation!important;background:transparent!important;background-color:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;clip-path:none!important;z-index:40!important;}',
     'html body #sakCastleTourBtn::before,html body #sakCastleTourBtn::after{content:none!important;display:none!important;}',
     'html body #sakCastleTourBtn .sak-ostrich-art,html body #sakCastleTourBtn .sak-ostrich-name{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}',
     'html body #sakCastleTourBtn .sak-ostrich-art{filter:drop-shadow(0 0 5px #ffeeb2) drop-shadow(0 0 12px #ffc42b)!important;}',
     /* Symbol-only launcher. Preserve an accessible name on the button itself. */
     'html body #sakCastleTourBtn .sak-ostrich-name{display:none!important;visibility:hidden!important;pointer-events:none!important;}',
-    '@media(max-width:600px){html body #sakCastleTourBtn{width:64px!important;min-width:64px!important;height:70px!important;min-height:70px!important;margin:6px auto 3px!important;}}',
     'body.locked #sakCastleTourBtn,body.sak-ebook-layer-open #sakCastleTourBtn,body.sakaker-fb-popup-open #sakCastleTourBtn{visibility:hidden!important;pointer-events:none!important;}',
     '#sakCastleTourBtn:focus-visible{outline:2px solid #ffe68a!important;outline-offset:3px!important;}',
     '@media(prefers-reduced-motion:reduce){#sakCastleTourBtn .sak-ostrich-art{animation:none!important;}}'
@@ -164,6 +160,8 @@ function buildGull(){
 }
 function ensure(){
   if(!document.body)return;
+  const dock=document.getElementById('sakakerAllIconsDock');
+  if(!dock)return;
   installStyle();
   let button=document.getElementById(ID);
   if(!button){
@@ -202,17 +200,12 @@ function ensure(){
     button.addEventListener('click',openTour);
     button.dataset.sakCastleBound='1';
   }
-  /* Keep the tour icon in the shared row beside Castle Manuscripts. */
-  const festiveHeader=document.getElementById('sakFestiveHeader');
-  let row=document.getElementById('sakCastleQuickLinks');
-  if(!row){
-    row=document.createElement('div');row.id='sakCastleQuickLinks';
-    row.setAttribute('role','group');
-    row.setAttribute('aria-label',english()?'Castle links':'روابط القلعة');
-    if(festiveHeader&&festiveHeader.parentElement)festiveHeader.parentElement.insertBefore(row,festiveHeader);
-    else document.body.appendChild(row);
-  }
-  if(button.parentElement!==row)row.appendChild(button);
+  /* Keep Castle Tour and Castle Manuscripts adjacent inside the shared dock. */
+  if(button.parentElement!==dock)dock.appendChild(button);
+  const manuscripts=document.getElementById('sakCastleManuscriptsLauncher');
+  if(manuscripts&&manuscripts.parentElement===dock)button.insertAdjacentElement('afterend',manuscripts);
+  const oldRow=document.getElementById('sakCastleQuickLinks');
+  if(oldRow&&!oldRow.children.length)oldRow.remove();
 }
 function init(){
   ensure();
