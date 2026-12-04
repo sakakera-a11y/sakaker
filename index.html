@@ -41644,6 +41644,18 @@ html body #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!im
   const visit=modal.querySelector('.sak-yt-visit');visit.textContent='↗ '+w.visit;visit.href=CHANNEL_URL;
   const download=modal.querySelector('.sak-yt-download');download.textContent='⬇ '+w.download;
   modal.querySelector('.sak-yt-share').textContent='↗ '+w.share;
+  /* Official app download action inside the SAKAKER Official window. */
+  let appDownload=modal.querySelector('.sak-yt-download-app');
+  if(!appDownload){
+   appDownload=document.createElement('a');
+   appDownload.className='sak-yt-download-app';
+   appDownload.target='_blank';
+   appDownload.rel='noopener noreferrer';
+   appDownload.style.cssText='flex:1 1 100%;min-height:54px;display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:14px;padding:12px 18px;text-decoration:none;font-weight:900;font-size:16px;cursor:pointer;border:1px solid #ffe39a;background:linear-gradient(120deg,#ffe9a6,#d9a83f,#fff0bd);color:#18251d;box-shadow:0 0 18px rgba(255,210,105,.28);';
+   modal.querySelector('.sak-yt-actions').appendChild(appDownload);
+  }
+  appDownload.href='https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/sakaker%20(1).apk?v=3.9.8';
+  appDownload.textContent=isEnglish()?'⬇ Download the official Sakaker app':'⬇ تحميل تطبيق قلعة أبو القمر زمرد الرسمي';
   modal.classList.add('is-open');
   /* Re-enter the native top layer each time so it is above maps, games, menus and other dialogs. */
   if(modal.open)modal.close();
