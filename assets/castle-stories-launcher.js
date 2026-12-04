@@ -22,10 +22,11 @@ function installStyle(){
   const style=document.createElement('style');
   style.id='sakCastleStoriesStyle';
   style.textContent=`
-    html body #sakCastleStoriesBtn{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;width:min(170px,42vw)!important;min-width:120px!important;min-height:86px!important;margin:5px auto 8px!important;padding:5px 10px!important;z-index:45!important;cursor:pointer!important;touch-action:manipulation!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#fff4bf!important;font:800 13px/1.3 Tahoma,Arial,sans-serif!important;text-align:center!important}
-    html body #sakCastleStoriesBtn .sak-ostrich-art{width:52px!important;height:52px!important;min-height:52px!important;max-height:52px!important}
+    html body #sakCastleQuickLinks{position:relative!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:12px!important;width:max-content!important;max-width:calc(100vw - 20px)!important;min-height:82px!important;margin:8px auto 4px!important;padding:0 4px!important;direction:rtl!important;z-index:45!important}
+    html body #sakCastleQuickLinks #sakCastleStoriesBtn{position:relative!important;display:flex!important;flex:0 0 72px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;width:72px!important;min-width:72px!important;max-width:72px!important;height:78px!important;min-height:78px!important;margin:0!important;padding:3px!important;z-index:45!important;cursor:pointer!important;touch-action:manipulation!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#fff4bf!important;font:800 9px/1.2 Tahoma,Arial,sans-serif!important;text-align:center!important}
+    html body #sakCastleQuickLinks #sakCastleStoriesBtn .sak-ostrich-art{width:46px!important;height:46px!important;min-height:46px!important;max-height:46px!important}
     html body #sakCastleStoriesBtn .sak-ostrich-name{display:block!important;visibility:visible!important;opacity:1!important;color:#fff4bf!important;-webkit-text-fill-color:#fff4bf!important;text-shadow:0 1px 3px #000,0 0 8px #a66b09,0 0 10px #ffc83d!important;white-space:nowrap!important}
-    @media(max-width:600px){html body #sakCastleStoriesBtn{min-height:78px!important;margin:4px auto 6px!important;font-size:12px!important}html body #sakCastleStoriesBtn .sak-ostrich-art{width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important}}
+    @media(max-width:600px){html body #sakCastleQuickLinks{gap:8px!important;min-height:72px!important;margin:6px auto 3px!important}html body #sakCastleQuickLinks #sakCastleStoriesBtn{flex-basis:64px!important;width:64px!important;min-width:64px!important;max-width:64px!important;height:70px!important;min-height:70px!important;font-size:8px!important}html body #sakCastleQuickLinks #sakCastleStoriesBtn .sak-ostrich-art{width:40px!important;height:40px!important;min-height:40px!important;max-height:40px!important}}
     html body #${ID} .sak-ostrich-art{
       display:flex!important;align-items:center!important;justify-content:center!important;
       width:var(--sak-ostrich-art)!important;height:var(--sak-ostrich-art)!important;
@@ -83,17 +84,17 @@ function ensure(){
   let desc=document.getElementById('sakCastleStoriesDescription');
   if(!desc){desc=document.createElement('span');desc.id='sakCastleStoriesDescription';desc.hidden=true;document.body.appendChild(desc)}
   desc.textContent=description;
-  /* Put the book first, centered above the tour button and all visitor/festive counters. */
-  const tour=document.getElementById('sakCastleTourBtn');
+  /* Keep Castle Manuscripts beside the Castle Tour icon in their shared row. */
   const festiveHeader=document.getElementById('sakFestiveHeader');
-  const anchor=tour||festiveHeader;
-  if(anchor&&anchor.parentElement){
-    if(button.parentElement!==anchor.parentElement||button.nextElementSibling!==anchor){
-      anchor.parentElement.insertBefore(button,anchor);
-    }
-  }else if(button.parentElement!==document.body||document.body.firstElementChild!==button){
-    document.body.prepend(button);
+  let row=document.getElementById('sakCastleQuickLinks');
+  if(!row){
+    row=document.createElement('div');row.id='sakCastleQuickLinks';
+    row.setAttribute('role','group');
+    row.setAttribute('aria-label',en?'Castle links':'روابط القلعة');
+    if(festiveHeader&&festiveHeader.parentElement)festiveHeader.parentElement.insertBefore(row,festiveHeader);
+    else document.body.appendChild(row);
   }
+  if(button.parentElement!==row)row.appendChild(button);
 }
 function init(){
   ensure();
