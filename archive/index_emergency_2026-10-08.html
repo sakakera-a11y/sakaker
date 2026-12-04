@@ -38004,9 +38004,8 @@ html body #sakMusicPlayer .sak-music-box{max-height:88dvh;overflow:auto;box-sizi
 </style>
 <script id="sak-final-navigation-js">
 (()=>{'use strict';
-const $=id=>document.getElementById(id),mapButton=document.querySelector('.launcher:not(#sakMusicIcon)'),musicButton=$('sakMusicIcon');
-const row=document.createElement('nav');row.id='sakUtilityRow';row.setAttribute('aria-label','الخرائط والاستماع');const main=document.querySelector('main');(main||document.body).append(row);
-function arrange(){for(const el of [mapButton,musicButton])if(el&&el.parentElement!==row)row.append(el)}arrange();[400,1500,5500].forEach(ms=>setTimeout(arrange,ms));
+const $=id=>document.getElementById(id);
+/* تم إلغاء شريط الخرائط/الموسيقى المنفصل؛ الأيقونتان تبقيان داخل شبكة الأدوات الموحدة sakakerUtilityDock لتجنب سحب إحداهما فوق الأخرى. */
 const overlay=$('sakakerMapOverlay'),frame=$('mapFrame');
 if(overlay&&frame){
  const panel=overlay.querySelector('.box');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','الخرائط والملاحة');
