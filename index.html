@@ -41892,7 +41892,10 @@ html body #sakHolidayCountdowns #sakCastleIndexIcon .sak-index-orb{
   /* Remove the obsolete fixed map dock from the previous layout. */
   const oldDock=$('#sakakerMapPaymentDock');
   if(oldDock)oldDock.remove();
-  if(map.parentElement!==dock||map.previousElementSibling!==shopping){
+  /* The shopping launcher may live inside a nested row within the dock.
+     Keep the map beside shopping in that same row; comparing against the dock
+     itself causes a MutationObserver relocation loop and can freeze the page. */
+  if(map.parentElement!==shopping.parentElement||map.previousElementSibling!==shopping){
    shopping.insertAdjacentElement('afterend',map);
   }
   map.setAttribute('aria-label',document.documentElement.lang==='en'?'Maps':'الخرائط');
