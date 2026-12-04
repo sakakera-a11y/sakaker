@@ -41787,5 +41787,20 @@ html[dir="ltr"] #sakakerApkDownload .sak-apk-en{display:inline}
 
 <script defer src="/assets/castle-newspaper.js?v=20261203-newspaper-fix5"></script>
 <script defer src="/assets/age-calculator.js?v=20261204-age2"></script>
+
+<style id="sakaker-map-star-flash-final">
+/* وميض نجمة الخرائط فقط — معزول عن الموسيقى وبقية الأيقونات */
+html body #sakakerUtilityDock .launcher{
+  animation:sakMapStarFlash 1.15s steps(1,end) infinite, sakMapStarHue 7s linear infinite !important;
+  will-change:transform,filter,opacity;
+}
+html body #sakakerUtilityDock .launcher::after{
+  animation:sakMapSparkle .72s ease-in-out infinite !important;
+}
+@media(prefers-reduced-motion:reduce){
+  html body #sakakerUtilityDock .launcher{animation:none !important;}
+  html body #sakakerUtilityDock .launcher::after{animation:none !important;}
+}
+</style>
 </body>
 </html>
