@@ -41252,14 +41252,11 @@ html body #sakHolidayCountdowns #sakCastleIndexIcon .sak-index-orb{
  'use strict';
  const $=s=>document.querySelector(s);
  function placeCastle(){
-  const castle=$('#sakCastleIndexIcon'),language=$('#siteLangToggle'),tools=$('#sakakerTopTools');
-  if(!castle||!language)return;
+  const castle=$('#sakCastleIndexIcon'),dock=$('#sakakerAllIconsDock');
+  if(!castle||!dock)return;
   castle.style.display='flex';
   castle.setAttribute('aria-label',document.documentElement.lang==='en'?'Castle manuscripts':'مخطوطات القلعة');
-  /* Place the castle icon immediately after the language button, before the bird-sound control. */
-  if(tools&&language.parentElement===tools){
-   if(castle.parentElement!==tools||castle.previousElementSibling!==language)language.insertAdjacentElement('afterend',castle);
-  }else if(castle.parentElement!==document.body)document.body.append(castle);
+  if(castle.parentElement!==dock)dock.append(castle);
  }
  function placeMap(){
   const map=$('.launcher'),forum=$('#sakCastleForumIcon'),dock=$('#sakakerAllIconsDock');
@@ -41986,5 +41983,104 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > .sakaker-top-download{
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
   else start();
   window.addEventListener('load',collect,{once:true});
+})();
+</script>
+
+
+<!-- sakaker-main-all-icons-in-menu-v2: collect every standalone site launcher into the unified menu; preserve music as an independent host -->
+<style id="sakaker-main-all-icons-in-menu-style">
+html body #sakakerAllIconsDock.sakaker-main-menu-open > :is(
+  #sakCastleIndexIcon,#shipIcon_new,#sakakerBusinessIcon,#sakEmeraldChessIcon,
+  #sakShoppingIcon,#sakAudioVideoIcon,#sakCreativeIcon,#sakChatIcon,
+  #sakakerBirdSoundBtn,#siteLangToggle,.sak-learning-launch,
+  .launcher,#pongGame-btn,#liveFlasher,#emeraldLibraryButton,
+  #sakakerBusinessAd,.sakaker-top-download
+){
+  position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  transform:none!important;translate:none!important;float:none!important;flex:none!important;
+  grid-column:auto!important;grid-row:auto!important;order:0!important;
+  width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;
+  max-width:58px!important;max-height:58px!important;margin:0!important;padding:4px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;z-index:auto!important;overflow:visible!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #shipIcon_new{
+  animation:none!important;filter:drop-shadow(0 0 8px rgba(0,255,210,.5))!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessIcon{
+  border-radius:50%!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakCastleIndexIcon .sak-index-orb{
+  width:44px!important;height:44px!important;flex:0 0 44px!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakLearningDock{
+  display:contents!important;position:static!important;inset:auto!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open > .sak-learning-launch{
+  flex-direction:column!important;border-radius:14px!important;font-size:9px!important;line-height:1.15!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBirdSoundBtn,
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #siteLangToggle{
+  border-radius:50%!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerTopTools{
+  display:contents!important;position:static!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakBusinessGoldAnchor{
+  display:contents!important;position:static!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerAllIconsDock{
+  display:contents!important;
+}
+</style>
+<script id="sakaker-main-all-icons-in-menu-script">
+(function(){
+  'use strict';
+  var dockId='sakakerAllIconsDock';
+  var selectors=[
+    '.launcher','#pongGame-btn','#liveFlasher','#emeraldLibraryButton',
+    '#sakakerBusinessAd','#siteLangToggle','.sakaker-top-download',
+    '#sakCastleIndexIcon','#shipIcon_new','#sakakerBusinessIcon',
+    '#sakEmeraldChessIcon','#sakShoppingIcon','#sakAudioVideoIcon',
+    '#sakCreativeIcon','#sakChatIcon','#sakakerBirdSoundBtn',
+    '.sak-learning-launch'
+  ];
+  function moveAllLaunchers(){
+    var dock=document.getElementById(dockId);
+    if(!dock)return false;
+    selectors.forEach(function(selector){
+      document.querySelectorAll(selector).forEach(function(el){
+        if(!el || el.id==='emeraldMusicHost' || el.id==='emOpenBtn')return;
+        if(el.closest('#emeraldMusicHost'))return;
+        if(!dock.contains(el))dock.appendChild(el);
+      });
+    });
+    var tools=document.getElementById('sakakerTopTools');
+    if(tools && !tools.querySelector('#sakakerBirdSoundBtn') && !tools.querySelector('#siteLangToggle')){
+      if(!tools.children.length)tools.remove();
+    }
+    var learning=document.getElementById('sakLearningDock');
+    if(learning && !learning.children.length)learning.remove();
+    return true;
+  }
+  function start(){
+    if(moveAllLaunchers())return;
+    var attempts=0;
+    var timer=setInterval(function(){attempts++;if(moveAllLaunchers()||attempts>=100)clearInterval(timer);},250);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
+  window.addEventListener('load',start,{once:true});
+  var pending=false;
+  var observer=new MutationObserver(function(records){
+    if(pending)return;
+    var relevant=records.some(function(record){
+      return Array.prototype.some.call(record.addedNodes,function(node){
+        return node.nodeType===1 && (node.matches?.(selectors.join(',')) || node.querySelector?.(selectors.join(',')));
+      });
+    });
+    if(relevant){pending=true;Promise.resolve().then(function(){pending=false;moveAllLaunchers();});}
+  });
+  if(document.body)observer.observe(document.body,{childList:true,subtree:true});
 })();
 </script>
