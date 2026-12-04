@@ -41617,8 +41617,8 @@ html body #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!im
     else window.open(CHANNEL_URL,'_blank','noopener');
    }catch(e){}
   });
-  /* Keep the modal outside body stacking/transform/visibility contexts. */
-  document.documentElement.appendChild(modal);
+  /* Keep the dialog directly under body; showModal() promotes it to the browser top layer. */
+  (document.body||document.documentElement).appendChild(modal);
   return modal;
  }
  function closeModal(){
