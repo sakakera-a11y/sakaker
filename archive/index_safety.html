@@ -41935,3 +41935,56 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > .sakaker-top-download{
   window.addEventListener('load',start,{once:true});
 })();
 </script>
+
+
+<!-- sakaker-main-all-icons-complete-v2: collect every remaining site icon into the unified menu; keep music independent -->
+<script id="sakaker-main-all-icons-complete-v2">
+(function(){
+  'use strict';
+  var dockId='sakakerAllIconsDock';
+  var selectors=[
+    '.launcher',
+    '.icon-card',
+    '[data-sakaker-dock-key]',
+    '#pongGame-btn',
+    '#liveFlasher',
+    '#emeraldLibraryButton',
+    '#sakakerBusinessAd',
+    '#siteLangToggle',
+    '#facebookVideoIcon',
+    '#shipIcon_new',
+    '#bird-sound-btn',
+    '#sakakerTopCenterActions .sakaker-top-download'
+  ];
+  function collect(){
+    var dock=document.getElementById(dockId);
+    if(!dock)return false;
+    selectors.forEach(function(selector){
+      document.querySelectorAll(selector).forEach(function(el){
+        if(!el || el.id==='emeraldMusicHost' || el.id==='emOpenBtn')return;
+        if(el.closest('#emeraldMusicHost'))return;
+        if(!dock.contains(el))dock.appendChild(el);
+      });
+    });
+    return true;
+  }
+  function start(){
+    if(!collect())return false;
+    var attempts=0;
+    var retry=setInterval(function(){
+      attempts++;
+      collect();
+      if(attempts>=40)clearInterval(retry);
+    },500);
+    if(document.body && window.MutationObserver){
+      var observer=new MutationObserver(function(){collect();});
+      observer.observe(document.body,{childList:true,subtree:true});
+      window.setTimeout(function(){observer.disconnect();},30000);
+    }
+    return true;
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
+  window.addEventListener('load',collect,{once:true});
+})();
+</script>
