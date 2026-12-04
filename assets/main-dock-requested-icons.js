@@ -1,9 +1,9 @@
 /* SAKAKER — unified homepage icon dock.
    Preserve original nodes and handlers; collect every launcher into the closed dock. */
 (()=>{'use strict';
- if(window.__sakMainDockRequestedIconsV10)return;
- window.__sakMainDockRequestedIconsV10=true;
- const visibilityStyleId='sakaker-main-dock-visibility-v10';
+ if(window.__sakMainDockRequestedIconsV11)return;
+ window.__sakMainDockRequestedIconsV11=true;
+ const visibilityStyleId='sakaker-main-dock-visibility-v11';
  function ensureDockVisibilityStyle(){
   if(document.getElementById(visibilityStyleId))return;
   const style=document.createElement('style');style.id=visibilityStyleId;
@@ -24,36 +24,40 @@
   if(excluded(n)||!n.isConnected)return;
   const t=n.closest('.sakaker-utility-slot')||n;
   if(excluded(t)||t===d)return;
-  t.removeAttribute('data-sak-entertainment-grouped');t.removeAttribute('data-sak-entertainment-hidden');
+  // Keep the launcher's own hidden/visible state and all feature-owned data attributes.
+  // CSS owns sizing, flex layout, and visibility; the collector only reparents nodes.
   if(t.parentElement!==d)d.appendChild(t);
-  for(const [k,v] of Object.entries({display:'flex',visibility:'visible',opacity:'1','pointer-events':'auto',position:'relative',inset:'auto',transform:'none',flex:'0 0 auto','max-width':'none'}))t.style.setProperty(k,v,'important');
+  // Reset fixed/floating placement only for ordinary launchers. Utility slots and
+  // their children retain the responsive sizing rules from the dock stylesheet.
+  if(!t.classList.contains('sakaker-utility-slot')){
+   for(const [k,v] of Object.entries({position:'relative',inset:'auto',transform:'none'}))
+    t.style.setProperty(k,v,'important');
+  }
  }
  function styleLaunchers(d){
-  const riddle=d.querySelector('.sak-learning-launch[data-sak-activity="riddle"]');
-  if(riddle){
-   const en=document.documentElement.lang==='en';
-   riddle.setAttribute('aria-label',en?'Riddles':'الألغاز');
-   riddle.title=en?'Riddles':'الألغاز';
-   for(const [k,v] of Object.entries({width:'var(--sak-cell,58px)',minWidth:'var(--sak-cell,58px)',maxWidth:'var(--sak-cell,58px)',minHeight:'var(--sak-row,72px)',height:'var(--sak-row,72px)',padding:'2px',borderRadius:'12px',fontSize:'9px',lineHeight:'1.2',flex:'0 0 auto',position:'relative',inset:'auto',transform:'none',margin:'0'}))riddle.style.setProperty(k,v,'important');
+  const en=document.documentElement.lang==='en';
+  const labels=[
+   ['.sak-learning-launch[data-sak-activity="riddle"]',en?'Riddles':'الألغاز'],
+   ['#emeraldLibraryButton',en?'Video Library':'مكتبة الفيديو'],
+   ['#sakShoppingIcon',en?'Shopping & offers':'التسوق والعروض']
+  ];
+  for(const [selector,label] of labels){
+   const el=d.querySelector(selector);
+   if(el){el.setAttribute('aria-label',label);el.title=label;}
   }
-  const video=d.querySelector('#emeraldLibraryButton');
-  if(video){
-   const en=document.documentElement.lang==='en';
-   video.setAttribute('aria-label',en?'Video Library':'مكتبة الفيديو');
-   video.title=en?'Video Library':'مكتبة الفيديو';
-   for(const [k,v] of Object.entries({width:'var(--sak-cell,58px)',height:'var(--sak-row,72px)',minWidth:'var(--sak-cell,58px)',maxWidth:'var(--sak-cell,58px)',padding:'2px',margin:'0',borderRadius:'12px',fontSize:'9px',lineHeight:'1.2',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',flex:'0 0 auto',position:'relative',inset:'auto',transform:'none'}))video.style.setProperty(k,v,'important');
-  }
-  const shop=d.querySelector('#sakShoppingIcon');
-  if(shop){const en=document.documentElement.lang==='en';shop.setAttribute('aria-label',en?'Shopping & offers':'التسوق والعروض');shop.title=en?'Shopping & offers':'التسوق والعروض';}
  }
  function collect(){
   if(!document.body)return;ensureDockVisibilityStyle();const d=host();
   // Move the original homepage icon collection as one unit first. This catches cards
   // that are not individually marked as launchers while preserving their original handlers.
   document.querySelectorAll('body .cards').forEach(n=>move(n,d));
-  // Merge the site's existing utility-icon container into this same dock.
-  // Moving the original container preserves its children, handlers, and avoids cloned duplicates.
-  document.querySelectorAll('body #sakakerUtilityDock').forEach(n=>move(n,d));
+  // Flatten the legacy utility wrapper into the shared dock. Move original nodes
+  // (never clone them), preserving click handlers while avoiding a nested flex container.
+  document.querySelectorAll('body #sakakerUtilityDock').forEach(n=>{
+   if(excluded(n)||n===d)return;
+   [...n.children].forEach(child=>move(child,d));
+   if(!n.children.length)n.remove();
+  });
   document.querySelectorAll('.icon-card').forEach(n=>move(n,d));
   // Catch launchers and utility slots that are not .icon-card (the common source of stray icons).
   document.querySelectorAll('.launcher,.sakaker-utility-slot').forEach(n=>move(n,d));
