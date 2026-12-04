@@ -203,7 +203,7 @@ function ensure(){
   /* Keep Castle Tour and Castle Manuscripts adjacent inside the shared dock. */
   if(button.parentElement!==dock)dock.appendChild(button);
   const manuscripts=document.getElementById('sakCastleManuscriptsLauncher');
-  if(manuscripts&&manuscripts.parentElement===dock)button.insertAdjacentElement('afterend',manuscripts);
+  if(manuscripts&&manuscripts.parentElement===dock&&button.nextElementSibling!==manuscripts)button.insertAdjacentElement('afterend',manuscripts);
   const oldRow=document.getElementById('sakCastleQuickLinks');
   if(oldRow&&!oldRow.children.length)oldRow.remove();
 }
