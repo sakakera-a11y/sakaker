@@ -2,7 +2,7 @@
    Preserve original nodes and handlers; collect every launcher into the closed dock. */
 (()=>{'use strict';
  if(window.__sakMainDockRequestedIconsV10)return;
- window.__sakMainDockRequestedIconsV9=true;
+ window.__sakMainDockRequestedIconsV10=true;
  const visibilityStyleId='sakaker-main-dock-visibility-v10';
  function ensureDockVisibilityStyle(){
   if(document.getElementById(visibilityStyleId))return;
@@ -51,6 +51,9 @@
   // Move the original homepage icon collection as one unit first. This catches cards
   // that are not individually marked as launchers while preserving their original handlers.
   document.querySelectorAll('body .cards').forEach(n=>move(n,d));
+  // Merge the site's existing utility-icon container into this same dock.
+  // Moving the original container preserves its children, handlers, and avoids cloned duplicates.
+  document.querySelectorAll('body #sakakerUtilityDock').forEach(n=>move(n,d));
   document.querySelectorAll('.icon-card').forEach(n=>move(n,d));
   // Catch launchers and utility slots that are not .icon-card (the common source of stray icons).
   document.querySelectorAll('.launcher,.sakaker-utility-slot').forEach(n=>move(n,d));
