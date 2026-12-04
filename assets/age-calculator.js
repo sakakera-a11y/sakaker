@@ -39,14 +39,15 @@ const overlay=document.createElement('div');overlay.id='sakAgeOverlay';overlay.i
 <div id="sakAgeDetails">
 <div><span id="sakAgeBornLabel">يوم الميلاد</span><strong id="sakAgeBorn"></strong></div>
 <div><span id="sakAgeZodiacLabel">البرج</span><strong id="sakAgeZodiac"></strong></div>
+<div><span id="sakAgeElementLabel">العنصر</span><strong id="sakAgeElement"></strong></div>
 <div><span id="sakAgeNextLabel">عيد الميلاد القادم</span><strong id="sakAgeNext"></strong></div>
 <div><span id="sakAgeRemainLabel">المتبقي على عيد الميلاد</span><strong id="sakAgeRemain"></strong></div>
 </div></div></section>`;
 document.body.appendChild(overlay);
 const $=id=>document.getElementById(id),input=$('sakAgeDate'),result=$('sakAgeResult');
 const weekdaysAr=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],weekdaysEn=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const signs=[['الجدي','Capricorn',1,20],['الدلو','Aquarius',2,19],['الحوت','Pisces',3,20],['الحمل','Aries',4,20],['الثور','Taurus',5,21],['الجوزاء','Gemini',6,21],['السرطان','Cancer',7,23],['الأسد','Leo',8,23],['العذراء','Virgo',9,23],['الميزان','Libra',10,23],['العقرب','Scorpio',11,22],['القوس','Sagittarius',12,22],['الجدي','Capricorn',12,22]];
-function zodiac(m,d){for(let i=signs.length-1;i>=0;i--){const s=signs[i];if(m>s[2]||(m===s[2]&&d>=s[3]))return t(s[0],s[1]);}return t('الجدي','Capricorn')}
+const signs=[['الدلو','Aquarius',1,20,'هوائي','Air'],['الحوت','Pisces',2,19,'مائي','Water'],['الحمل','Aries',3,21,'ناري','Fire'],['الثور','Taurus',4,20,'ترابي','Earth'],['الجوزاء','Gemini',5,21,'هوائي','Air'],['السرطان','Cancer',6,21,'مائي','Water'],['الأسد','Leo',7,23,'ناري','Fire'],['العذراء','Virgo',8,23,'ترابي','Earth'],['الميزان','Libra',9,23,'هوائي','Air'],['العقرب','Scorpio',10,23,'مائي','Water'],['القوس','Sagittarius',11,22,'ناري','Fire'],['الجدي','Capricorn',12,22,'ترابي','Earth']];
+function zodiac(m,d){let s=signs[signs.length-1];for(const item of signs){if(m>item[2]||(m===item[2]&&d>=item[3]))s=item;}return s}
 function dateAt(y,m,d){const x=new Date(y,m-1,d);if(x.getMonth()!==m-1)x.setDate(0);return x}
 function ageParts(b,today){let y=today.getFullYear()-b.getFullYear(),m=today.getMonth()-b.getMonth(),d=today.getDate()-b.getDate();if(d<0){m--;const prev=dateAt(today.getFullYear(),today.getMonth(),0);d+=prev.getDate()}if(m<0){y--;m+=12}return {y,m,d}}
 function formatDate(d){return new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en-US':'ar-SA-u-ca-gregory',{day:'numeric',month:'long',year:'numeric'}).format(d)}
@@ -56,11 +57,11 @@ if(birth>today||birth.getFullYear()!==y||birth.getMonth()!==m-1||birth.getDate()
 $('sakAgeError').textContent='';const a=ageParts(birth,today);
 $('sakAgeYears').textContent=t(`عمرك ${a.y} سنة و${a.m} شهر و${a.d} يوم`,`You are ${a.y} years, ${a.m} months and ${a.d} days old`);
 $('sakAgeBorn').textContent=(document.documentElement.lang==='en'?weekdaysEn:weekdaysAr)[birth.getDay()];
-$('sakAgeZodiac').textContent=zodiac(m,d);
+const sign=zodiac(m,d);$('sakAgeZodiac').textContent=t(sign[0],sign[1]);$('sakAgeElement').textContent=t(sign[4],sign[5]);
 let next=dateAt(today.getFullYear(),m,d);if(next<=today)next=dateAt(today.getFullYear()+1,m,d);
 const days=Math.round((next-today)/86400000);
 $('sakAgeNext').textContent=formatDate(next);$('sakAgeRemain').textContent=t(`${days} يوم`,`${days} days`);result.classList.add('show')}
-function language(){const en=document.documentElement.lang==='en';card.querySelector('.icon-label').textContent=t('حاسبة العمر','Age Calculator');card.querySelector('.sub').textContent=t('العمر والبرج وعيد الميلاد','Age, zodiac & birthday');$('sakAgeTitle').textContent=t('🎂 حاسبة العمر','🎂 Age Calculator');$('sakAgeIntro').textContent=t('أدخل تاريخ ميلادك لمعرفة عمرك وبرجك وموعد عيد ميلادك القادم','Enter your birth date to see your age, zodiac sign and next birthday');$('sakAgeLabel').textContent=t('تاريخ الميلاد','Date of birth');$('sakAgeBornLabel').textContent=t('يوم الميلاد','Day born');$('sakAgeZodiacLabel').textContent=t('البرج','Zodiac sign');$('sakAgeNextLabel').textContent=t('عيد الميلاد القادم','Next birthday');$('sakAgeRemainLabel').textContent=t('المتبقي على عيد الميلاد','Time until birthday');$('sakAgeClose').setAttribute('aria-label',t('إغلاق','Close'));if(input.value)calculate()}
+function language(){const en=document.documentElement.lang==='en';card.querySelector('.icon-label').textContent=t('حاسبة العمر','Age Calculator');card.querySelector('.sub').textContent=t('العمر والبرج وعيد الميلاد','Age, zodiac & birthday');$('sakAgeTitle').textContent=t('🎂 حاسبة العمر','🎂 Age Calculator');$('sakAgeIntro').textContent=t('أدخل تاريخ ميلادك لمعرفة عمرك وبرجك وموعد عيد ميلادك القادم','Enter your birth date to see your age, zodiac sign and next birthday');$('sakAgeLabel').textContent=t('تاريخ الميلاد','Date of birth');$('sakAgeBornLabel').textContent=t('يوم الميلاد','Day born');$('sakAgeZodiacLabel').textContent=t('البرج','Zodiac sign');$('sakAgeElementLabel').textContent=t('العنصر','Element');$('sakAgeNextLabel').textContent=t('عيد الميلاد القادم','Next birthday');$('sakAgeRemainLabel').textContent=t('المتبقي على عيد الميلاد','Time until birthday');$('sakAgeClose').setAttribute('aria-label',t('إغلاق','Close'));if(input.value)calculate()}
 function open(){input.max=new Date().toISOString().slice(0,10);overlay.classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>input.focus(),40)}
 function close(){overlay.classList.remove('open');document.body.style.overflow=''}
 card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
