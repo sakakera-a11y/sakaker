@@ -41906,7 +41906,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > .sakaker-top-download{
     '#liveFlasher',
     '#emeraldLibraryButton',
     '#sakakerBusinessAd',
-    '#siteLangToggle',
+
     '#sakakerTopCenterActions .sakaker-top-download'
   ];
   function moveRemainingIcons(){
@@ -41947,7 +41947,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > .sakaker-top-download{
     '#liveFlasher',
     '#emeraldLibraryButton',
     '#sakakerBusinessAd',
-    '#siteLangToggle',
+
     '#facebookVideoIcon',
     '#shipIcon_new',
     '#bird-sound-btn',
@@ -42124,7 +42124,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > .sakaker-top-download{
     '#liveFlasher',
     '#emeraldLibraryButton',
     '#sakakerBusinessAd',
-    '#siteLangToggle',
+
     '#facebookVideoIcon',
     '#shipIcon_new',
     '#bird-sound-btn',
@@ -42164,3 +42164,24 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > .sakaker-top-download{
   var retry=setInterval(function(){attempts++;if(collect()||attempts>=80)clearInterval(retry);},250);
 })();
 </script>
+
+
+<!-- Keep language switch independent and place the existing icon dock directly below it -->
+<style id="sakaker-main-dock-under-language-style">
+  #sakakerMainUnifiedMenuButton{
+    top:58px!important;right:18px!important;bottom:auto!important;left:auto!important;
+  }
+  html body #sakakerAllIconsDock.sakaker-main-menu-open{
+    top:120px!important;right:10px!important;left:auto!important;bottom:auto!important;
+    transform:none!important;width:min(94vw,760px)!important;max-width:94vw!important;
+    max-height:calc(100dvh - 134px)!important;
+  }
+  @media(max-width:480px){
+    #sakakerMainUnifiedMenuButton{top:54px!important;right:10px!important}
+    html body #sakakerAllIconsDock.sakaker-main-menu-open{
+      top:112px!important;right:8px!important;left:8px!important;
+      width:auto!important;max-width:none!important;
+      max-height:calc(100dvh - 124px)!important;
+    }
+  }
+</style>
