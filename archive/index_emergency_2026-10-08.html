@@ -41778,6 +41778,17 @@ html[dir="ltr"] #sakakerApkDownload .sak-apk-en{display:inline}
   <span class="sak-apk-ar">تحميل تطبيق سكاكر</span>
   <span class="sak-apk-en">Download Sakaker App</span>
 </a>
+<style id="sakaker-apk-under-christmas-style">
+#sakHolidayCountdowns>#sakakerApkDownload{
+ position:static!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+ transform:none!important;grid-column:2!important;grid-row:2!important;justify-self:center!important;align-self:start!important;
+ z-index:1!important;margin:2px 0 0!important;padding:5px 7px!important;font-size:clamp(10px,1.8vw,14px)!important;
+}
+@media(max-width:800px){#sakHolidayCountdowns>#sakakerApkDownload{font-size:10px!important;gap:4px!important;padding:4px 2px!important;white-space:normal!important;text-align:center!important}}
+</style>
+<script id="sakaker-apk-under-christmas-js">
+(()=>{const move=()=>{const grid=document.getElementById('sakHolidayCountdowns'),link=document.getElementById('sakakerApkDownload');if(!grid||!link)return false;const christmas=grid.querySelectorAll('.sak-festival')[1];if(!christmas)return false;if(link.parentElement!==grid||link.previousElementSibling!==christmas)grid.append(link);return true;};if(!move()){const observer=new MutationObserver(()=>{if(move())observer.disconnect();});observer.observe(document.body,{childList:true,subtree:true});}window.addEventListener('load',move,{once:true});})();
+</script>
 
 
 <script defer src="/assets/castle-newspaper.js?v=20261203-newspaper-fix5"></script>
