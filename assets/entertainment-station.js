@@ -105,6 +105,15 @@ function installStyle(){
       #sakEntertainmentGridRuntime .sak-ent-item{min-height:62px;flex-direction:row;justify-content:flex-start;text-align:start;padding:8px}
       #sakEntertainmentGridRuntime .sak-ent-symbol{font-size:25px}
     }
+    /* Remove the standalone music launcher; media tools now live in the station. */
+    #emeraldMusicHost #emOpenBtn{display:none!important;visibility:hidden!important;pointer-events:none!important}
+    /* Converter overlay opened from the Entertainment Station. */
+    #sakAudioVideoModal{position:fixed;inset:0;z-index:2147483647;background:rgba(0,7,12,.88);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box}
+    #sakAudioVideoModal[hidden]{display:none!important}
+    #sakAudioVideoModal .sak-av-frame-wrap{position:relative;width:min(1180px,100%);height:min(96dvh,100%);border:1px solid rgba(130,255,235,.7);border-radius:18px;overflow:hidden;background:#061a25;box-shadow:0 0 28px rgba(90,255,220,.35)}
+    #sakAudioVideoModal iframe{display:block;width:100%;height:100%;border:0;background:#061a25}
+    #sakAudioVideoClose{position:absolute;top:8px;right:8px;z-index:3;width:42px;height:42px;border:1px solid #ffe28a;border-radius:50%;background:rgba(20,10,10,.9);color:#fff;font-size:25px;cursor:pointer}
+    @media(max-width:620px){#sakAudioVideoModal{padding:4px}#sakAudioVideoModal .sak-av-frame-wrap{height:98dvh;border-radius:12px}}
     /* Music player: fit the actual phone viewport in both orientations. */
     html body #sakMusicPlayer{
       position:fixed!important;inset:0!important;
@@ -364,7 +373,7 @@ function ensurePanel(){
   modal.hidden=true;
   modal.setAttribute('role','dialog');
   modal.setAttribute('aria-modal','true');
-  modal.innerHTML='<div class="sak-ent-panel"><div class="sak-ent-head"><h2 id="sakEntertainmentTitleRuntime"></h2><button id="sakEntertainmentCloseRuntime" type="button">×</button></div><div id="sakEntertainmentGridRuntime"><button class="sak-ent-item" type="button" data-action="music"><span class="sak-ent-symbol">🎹</span><span></span></button><button class="sak-ent-item" type="button" data-action="creative"><span class="sak-ent-symbol">🎨</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="chat"><span class="sak-ent-symbol">💬</span><span></span></button><button class="sak-ent-item" type="button" data-action="chess"><span class="sak-ent-symbol">♞</span><span></span></button><button class="sak-ent-item" type="button" data-action="checkers"><span class="sak-ent-symbol">⚫</span><span></span></button><button class="sak-ent-item" type="button" data-action="snake"><span class="sak-ent-symbol">🐍</span><span></span></button></div></div>';
+  modal.innerHTML='<div class="sak-ent-panel"><div class="sak-ent-head"><h2 id="sakEntertainmentTitleRuntime"></h2><button id="sakEntertainmentCloseRuntime" type="button">×</button></div><div id="sakEntertainmentGridRuntime"><button class="sak-ent-item" type="button" data-action="converter"><span class="sak-ent-symbol">🎬</span><span></span></button><button class="sak-ent-item" type="button" data-action="creative"><span class="sak-ent-symbol">🎨</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="chat"><span class="sak-ent-symbol">💬</span><span></span></button><button class="sak-ent-item" type="button" data-action="chess"><span class="sak-ent-symbol">♞</span><span></span></button><button class="sak-ent-item" type="button" data-action="checkers"><span class="sak-ent-symbol">⚫</span><span></span></button><button class="sak-ent-item" type="button" data-action="snake"><span class="sak-ent-symbol">🐍</span><span></span></button></div></div>';
   document.body.appendChild(modal);
   $('sakEntertainmentCloseRuntime')?.addEventListener('click',closePanel);
   modal.addEventListener('click',e=>{if(e.target===modal)closePanel()});
@@ -385,7 +394,7 @@ function updateLanguage(){
   modal.dir=en()?'ltr':'rtl';
   const title=$('sakEntertainmentTitleRuntime');if(title)title.textContent=label;
   const close=$('sakEntertainmentCloseRuntime');if(close){close.title=en()?'Close':'إغلاق';close.setAttribute('aria-label',close.title)}
-  const names={music:en()?'Music Studio':'استديو الموسيقى',creative:en()?'Creative Studio':'الاستديو الإبداعي',pong:en()?'Pong Game':'لعبة البونج',chat:en()?'Chat':'الشات',chess:en()?'Chess Game':'لعبة الشطرنج',checkers:en()?'Checkers':'لعبة الداما',snake:en()?'Snake':'لعبة الثعبان'};
+  const names={converter:en()?'Image & Audio Converter':'تحويل الصور والصوت',creative:en()?'Creative Studio':'الاستديو الإبداعي',pong:en()?'Pong Game':'لعبة البونج',chat:en()?'Chat':'الشات',chess:en()?'Chess Game':'لعبة الشطرنج',checkers:en()?'Checkers':'لعبة الداما',snake:en()?'Snake':'لعبة الثعبان'};
   modal.querySelectorAll('.sak-ent-item').forEach(item=>{const name=names[item.dataset.action]||'';const text=item.querySelector('span:last-child');if(text)text.textContent=name;item.title=name;item.setAttribute('aria-label',name)});
 }
 
@@ -416,6 +425,18 @@ function ensureStationButton(){
 }
 
 function openPanel(){if(!unlocked())return;ensurePanel().hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('sakEntertainmentCloseRuntime')?.focus(),0)}
+function openAudioVideo(){
+  let modal=$('sakAudioVideoModal');
+  if(!modal){
+    modal=document.createElement('div');modal.id='sakAudioVideoModal';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
+    modal.innerHTML='<div class="sak-av-frame-wrap"><button id="sakAudioVideoClose" type="button" aria-label="إغلاق">×</button><iframe title="تحويل الصور والصوت" src="/audio-video.html?embed=1" allow="autoplay"></iframe></div>';
+    document.body.appendChild(modal);
+    $('sakAudioVideoClose')?.addEventListener('click',closeAudioVideo);
+    modal.addEventListener('click',e=>{if(e.target===modal)closeAudioVideo()});
+  }
+  modal.hidden=false;document.body.style.overflow='hidden';
+}
+function closeAudioVideo(){const modal=$('sakAudioVideoModal');if(modal)modal.hidden=true;if(document.body)document.body.style.overflow='';stationButton?.focus()}
 function closePanel(){const modal=$('sakEntertainmentStationRuntime');if(modal)modal.hidden=true;if(document.body)document.body.style.overflow='';stationButton?.focus()}
 
 function clickTarget(target,arMsg,enMsg){
@@ -453,7 +474,7 @@ function launch(action){
   if(action==='chess'){openChess();return}
   if(action==='checkers'){openCastleGame('openCheckers');return}
   if(action==='snake'){openCastleGame('openSnake');return}
-  if(action==='music'){clickTarget($('emOpenBtn'),'استديو الموسيقى لم يكتمل تحميله بعد. أعد المحاولة بعد لحظة.','Music Studio is still loading. Try again in a moment.');return}
+  if(action==='converter'){openAudioVideo();return}
   if(action==='creative'){clickTarget($('sakCreativeIcon'),'الاستديو الإبداعي لم يكتمل تحميله بعد. أعد المحاولة بعد لحظة.','Creative Studio is still loading. Try again in a moment.');return}
   if(action==='pong'){clickTarget($('pongGame-btn'),'لعبة البونج لم تكتمل بعد. أعد المحاولة بعد لحظة.','Pong is still loading. Try again in a moment.');return}
   if(action==='chat'){chatTarget=findChatLauncher()||chatTarget;clickTarget(chatTarget,'الشات لم يكتمل تحميله بعد. أعد المحاولة بعد لحظة.','Chat is still loading. Try again in a moment.')}
@@ -483,7 +504,7 @@ function start(){
   const bodyObserver=new MutationObserver(records=>{if(unlocked()&&records.some(r=>r.addedNodes.length))scheduleSettle()});
   bodyObserver.observe(document.body,{childList:true,subtree:true});
   new MutationObserver(()=>{if(unlocked()){updateLanguage();scheduleSettle()}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sakEntertainmentStationRuntime')?.hidden)closePanel()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sakAudioVideoModal')&&!$('sakAudioVideoModal').hidden){closeAudioVideo();return}if(e.key==='Escape'&&!$('sakEntertainmentStationRuntime')?.hidden)closePanel()});
 }
 
 function waitForLogin(){
