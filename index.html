@@ -41873,33 +41873,93 @@ html body #sakHolidayCountdowns #sakCastleIndexIcon .sak-index-orb{
 }
 </style>
 <script id="sakaker-user-requested-icon-layout-js">
-(()=>{
+(()=> {
  'use strict';
  const $=s=>document.querySelector(s);
- function moveMap(){
-  const map=$('.launcher');
-  if(!map)return;
-  let dock=$('#sakakerMapPaymentDock');
-  if(!dock){dock=document.createElement('div');dock.id='sakakerMapPaymentDock';dock.setAttribute('aria-label','الخرائط');document.body.append(dock);}
-  if(map.parentElement!==dock)dock.append(map);
+ function placeCastle(){
+  const castle=$('#sakCastleIndexIcon'),language=$('#siteLangToggle');
+  if(!castle||!language)return;
+  castle.style.display='flex';
+  castle.setAttribute('aria-label',document.documentElement.lang==='en'?'Castle manuscripts':'مخطوطات القلعة');
+  /* Keep the castle index beside the language switch in the top header. */
+  if(castle.parentElement!==document.body)document.body.append(castle);
  }
- function moveCastle(){
-  const castle=$('#sakCastleIndexIcon'),host=$('#sakHolidayCountdowns');
-  if(!castle||!host)return;
-  const candidates=[...document.querySelectorAll('button,a,[role="button"],[title],[aria-label]')].filter(el=>el!==castle&&!castle.contains(el));
-  const tour=candidates.find(el=>/جولة في الموقع|جولة الموقع|جولة بالموقع|site tour|website tour/i.test((el.innerText||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.title||'')));
-  if(tour&&castle.previousElementSibling!==tour){
-    castle.style.display='flex';
-    tour.insertAdjacentElement('afterend',castle);
+ function placeMap(){
+  const map=$('.launcher'),shopping=$('#sakShoppingIcon'),dock=$('#sakakerAllIconsDock');
+  if(!map||!shopping||!dock)return;
+  /* Remove the obsolete fixed map dock from the previous layout. */
+  const oldDock=$('#sakakerMapPaymentDock');
+  if(oldDock)oldDock.remove();
+  if(map.parentElement!==dock||map.previousElementSibling!==shopping){
+   shopping.insertAdjacentElement('afterend',map);
   }
+  map.setAttribute('aria-label',document.documentElement.lang==='en'?'Maps':'الخرائط');
+  map.setAttribute('title',document.documentElement.lang==='en'?'Open maps':'فتح الخرائط');
  }
- function apply(){moveMap();moveCastle();}
+ function apply(){placeCastle();placeMap();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});else apply();
- const observer=new MutationObserver(apply);
+ const observer=new MutationObserver(()=>{if(!window.__sakIconLayoutBusy){window.__sakIconLayoutBusy=true;apply();window.__sakIconLayoutBusy=false;}});
  observer.observe(document.documentElement,{childList:true,subtree:true});
  [250,800,1600,3000,6000].forEach(ms=>setTimeout(apply,ms));
+ new MutationObserver(apply).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
+
+
+<style id="sakaker-icon-placement-v2">
+/* فهرس مخطوطات القلعة بجوار زر تغيير اللغة في أعلى الصفحة */
+html body #sakCastleIndexIcon{
+ position:fixed!important;top:3px!important;right:104px!important;left:auto!important;bottom:auto!important;
+ z-index:2147483002!important;width:58px!important;height:58px!important;min-width:58px!important;
+ margin:0!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ pointer-events:auto!important;
+}
+html body #sakCastleIndexIcon .sak-index-orb{width:48px!important;height:48px!important;flex:0 0 48px!important}
+html body #sakCastleIndexIcon small{font-size:8px!important;white-space:nowrap!important}
+/* أيقونة الخرائط بجوار التسوق ضمن شريط الأيقونات السفلي */
+html body #sakakerAllIconsDock>.launcher{
+ position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+ order:0!important;flex:0 0 48px!important;width:48px!important;height:58px!important;min-width:48px!important;min-height:58px!important;
+ margin:0 4px!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ border:0!important;border-radius:0!important;clip-path:none!important;background:transparent!important;box-shadow:none!important;
+ cursor:pointer!important;pointer-events:auto!important;overflow:visible!important;
+}
+html body #sakakerAllIconsDock>.launcher>span{
+ position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ width:48px!important;height:48px!important;padding-top:27px!important;box-sizing:border-box!important;
+ border:1px solid rgba(220,255,245,.95)!important;border-radius:50%!important;
+ background:radial-gradient(circle at 32% 24%,#eafff8 0%,#69f4cf 17%,#078b70 48%,#04352e 82%)!important;
+ color:#fff!important;font:900 7px/1.05 Tahoma,Arial,sans-serif!important;text-align:center!important;
+ text-shadow:0 1px 3px #003b31!important;box-shadow:0 0 8px rgba(255,255,255,.7),0 0 18px rgba(0,255,190,.55),inset 0 0 9px rgba(255,255,255,.35)!important;
+}
+html body #sakakerAllIconsDock>.launcher>span br{display:none!important}
+html body #sakakerAllIconsDock>.launcher::before{
+ content:"✦"!important;position:absolute!important;top:0!important;left:0!important;right:0!important;height:48px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;color:#fff5bd!important;font-size:37px!important;
+ text-shadow:0 0 4px #fff,0 0 10px #ffe58a,0 0 20px #ffc928!important;pointer-events:none!important;
+ animation:sakMapStarFlash 1.15s steps(1,end) infinite!important;
+}
+html body #sakakerAllIconsDock>.launcher::after{
+ content:"MAP"!important;position:absolute!important;bottom:1px!important;left:0!important;right:0!important;
+ color:#d0ffec!important;text-align:center!important;font:900 7px/1 Arial,sans-serif!important;letter-spacing:.5px!important;
+ text-shadow:0 1px 3px #000!important;
+}
+/* عدادا رأس السنة والكريسماس في صف واحد متجاورين */
+html body #sakakerWatermarkClock{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;
+}
+html body #sakakerWatermarkClock>time{grid-column:1/-1!important;grid-row:1!important}
+html body #sakakerWatermarkClock>.sak-festival:nth-of-type(1){grid-column:1!important;grid-row:2!important}
+html body #sakakerWatermarkClock>.sak-festival:nth-of-type(2){grid-column:2!important;grid-row:2!important}
+@media(max-width:600px){
+ html body #sakCastleIndexIcon{top:48px!important;right:8px!important;width:54px!important;height:62px!important}
+ html body #sakCastleIndexIcon .sak-index-orb{width:42px!important;height:42px!important;flex-basis:42px!important}
+ html body #sakakerAllIconsDock>.launcher{flex-basis:44px!important;width:44px!important;height:56px!important}
+ html body #sakakerAllIconsDock>.launcher>span{width:44px!important;height:44px!important}
+ html body #sakakerAllIconsDock>.launcher::before{height:44px!important}
+}
+@media(prefers-reduced-motion:reduce){html body #sakakerAllIconsDock>.launcher::before{animation:none!important}}
+</style>
 
 </body>
 </html>
