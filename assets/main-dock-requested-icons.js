@@ -1,9 +1,9 @@
 /* SAKAKER — unified homepage icon dock.
    Preserve original nodes and handlers; collect every launcher into the closed dock. */
 (()=>{'use strict';
- if(window.__sakMainDockRequestedIconsV11)return;
+ if(window.__sakMainDockRequestedIconsV12)return;
  window.__sakMainDockRequestedIconsV11=true;
- const visibilityStyleId='sakaker-main-dock-visibility-v11';
+ const visibilityStyleId='sakaker-main-dock-visibility-v12';
  function ensureDockVisibilityStyle(){
   if(document.getElementById(visibilityStyleId))return;
   const style=document.createElement('style');style.id=visibilityStyleId;
@@ -11,7 +11,7 @@
   (document.head||document.documentElement).appendChild(style);
  }
  const dockId='sakakerAllIconsDock';
- const floating=['#liveFlasher','#emeraldLibraryButton','#pongGame-btn','#sakakerOfficialYoutubeCard','#sakNewsLaunch','#visitorPostsCard','#sakCastleTourBtn','#castleStoriesIndexCard','#sakCastleForumIcon','#sakEmeraldChessIcon','#sakCreativeIcon','#sakChatIcon','#sakCastleIndexIcon','#shipIcon_new','#sakakerBusinessAd','#sakakerBusinessIcon','#sakShoppingIcon','#sakEmeraldChessIcon','#sakAudioVideoIcon'];
+ const floating=['#liveFlasher','#emeraldLibraryButton','#pongGame-btn','#sakakerOfficialYoutubeCard','#sakNewsLaunch','#visitorPostsCard','#sakCastleTourBtn','#castleStoriesIndexCard','#sakCastleForumIcon','#sakEmeraldChessIcon','#sakCreativeIcon','#sakChatIcon','#sakCastleIndexIcon','#shipIcon_new','#sakakerBusinessAd','#sakakerBusinessIcon','#sakShoppingIcon','#sakEmeraldChessIcon','#sakAudioVideoIcon','#sakAgeCard','#sakCastleStoriesBtn'];
  const excluded=n=>!n||n.id==='emOpenBtn'||!!n.closest('#emeraldMusicHost,#sakEntertainmentStationRuntime,#loginOverlay,dialog,[role="dialog"],#sakVideoLibraryPageOverlay,#sakLearningModal');
  function host(){
   ensureDockVisibilityStyle();
@@ -64,7 +64,7 @@
   // Riddles lives in a legacy hidden learning dock; move its original button out.
   document.querySelectorAll('#sakLearningDock .sak-learning-launch[data-sak-activity="riddle"]').forEach(n=>move(n,d));
   // These launchers may be created after page load by their own feature modules.
-  ['#emeraldLibraryButton','#sakShoppingIcon'].forEach(sel=>document.querySelectorAll(sel).forEach(n=>move(n,d)));
+  ['#emeraldLibraryButton','#sakShoppingIcon','#sakAgeCard','#sakCastleStoriesBtn','#liveFlasher','#visitorPostsCard'].forEach(sel=>document.querySelectorAll(sel).forEach(n=>move(n,d)));
   floating.forEach(sel=>document.querySelectorAll(sel).forEach(n=>move(n,d)));
   const learning=document.getElementById('sakLearningDock');
   if(learning&&!learning.children.length)learning.remove();
