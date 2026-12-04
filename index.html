@@ -42187,3 +42187,34 @@ html body #sakakerBottomTimeDock #sakBottomHolidayCountdowns .sak-festival{
   outline:0!important;
 }
 </style>
+
+
+<!-- Move the existing bottom-corner music launcher upward by three grid rows -->
+<script id="sak-music-raise-three-rows">
+(function(){
+  'use strict';
+  function raiseMusic(){
+    var dock=document.getElementById('sakakerAllIconsDock');
+    var music=document.getElementById('emOpenBtn');
+    if(!dock||!music||music.dataset.raisedThreeRows==='1') return;
+    var item=music;
+    while(item.parentElement && item.parentElement!==dock) item=item.parentElement;
+    if(item.parentElement!==dock) return;
+    var style=window.getComputedStyle(dock);
+    var columns=(style.gridTemplateColumns||'').split(' ').filter(Boolean).length;
+    if(!columns) columns=parseInt(style.getPropertyValue('--sak-cols'),10)||3;
+    var children=Array.prototype.filter.call(dock.children,function(el){return el!==item;});
+    var oldIndex=Array.prototype.indexOf.call(dock.children,item);
+    var targetIndex=Math.max(0,oldIndex-(3*columns));
+    if(oldIndex<0) return;
+    var reference=children[targetIndex]||null;
+    dock.insertBefore(item,reference);
+    music.dataset.raisedThreeRows='1';
+  }
+  raiseMusic();
+  document.addEventListener('DOMContentLoaded',raiseMusic,{once:true});
+  var observer=new MutationObserver(function(){raiseMusic();});
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  setTimeout(function(){observer.disconnect();},12000);
+})();
+</script>
