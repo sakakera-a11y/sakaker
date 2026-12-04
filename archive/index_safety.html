@@ -41647,7 +41647,8 @@ html body #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!im
   if(!appDownload){
    appDownload=document.createElement('a');
    appDownload.className='sak-yt-download-app';
-   appDownload.target='_blank';
+   /* Keep the APK download in the current tab so mobile browsers start the file download directly. */
+   appDownload.removeAttribute('target');
    appDownload.rel='noopener noreferrer';
    appDownload.style.cssText='flex:1 1 100%;min-height:54px;display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:14px;padding:12px 18px;text-decoration:none;font-weight:900;font-size:16px;cursor:pointer;border:1px solid #ffe39a;background:linear-gradient(120deg,#ffe9a6,#d9a83f,#fff0bd);color:#18251d;box-shadow:0 0 18px rgba(255,210,105,.28);';
    modal.querySelector('.sak-yt-actions').appendChild(appDownload);
