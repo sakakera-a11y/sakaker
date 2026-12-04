@@ -1,14 +1,15 @@
 /* SAKAKER — unified homepage icon dock.
-   Preserve original nodes and handlers; add Riddles, Video Library and Shopping. */
+   Preserve original nodes and handlers; collect every launcher into the closed dock. */
 (()=>{'use strict';
- if(window.__sakMainDockRequestedIconsV7)return;
+ if(window.__sakMainDockRequestedIconsV8)return;
  window.__sakMainDockRequestedIconsV7=true;
  const dockId='sakakerAllIconsDock';
- const floating=['#liveFlasher','#emeraldLibraryButton','#pongGame-btn','#sakakerOfficialYoutubeCard','#sakNewsLaunch','#visitorPostsCard','#sakCastleTourBtn','#castleStoriesIndexCard','#sakCastleForumIcon','#sakEmeraldChessIcon','#sakCreativeIcon','#sakChatIcon','#sakCastleIndexIcon','#shipIcon_new','#sakakerBusinessAd','#sakakerBusinessIcon','#sakShoppingIcon'];
+ const floating=['#liveFlasher','#emeraldLibraryButton','#pongGame-btn','#sakakerOfficialYoutubeCard','#sakNewsLaunch','#visitorPostsCard','#sakCastleTourBtn','#castleStoriesIndexCard','#sakCastleForumIcon','#sakEmeraldChessIcon','#sakCreativeIcon','#sakChatIcon','#sakCastleIndexIcon','#shipIcon_new','#sakakerBusinessAd','#sakakerBusinessIcon','#sakShoppingIcon','#sakEmeraldChessIcon','#sakAudioVideoIcon'];
  const excluded=n=>!n||n.id==='emOpenBtn'||!!n.closest('#emeraldMusicHost,#sakEntertainmentStationRuntime,#loginOverlay,dialog,[role="dialog"],#sakVideoLibraryPageOverlay,#sakLearningModal');
  function host(){
   let d=document.getElementById(dockId);
-  if(!d){d=document.createElement('div');d.id=dockId;d.setAttribute('role','group');d.setAttribute('aria-label','أيقونات الموقع | Website icons');document.body.appendChild(d);}
+  if(!d){d=document.createElement('div');d.id=dockId;d.setAttribute('role','group');d.setAttribute('aria-label','أيقونات الموقع | Website icons');d.classList.add('sakaker-main-menu-collapsed');document.body.appendChild(d);}
+  else if(!d.classList.contains('sakaker-main-menu-open'))d.classList.add('sakaker-main-menu-collapsed');
   return d;
  }
  function move(n,d){
@@ -40,6 +41,8 @@
  function collect(){
   if(!document.body)return;const d=host();
   document.querySelectorAll('.icon-card').forEach(n=>move(n,d));
+  // Catch launchers and utility slots that are not .icon-card (the common source of stray icons).
+  document.querySelectorAll('.launcher,.sakaker-utility-slot').forEach(n=>move(n,d));
   // Riddles lives in a legacy hidden learning dock; move its original button out.
   document.querySelectorAll('#sakLearningDock .sak-learning-launch[data-sak-activity="riddle"]').forEach(n=>move(n,d));
   // These launchers may be created after page load by their own feature modules.
