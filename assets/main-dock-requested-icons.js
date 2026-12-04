@@ -1,37 +1,53 @@
-/* SAKAKER — place existing requested launchers in the unified main icon dock.
-   Relocates original DOM nodes only; preserves their existing click handlers. */
+/* SAKAKER — collect all existing homepage launchers in the unified dock.
+   Move original DOM nodes (never clone) so existing click handlers and modal logic remain intact.
+   The music launcher/player is intentionally excluded. */
 (()=>{'use strict';
- if(window.__sakMainDockRequestedIcons)return;
- window.__sakMainDockRequestedIcons=true;
- const entries=[
-  ['#sakCastleForumIcon','forum'],['#sakEmeraldChessIcon','station'],
-  ['#liveFlasher','liveChannels'],['#sakCastleStoriesBtn','castleStories'],
-  ['#sakakerOfficialYoutubeCard','sakakerOfficial'],['#sakNewsLaunch','castleNewspaper'],
-  ['#visitorPostsCard','visitorPosts'],['#sakCastleTourBtn','castleTour']
+ if(window.__sakMainDockRequestedIconsV2)return;
+ window.__sakMainDockRequestedIconsV2=true;
+ const floating=[
+  '#sakCastleForumIcon','#sakEmeraldChessIcon','#liveFlasher',
+  '#castleStoriesIndexCard','#sakCastleStoriesBtn',
+  '#sakakerOfficialYoutubeCard','#sakNewsLaunch','#visitorPostsCard',
+  '#sakCastleTourBtn','#emeraldLibraryButton','#pongGame-btn',
+  '#sakakerBusinessAd','#sakakerBusinessIcon','#sakShoppingIcon',
+  '#sakCreativeIcon','#sakChatIcon','#sakCastleIndexIcon',
+  '#shipIcon_new','#facebookVideoIcon'
  ];
+ const excluded=node=>!node||node.id==='emOpenBtn'||node.closest('#emeraldMusicHost,#sakEntertainmentStationRuntime,#loginOverlay,[role="dialog"],dialog');
+ function moveNode(node,host){
+  if(excluded(node)||!node.isConnected)return;
+  const wrapper=node.closest('.sakaker-utility-slot');
+  const target=wrapper&&!excluded(wrapper)?wrapper:node;
+  if(target===host||host.contains(target))return;
+  target.removeAttribute('data-sak-entertainment-grouped');
+  target.removeAttribute('data-sak-entertainment-hidden');
+  if(target.parentElement!==host)host.appendChild(target);
+  for(const [p,v] of Object.entries({
+   display:'flex',visibility:'visible',opacity:'1','pointer-events':'auto',
+   position:'relative',inset:'auto',top:'auto',right:'auto',bottom:'auto',left:'auto',
+   transform:'none',flex:'0 0 auto','max-width':'none'
+  }))target.style.setProperty(p,v,'important');
+ }
  function move(){
   const host=document.getElementById('sakakerAllIconsDock');
   if(!host||document.body.classList.contains('locked'))return;
-  for(const [selector,key] of entries){
-   const node=document.querySelector(selector);
-   if(!node||!node.isConnected||node.closest('#sakEntertainmentStationRuntime,#loginOverlay'))continue;
-   node.removeAttribute('data-sak-entertainment-grouped');
-   node.removeAttribute('data-sak-entertainment-hidden');
-   const wrapper=node.closest('.sakaker-utility-slot');
-   if(wrapper){
-    wrapper.removeAttribute('data-sak-entertainment-grouped');
-    wrapper.removeAttribute('data-sak-entertainment-hidden');
-    if(wrapper.parentElement!==host)host.appendChild(wrapper);
-   }else if(node.parentElement!==host)host.appendChild(node);
-   node.dataset.sakakerRequestedDockKey=key;
-   for(const [p,v] of Object.entries({display:'flex',visibility:'visible',opacity:'1','pointer-events':'auto',position:'relative',inset:'auto',flex:'0 0 auto','max-width':'none'}))node.style.setProperty(p,v,'important');
-  }
+  // All original homepage icon cards, including cards created later by feature scripts.
+  document.querySelectorAll('main .cards .icon-card, .cards .icon-card').forEach(node=>moveNode(node,host));
+  // Standalone launchers that are not part of the main .cards collection.
+  floating.forEach(selector=>document.querySelectorAll(selector).forEach(node=>moveNode(node,host)));
+  // Preserve music exclusion even if its host is moved by another legacy routine.
+  const music=document.getElementById('emeraldMusicHost');
+  if(music&&host.contains(music))music.remove();
  }
  function start(){
   move();let pending=false;
-  new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;move();});})
-   .observe(document.documentElement,{childList:true,subtree:true});
-  window.addEventListener('load',move,{once:true});window.addEventListener('pageshow',move);
+  const observer=new MutationObserver(()=>{
+   if(pending)return;pending=true;
+   requestAnimationFrame(()=>{pending=false;move();});
+  });
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener('load',move);
+  window.addEventListener('pageshow',move);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
