@@ -41873,3 +41873,65 @@ html body #sakakerAllIconsDock #sakUtilityRow .launcher::before{
   window.addEventListener('load',start,{once:true});
 })();
 </script>
+
+
+<!-- sakaker-main-all-remaining-icons-v1: move remaining visible standalone site controls into unified menu; music is intentionally excluded -->
+<style id="sakaker-main-all-remaining-icons-style">
+html body #sakakerAllIconsDock.sakaker-main-menu-open > .launcher,
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #pongGame-btn,
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #liveFlasher,
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #emeraldLibraryButton,
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd,
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #siteLangToggle,
+html body #sakakerAllIconsDock.sakaker-main-menu-open > .sakaker-top-download{
+  position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  transform:none!important;float:none!important;flex:none!important;grid-column:auto!important;grid-row:auto!important;
+  width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;
+  max-width:58px!important;max-height:58px!important;margin:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;z-index:auto!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd{
+  overflow:visible!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #siteLangToggle,
+html body #sakakerAllIconsDock.sakaker-main-menu-open > .sakaker-top-download{
+  border-radius:50%!important;
+}
+</style>
+<script id="sakaker-main-all-remaining-icons-script">
+(function(){
+  'use strict';
+  var dockId='sakakerAllIconsDock';
+  var selectors=[
+    '.launcher',
+    '#pongGame-btn',
+    '#liveFlasher',
+    '#emeraldLibraryButton',
+    '#sakakerBusinessAd',
+    '#siteLangToggle',
+    '#sakakerTopCenterActions .sakaker-top-download'
+  ];
+  function moveRemainingIcons(){
+    var dock=document.getElementById(dockId);
+    if(!dock)return false;
+    selectors.forEach(function(selector){
+      var el=document.querySelector(selector);
+      if(!el || el.id==='emeraldMusicHost' || el.id==='emOpenBtn')return;
+      if(!dock.contains(el))dock.appendChild(el);
+    });
+    return true;
+  }
+  function start(){
+    if(moveRemainingIcons())return;
+    var attempts=0;
+    var timer=setInterval(function(){
+      attempts++;
+      if(moveRemainingIcons() || attempts>=80)clearInterval(timer);
+    },250);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
+  window.addEventListener('load',start,{once:true});
+})();
+</script>
