@@ -4467,6 +4467,51 @@ html body .cn-news-ticker{
 }
 </style>
 
+<!-- SAKAKER MAP STAR FLASHER -->
+<style id="sakaker-map-star-flasher">
+html body #sakakerUtilityDock .launcher{
+  width:calc(var(--sak-util-cell) - 5px)!important;
+  height:calc(var(--sak-util-cell) - 5px)!important;
+  min-width:0!important;min-height:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  position:relative!important;isolation:isolate!important;overflow:visible!important;
+  border:0!important;border-radius:50%!important;
+  background:radial-gradient(circle at 50% 42%,rgba(255,255,225,.28),rgba(5,22,35,.96) 68%)!important;
+  box-shadow:0 0 9px rgba(255,218,105,.75),inset 0 0 10px rgba(255,255,255,.18)!important;
+  cursor:pointer!important;
+}
+html body #sakakerUtilityDock .launcher>span{
+  position:relative!important;z-index:2!important;
+  display:block!important;width:100%!important;
+  color:#fff!important;font-size:6px!important;font-weight:900!important;
+  line-height:1!important;text-align:center!important;
+  text-shadow:0 0 4px #fff,0 0 8px #f5c84c!important;
+}
+html body #sakakerUtilityDock .launcher::before{
+  content:"✦"!important;position:absolute!important;inset:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  color:#fff5bd!important;font-size:42px!important;line-height:1!important;
+  text-shadow:0 0 4px #fff,0 0 10px #ffe58a,0 0 20px #ffc928,0 0 32px #e99a00!important;
+  z-index:1!important;pointer-events:none!important;
+  animation:sakMapStarFlash 1.15s steps(1,end) infinite!important;
+}
+html body #sakakerUtilityDock .launcher::after{
+  content:"MAP"!important;position:absolute!important;bottom:3px!important;left:0!important;right:0!important;
+  z-index:3!important;text-align:center!important;font:900 6px/1 Arial,sans-serif!important;
+  letter-spacing:1px!important;color:#fff!important;text-shadow:0 0 5px #ffcf45!important;
+  pointer-events:none!important;
+}
+@keyframes sakMapStarFlash{
+  0%,28%{opacity:.42;transform:scale(.9);filter:brightness(.75)}
+  29%,58%{opacity:1;transform:scale(1.12);filter:brightness(2.1)}
+  59%,72%{opacity:.55;transform:scale(.96);filter:brightness(1)}
+  73%,100%{opacity:1;transform:scale(1.04);filter:brightness(1.8)}
+}
+html body #sakakerUtilityDock .launcher:active::before{transform:scale(.9)!important}
+@media(prefers-reduced-motion:reduce){
+  html body #sakakerUtilityDock .launcher::before{animation:none!important}
+}
+</style>
 </head>
 <body>
 
@@ -41744,49 +41789,3 @@ html[dir="ltr"] #sakakerApkDownload .sak-apk-en{display:inline}
 <script defer src="/assets/age-calculator.js?v=20261204-age2"></script>
 </body>
 </html>
- 
-<!-- SAKAKER MAP STAR FLASHER -->
-<style id="sakaker-map-star-flasher">
-html body #sakakerUtilityDock .launcher{
-  width:calc(var(--sak-util-cell) - 5px)!important;
-  height:calc(var(--sak-util-cell) - 5px)!important;
-  min-width:0!important;min-height:0!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  position:relative!important;isolation:isolate!important;overflow:visible!important;
-  border:0!important;border-radius:50%!important;
-  background:radial-gradient(circle at 50% 42%,rgba(255,255,225,.28),rgba(5,22,35,.96) 68%)!important;
-  box-shadow:0 0 9px rgba(255,218,105,.75),inset 0 0 10px rgba(255,255,255,.18)!important;
-  cursor:pointer!important;
-}
-html body #sakakerUtilityDock .launcher>span{
-  position:relative!important;z-index:2!important;
-  display:block!important;width:100%!important;
-  color:#fff!important;font-size:6px!important;font-weight:900!important;
-  line-height:1!important;text-align:center!important;
-  text-shadow:0 0 4px #fff,0 0 8px #f5c84c!important;
-}
-html body #sakakerUtilityDock .launcher::before{
-  content:"✦"!important;position:absolute!important;inset:0!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  color:#fff5bd!important;font-size:42px!important;line-height:1!important;
-  text-shadow:0 0 4px #fff,0 0 10px #ffe58a,0 0 20px #ffc928,0 0 32px #e99a00!important;
-  z-index:1!important;pointer-events:none!important;
-  animation:sakMapStarPulse 1.65s ease-in-out infinite!important;
-}
-html body #sakakerUtilityDock .launcher::after{
-  content:"MAP"!important;position:absolute!important;bottom:3px!important;left:0!important;right:0!important;
-  z-index:3!important;text-align:center!important;font:900 6px/1 Arial,sans-serif!important;
-  letter-spacing:1px!important;color:#fff!important;text-shadow:0 0 5px #ffcf45!important;
-  pointer-events:none!important;
-}
-@keyframes sakMapStarPulse{
-  0%,100%{opacity:.78;transform:scale(.88) rotate(-8deg);filter:brightness(.9)}
-  45%{opacity:1;transform:scale(1.08) rotate(5deg);filter:brightness(1.5)}
-  58%{opacity:.62;transform:scale(.96) rotate(0deg);filter:brightness(1.1)}
-}
-html body #sakakerUtilityDock .launcher:active::before{transform:scale(.9)!important}
-@media(prefers-reduced-motion:reduce){
-  html body #sakakerUtilityDock .launcher::before{animation:none!important}
-}
-</style>
-
