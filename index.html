@@ -41606,6 +41606,7 @@ html body #videoBoxFixed #sakUmmKulthumAudio{
   modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','sakakerOfficialYoutubeTitle');
   modal.innerHTML='<div class="sak-yt-panel"><div class="sak-yt-head"><h2 class="sak-yt-title" id="sakakerOfficialYoutubeTitle"></h2><button class="sak-yt-close" type="button" aria-label="Close">×</button></div><p class="sak-yt-intro"></p><div class="sak-yt-frame"><iframe title="SAKAKER Official latest YouTube videos" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="sak-yt-actions"><a class="sak-yt-subscribe" target="_blank" rel="noopener noreferrer"></a><a class="sak-yt-visit" target="_blank" rel="noopener noreferrer"></a><button class="sak-yt-share" type="button"></button></div><div class="sak-yt-note"></div></div>';
   modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+  modal.addEventListener('cancel',e=>{e.preventDefault();closeModal()});
   modal.querySelector('.sak-yt-close').addEventListener('click',closeModal);
   modal.querySelector('.sak-yt-share').addEventListener('click',async()=>{
    const w=words();
