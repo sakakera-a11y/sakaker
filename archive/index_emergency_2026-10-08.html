@@ -41886,8 +41886,8 @@ html body #sakHolidayCountdowns #sakCastleIndexIcon .sak-index-orb{
  function moveCastle(){
   const castle=$('#sakCastleIndexIcon'),host=$('#sakHolidayCountdowns');
   if(!castle||!host)return;
-  const candidates=[...host.querySelectorAll('button,a,[role="button"]')].filter(el=>el!==castle);
-  const tour=candidates.find(el=>/جولة في الموقع|جولة الموقع|site tour|website tour/i.test((el.innerText||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.title||'')));
+  const candidates=[...document.querySelectorAll('button,a,[role="button"],[title],[aria-label]')].filter(el=>el!==castle&&!castle.contains(el));
+  const tour=candidates.find(el=>/جولة في الموقع|جولة الموقع|جولة بالموقع|site tour|website tour/i.test((el.innerText||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.title||'')));
   if(tour&&castle.previousElementSibling!==tour){
     castle.style.display='flex';
     tour.insertAdjacentElement('afterend',castle);
