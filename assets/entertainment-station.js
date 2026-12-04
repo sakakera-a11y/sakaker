@@ -106,7 +106,7 @@ function installStyle(){
       #sakEntertainmentGridRuntime .sak-ent-symbol{font-size:25px}
     }
     /* Remove the standalone music launcher; media tools now live in the station. */
-    #emeraldMusicHost #emOpenBtn{display:none!important;visibility:hidden!important;pointer-events:none!important}
+    html body #emeraldMusicHost #emOpenBtn{display:none!important;visibility:hidden!important;pointer-events:none!important}
     /* Converter overlay opened from the Entertainment Station. */
     #sakAudioVideoModal{position:fixed;inset:0;z-index:2147483647;background:rgba(0,7,12,.88);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box}
     #sakAudioVideoModal[hidden]{display:none!important}
