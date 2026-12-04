@@ -1,12 +1,20 @@
 /* SAKAKER — unified homepage icon dock.
    Preserve original nodes and handlers; collect every launcher into the closed dock. */
 (()=>{'use strict';
- if(window.__sakMainDockRequestedIconsV8)return;
- window.__sakMainDockRequestedIconsV7=true;
+ if(window.__sakMainDockRequestedIconsV9)return;
+ window.__sakMainDockRequestedIconsV9=true;
+ const visibilityStyleId='sakaker-main-dock-visibility-v9';
+ function ensureDockVisibilityStyle(){
+  if(document.getElementById(visibilityStyleId))return;
+  const style=document.createElement('style');style.id=visibilityStyleId;
+  style.textContent='#sakakerAllIconsDock:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}';
+  (document.head||document.documentElement).appendChild(style);
+ }
  const dockId='sakakerAllIconsDock';
  const floating=['#liveFlasher','#emeraldLibraryButton','#pongGame-btn','#sakakerOfficialYoutubeCard','#sakNewsLaunch','#visitorPostsCard','#sakCastleTourBtn','#castleStoriesIndexCard','#sakCastleForumIcon','#sakEmeraldChessIcon','#sakCreativeIcon','#sakChatIcon','#sakCastleIndexIcon','#shipIcon_new','#sakakerBusinessAd','#sakakerBusinessIcon','#sakShoppingIcon','#sakEmeraldChessIcon','#sakAudioVideoIcon'];
  const excluded=n=>!n||n.id==='emOpenBtn'||!!n.closest('#emeraldMusicHost,#sakEntertainmentStationRuntime,#loginOverlay,dialog,[role="dialog"],#sakVideoLibraryPageOverlay,#sakLearningModal');
  function host(){
+  ensureDockVisibilityStyle();
   let d=document.getElementById(dockId);
   if(!d){d=document.createElement('div');d.id=dockId;d.setAttribute('role','group');d.setAttribute('aria-label','أيقونات الموقع | Website icons');d.classList.add('sakaker-main-menu-collapsed');document.body.appendChild(d);}
   else if(!d.classList.contains('sakaker-main-menu-open'))d.classList.add('sakaker-main-menu-collapsed');
@@ -39,7 +47,7 @@
   if(shop){const en=document.documentElement.lang==='en';shop.setAttribute('aria-label',en?'Shopping & offers':'التسوق والعروض');shop.title=en?'Shopping & offers':'التسوق والعروض';}
  }
  function collect(){
-  if(!document.body)return;const d=host();
+  if(!document.body)return;ensureDockVisibilityStyle();const d=host();
   document.querySelectorAll('.icon-card').forEach(n=>move(n,d));
   // Catch launchers and utility slots that are not .icon-card (the common source of stray icons).
   document.querySelectorAll('.launcher,.sakaker-utility-slot').forEach(n=>move(n,d));
