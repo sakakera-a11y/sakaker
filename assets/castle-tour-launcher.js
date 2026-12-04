@@ -8,8 +8,9 @@ function installStyle(){
   const style=document.createElement('style');
   style.id=STYLE;
   style.textContent=[
-    /* Existing Castle Tour icon: top-center, directly above the festive/visitor row. */
-    'html body #sakCastleTourBtn{position:relative!important;inset:auto!important;display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;width:72px!important;min-width:72px!important;max-width:72px!important;height:78px!important;min-height:78px!important;max-height:78px!important;margin:8px auto 4px!important;padding:0!important;transform:none!important;translate:none!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;cursor:pointer!important;touch-action:manipulation!important;background:transparent!important;background-color:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;clip-path:none!important;z-index:40!important;}',
+    /* Shared horizontal row for Castle Tour and Castle Manuscripts. */
+    'html body #sakCastleQuickLinks{position:relative!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:12px!important;width:max-content!important;max-width:calc(100vw - 20px)!important;min-height:82px!important;margin:8px auto 4px!important;padding:0 4px!important;direction:rtl!important;z-index:45!important;}',
+    'html body #sakCastleQuickLinks #sakCastleTourBtn{position:relative!important;inset:auto!important;display:flex!important;flex:0 0 72px!important;align-items:center!important;justify-content:center!important;width:72px!important;min-width:72px!important;max-width:72px!important;height:78px!important;min-height:78px!important;max-height:78px!important;margin:0!important;padding:0!important;transform:none!important;translate:none!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;cursor:pointer!important;touch-action:manipulation!important;background:transparent!important;background-color:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;clip-path:none!important;z-index:40!important;}',
     'html body #sakCastleTourBtn::before,html body #sakCastleTourBtn::after{content:none!important;display:none!important;}',
     'html body #sakCastleTourBtn .sak-ostrich-art,html body #sakCastleTourBtn .sak-ostrich-name{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}',
     'html body #sakCastleTourBtn .sak-ostrich-art{filter:drop-shadow(0 0 5px #ffeeb2) drop-shadow(0 0 12px #ffc42b)!important;}',
@@ -201,16 +202,17 @@ function ensure(){
     button.addEventListener('click',openTour);
     button.dataset.sakCastleBound='1';
   }
-  /* Keep the existing Castle Tour button at the top of the page,
-     centered immediately before the visitor/festive counters. */
+  /* Keep the tour icon in the shared row beside Castle Manuscripts. */
   const festiveHeader=document.getElementById('sakFestiveHeader');
-  if(festiveHeader&&festiveHeader.parentElement){
-    if(button.parentElement!==festiveHeader.parentElement||button.nextElementSibling!==festiveHeader){
-      festiveHeader.parentElement.insertBefore(button,festiveHeader);
-    }
-  }else if(button.parentElement!==document.body||document.body.firstElementChild!==button){
-    document.body.prepend(button);
+  let row=document.getElementById('sakCastleQuickLinks');
+  if(!row){
+    row=document.createElement('div');row.id='sakCastleQuickLinks';
+    row.setAttribute('role','group');
+    row.setAttribute('aria-label',english()?'Castle links':'روابط القلعة');
+    if(festiveHeader&&festiveHeader.parentElement)festiveHeader.parentElement.insertBefore(row,festiveHeader);
+    else document.body.appendChild(row);
   }
+  if(button.parentElement!==row)row.appendChild(button);
 }
 function init(){
   ensure();
