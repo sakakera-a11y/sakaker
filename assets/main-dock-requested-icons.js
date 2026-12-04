@@ -38,6 +38,7 @@
   const en=document.documentElement.lang==='en';
   const labels=[
    ['.sak-learning-launch[data-sak-activity="riddle"]',en?'Riddles':'الألغاز'],
+   ['#sakNewsLaunch',en?'Site News':'أخبار الموقع'],
    ['#emeraldLibraryButton',en?'Video Library':'مكتبة الفيديو'],
    ['#sakShoppingIcon',en?'Shopping & offers':'التسوق والعروض']
   ];
@@ -64,7 +65,7 @@
   // Riddles lives in a legacy hidden learning dock; move its original button out.
   document.querySelectorAll('#sakLearningDock .sak-learning-launch[data-sak-activity="riddle"]').forEach(n=>move(n,d));
   // These launchers may be created after page load by their own feature modules.
-  ['#emeraldLibraryButton','#sakShoppingIcon','#sakAgeCard','#sakCastleStoriesBtn','#liveFlasher','#visitorPostsCard'].forEach(sel=>document.querySelectorAll(sel).forEach(n=>move(n,d)));
+  ['#emeraldLibraryButton','#sakShoppingIcon','#sakAgeCard','#sakCastleStoriesBtn','#liveFlasher','#visitorPostsCard','#sakNewsLaunch','#sakCastleIndexIcon'].forEach(sel=>document.querySelectorAll(sel).forEach(n=>move(n,d)));
   floating.forEach(sel=>document.querySelectorAll(sel).forEach(n=>move(n,d)));
   const learning=document.getElementById('sakLearningDock');
   if(learning&&!learning.children.length)learning.remove();
