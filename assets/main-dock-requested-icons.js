@@ -1,9 +1,9 @@
 /* SAKAKER — unified homepage icon dock.
    Preserve original nodes and handlers; collect every launcher into the closed dock. */
 (()=>{'use strict';
- if(window.__sakMainDockRequestedIconsV9)return;
+ if(window.__sakMainDockRequestedIconsV10)return;
  window.__sakMainDockRequestedIconsV9=true;
- const visibilityStyleId='sakaker-main-dock-visibility-v9';
+ const visibilityStyleId='sakaker-main-dock-visibility-v10';
  function ensureDockVisibilityStyle(){
   if(document.getElementById(visibilityStyleId))return;
   const style=document.createElement('style');style.id=visibilityStyleId;
@@ -48,6 +48,9 @@
  }
  function collect(){
   if(!document.body)return;ensureDockVisibilityStyle();const d=host();
+  // Move the original homepage icon collection as one unit first. This catches cards
+  // that are not individually marked as launchers while preserving their original handlers.
+  document.querySelectorAll('body .cards').forEach(n=>move(n,d));
   document.querySelectorAll('.icon-card').forEach(n=>move(n,d));
   // Catch launchers and utility slots that are not .icon-card (the common source of stray icons).
   document.querySelectorAll('.launcher,.sakaker-utility-slot').forEach(n=>move(n,d));
