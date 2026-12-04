@@ -42161,36 +42161,3 @@ html body #sakakerBottomTimeDock #sakBottomHolidayCountdowns .sak-festival-unit 
   html body #sakakerBottomTimeDock #sakBottomHolidayCountdowns .sak-festival-unit small{font-size:7px!important}
 }
 </style>
-
-
-<!-- Sakaker remove holiday countdowns permanently -->
-<style id="sakaker-no-holiday-countdowns">
-html body #sakakerBottomTimeDock{
-  grid-template-columns:minmax(0,1fr)!important;
-  width:min(300px,calc(100vw - 28px))!important;
-}
-html body #sakakerBottomTimeDock #sakakerWatermarkClock{
-  grid-column:1!important;min-height:66px!important;
-}
-html body #sakHolidayCountdowns .sak-festival,
-html body #sakBottomHolidayCountdowns,
-html body #sakFestiveHeader .sak-festival{
-  display:none!important;
-}
-</style>
-<script id="sakaker-no-holiday-countdowns-js">
-(()=>{
- 'use strict';
- function removeCountdowns(){
-  document.querySelectorAll('.sak-festival,#sakBottomHolidayCountdowns').forEach(el=>el.remove());
-  const dock=document.getElementById('sakakerBottomTimeDock');
-  if(dock){
-   dock.style.gridTemplateColumns='minmax(0,1fr)';
-   dock.style.width='min(300px,calc(100vw - 28px))';
-  }
- }
- removeCountdowns();
- const observer=new MutationObserver(removeCountdowns);
- observer.observe(document.documentElement,{childList:true,subtree:true});
-})();
-</script>
