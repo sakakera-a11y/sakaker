@@ -21,7 +21,7 @@ function makeLauncher(){
  if(b.parentElement!==dock)dock.appendChild(b);
  if(slot)slot.remove();
  const tour=$('#sakCastleTourBtn');
- if(tour&&tour.parentElement===dock)tour.insertAdjacentElement('afterend',b);
+ if(tour&&tour.parentElement===dock&&tour.nextElementSibling!==b)tour.insertAdjacentElement('afterend',b);
  return true;
 }
 function shell(){const m=document.createElement('div');m.id='sakCastleManuscriptsModal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(5,9,12,.9);backdrop-filter:blur(10px)';
