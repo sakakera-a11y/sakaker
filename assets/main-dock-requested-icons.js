@@ -2,7 +2,7 @@
    Preserve original nodes and handlers; collect every launcher into the closed dock. */
 (()=>{'use strict';
  if(window.__sakMainDockRequestedIconsV12)return;
- window.__sakMainDockRequestedIconsV11=true;
+ window.__sakMainDockRequestedIconsV12=true;
  const visibilityStyleId='sakaker-main-dock-visibility-v12';
  function ensureDockVisibilityStyle(){
   if(document.getElementById(visibilityStyleId))return;
@@ -68,6 +68,8 @@
   floating.forEach(sel=>document.querySelectorAll(sel).forEach(n=>move(n,d)));
   const learning=document.getElementById('sakLearningDock');
   if(learning&&!learning.children.length)learning.remove();
+  const visitorSection=document.getElementById('visitorPostsSection');
+  if(visitorSection&&!visitorSection.querySelector('#visitorPostsCard,.visitor-posts-launcher'))visitorSection.remove();
   styleLaunchers(d);
  }
  function start(){
