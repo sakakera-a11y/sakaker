@@ -112,3 +112,14 @@ html body [title*="Facebook" i]{
   overflow:hidden!important;
   flex:0 0 0!important;
 }
+
+
+/* Keep the legacy utility container hidden from first paint.
+   Its original child launchers are still moved into the shared dock by
+   main-dock-requested-icons.js; this prevents a second visible icon tray. */
+html body #sakakerUtilityDock:not(#sakakerAllIconsDock){
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
