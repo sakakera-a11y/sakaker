@@ -41570,6 +41570,7 @@ html body #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!im
 #sakakerOfficialYoutubeModal .sak-yt-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 #sakakerOfficialYoutubeModal .sak-yt-actions a,#sakakerOfficialYoutubeModal .sak-yt-actions button{flex:1 1 180px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:10px 16px;text-decoration:none;font-weight:800;cursor:pointer;border:1px solid rgba(234,196,104,.55);background:linear-gradient(135deg,#174d3d,#102b28);color:#ffe7a4}
 #sakakerOfficialYoutubeModal .sak-yt-actions .sak-yt-subscribe{background:linear-gradient(135deg,#d71920,#9e1017);border-color:#ff7777;color:#fff}
+#sakakerOfficialYoutubeModal .sak-yt-actions .sak-yt-download{background:linear-gradient(135deg,#087f5b,#064e3b);border-color:rgba(110,231,183,.8);color:#ecfdf5}
 #sakakerOfficialYoutubeModal .sak-yt-note{font-size:12px;color:#b8c7c1;margin-top:12px;line-height:1.7}
 @media(max-width:600px){#sakakerOfficialYoutubeModal{padding:8px}#sakakerOfficialYoutubeModal .sak-yt-panel{border-radius:16px;padding:14px}#sakakerOfficialYoutubeModal .sak-yt-actions a,#sakakerOfficialYoutubeModal .sak-yt-actions button{flex-basis:100%}}
 </style>
@@ -41589,6 +41590,7 @@ html body #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!im
   subscribe:'Subscribe to the channel',
   visit:'Visit channel on YouTube',
   share:'Share channel',
+  download:'Download Sakaker Castle App',
   note:'The latest public videos will appear here after they are published on the channel.'
  }:{
   title:'محطة SAKAKER Official على YouTube',
@@ -41598,6 +41600,7 @@ html body #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!im
   subscribe:'اشترك في القناة',
   visit:'زيارة القناة على YouTube',
   share:'مشاركة القناة',
+  download:'تحميل تطبيق قلعة أبو القمر زمرد',
   note:'ستظهر أحدث الفيديوهات العامة هنا بعد نشرها على القناة.'
  };
  function ensureModal(){
@@ -41605,7 +41608,7 @@ html body #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!im
   if(modal)return modal;
   modal=document.createElement('dialog');modal.id='sakakerOfficialYoutubeModal';
   modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','sakakerOfficialYoutubeTitle');
-  modal.innerHTML='<div class="sak-yt-panel"><div class="sak-yt-head"><h2 class="sak-yt-title" id="sakakerOfficialYoutubeTitle"></h2><button class="sak-yt-close" type="button" aria-label="Close">×</button></div><p class="sak-yt-intro"></p><div class="sak-yt-frame"><iframe title="SAKAKER Official latest YouTube videos" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="sak-yt-actions"><a class="sak-yt-subscribe" target="_blank" rel="noopener noreferrer"></a><a class="sak-yt-visit" target="_blank" rel="noopener noreferrer"></a><button class="sak-yt-share" type="button"></button></div><div class="sak-yt-note"></div></div>';
+  modal.innerHTML='<div class="sak-yt-panel"><div class="sak-yt-head"><h2 class="sak-yt-title" id="sakakerOfficialYoutubeTitle"></h2><button class="sak-yt-close" type="button" aria-label="Close">×</button></div><p class="sak-yt-intro"></p><div class="sak-yt-frame"><iframe title="SAKAKER Official latest YouTube videos" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="sak-yt-actions"><a class="sak-yt-subscribe" target="_blank" rel="noopener noreferrer"></a><a class="sak-yt-visit" target="_blank" rel="noopener noreferrer"></a><a class="sak-yt-download" href="https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/sakaker%20(1).apk?v=3.9.8" download></a><button class="sak-yt-share" type="button"></button></div><div class="sak-yt-note"></div></div>';
   modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
   modal.addEventListener('cancel',e=>{e.preventDefault();closeModal()});
   modal.querySelector('.sak-yt-close').addEventListener('click',closeModal);
@@ -41639,6 +41642,7 @@ html body #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!im
   frame.src='https://www.youtube-nocookie.com/embed/videoseries?list='+UPLOADS_PLAYLIST+'&rel=0';
   const sub=modal.querySelector('.sak-yt-subscribe');sub.textContent='▶ '+w.subscribe;sub.href='https://www.youtube.com/subscribe?channel_id='+CHANNEL_ID;
   const visit=modal.querySelector('.sak-yt-visit');visit.textContent='↗ '+w.visit;visit.href=CHANNEL_URL;
+  const download=modal.querySelector('.sak-yt-download');download.textContent='⬇ '+w.download;
   modal.querySelector('.sak-yt-share').textContent='↗ '+w.share;
   modal.classList.add('is-open');
   /* Re-enter the native top layer each time so it is above maps, games, menus and other dialogs. */
@@ -41670,7 +41674,7 @@ html body #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!im
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
  window.addEventListener('load',ensureOfficialCard,{once:true});
  [500,1500,3000].forEach(ms=>setTimeout(ensureOfficialCard,ms));
- const observer=new MutationObserver(()=>{const card=$('sakakerOfficialYoutubeCard');if(card){const w=words();card.querySelector('.icon-label').textContent=w.card;card.querySelector('.sub').textContent=w.cardSub;card.setAttribute('aria-label',w.card+' — '+w.cardSub);}const modal=$('sakakerOfficialYoutubeModal');if(modal&&modal.classList.contains('is-open')){const w=words();modal.querySelector('.sak-yt-title').textContent=w.title;modal.querySelector('.sak-yt-intro').textContent=w.subtitle;modal.querySelector('.sak-yt-subscribe').textContent='▶ '+w.subscribe;modal.querySelector('.sak-yt-visit').textContent='↗ '+w.visit;modal.querySelector('.sak-yt-share').textContent='↗ '+w.share;modal.querySelector('.sak-yt-note').textContent=w.note;}});
+ const observer=new MutationObserver(()=>{const card=$('sakakerOfficialYoutubeCard');if(card){const w=words();card.querySelector('.icon-label').textContent=w.card;card.querySelector('.sub').textContent=w.cardSub;card.setAttribute('aria-label',w.card+' — '+w.cardSub);}const modal=$('sakakerOfficialYoutubeModal');if(modal&&modal.classList.contains('is-open')){const w=words();modal.querySelector('.sak-yt-title').textContent=w.title;modal.querySelector('.sak-yt-intro').textContent=w.subtitle;modal.querySelector('.sak-yt-subscribe').textContent='▶ '+w.subscribe;modal.querySelector('.sak-yt-visit').textContent='↗ '+w.visit;modal.querySelector('.sak-yt-download').textContent='⬇ '+w.download;modal.querySelector('.sak-yt-share').textContent='↗ '+w.share;modal.querySelector('.sak-yt-note').textContent=w.note;}});
  observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
