@@ -41887,16 +41887,15 @@ html body #sakHolidayCountdowns #sakCastleIndexIcon .sak-index-orb{
   }else if(castle.parentElement!==document.body)document.body.append(castle);
  }
  function placeMap(){
-  const map=$('.launcher'),shopping=$('#sakShoppingIcon'),dock=$('#sakakerAllIconsDock');
-  if(!map||!shopping||!dock)return;
-  /* Remove the obsolete fixed map dock from the previous layout. */
+  const map=$('.launcher'),forum=$('#sakCastleForumIcon'),dock=$('#sakakerAllIconsDock');
+  if(!map||!dock)return;
+  /* Keep the map immediately after the Castle Forum icon. */
+  const target=forum&&forum.parentElement===dock?forum:$('#sakShoppingIcon');
+  if(!target)return;
   const oldDock=$('#sakakerMapPaymentDock');
   if(oldDock)oldDock.remove();
-  /* The shopping launcher may live inside a nested row within the dock.
-     Keep the map beside shopping in that same row; comparing against the dock
-     itself causes a MutationObserver relocation loop and can freeze the page. */
-  if(map.parentElement!==shopping.parentElement||map.previousElementSibling!==shopping){
-   shopping.insertAdjacentElement('afterend',map);
+  if(map.parentElement!==target.parentElement||map.previousElementSibling!==target){
+   target.insertAdjacentElement('afterend',map);
   }
   map.setAttribute('aria-label',document.documentElement.lang==='en'?'Maps':'الخرائط');
   map.setAttribute('title',document.documentElement.lang==='en'?'Open maps':'فتح الخرائط');
@@ -41987,3 +41986,32 @@ html body #sakakerTopTools #sakCastleIndexIcon small{font-size:6px!important;lin
 
 </body>
 </html>
+
+
+<style id="sakaker-map-star-only-v4">
+/* خريطة سكاكر: نجمة فقط بلا خلفية أو نص */
+html body #sakakerAllIconsDock .launcher{
+ position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 48px!important;width:48px!important;height:58px!important;min-width:48px!important;min-height:58px!important;
+ margin:0 4px!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;outline-offset:2px!important;overflow:visible!important;
+}
+html body #sakakerAllIconsDock .launcher>span,
+html body #sakakerAllIconsDock .launcher::after{display:none!important;content:none!important}
+html body #sakakerAllIconsDock .launcher::before{
+ content:"★"!important;position:absolute!important;inset:0!important;display:flex!important;
+ align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ color:#ffd84d!important;font:900 43px/1 Arial,sans-serif!important;
+ text-shadow:0 0 5px currentColor,0 0 14px currentColor!important;
+ animation:sakMapStarColor 1s linear infinite!important;pointer-events:none!important;
+}
+@keyframes sakMapStarColor{
+ 0%{color:#ff3b3b;filter:hue-rotate(0deg)}
+ 25%{color:#ffcf33;filter:hue-rotate(90deg)}
+ 50%{color:#32e879;filter:hue-rotate(180deg)}
+ 75%{color:#3ba7ff;filter:hue-rotate(270deg)}
+ 100%{color:#ff3b3b;filter:hue-rotate(360deg)}
+}
+@media(prefers-reduced-motion:reduce){html body #sakakerAllIconsDock .launcher::before{animation:none!important}}
+</style>
