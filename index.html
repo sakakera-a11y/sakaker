@@ -41558,7 +41558,7 @@ html body #videoBoxFixed #sakUmmKulthumAudio{
 #sakakerOfficialYoutubeCard .sak-youtube-mark{width:44px;height:44px;display:grid;place-items:center;color:#ff3434;font-size:34px;filter:drop-shadow(0 0 10px rgba(255,40,40,.35))}
 #sakakerOfficialYoutubeModal:not([open]){display:none!important;position:fixed!important;inset:0!important;z-index:2147483647!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;transform:none!important;contain:none!important;visibility:visible!important;box-sizing:border-box;padding:18px;border:0;border-radius:0;color:#fff;background:rgba(0,0,0,.88);backdrop-filter:blur(10px);overflow:auto;isolation:isolate}
 #sakakerOfficialYoutubeModal::backdrop{background:rgba(0,0,0,.88);backdrop-filter:blur(8px)}
-html body #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!important;margin:0!important;z-index:2147483647!important;display:flex!important;visibility:visible!important;transform:none!important;}
+html #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;z-index:2147483647!important;display:flex!important;visibility:visible!important;transform:none!important;isolation:isolate!important;pointer-events:auto!important;}
 #sakakerOfficialYoutubeModal.is-open,#sakakerOfficialYoutubeModal[open]{display:flex!important;align-items:center!important;justify-content:center!important}
 #sakakerOfficialYoutubeModal .sak-yt-panel{position:relative;width:min(940px,100%);max-height:94vh;overflow:auto;border:1px solid rgba(214,174,77,.65);border-radius:22px;background:linear-gradient(145deg,rgba(5,24,22,.98),rgba(8,10,17,.98));box-shadow:0 20px 70px rgba(0,0,0,.6),0 0 30px rgba(0,210,160,.12);color:#fff;padding:clamp(16px,3vw,28px)}
 #sakakerOfficialYoutubeModal .sak-yt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
@@ -41629,8 +41629,8 @@ html body #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!im
  }
  function openModal(){
   const modal=ensureModal(),w=words();
-  /* Mount at the document root, then use the browser top layer (above all site/app z-index values). */
-  if(modal.parentNode!==document.body)document.body.appendChild(modal);
+  /* Keep it as a direct child of <html>; this escapes every page/app stacking context. */
+  if(modal.parentNode!==document.documentElement)document.documentElement.appendChild(modal);
   modal.style.cssText+=';position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;z-index:2147483647!important;visibility:visible!important;transform:none!important;isolation:isolate!important;';
   modal.querySelector('.sak-yt-title').textContent=w.title;
   modal.querySelector('.sak-yt-intro').textContent=w.subtitle;
@@ -41645,8 +41645,12 @@ html body #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!im
   if(modal.open)modal.close();
   try{modal.showModal();}
   catch(err){
+   /* Fallback for embedded browsers without dialog top-layer support. */
+   if(modal.parentNode!==document.documentElement)document.documentElement.appendChild(modal);
    modal.setAttribute('open','');
-   modal.style.display='flex';
+   modal.style.setProperty('display','flex','important');
+   modal.style.setProperty('position','fixed','important');
+   modal.style.setProperty('z-index','2147483647','important');
   }
   document.addEventListener('keydown',onEscape,{once:true});
  }
