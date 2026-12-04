@@ -20935,9 +20935,7 @@ html body #sakakerMapHelp{
 
     const span = launcher.querySelector('span');
     if(span){
-      span.innerHTML =
-        t.icon +
-        '<br><small style="font-size:.72em;opacity:.78">MAP</small>';
+      span.textContent = '★';
     }
 
     mapTitle.innerHTML = t.title;
@@ -42046,6 +42044,29 @@ html body #emeraldMusicHost #emPanel .emWhite{
 }
 html body #emeraldMusicHost #emPanel .emBlack{
   background:linear-gradient(145deg,rgba(105,133,174,.94),rgba(35,48,82,.98))!important;
+}
+</style>
+
+
+<style id="sakaker-map-star-only-final">
+/* Maps launcher: glowing star only, with no background or border */
+html body .launcher{
+  background:transparent !important;background-color:transparent !important;
+  background-image:none !important;border:0 !important;outline:0 !important;
+  box-shadow:none !important;clip-path:none !important;border-radius:0 !important;
+  filter:none !important;overflow:visible !important;padding:0 !important;
+}
+html body .launcher::before,html body .launcher::after{content:none !important;display:none !important}
+html body .launcher span{
+  display:block !important;position:relative !important;z-index:2 !important;
+  color:#fff !important;font-family:Arial,sans-serif !important;
+  font-size:clamp(30px,5vw,42px) !important;line-height:1 !important;font-weight:900 !important;
+  text-shadow:0 0 4px #fff,0 0 10px #ffe66b,0 0 20px #ffd43b,0 0 32px #a86bff,0 0 42px #53dfff !important;
+  animation:sakMapOnlyStarGlow 2.8s linear infinite alternate !important;
+}
+@keyframes sakMapOnlyStarGlow{
+  from{filter:hue-rotate(0deg) brightness(1);transform:scale(.96)}
+  to{filter:hue-rotate(300deg) brightness(1.65);transform:scale(1.12)}
 }
 </style>
 
