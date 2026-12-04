@@ -42084,3 +42084,83 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerAllIconsDock{
   if(document.body)observer.observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+
+
+<!-- sakaker-main-all-icons-complete-v3: ensure every homepage launcher is collected into the unified menu; music remains independent -->
+<style id="sakaker-main-all-icons-complete-v3-style">
+html body #sakakerAllIconsDock.sakaker-main-menu-open > .icon-card,
+html body #sakakerAllIconsDock.sakaker-main-menu-open > .launcher,
+html body #sakakerAllIconsDock.sakaker-main-menu-open > .sakaker-utility-slot,
+html body #sakakerAllIconsDock.sakaker-main-menu-open > [data-sakaker-dock-key],
+html body #sakakerAllIconsDock.sakaker-main-menu-open > [data-sakaker-util],
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #pongGame-btn,
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #liveFlasher,
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #emeraldLibraryButton,
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd,
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #siteLangToggle,
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #facebookVideoIcon,
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #shipIcon_new,
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #bird-sound-btn,
+html body #sakakerAllIconsDock.sakaker-main-menu-open > .sakaker-top-download{
+  position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  transform:none!important;float:none!important;grid-column:auto!important;grid-row:auto!important;
+  width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;
+  max-width:58px!important;max-height:58px!important;margin:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;z-index:auto!important;flex:none!important;
+}
+</style>
+<script id="sakaker-main-all-icons-complete-v3-script">
+(function(){
+  'use strict';
+  var dockId='sakakerAllIconsDock';
+  var selectors=[
+    '.icon-card',
+    '.launcher',
+    '.sakaker-utility-slot',
+    '[data-sakaker-dock-key]',
+    '[data-sakaker-util]',
+    '#pongGame-btn',
+    '#liveFlasher',
+    '#emeraldLibraryButton',
+    '#sakakerBusinessAd',
+    '#siteLangToggle',
+    '#facebookVideoIcon',
+    '#shipIcon_new',
+    '#bird-sound-btn',
+    '#sakCreativeIcon',
+    '#sakChatIcon',
+    '#sakakerTopCenterActions .sakaker-top-download'
+  ];
+  function isExcluded(el,dock){
+    if(!el || el.id==='emeraldMusicHost' || el.id==='emOpenBtn' ||
+       el.id==='sakakerMainUnifiedMenuButton' || el.closest('#emeraldMusicHost'))return true;
+    if(el.closest('.modal,dialog,[role="dialog"],#sakChatOverlay,#loginOverlay'))return true;
+    return false;
+  }
+  function collect(){
+    var dock=document.getElementById(dockId);
+    if(!dock)return false;
+    selectors.forEach(function(selector){
+      document.querySelectorAll(selector).forEach(function(el){
+        if(isExcluded(el,dock))return;
+        if(!dock.contains(el))dock.appendChild(el);
+      });
+    });
+    return true;
+  }
+  function start(){
+    if(!collect())return false;
+    if(window.MutationObserver && !window.__sakakerAllIconsObserver){
+      window.__sakakerAllIconsObserver=new MutationObserver(function(){collect();});
+      window.__sakakerAllIconsObserver.observe(document.body,{childList:true,subtree:true});
+    }
+    return true;
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
+  window.addEventListener('load',start,{once:true});
+  var attempts=0;
+  var retry=setInterval(function(){attempts++;if(collect()||attempts>=80)clearInterval(retry);},250);
+})();
+</script>
