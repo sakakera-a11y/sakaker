@@ -41556,7 +41556,7 @@ html body #videoBoxFixed #sakUmmKulthumAudio{
 <style id="sakakerOfficialYoutubeStationStyles">
 #sakakerOfficialYoutubeCard{cursor:pointer}
 #sakakerOfficialYoutubeCard .sak-youtube-mark{width:44px;height:44px;display:grid;place-items:center;color:#ff3434;font-size:34px;filter:drop-shadow(0 0 10px rgba(255,40,40,.35))}
-#sakakerOfficialYoutubeModal{display:none;position:fixed;inset:0;z-index:10050;padding:18px;background:rgba(0,0,0,.78);backdrop-filter:blur(10px);overflow:auto}
+#sakakerOfficialYoutubeModal{display:none;position:fixed;inset:0;z-index:2147483647!important;padding:18px;background:rgba(0,0,0,.88);backdrop-filter:blur(10px);overflow:auto;isolation:isolate}
 #sakakerOfficialYoutubeModal.is-open{display:flex;align-items:center;justify-content:center}
 #sakakerOfficialYoutubeModal .sak-yt-panel{position:relative;width:min(940px,100%);max-height:94vh;overflow:auto;border:1px solid rgba(214,174,77,.65);border-radius:22px;background:linear-gradient(145deg,rgba(5,24,22,.98),rgba(8,10,17,.98));box-shadow:0 20px 70px rgba(0,0,0,.6),0 0 30px rgba(0,210,160,.12);color:#fff;padding:clamp(16px,3vw,28px)}
 #sakakerOfficialYoutubeModal .sak-yt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
@@ -41624,6 +41624,9 @@ html body #videoBoxFixed #sakUmmKulthumAudio{
  }
  function openModal(){
   const modal=ensureModal(),w=words();
+  /* Keep this window above every ordinary site layer and app overlay. */
+  modal.style.zIndex='2147483647';
+  if(modal.parentNode===document.body)document.body.appendChild(modal);
   modal.querySelector('.sak-yt-title').textContent=w.title;
   modal.querySelector('.sak-yt-intro').textContent=w.subtitle;
   modal.querySelector('.sak-yt-note').textContent=w.note;
