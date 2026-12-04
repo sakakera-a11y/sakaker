@@ -16784,11 +16784,6 @@ body.locked #sakakerUtilityDock{
       label:'الموسيقى'
     },
     {
-      key:'map',
-      selector:'.launcher',
-      label:'الخرائط'
-    },
-    {
       key:'business',
       selector:'#sakakerBusinessAd',
       label:'الأعمال'
@@ -41802,5 +41797,109 @@ html body #sakakerUtilityDock .launcher::after{
   html body #sakakerUtilityDock .launcher::after{animation:none !important;}
 }
 </style>
+
+<!-- Sakaker header, castle index and map placement refinements -->
+<style id="sakaker-user-requested-icon-layout">
+/* تسجيل الخروج ثابت في زاوية الصفحة العليا ولا يتبع شبكة العنوان */
+html body #sakFestiveHeader #userProfile{
+  position:fixed!important;
+  top:max(8px,env(safe-area-inset-top))!important;
+  right:max(8px,env(safe-area-inset-right))!important;
+  left:auto!important;
+  bottom:auto!important;
+  z-index:2147483000!important;
+  width:max-content!important;
+  max-width:min(48vw,260px)!important;
+  pointer-events:auto!important;
+}
+html body #sakFestiveHeader #userProfile #logoutButton{
+  flex:0 0 auto!important;
+  white-space:nowrap!important;
+}
+/* الخرائط: دائرة زمردية ثابتة مباشرة أسفل زر الدفع */
+html body #sakakerMapPaymentDock{
+  position:fixed!important;
+  left:max(8px,env(safe-area-inset-left))!important;
+  bottom:max(6px,env(safe-area-inset-bottom))!important;
+  width:52px!important;height:52px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  z-index:2147483001!important;pointer-events:auto!important;
+}
+html body #sakakerMapPaymentDock .launcher{
+  position:relative!important;inset:auto!important;
+  width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  border:1px solid rgba(220,255,245,.95)!important;border-radius:50%!important;
+  clip-path:none!important;
+  background:radial-gradient(circle at 32% 24%,#eafff8 0%,#69f4cf 17%,#078b70 48%,#04352e 82%)!important;
+  box-shadow:0 0 8px rgba(255,255,255,.7),0 0 18px rgba(0,255,190,.55),inset 0 0 9px rgba(255,255,255,.35)!important;
+  filter:none!important;animation:none!important;overflow:visible!important;
+}
+html body #sakakerMapPaymentDock .launcher>span{
+  position:relative!important;z-index:2!important;
+  display:block!important;width:100%!important;
+  color:#fff!important;font:900 7px/1.1 Tahoma,Arial,sans-serif!important;text-align:center!important;
+  text-shadow:0 1px 3px #003b31!important;
+}
+html body #sakakerMapPaymentDock .launcher::before{
+  content:"🗺️"!important;position:absolute!important;inset:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  clip-path:none!important;filter:none!important;opacity:1!important;animation:none!important;
+  font-size:23px!important;text-shadow:0 1px 3px #003b31!important;z-index:1!important;
+}
+html body #sakakerMapPaymentDock .launcher::after{
+  content:"MAP"!important;position:absolute!important;left:0!important;right:0!important;bottom:2px!important;
+  top:auto!important;z-index:3!important;text-align:center!important;
+  font:900 5px/1 Arial,sans-serif!important;letter-spacing:.6px!important;color:#fff!important;
+  text-shadow:0 1px 3px #003b31!important;animation:none!important;
+}
+/* فهرس القلعة بجوار زر جولة الموقع أسفل عداد رأس السنة */
+html body #sakHolidayCountdowns #sakCastleIndexIcon{
+  position:relative!important;inset:auto!important;
+  width:var(--sak-cell,58px)!important;height:var(--sak-row,78px)!important;
+  margin-inline-start:8px!important;flex:0 0 auto!important;
+}
+html body #sakHolidayCountdowns #sakCastleIndexIcon .sak-index-orb{
+  border-radius:50%!important;
+}
+@media(max-width:800px){
+  html body #sakFestiveHeader #userProfile{
+    top:max(6px,env(safe-area-inset-top))!important;
+    right:max(6px,env(safe-area-inset-right))!important;
+    max-width:48vw!important;
+  }
+  html body #sakakerMapPaymentDock{width:46px!important;height:46px!important}
+  html body #sakakerMapPaymentDock .launcher{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important}
+}
+</style>
+<script id="sakaker-user-requested-icon-layout-js">
+(()=>{
+ 'use strict';
+ const $=s=>document.querySelector(s);
+ function moveMap(){
+  const map=$('.launcher');
+  if(!map)return;
+  let dock=$('#sakakerMapPaymentDock');
+  if(!dock){dock=document.createElement('div');dock.id='sakakerMapPaymentDock';dock.setAttribute('aria-label','الخرائط');document.body.append(dock);}
+  if(map.parentElement!==dock)dock.append(map);
+ }
+ function moveCastle(){
+  const castle=$('#sakCastleIndexIcon'),host=$('#sakHolidayCountdowns');
+  if(!castle||!host)return;
+  const candidates=[...host.querySelectorAll('button,a,[role="button"]')].filter(el=>el!==castle);
+  const tour=candidates.find(el=>/جولة في الموقع|جولة الموقع|site tour|website tour/i.test((el.innerText||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.title||'')));
+  if(tour&&castle.previousElementSibling!==tour){
+    castle.style.display='flex';
+    tour.insertAdjacentElement('afterend',castle);
+  }
+ }
+ function apply(){moveMap();moveCastle();}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});else apply();
+ const observer=new MutationObserver(apply);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ [250,800,1600,3000,6000].forEach(ms=>setTimeout(apply,ms));
+})();
+</script>
+
 </body>
 </html>
