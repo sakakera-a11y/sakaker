@@ -322,6 +322,65 @@ function installStyle(){
     @media(prefers-reduced-motion:reduce){
       #sakEmeraldChessIcon svg,#sakEmeraldChessIcon img{animation:none!important}
     }
+    /* Crystal-glass visual theme for Emerald Music Studio */
+    html body #emeraldMusicHost .emModal{
+      background:
+        radial-gradient(ellipse at 12% 14%,rgba(132,245,255,.30),transparent 34%),
+        radial-gradient(ellipse at 88% 18%,rgba(205,170,255,.28),transparent 32%),
+        radial-gradient(ellipse at 52% 92%,rgba(126,220,255,.24),transparent 40%),
+        linear-gradient(135deg,#071a35 0%,#123d58 34%,#26365f 68%,#172c4c 100%)!important;
+      backdrop-filter:blur(22px) saturate(145%)!important;
+      -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+      isolation:isolate;
+    }
+    html body #emeraldMusicHost .emModal::before{
+      background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.15),transparent,rgba(132,245,255,.18),transparent,rgba(218,190,255,.15),transparent)!important;
+      opacity:.9;
+    }
+    html body #emeraldMusicHost .emBox{
+      background:
+        linear-gradient(135deg,rgba(222,249,255,.20),rgba(148,204,255,.10) 42%,rgba(220,190,255,.15)),
+        linear-gradient(145deg,rgba(13,49,79,.78),rgba(25,35,75,.76))!important;
+      border:1px solid rgba(225,250,255,.68)!important;
+      box-shadow:0 18px 60px rgba(0,8,35,.42),0 0 30px rgba(133,225,255,.30),inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 24px rgba(173,214,255,.12)!important;
+      backdrop-filter:blur(24px) saturate(150%)!important;
+      -webkit-backdrop-filter:blur(24px) saturate(150%)!important;
+    }
+    html body #emeraldMusicHost .emPayBox,
+    html body #emeraldMusicHost .emBusinessBox,
+    html body #emeraldMusicHost .emCamBox,
+    html body #emeraldMusicHost .emKeysWrap,
+    html body #emeraldMusicHost .emNotesBox{
+      background:linear-gradient(145deg,rgba(229,250,255,.19),rgba(156,208,255,.09) 48%,rgba(210,190,255,.15))!important;
+      border:1px solid rgba(222,248,255,.58)!important;
+      box-shadow:0 8px 24px rgba(2,15,45,.24),inset 0 1px 0 rgba(255,255,255,.36),inset 0 0 22px rgba(175,225,255,.10)!important;
+      backdrop-filter:blur(16px) saturate(145%)!important;
+      -webkit-backdrop-filter:blur(16px) saturate(145%)!important;
+    }
+    html body #emeraldMusicHost .emBtn,
+    html body #emeraldMusicHost .emClose,
+    html body #emeraldMusicHost .emBadge{
+      background:linear-gradient(145deg,rgba(232,250,255,.25),rgba(143,202,255,.12))!important;
+      border:1px solid rgba(225,249,255,.58)!important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 5px 16px rgba(0,15,45,.20)!important;
+      backdrop-filter:blur(12px)!important;
+      -webkit-backdrop-filter:blur(12px)!important;
+    }
+    html body #emeraldMusicHost .emBtn.emActive{
+      background:linear-gradient(135deg,rgba(153,244,255,.86),rgba(192,176,255,.72))!important;
+      color:#102b48!important;
+      border-color:rgba(255,255,255,.9)!important;
+      box-shadow:0 0 18px rgba(153,231,255,.58),inset 0 1px 0 #fff!important;
+    }
+    html body #emeraldMusicHost .emKeysWrap{
+      background:linear-gradient(145deg,rgba(193,238,255,.18),rgba(149,182,255,.12),rgba(220,193,255,.16))!important;
+    }
+    html body #emeraldMusicHost .emNotesModal{
+      background:rgba(5,18,42,.68)!important;
+      backdrop-filter:blur(16px)!important;
+      -webkit-backdrop-filter:blur(16px)!important;
+    }
+
   `;
   document.head.appendChild(style);
 }
