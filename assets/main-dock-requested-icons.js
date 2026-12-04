@@ -35,9 +35,7 @@
   document.querySelectorAll('main .cards .icon-card, .cards .icon-card').forEach(node=>moveNode(node,host));
   // Standalone launchers that are not part of the main .cards collection.
   floating.forEach(selector=>document.querySelectorAll(selector).forEach(node=>moveNode(node,host)));
-  // Preserve music exclusion even if its host is moved by another legacy routine.
-  const music=document.getElementById('emeraldMusicHost');
-  if(music&&host.contains(music))music.remove();
+  // Keep the music host and player untouched; it is intentionally not collected into the dock.
  }
  function start(){
   move();let pending=false;
