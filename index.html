@@ -41556,7 +41556,8 @@ html body #videoBoxFixed #sakUmmKulthumAudio{
 <style id="sakakerOfficialYoutubeStationStyles">
 #sakakerOfficialYoutubeCard{cursor:pointer}
 #sakakerOfficialYoutubeCard .sak-youtube-mark{width:44px;height:44px;display:grid;place-items:center;color:#ff3434;font-size:34px;filter:drop-shadow(0 0 10px rgba(255,40,40,.35))}
-#sakakerOfficialYoutubeModal{display:none;position:fixed;inset:0;z-index:2147483647!important;padding:18px;background:rgba(0,0,0,.88);backdrop-filter:blur(10px);overflow:auto;isolation:isolate}
+#sakakerOfficialYoutubeModal{display:none;position:fixed;inset:0;z-index:2147483647!important;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;box-sizing:border-box;padding:18px;border:0;border-radius:0;color:#fff;background:rgba(0,0,0,.88);backdrop-filter:blur(10px);overflow:auto;isolation:isolate}
+#sakakerOfficialYoutubeModal::backdrop{background:transparent}
 #sakakerOfficialYoutubeModal.is-open{display:flex;align-items:center;justify-content:center}
 #sakakerOfficialYoutubeModal .sak-yt-panel{position:relative;width:min(940px,100%);max-height:94vh;overflow:auto;border:1px solid rgba(214,174,77,.65);border-radius:22px;background:linear-gradient(145deg,rgba(5,24,22,.98),rgba(8,10,17,.98));box-shadow:0 20px 70px rgba(0,0,0,.6),0 0 30px rgba(0,210,160,.12);color:#fff;padding:clamp(16px,3vw,28px)}
 #sakakerOfficialYoutubeModal .sak-yt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
@@ -41601,7 +41602,7 @@ html body #videoBoxFixed #sakUmmKulthumAudio{
  function ensureModal(){
   let modal=$('sakakerOfficialYoutubeModal');
   if(modal)return modal;
-  modal=document.createElement('div');modal.id='sakakerOfficialYoutubeModal';
+  modal=document.createElement('dialog');modal.id='sakakerOfficialYoutubeModal';
   modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','sakakerOfficialYoutubeTitle');
   modal.innerHTML='<div class="sak-yt-panel"><div class="sak-yt-head"><h2 class="sak-yt-title" id="sakakerOfficialYoutubeTitle"></h2><button class="sak-yt-close" type="button" aria-label="Close">×</button></div><p class="sak-yt-intro"></p><div class="sak-yt-frame"><iframe title="SAKAKER Official latest YouTube videos" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="sak-yt-actions"><a class="sak-yt-subscribe" target="_blank" rel="noopener noreferrer"></a><a class="sak-yt-visit" target="_blank" rel="noopener noreferrer"></a><button class="sak-yt-share" type="button"></button></div><div class="sak-yt-note"></div></div>';
   modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
@@ -41620,6 +41621,7 @@ html body #videoBoxFixed #sakUmmKulthumAudio{
  function closeModal(){
   const modal=$('sakakerOfficialYoutubeModal');if(!modal)return;
   modal.classList.remove('is-open');
+  if(modal.open)modal.close();
   const frame=modal.querySelector('iframe');if(frame)frame.src='about:blank';
  }
  function openModal(){
@@ -41636,6 +41638,8 @@ html body #videoBoxFixed #sakUmmKulthumAudio{
   const visit=modal.querySelector('.sak-yt-visit');visit.textContent='↗ '+w.visit;visit.href=CHANNEL_URL;
   modal.querySelector('.sak-yt-share').textContent='↗ '+w.share;
   modal.classList.add('is-open');
+  /* Native modal dialog enters the browser top layer, above every page stacking context. */
+  if(!modal.open)modal.showModal();
   document.addEventListener('keydown',onEscape,{once:true});
  }
  function onEscape(e){if(e.key==='Escape')closeModal();else document.addEventListener('keydown',onEscape,{once:true})}
