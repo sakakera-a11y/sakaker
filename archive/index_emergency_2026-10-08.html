@@ -41764,3 +41764,112 @@ html body #sakakerAllIconsDock #sakUtilityRow .launcher::before{
 }
 </style>
 
+
+
+<!-- sakaker-main-unified-icons-menu-v1: unified main-site icon menu; music host remains excluded -->
+<style id="sakaker-main-unified-icons-menu-style">
+  #sakakerMainUnifiedMenuButton{
+    position:fixed!important;right:14px!important;bottom:max(14px,env(safe-area-inset-bottom))!important;
+    z-index:2147483000!important;width:54px!important;height:54px!important;min-width:54px!important;
+    border:1px solid rgba(125,255,236,.55)!important;border-radius:16px!important;
+    background:rgba(4,28,38,.88)!important;color:#eaffff!important;
+    box-shadow:0 0 14px rgba(0,235,210,.42),inset 0 0 12px rgba(0,235,210,.12)!important;
+    display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    gap:5px!important;padding:10px!important;cursor:pointer!important;touch-action:manipulation!important;
+    -webkit-tap-highlight-color:transparent!important;
+  }
+  #sakakerMainUnifiedMenuButton span{
+    display:block!important;width:25px!important;height:2px!important;border-radius:3px!important;
+    background:#bffff5!important;box-shadow:0 0 5px rgba(0,255,220,.65)!important;
+  }
+  html body #sakakerAllIconsDock.sakaker-main-menu-collapsed{
+    display:none!important;visibility:hidden!important;pointer-events:none!important;
+  }
+  html body #sakakerAllIconsDock.sakaker-main-menu-open{
+    position:fixed!important;left:50%!important;right:auto!important;
+    bottom:calc(max(14px,env(safe-area-inset-bottom)) + 66px)!important;top:auto!important;
+    transform:translateX(-50%)!important;width:min(94vw,760px)!important;max-width:94vw!important;
+    min-height:0!important;max-height:min(66vh,560px)!important;height:auto!important;
+    padding:14px!important;box-sizing:border-box!important;
+    display:grid!important;grid-template-columns:repeat(auto-fit,minmax(62px,1fr))!important;
+    grid-auto-rows:62px!important;align-content:start!important;justify-items:center!important;
+    gap:10px!important;overflow-y:auto!important;overflow-x:hidden!important;
+    flex-wrap:unset!important;visibility:visible!important;pointer-events:auto!important;
+    background:rgba(3,18,29,.96)!important;border:1px solid rgba(115,255,232,.35)!important;
+    border-radius:20px!important;box-shadow:0 10px 38px rgba(0,0,0,.55),0 0 22px rgba(0,220,200,.16)!important;
+    z-index:2147482990!important;
+  }
+  html body #sakakerAllIconsDock.sakaker-main-menu-open > #emeraldMusicHost{
+    display:none!important;
+  }
+  html body #sakakerAllIconsDock.sakaker-main-menu-open .icon-card,
+  html body #sakakerAllIconsDock.sakaker-main-menu-open .sakaker-utility-slot,
+  html body #sakakerAllIconsDock.sakaker-main-menu-open #shipIcon_new,
+  html body #sakakerAllIconsDock.sakaker-main-menu-open #sakakerBusinessAd{
+    flex:0 0 58px!important;width:58px!important;height:58px!important;
+    min-width:58px!important;min-height:58px!important;max-width:58px!important;max-height:58px!important;
+  }
+  html body #sakakerAllIconsDock.sakaker-main-menu-open .cards,
+  html body #sakakerAllIconsDock.sakaker-main-menu-open #sakakerUtilityDock,
+  html body #sakakerAllIconsDock.sakaker-main-menu-open #sakakerCenterFeatureDock{
+    display:contents!important;
+  }
+  #sakakerMainUnifiedMenuButton:focus-visible{
+    outline:2px solid #ffe36a!important;outline-offset:3px!important;
+  }
+  @media(max-width:480px){
+    html body #sakakerAllIconsDock.sakaker-main-menu-open{
+      grid-template-columns:repeat(4,minmax(0,1fr))!important;
+      width:calc(100vw - 20px)!important;max-width:calc(100vw - 20px)!important;
+      max-height:62vh!important;
+    }
+  }
+</style>
+<script id="sakaker-main-unified-icons-menu-script">
+(function(){
+  var buttonId='sakakerMainUnifiedMenuButton';
+  var dockId='sakakerAllIconsDock';
+  function initMenu(){
+    var dock=document.getElementById(dockId);
+    if(!dock)return false;
+    var button=document.getElementById(buttonId);
+    if(!button){
+      button=document.createElement('button');
+      button.id=buttonId;
+      button.type='button';
+      button.setAttribute('aria-label','فتح قائمة الأيقونات | Open icons menu');
+      button.setAttribute('aria-expanded','false');
+      button.innerHTML='<span></span><span></span><span></span>';
+      document.body.appendChild(button);
+    }
+    if(!dock.classList.contains('sakaker-main-menu-open'))dock.classList.add('sakaker-main-menu-collapsed');
+    function closeMenu(){
+      dock.classList.remove('sakaker-main-menu-open');
+      dock.classList.add('sakaker-main-menu-collapsed');
+      button.setAttribute('aria-expanded','false');
+      button.setAttribute('aria-label','فتح قائمة الأيقونات | Open icons menu');
+    }
+    button.onclick=function(){
+      var opening=!dock.classList.contains('sakaker-main-menu-open');
+      dock.classList.toggle('sakaker-main-menu-open',opening);
+      dock.classList.toggle('sakaker-main-menu-collapsed',!opening);
+      button.setAttribute('aria-expanded',opening?'true':'false');
+      button.setAttribute('aria-label',opening?'إغلاق قائمة الأيقونات | Close icons menu':'فتح قائمة الأيقونات | Open icons menu');
+    };
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu();});
+    document.addEventListener('click',function(e){
+      if(dock.classList.contains('sakaker-main-menu-open') &&
+         !dock.contains(e.target) && !button.contains(e.target))closeMenu();
+    });
+    return true;
+  }
+  function start(){
+    if(initMenu())return;
+    var tries=0;
+    var timer=setInterval(function(){tries++;if(initMenu()||tries>80)clearInterval(timer);},250);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
+  window.addEventListener('load',start,{once:true});
+})();
+</script>
