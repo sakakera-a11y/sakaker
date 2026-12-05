@@ -42067,3 +42067,23 @@ html body.locked #loginOverlay{
   new MutationObserver(placeClock).observe(document.body,{attributes:true,attributeFilter:['class'],childList:true});
 })();
 </script>
+
+
+<!-- sakaker-clock-login-under-actions-final-v2: keep login clock below the download/music row too -->
+<style id="sakaker-clock-login-under-actions-final-v2">
+html body.locked #sakakerWatermarkClock{
+  top:max(104px,calc(env(safe-area-inset-top) + 100px))!important;
+  bottom:auto!important;
+}
+html body.locked #loginOverlay{
+  padding-top:max(158px,calc(env(safe-area-inset-top) + 154px))!important;
+}
+@media(max-width:600px){
+  html body.locked #sakakerWatermarkClock{
+    top:max(96px,calc(env(safe-area-inset-top) + 92px))!important;
+  }
+  html body.locked #loginOverlay{
+    padding-top:max(148px,calc(env(safe-area-inset-top) + 144px))!important;
+  }
+}
+</style>
