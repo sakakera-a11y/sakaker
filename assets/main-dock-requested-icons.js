@@ -11,7 +11,7 @@
   (document.head||document.documentElement).appendChild(style);
  }
  const dockId='sakakerAllIconsDock';
- const floating=['#liveFlasher','#emeraldLibraryButton','#pongGame-btn','#sakakerOfficialYoutubeCard','#sakNewsLaunch','#visitorPostsCard','#sakCastleTourBtn','#castleStoriesIndexCard','#sakCastleForumIcon','#sakEmeraldChessIcon','#sakCreativeIcon','#sakChatIcon','#sakCastleIndexIcon','#shipIcon_new','#sakakerBusinessAd','#sakakerBusinessIcon','#sakShoppingIcon','#sakEmeraldChessIcon','#sakAudioVideoIcon','#sakAgeCard','#sakCastleStoriesBtn'];
+ const floating=['#liveFlasher','#emeraldLibraryButton','#pongGame-btn','#sakakerOfficialYoutubeCard','#sakNewsLaunch','#visitorPostsCard','#sakCastleTourBtn','#castleStoriesIndexCard','#sakCastleForumIcon','#sakEmeraldChessIcon','#sakCreativeIcon','#sakChatIcon','#sakCastleIndexIcon','#shipIcon_new','#sakakerBusinessAd','#sakShoppingIcon','#sakEmeraldChessIcon','#sakAudioVideoIcon','#sakAgeCard','#sakCastleStoriesBtn'];
  const excluded=n=>!n||n.id==='emOpenBtn'||!!n.closest('#emeraldMusicHost,#sakEntertainmentStationRuntime,#loginOverlay,dialog,[role="dialog"],#sakVideoLibraryPageOverlay,#sakLearningModal');
  function host(){
   ensureDockVisibilityStyle();
@@ -54,7 +54,7 @@
   document.querySelectorAll('body .cards').forEach(n=>move(n,d));
   // Collect only icon launchers from the old center group; leave its video and clock content untouched.
   document.querySelectorAll('#sakakerCenterFeatureDock > *').forEach(n=>{
-   if(n.matches('#shipIcon_new,#sakakerBusinessAd,#sakakerBusinessIcon,.launcher,.icon-card,.sakaker-utility-slot,.sakaker-dock-entry'))move(n,d);
+   if(n.matches('#shipIcon_new,#sakakerBusinessAd,.launcher,.icon-card,.sakaker-utility-slot,.sakaker-dock-entry'))move(n,d);
   });
   // Flatten the legacy utility wrapper into the shared dock. Move original nodes
   // (never clone them), preserving click handlers while avoiding a nested flex container.
