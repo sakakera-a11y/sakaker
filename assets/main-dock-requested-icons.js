@@ -54,8 +54,14 @@
   document.querySelectorAll('body .cards').forEach(n=>move(n,d));
   // Collect only icon launchers from the old center group; leave its video and clock content untouched.
   document.querySelectorAll('#sakakerCenterFeatureDock > *').forEach(n=>{
-   if(n.matches('#shipIcon_new,#sakakerBusinessAd,.launcher,.icon-card,.sakaker-utility-slot,.sakaker-dock-entry'))move(n,d);
+   // Move every direct child that is an icon/launcher, including legacy wrappers
+   // whose clickable icon is nested one level deeper; leave clock and media players alone.
+   if(n.matches('#sakakerWatermarkClock,video,audio,iframe')||n.querySelector('video,audio,iframe,#sakakerWatermarkClock'))return;
+   if(n.matches('#shipIcon_new,#sakakerBusinessAd,.launcher,.icon-card,.sakaker-utility-slot,.sakaker-dock-entry,a,button,[role="button"]')||
+      n.querySelector('.launcher,.icon-card,.sakaker-dock-entry,a,button,[role="button"],img,svg'))move(n,d);
   });
+  const center=document.getElementById('sakakerCenterFeatureDock');
+  if(center&&!center.children.length)center.remove();
   // Flatten the legacy utility wrapper into the shared dock. Move original nodes
   // (never clone them), preserving click handlers while avoiding a nested flex container.
   document.querySelectorAll('body #sakakerUtilityDock').forEach(n=>{
