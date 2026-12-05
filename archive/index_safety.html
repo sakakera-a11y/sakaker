@@ -41938,3 +41938,27 @@ html body #sakGlobalPayment #sakakerBusinessIcon{
   html body #emeraldMusicHost #emOpenBtn{pointer-events:auto!important}
   body.locked #emeraldMusicHost{visibility:hidden!important}
 </style>
+
+<!-- Sakaker final dock rule: every site icon stays in the unified dock except Sakaker Business. -->
+<script id="sakaker-dock-exclude-business-final-v1">
+(()=>{
+  'use strict';
+  function keepBusinessOutsideDock(){
+    const dock=document.getElementById('sakakerAllIconsDock');
+    const icon=document.getElementById('sakakerBusinessIcon');
+    if(!dock||!icon||!dock.contains(icon)) return;
+    let anchor=document.getElementById('sakBusinessGoldAnchor');
+    if(!anchor){
+      anchor=document.createElement('div');
+      anchor.id='sakBusinessGoldAnchor';
+      document.body.appendChild(anchor);
+    }
+    anchor.appendChild(icon);
+  }
+  keepBusinessOutsideDock();
+  document.addEventListener('DOMContentLoaded',keepBusinessOutsideDock,{once:true});
+  const observer=new MutationObserver(keepBusinessOutsideDock);
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener('load',keepBusinessOutsideDock,{once:true});
+})();
+</script>
