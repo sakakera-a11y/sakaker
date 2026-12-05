@@ -78,7 +78,7 @@ jobs:
                 if (before.documentWidth > before.viewport + 1) failures.push(`${width}x${height}: horizontal overflow ${before.documentWidth}/${before.viewport}`);
                 if (before.htmlDir === 'ar' && before.bodyDirection !== 'rtl') failures.push(`${width}x${height}: Arabic body direction mismatch`);
                 if (before.htmlDir === 'en' && before.bodyDirection !== 'ltr') failures.push(`${width}x${height}: English body direction mismatch`);
-                if (before.dock && (before.dock.width > width + 1 || before.dock.left < -1 || before.dock.right > width + 1)) failures.push(`${width}x${height}: dock outside viewport ${JSON.stringify(before.dock)}`);
+                if (before.dock && (before.dock.width > width + 1 || before.dock.left < -1 || before.dock.right > width + 1 || before.dock.top < -1 || before.dock.bottom > height + 1)) failures.push(`${width}x${height}: dock outside viewport ${JSON.stringify(before.dock)}`);
                 console.log(`PASS viewport ${width}x${height}`, JSON.stringify(before));
                 if (width <= 430) await page.screenshot({ path: `responsive-${width}x${height}.png`, fullPage: true });
               } catch (error) {
