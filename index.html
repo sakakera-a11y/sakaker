@@ -38429,7 +38429,8 @@ html body #sakSecondStreamCorner{top:var(--sak-preview-top,38vh)!important;width
  function layout(){
   pending=false;
   const viewport=window.visualViewport;
-  const h=Math.max(320,Math.floor(viewport?viewport.height:window.innerHeight));
+  const rawHeight=viewport&&viewport.height>0?viewport.height:window.innerHeight;
+  const h=Math.min(2400,Math.max(320,Math.floor(rawHeight||768)));
   const news=document.getElementById('sakakerWorldNews');
   const header=document.getElementById('sakFestiveHeader')||clock;
   const newsTop=Math.max(68,header?Math.ceil(header.getBoundingClientRect().bottom+8):68);
@@ -38437,10 +38438,11 @@ html body #sakSecondStreamCorner{top:var(--sak-preview-top,38vh)!important;width
   const newsBounds=news?news.getBoundingClientRect():null;
   const top=(newsBounds&&newsBounds.height>0?newsBounds.bottom:newsTop)+12;
   const counterBounds=counter?counter.getBoundingClientRect():null;
-  const counterTop=(counterBounds&&counterBounds.height>0)?Math.min(h,counterBounds.top):h-12;
-  const dockBottom=Math.max(12,Math.ceil(h-counterTop+8));
-  const available=Math.max(96,Math.floor(counterTop-top-24));
-  const dockMax=Math.max(96,Math.min(Math.floor(h*.42),available));
+  const hasVisibleCounter=counterBounds&&counterBounds.height>0&&counterBounds.top>40&&counterBounds.top<h-20;
+  const counterTop=hasVisibleCounter?Math.min(h,counterBounds.top):h-12;
+  const dockBottom=Math.min(160,Math.max(12,Math.ceil(h-counterTop+8)));
+  const available=Math.max(120,Math.floor(counterTop-top-24));
+  const dockMax=Math.max(120,Math.min(520,Math.floor(h*.42),available));
   body.style.setProperty('--sak-dock-bottom',dockBottom+'px');
   body.style.setProperty('--sak-dock-max-height',dockMax+'px');
   const tops=[dock,counter,copyright].filter(el=>el&&el.getBoundingClientRect().height>0).map(el=>el.getBoundingClientRect().top);
