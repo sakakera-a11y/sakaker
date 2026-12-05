@@ -41505,7 +41505,7 @@ html body #emeraldMusicHost #emPanel .emBlack{
 
 
 <style id="sakaker-main-dock-closed-by-default-v8">html body #sakakerAllIconsDock:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
-<script defer src="/assets/main-dock-requested-icons.js?v=20261204-dock15"></script>
+<script defer src="/assets/main-dock-requested-icons.js?v=20261205-unified-dock16"></script>
 </body>
 </html>
 
@@ -41847,56 +41847,46 @@ html body #sakakerAllIconsDock #sakUtilityRow .launcher::before{
 </style>
 <script id="sakaker-main-unified-icons-menu-script">
 (function(){
-  var buttonId='sakakerMainUnifiedMenuButton';
-  var dockId='sakakerAllIconsDock';
+  'use strict';
+  var buttonId='sakakerMainUnifiedMenuButton',dockId='sakakerAllIconsDock',bound=false;
+  function label(open){
+    var en=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
+    return open?(en?'Close icons menu':'إغلاق قائمة الأيقونات'):(en?'Open icons menu':'فتح قائمة الأيقونات');
+  }
   function initMenu(){
-    var dock=document.getElementById(dockId);
-    if(!dock)return false;
+    var dock=document.getElementById(dockId);if(!dock)return false;
     var button=document.getElementById(buttonId);
     if(!button){
-      button=document.createElement('button');
-      button.id=buttonId;
-      button.type='button';
-      button.setAttribute('aria-label','فتح قائمة الأيقونات | Open icons menu');
-      button.setAttribute('aria-expanded','false');
-      button.innerHTML='<span></span><span></span><span></span>';
-      document.body.appendChild(button);
+      button=document.createElement('button');button.id=buttonId;button.type='button';
+      button.innerHTML='<span></span><span></span><span></span>';document.body.appendChild(button);
     }
     if(!dock.classList.contains('sakaker-main-menu-open'))dock.classList.add('sakaker-main-menu-collapsed');
-    function isEnglish(){
-      return (document.documentElement.lang || '').toLowerCase().startsWith('en');
-    }
-    function setLabel(open){
-      button.setAttribute('aria-expanded',open?'true':'false');
-      button.setAttribute('aria-label',open
-        ? (isEnglish()?'Close icons menu':'إغلاق قائمة الأيقونات')
-        : (isEnglish()?'Open icons menu':'فتح قائمة الأيقونات'));
-    }
+    button.setAttribute('aria-expanded',dock.classList.contains('sakaker-main-menu-open')?'true':'false');
+    button.setAttribute('aria-label',label(dock.classList.contains('sakaker-main-menu-open')));
     function closeMenu(){
-      dock.classList.remove('sakaker-main-menu-open');
-      dock.classList.add('sakaker-main-menu-collapsed');
-      setLabel(false);
+      dock.classList.remove('sakaker-main-menu-open');dock.classList.add('sakaker-main-menu-collapsed');
+      button.setAttribute('aria-expanded','false');button.setAttribute('aria-label',label(false));
     }
-    button.onclick=function(){
+    function toggleMenu(){
       var opening=!dock.classList.contains('sakaker-main-menu-open');
-      dock.classList.toggle('sakaker-main-menu-open',opening);
-      dock.classList.toggle('sakaker-main-menu-collapsed',!opening);
-      setLabel(opening);
-    };
-    document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu();});
-    document.addEventListener('click',function(e){
-      if(dock.classList.contains('sakaker-main-menu-open') &&
-         !dock.contains(e.target) && !button.contains(e.target))closeMenu();
-    });
+      dock.classList.toggle('sakaker-main-menu-open',opening);dock.classList.toggle('sakaker-main-menu-collapsed',!opening);
+      button.setAttribute('aria-expanded',opening?'true':'false');button.setAttribute('aria-label',label(opening));
+    }
+    if(!button.dataset.sakMenuBound){button.addEventListener('click',toggleMenu);button.dataset.sakMenuBound='1';}
+    if(!bound){
+      document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu();});
+      document.addEventListener('click',function(e){
+        if(dock.classList.contains('sakaker-main-menu-open')&&!dock.contains(e.target)&&!button.contains(e.target))closeMenu();
+      });
+      bound=true;
+    }
     return true;
   }
   function start(){
     if(initMenu())return;
-    var tries=0;
-    var timer=setInterval(function(){tries++;if(initMenu()||tries>80)clearInterval(timer);},250);
+    var tries=0,timer=setInterval(function(){tries++;if(initMenu()||tries>80)clearInterval(timer);},250);
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
-  else start();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
   window.addEventListener('load',start,{once:true});
 })();
 </script>
