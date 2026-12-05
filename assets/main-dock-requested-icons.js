@@ -2,7 +2,7 @@
    Preserve original nodes and handlers; collect every launcher into the closed dock. */
 (()=>{'use strict';
  if(window.__sakMainDockRequestedIconsV13)return;
- window.__sakMainDockRequestedIconsV12=true;
+ window.__sakMainDockRequestedIconsV13=true;
  const visibilityStyleId='sakaker-main-dock-visibility-v13';
  function ensureDockVisibilityStyle(){
   if(document.getElementById(visibilityStyleId))return;
@@ -35,7 +35,7 @@
   }
  }
  function styleLaunchers(d){
-  const en=document.documentElement.lang==='en';
+  const en=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
   const labels=[
    ['.sak-learning-launch[data-sak-activity="riddle"]',en?'Riddles':'الألغاز'],
    ['#sakNewsLaunch',en?'Site News':'أخبار الموقع'],
@@ -52,6 +52,10 @@
   // Move the original homepage icon collection as one unit first. This catches cards
   // that are not individually marked as launchers while preserving their original handlers.
   document.querySelectorAll('body .cards').forEach(n=>move(n,d));
+  // Collect only icon launchers from the old center group; leave its video and clock content untouched.
+  document.querySelectorAll('#sakakerCenterFeatureDock > *').forEach(n=>{
+   if(n.matches('#shipIcon_new,#sakakerBusinessAd,#sakakerBusinessIcon,.launcher,.icon-card,.sakaker-utility-slot,.sakaker-dock-entry'))move(n,d);
+  });
   // Flatten the legacy utility wrapper into the shared dock. Move original nodes
   // (never clone them), preserving click handlers while avoiding a nested flex container.
   document.querySelectorAll('body #sakakerUtilityDock').forEach(n=>{
