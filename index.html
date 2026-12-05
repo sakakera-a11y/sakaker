@@ -10720,31 +10720,41 @@ body.sakaker-pong-open #pongGame-container{
 
 <script>
 /* =========================================================
-   PAYPAL SDK
+   PAYPAL SDK — load only when the payment panel is opened
    ========================================================= */
 
-(function(){
+window.sakLoadPayPalSDK = function(){
+  if(window.paypal?.HostedButtons) return Promise.resolve(true);
 
-  if(window.paypal) return;
+  const current=document.getElementById('sakPayPalSDK');
+  if(current && current.dataset.failed!=='true'){
+    if(window.sakPayPalReady) return window.sakPayPalReady;
+    return new Promise(resolve=>{
+      current.addEventListener('load',()=>resolve(true),{once:true});
+      current.addEventListener('error',()=>resolve(false),{once:true});
+    });
+  }
+  if(current) current.remove();
 
-  var s=document.createElement("script");
-
-  s.src=
+  const script=document.createElement('script');
+  script.src=
     "https://www.paypal.com/sdk/js" +
     "?client-id=BAAQAE5C8rFrqoJpWqxpYluOT09waMhuzhF4ug2QGvJm76YmqiCmzkP31wl8xZq9W5WkJSvAx6ZoujIBFw" +
     "&components=hosted-buttons" +
     "&disable-funding=venmo" +
     "&currency=USD";
-
-  s.id='sakPayPalSDK';
+  script.id='sakPayPalSDK';
   window.sakPayPalReady=new Promise(resolve=>{
-    s.onload=()=>resolve(true);
-    s.onerror=()=>{s.dataset.failed='true';resolve(false);};
+    script.onload=()=>resolve(true);
+    script.onerror=()=>{script.dataset.failed='true';resolve(false);};
   });
+  document.head.appendChild(script);
+  return window.sakPayPalReady;
+};
 
-  document.head.appendChild(s);
-
-})();
+/* =========================================================
+   HOST
+   ========================================================= */
 
 /* =========================================================
    HOST
@@ -38901,15 +38911,8 @@ html body #sakPaymentPanel{position:absolute;left:0;bottom:calc(100% + 8px);widt
   try{
    timeout=setTimeout(()=>{loading.textContent=document.documentElement.lang==='en'?'PayPal is taking longer than usual. Please check your connection.':'تحميل PayPal يستغرق وقتًا أطول من المعتاد. يرجى التحقق من الاتصال.';},15000);
    await (async()=>{
-    if(!window.paypal?.HostedButtons){
-     const sdk=document.getElementById('sakPayPalSDK');
-     if(sdk?.dataset.failed==='true'){
-      sdk.dataset.failed='false';const replacement=document.createElement('script');replacement.src=sdk.src;replacement.id=sdk.id;
-      window.sakPayPalReady=new Promise(resolve=>{replacement.onload=()=>resolve(true);replacement.onerror=()=>{replacement.dataset.failed='true';resolve(false);};});sdk.replaceWith(replacement);
-     }
-     await window.sakPayPalReady;
-    }
-    if(!window.paypal?.HostedButtons)throw new Error('PayPal unavailable');
+    const sdkReady=await window.sakLoadPayPalSDK();
+    if(!sdkReady||!window.paypal?.HostedButtons)throw new Error('PayPal unavailable');
     await window.paypal.HostedButtons({hostedButtonId:"S9YLL5P5H47P4"}).render('#paypal-container-S9YLL5P5H47P4');
    })();
    payState='ready';
