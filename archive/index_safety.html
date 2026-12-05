@@ -42347,17 +42347,18 @@ html body.locked #loginOverlay #sakBottomHolidayCountdowns .sak-festival-unit b{
 (()=> {
   'use strict';
   const overlayId='loginOverlay',clockId='sakakerWatermarkClock',boxId='loginBox',cardsId='sakBottomHolidayCountdowns';
-  let busy=false;
+  let busy=false, savedCards=null;
   function arrange(){
     if(busy)return;
     const overlay=document.getElementById(overlayId);
     const clock=document.getElementById(clockId);
     const box=document.getElementById(boxId);
-    const cards=document.getElementById(cardsId);
     const dock=document.getElementById('sakakerBottomTimeDock');
     if(!overlay||!box)return;
     const loginVisible=document.body.classList.contains('locked') &&
       getComputedStyle(overlay).display!=='none' && overlay.getAttribute('aria-hidden')!=='true';
+    const cards=document.getElementById(cardsId)||savedCards;
+    if(cards)savedCards=cards;
     busy=true;
     try{
       if(clock){
@@ -42370,7 +42371,11 @@ html body.locked #loginOverlay #sakBottomHolidayCountdowns .sak-festival-unit b{
         if(loginVisible){
           if(cards.parentElement!==overlay)overlay.appendChild(cards);
           if(cards.previousElementSibling!==box)box.after(cards);
-        }else if(cards.parentElement!==document.body)document.body.appendChild(cards);
+          cards.style.setProperty('display','grid','important');
+          cards.style.setProperty('visibility','visible','important');
+        }else{
+          cards.remove();
+        }
       }
       if(dock)dock.style.setProperty('display','none','important');
     }finally{busy=false}
@@ -42457,4 +42462,12 @@ html body:not(.locked) #sakHolidayCountdowns{
 html body.locked #sakakerBottomTimeDock #sakBottomHolidayCountdowns{
   visibility:visible!important;
 }
+</style>
+
+
+<!-- sakaker-countdowns-remove-from-site-dom-v1: detach holiday countdown cards completely outside the login overlay -->
+<style id="sakaker-countdowns-remove-from-site-dom-v1-style">
+html body:not(.locked) #sakBottomHolidayCountdowns,
+html body:not(.locked) #sakHolidayCountdowns{display:none!important;visibility:hidden!important}
+html body.locked #loginOverlay #sakBottomHolidayCountdowns{display:grid!important;visibility:visible!important}
 </style>
