@@ -1,14 +1,35 @@
 /* Legacy news entry point: the old header news button is retired.
-   Load the new Castle Newspaper and the independent crossword interface. */
+   Keep a fallback for pages where the primary Castle Newspaper script is absent
+   or fails, but do not download a second copy on the main page. */
 (()=>{
   'use strict';
-  if(!window.__sakCastleNewspaperLoaded&&!document.getElementById('sakCastleNewspaperLegacyLoader')){
+
+  function loadLegacyNewspaper(){
+    if(window.__sakCastleNewspaperLoaded ||
+       document.getElementById('sakCastleNewspaperLegacyLoader')) return;
+
     const script=document.createElement('script');
     script.id='sakCastleNewspaperLegacyLoader';
-    script.src='/assets/castle-newspaper.js?v=20261203-newspaper-fix3';
+    script.src='/assets/castle-newspaper.js?v=20261203-newspaper-fix5';
     script.async=true;
     document.head.appendChild(script);
   }
+
+  const primaryNewspaperScript=Array.from(document.scripts).find(script=>
+    script!==document.currentScript &&
+    script.src.includes('/assets/castle-newspaper.js') &&
+    script.id!=='sakCastleNewspaperLegacyLoader'
+  );
+
+  if(primaryNewspaperScript && !window.__sakCastleNewspaperLoaded){
+    primaryNewspaperScript.addEventListener('error',loadLegacyNewspaper,{once:true});
+    primaryNewspaperScript.addEventListener('load',()=>{
+      if(!window.__sakCastleNewspaperLoaded) loadLegacyNewspaper();
+    },{once:true});
+  }else if(!primaryNewspaperScript && !window.__sakCastleNewspaperLoaded){
+    loadLegacyNewspaper();
+  }
+
   if(!document.getElementById('sakakerNewsTickerLoader')){
     const ticker=document.createElement('script');
     ticker.id='sakakerNewsTickerLoader';
@@ -16,6 +37,7 @@
     ticker.async=true;
     document.head.appendChild(ticker);
   }
+
   if(!document.getElementById('sakGardenCrosswordLoader')){
     const crossword=document.createElement('script');
     crossword.id='sakGardenCrosswordLoader';
