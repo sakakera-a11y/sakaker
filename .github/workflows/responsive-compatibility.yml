@@ -1,0 +1,105 @@
+name: Responsive device compatibility
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'assets/responsive-compatibility.css'
+      - '.github/workflows/responsive-compatibility.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'assets/responsive-compatibility.css'
+      - '.github/workflows/responsive-compatibility.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: responsive-compatibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  viewport-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Chromium test runner
+        run: |
+          npm install --no-save playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Start local site
+        run: |
+          python3 -m http.server 9001 --bind 127.0.0.1 > /tmp/sakaker-http.log 2>&1 &
+          echo $! > /tmp/sakaker-http.pid
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:9001/index.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/sakaker-http.log
+          exit 1
+      - name: Check viewport overflow and language direction
+        run: |
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const cases = [
+              [320, 720], [360, 800], [390, 844], [430, 932],
+              [768, 1024], [1024, 768], [1366, 768], [1920, 1080],
+              [844, 390], [1024, 600]
+            ];
+            let failures = [];
+            for (const [width, height] of cases) {
+              const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+              page.setDefaultTimeout(12000);
+              try {
+                await page.goto('http://127.0.0.1:9001/index.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
+                await page.waitForTimeout(900);
+                const before = await page.evaluate(() => ({
+                  viewport: innerWidth,
+                  documentWidth: document.documentElement.scrollWidth,
+                  htmlDir: document.documentElement.dir,
+                  bodyDirection: getComputedStyle(document.body).direction,
+                  dock: (() => {
+                    const e = document.querySelector('#sakakerAllIconsDock');
+                    if (!e || getComputedStyle(e).display === 'none') return null;
+                    const r = e.getBoundingClientRect();
+                    return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+                  })()
+                }));
+                if (before.documentWidth > before.viewport + 1) failures.push(`${width}x${height}: horizontal overflow ${before.documentWidth}/${before.viewport}`);
+                if (before.htmlDir === 'ar' && before.bodyDirection !== 'rtl') failures.push(`${width}x${height}: Arabic body direction mismatch`);
+                if (before.htmlDir === 'en' && before.bodyDirection !== 'ltr') failures.push(`${width}x${height}: English body direction mismatch`);
+                if (before.dock && (before.dock.width > width + 1 || before.dock.left < -1 || before.dock.right > width + 1)) failures.push(`${width}x${height}: dock outside viewport ${JSON.stringify(before.dock)}`);
+                console.log(`PASS viewport ${width}x${height}`, JSON.stringify(before));
+                if (width <= 430) await page.screenshot({ path: `responsive-${width}x${height}.png`, fullPage: true });
+              } catch (error) {
+                failures.push(`${width}x${height}: ${error.message}`);
+                console.error('FAIL', width, height, error);
+              } finally {
+                await page.close();
+              }
+            }
+            await browser.close();
+            if (failures.length) {
+              console.error('\nResponsive checks failed:\n' + failures.join('\n'));
+              process.exit(1);
+            }
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
+      - name: Upload mobile viewport screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sakaker-responsive-viewports
+          path: responsive-*.png
+          if-no-files-found: ignore
+          retention-days: 7
