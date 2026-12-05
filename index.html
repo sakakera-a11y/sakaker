@@ -5927,12 +5927,12 @@ html body #loginBox #loginCopyright{
 
 </style>
 
-<div id="liveFlasher" onclick="toggleLivePopup()">
+<button type="button" id="liveFlasher" aria-haspopup="dialog" aria-controls="livePopup" aria-expanded="false" onclick="toggleLivePopup(event)">
 <span>قنوات مباشرة<br/>Live Channels</span>
-</div>
+</button>
 
-<div id="livePopup">
-<button id="closePopup" onclick="toggleLivePopup()">❌</button>
+<div id="livePopup" role="dialog" aria-modal="true" aria-label="القنوات المباشرة">
+<button type="button" id="closePopup" aria-label="إغلاق نافذة القنوات" onclick="closeLivePopup(event)">❌</button>
 <div id="liveVideosContainer">
 </div>
 </div>
@@ -19640,32 +19640,34 @@ html body #videoOverlay #closeVideo{
     );
   }
 
-  /* استبدال وظائف القنوات القديمة بنسخة تتحكم بالطبقات بشكل صحيح */
-  window.toggleLivePopup = function(){
+  /* مشغل القنوات: فتح وإغلاق صريحان لمنع التبديل المزدوج أو تحديث الصفحة. */
+  let livePopupPreviousOverflow = null;
+  window.closeLivePopup = function(event){
+    if(event){event.preventDefault();event.stopPropagation();}
     if(!livePopup) return;
-
-    const isOpen =
-      getComputedStyle(livePopup).display !== 'none';
-
-    if(isOpen){
-      livePopup.style.display = 'none';
-
-      body.classList.remove(
-        'sakaker-live-popup-open'
-      );
-
-      body.style.overflow = '';
-    }else{
-      clearPopupClasses();
-
-      livePopup.style.display = 'flex';
-
-      body.classList.add(
-        'sakaker-live-popup-open'
-      );
-
-      body.style.overflow = 'hidden';
+    livePopup.style.display = 'none';
+    livePopup.setAttribute('aria-hidden','true');
+    body.classList.remove('sakaker-live-popup-open');
+    if(livePopupPreviousOverflow !== null){
+      body.style.overflow = livePopupPreviousOverflow;
+      livePopupPreviousOverflow = null;
     }
+    const launcher=document.getElementById('liveFlasher');
+    if(launcher) launcher.setAttribute('aria-expanded','false');
+  };
+  window.toggleLivePopup = function(event){
+    if(event){event.preventDefault();event.stopPropagation();}
+    if(!livePopup) return;
+    const isOpen=getComputedStyle(livePopup).display !== 'none';
+    if(isOpen){window.closeLivePopup();return;}
+    clearPopupClasses();
+    livePopupPreviousOverflow=body.style.overflow;
+    livePopup.style.display='flex';
+    livePopup.setAttribute('aria-hidden','false');
+    body.classList.add('sakaker-live-popup-open');
+    body.style.overflow='hidden';
+    const launcher=document.getElementById('liveFlasher');
+    if(launcher) launcher.setAttribute('aria-expanded','true');
   };
 
   window.openVideo = function(url){
@@ -19721,7 +19723,7 @@ html body #videoOverlay #closeVideo{
         livePopup &&
         getComputedStyle(livePopup).display !== 'none'
       ){
-        window.toggleLivePopup();
+        window.closeLivePopup();
         return;
       }
 
