@@ -42252,3 +42252,32 @@ html body.locked #loginOverlay{padding-top:0!important}
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
 })();
 </script>
+
+
+<!-- Enforce login-only visibility for clock and holiday counters -->
+<style id="sakaker-login-only-clock-holidays-final">
+html body:not(.locked) #sakakerBottomTimeDock{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+html body.locked #sakakerBottomTimeDock{
+  display:grid!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:none!important;
+  z-index:2147483647!important;
+}
+html body.locked #sakakerBottomTimeDock,
+html body.locked #sakakerBottomTimeDock *{
+  visibility:visible!important;
+}
+html body.locked #sakakerBottomTimeDock #sakakerWatermarkClock{
+  grid-column:1/-1!important;
+  grid-row:1!important;
+}
+html body.locked #sakakerBottomTimeDock #sakBottomHolidayCountdowns .sak-festival{
+  visibility:visible!important;
+}
+</style>
