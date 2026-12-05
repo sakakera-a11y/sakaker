@@ -16766,8 +16766,22 @@ body.locked #sakakerUtilityDock{
       bar.appendChild(lang);
     }
 
-    if(bird && bird.parentElement !== bar){
-      bar.appendChild(bird);
+    /* Keep the login background sound control inside the login overlay
+       while locked; move it to the site toolbar only after login. */
+    if(bird){
+      const login = document.getElementById('loginOverlay');
+      const loginBox = document.getElementById('loginBox');
+      if(document.body.classList.contains('locked') && login){
+        if(bird.parentElement !== login){
+          if(loginBox && loginBox.parentElement === login){
+            login.insertBefore(bird, loginBox);
+          }else{
+            login.appendChild(bird);
+          }
+        }
+      }else if(bird.parentElement !== bar){
+        bar.appendChild(bird);
+      }
     }
   }
 
