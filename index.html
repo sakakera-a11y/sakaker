@@ -42526,3 +42526,26 @@ html body.locked #sakakerTopCenterActions .sakaker-top-download{
   }
 }
 </style>
+
+
+<!-- SAKAKER LOGIN AUDIO CONTROL ISOLATION -->
+<style id="sakaker-login-audio-isolation-v1">
+/* Login uses its own sea/waves audio control; keep the separate music-studio
+   launcher out of the locked login screen to avoid showing the wrong control. */
+html body.locked > #sakakerTopCenterActions{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+html body.locked #loginOverlay #bird-sound-btn{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  z-index:2147483647!important;
+}
+html body.locked #loginOverlay #bird-sound{
+  visibility:visible!important;
+}
+</style>
