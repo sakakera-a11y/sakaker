@@ -41991,3 +41991,79 @@ html body #sakGlobalPayment #sakakerBusinessIcon{
  window.addEventListener('resize',collect,{passive:true});
 })();
 </script>
+
+
+<!-- sakaker-clock-top-under-actions-login-v1: keep the live date/time below the top download and music controls and visible on login -->
+<style id="sakaker-clock-top-under-actions-login-v1-style">
+html body #sakakerWatermarkClock{
+  position:fixed!important;
+  top:max(104px,calc(env(safe-area-inset-top) + 100px))!important;
+  bottom:auto!important;
+  left:50%!important;right:auto!important;
+  transform:translateX(-50%)!important;
+  z-index:2147483646!important;
+  display:block!important;
+  width:max-content!important;
+  max-width:calc(100vw - 24px)!important;
+  box-sizing:border-box!important;
+  padding:7px 13px!important;
+  border:1px solid rgba(119,255,231,.48)!important;
+  border-radius:14px!important;
+  background:rgba(2,25,36,.76)!important;
+  color:#effffb!important;
+  text-align:center!important;
+  font:800 12px/1.55 Tahoma,Arial,sans-serif!important;
+  text-shadow:0 0 8px rgba(0,255,215,.45)!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.24),0 0 14px rgba(0,255,215,.12)!important;
+  backdrop-filter:blur(8px)!important;
+  -webkit-backdrop-filter:blur(8px)!important;
+  pointer-events:none!important;
+}
+html body #sakakerWatermarkClock>time{
+  display:block!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+html body.locked #sakakerWatermarkClock{
+  top:max(12px,calc(env(safe-area-inset-top) + 10px))!important;
+  z-index:2147483647!important;
+}
+html body.locked #loginOverlay{
+  padding-top:max(118px,calc(env(safe-area-inset-top) + 112px))!important;
+}
+@media(max-width:600px){
+  html body #sakakerWatermarkClock{
+    top:max(96px,calc(env(safe-area-inset-top) + 92px))!important;
+    width:calc(100vw - 28px)!important;
+    max-width:calc(100vw - 28px)!important;
+    padding:6px 9px!important;
+    font-size:10px!important;
+  }
+  html body.locked #sakakerWatermarkClock{
+    top:max(10px,calc(env(safe-area-inset-top) + 8px))!important;
+  }
+  html body.locked #loginOverlay{
+    padding-top:max(108px,calc(env(safe-area-inset-top) + 102px))!important;
+  }
+}
+</style>
+<script id="sakaker-clock-top-under-actions-login-v1-script">
+(()=>{
+  'use strict';
+  const clockId='sakakerWatermarkClock';
+  function placeClock(){
+    const clock=document.getElementById(clockId);
+    if(!clock)return;
+    const overlay=document.getElementById('loginOverlay');
+    const locked=document.body.classList.contains('locked');
+    const target=locked&&overlay?overlay:document.body;
+    if(clock.parentElement!==target)target.appendChild(clock);
+    clock.dataset.sakakerClockView=locked?'login':'main';
+  }
+  placeClock();
+  document.addEventListener('DOMContentLoaded',placeClock);
+  window.addEventListener('load',placeClock);
+  window.addEventListener('pageshow',placeClock);
+  new MutationObserver(placeClock).observe(document.body,{attributes:true,attributeFilter:['class'],childList:true});
+})();
+</script>
