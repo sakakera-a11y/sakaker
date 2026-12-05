@@ -16740,11 +16740,6 @@ body.locked #sakakerUtilityDock{
       label:'السفينة'
     },
     {
-      key:'music',
-      selector:'#emeraldMusicHost',
-      label:'الموسيقى'
-    },
-    {
       key:'business',
       selector:'#sakakerBusinessAd',
       label:'الأعمال'
@@ -18374,6 +18369,12 @@ function ensureAllIconsDock(){
 
     const center =
       document.getElementById('sakakerCenterFeatureDock');
+
+    /* مشغل الموسيقى مستقل عن قائمة الأيقونات، ولا ننسخ عنصره أو أحداثه */
+    const music = document.getElementById('emeraldMusicHost');
+    if(music && music.parentElement !== document.body){
+      document.body.appendChild(music);
+    }
 
     /*
       نحافظ على الحاويات نفسها ووظائفها،
@@ -41862,18 +41863,25 @@ html body #sakakerAllIconsDock #sakUtilityRow .launcher::before{
       document.body.appendChild(button);
     }
     if(!dock.classList.contains('sakaker-main-menu-open'))dock.classList.add('sakaker-main-menu-collapsed');
+    function isEnglish(){
+      return (document.documentElement.lang || '').toLowerCase().startsWith('en');
+    }
+    function setLabel(open){
+      button.setAttribute('aria-expanded',open?'true':'false');
+      button.setAttribute('aria-label',open
+        ? (isEnglish()?'Close icons menu':'إغلاق قائمة الأيقونات')
+        : (isEnglish()?'Open icons menu':'فتح قائمة الأيقونات'));
+    }
     function closeMenu(){
       dock.classList.remove('sakaker-main-menu-open');
       dock.classList.add('sakaker-main-menu-collapsed');
-      button.setAttribute('aria-expanded','false');
-      button.setAttribute('aria-label','فتح قائمة الأيقونات | Open icons menu');
+      setLabel(false);
     }
     button.onclick=function(){
       var opening=!dock.classList.contains('sakaker-main-menu-open');
       dock.classList.toggle('sakaker-main-menu-open',opening);
       dock.classList.toggle('sakaker-main-menu-collapsed',!opening);
-      button.setAttribute('aria-expanded',opening?'true':'false');
-      button.setAttribute('aria-label',opening?'إغلاق قائمة الأيقونات | Close icons menu':'فتح قائمة الأيقونات | Open icons menu');
+      setLabel(opening);
     };
     document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu();});
     document.addEventListener('click',function(e){
@@ -41926,4 +41934,17 @@ html body #sakGlobalPayment #sakakerBusinessIcon{
  margin:0!important;z-index:1!important;transform:none!important;
 }
 @media(max-width:480px){html body #sakGlobalPayment #sakakerBusinessIcon{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important}}
+</style>
+
+<style id="sakaker-main-music-independent-v1">
+  /* مشغل الموسيقى يبقى مستقلاً عن الرصيف الموحد */
+  html body #emeraldMusicHost{
+    position:fixed!important;left:12px!important;right:auto!important;
+    bottom:max(12px,env(safe-area-inset-bottom))!important;top:auto!important;
+    z-index:2147482500!important;display:flex!important;
+    align-items:center!important;justify-content:center!important;
+    pointer-events:none!important;overflow:visible!important;
+  }
+  html body #emeraldMusicHost #emOpenBtn{pointer-events:auto!important}
+  body.locked #emeraldMusicHost{visibility:hidden!important}
 </style>
