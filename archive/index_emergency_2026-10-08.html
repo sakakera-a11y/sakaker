@@ -42471,3 +42471,55 @@ html body:not(.locked) #sakBottomHolidayCountdowns,
 html body:not(.locked) #sakHolidayCountdowns{display:none!important;visibility:hidden!important}
 html body.locked #loginOverlay #sakBottomHolidayCountdowns{display:grid!important;visibility:visible!important}
 </style>
+
+
+<!-- sakaker-login-show-sound-button-v1: keep the existing sound control available on the login screen -->
+<style id="sakaker-login-show-sound-button-v1">
+html body.locked #sakakerTopCenterActions{
+  position:fixed!important;
+  top:max(10px,env(safe-area-inset-top))!important;
+  left:max(10px,env(safe-area-inset-left))!important;
+  right:auto!important;
+  bottom:auto!important;
+  transform:none!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:48px!important;
+  height:48px!important;
+  max-width:48px!important;
+  z-index:2147483647!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:none!important;
+}
+html body.locked #sakakerTopCenterActions,
+html body.locked #sakakerTopCenterActions #emOpenBtn{
+  visibility:visible!important;
+  opacity:1!important;
+}
+html body.locked #sakakerTopCenterActions #emOpenBtn{
+  display:flex!important;
+  position:relative!important;
+  inset:auto!important;
+  width:48px!important;height:48px!important;
+  min-width:48px!important;min-height:48px!important;
+  max-width:48px!important;max-height:48px!important;
+  pointer-events:auto!important;
+}
+html body.locked #sakakerTopCenterActions .sakaker-top-download{
+  display:none!important;
+}
+@media(max-width:600px){
+  html body.locked #sakakerTopCenterActions{
+    top:max(8px,env(safe-area-inset-top))!important;
+    left:max(8px,env(safe-area-inset-left))!important;
+    width:44px!important;height:44px!important;
+  }
+  html body.locked #sakakerTopCenterActions #emOpenBtn{
+    width:44px!important;height:44px!important;
+    min-width:44px!important;min-height:44px!important;
+    max-width:44px!important;max-height:44px!important;
+  }
+}
+</style>
