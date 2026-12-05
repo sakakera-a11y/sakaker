@@ -1,0 +1,194 @@
+/* Sakaker responsive compatibility layer
+   Keeps the approved visual design while preventing viewport overflow. */
+:root {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  --sak-viewport-inline: 100%;
+}
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip !important;
+}
+
+html[lang="ar"] body { direction: rtl; }
+html[lang="en"] body { direction: ltr; }
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+img,
+picture,
+video,
+canvas,
+svg,
+iframe {
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+  max-width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+
+main,
+section,
+article,
+header,
+footer,
+nav,
+.container,
+.content,
+.modal-content,
+.popup-content {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#loginOverlay {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: max(16px, env(safe-area-inset-top));
+  padding-right: max(12px, env(safe-area-inset-right));
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  padding-left: max(12px, env(safe-area-inset-left));
+}
+
+#loginBox {
+  width: min(420px, 100%);
+  max-width: 100%;
+  min-width: 0;
+}
+
+#sakakerAllIconsDock {
+  max-width: calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 12px) !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+#sakakerAllIconsDock > *,
+#sakakerAllIconsDock .icon-card,
+#sakakerAllIconsDock .sakaker-utility-slot {
+  min-width: 0;
+  max-width: 100%;
+}
+
+[role="dialog"],
+dialog,
+.modal,
+.modal-content,
+.popup,
+.popup-content {
+  max-width: calc(100vw - 20px);
+  max-height: calc(100dvh - 24px);
+  overscroll-behavior: contain;
+}
+
+dialog,
+.modal-content,
+.popup-content {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 600px) {
+  body:not(.locked) {
+    padding-bottom: max(84px, calc(72px + env(safe-area-inset-bottom)));
+  }
+
+  #loginBox {
+    padding-left: clamp(14px, 5vw, 28px);
+    padding-right: clamp(14px, 5vw, 28px);
+  }
+
+  .news-ticker,
+  #sakakerSequentialTop {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  #sakFestiveHeader,
+  #sakakerTopTools,
+  #userProfile,
+  #sakakerWatermarkClock,
+  #sakakerVisitorCounter {
+    max-width: calc(100vw - 16px);
+  }
+
+  #sakakerWatermarkClock {
+    overflow-wrap: anywhere;
+  }
+
+  #sakakerAllIconsDock {
+    max-height: min(42dvh, calc(100dvh - 120px)) !important;
+  }
+
+  .icon-card,
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+@media (max-width: 360px) {
+  #sakakerAllIconsDock {
+    max-width: calc(100vw - 8px) !important;
+  }
+
+  #loginBox {
+    border-radius: 18px;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  #loginOverlay {
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+
+  #loginBox {
+    margin-block: 8px;
+  }
+
+  #sakakerAllIconsDock {
+    max-height: 36dvh !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within { scroll-behavior: auto !important; }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

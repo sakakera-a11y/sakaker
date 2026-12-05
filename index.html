@@ -4468,6 +4468,7 @@ html body .cn-news-ticker{
 </style>
 
 <!-- SAKAKER MAP STAR FLASHER -->
+<link rel="stylesheet" href="/assets/responsive-compatibility.css?v=20261205-1">
 </head>
 <body>
 
@@ -38427,21 +38428,27 @@ html body #sakSecondStreamCorner{top:var(--sak-preview-top,38vh)!important;width
  let pending=false;
  function layout(){
   pending=false;
-  const h=window.innerHeight;
+  const viewport=window.visualViewport;
+  const h=Math.max(320,Math.floor(viewport?viewport.height:window.innerHeight));
   const news=document.getElementById('sakakerWorldNews');
   const header=document.getElementById('sakFestiveHeader')||clock;
   const newsTop=Math.max(68,header?Math.ceil(header.getBoundingClientRect().bottom+8):68);
   body.style.setProperty('--sak-news-top',newsTop+'px');
   const newsBounds=news?news.getBoundingClientRect():null;
-  const top=(newsBounds&&newsBounds.height!==0?newsBounds.bottom:newsTop)+12;
-  const counterTop=counter?counter.getBoundingClientRect().top:h-8;
-  body.style.setProperty('--sak-dock-bottom',Math.ceil(h-counterTop+8)+'px');
-  body.style.setProperty('--sak-dock-max-height',Math.max(40,Math.floor(counterTop-top-68))+'px');
-  const tops=[dock,counter,copyright].filter(Boolean).map(el=>el.getBoundingClientRect().top);
-  const bottom=Math.min(h-12,...tops)-12;
+  const top=(newsBounds&&newsBounds.height>0?newsBounds.bottom:newsTop)+12;
+  const counterBounds=counter?counter.getBoundingClientRect():null;
+  const counterTop=(counterBounds&&counterBounds.height>0)?Math.min(h,counterBounds.top):h-12;
+  const dockBottom=Math.max(12,Math.ceil(h-counterTop+8));
+  const available=Math.max(96,Math.floor(counterTop-top-24));
+  const dockMax=Math.max(96,Math.min(Math.floor(h*.42),available));
+  body.style.setProperty('--sak-dock-bottom',dockBottom+'px');
+  body.style.setProperty('--sak-dock-max-height',dockMax+'px');
+  const tops=[dock,counter,copyright].filter(el=>el&&el.getBoundingClientRect().height>0).map(el=>el.getBoundingClientRect().top);
+  const bottom=Math.max(top+48,Math.min(h-12,...tops)-12);
   const size=Math.max(40,Math.min(innerWidth<=600?88:130,bottom-top));
   const center=Math.max(top+size/2,Math.min(h*.43,bottom-size/2));
-  body.style.setProperty('--sak-preview-size',size+'px');body.style.setProperty('--sak-preview-top',center+'px');
+  body.style.setProperty('--sak-preview-size',size+'px');
+  body.style.setProperty('--sak-preview-top',center+'px');
  }
  function queue(){if(!pending){pending=true;requestAnimationFrame(layout);}}
  const observer=new ResizeObserver(queue);[dock,clock,counter,copyright].filter(Boolean).forEach(el=>observer.observe(el));
