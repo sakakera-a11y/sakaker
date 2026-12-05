@@ -42195,8 +42195,8 @@ html body.locked #loginOverlay{
 </style>
 
 
-<!-- sakaker-login-only-holiday-dock-v2: counters follow the login clock and are hidden after sign-in -->
-<style id="sakaker-login-only-holiday-dock-v2">
+<!-- sakaker-login-only-holiday-dock-v3: clock first, countdowns directly beneath, login only -->
+<style id="sakaker-login-only-holiday-dock-v3">
 html body #sakakerBottomTimeDock{display:none!important;visibility:hidden!important;pointer-events:none!important}
 html body.locked #sakakerBottomTimeDock{
   position:relative!important;top:auto!important;bottom:auto!important;
@@ -42208,7 +42208,11 @@ html body.locked #sakakerBottomTimeDock{
   margin:8px auto 0!important;padding:0!important;gap:5px 8px!important;
   background:transparent!important;visibility:visible!important;pointer-events:auto!important;
 }
-html body.locked #sakakerBottomTimeDock #sakakerWatermarkClock{display:none!important}
+html body.locked #sakakerBottomTimeDock #sakakerWatermarkClock{
+  display:block!important;visibility:visible!important;grid-column:1/-1!important;grid-row:1!important;
+  width:100%!important;min-height:38px!important;margin:0!important;padding:5px 8px!important;
+  text-align:center!important;
+}
 html body.locked #sakakerBottomTimeDock #sakBottomHolidayCountdowns{display:contents!important}
 html body.locked #sakakerBottomTimeDock #sakBottomHolidayCountdowns .sak-festival{
   min-width:0!important;min-height:54px!important;padding:5px 3px!important;
@@ -42219,7 +42223,7 @@ html body.locked #loginOverlay{padding-top:0!important}
  html body.locked #sakakerBottomTimeDock #sakBottomHolidayCountdowns .sak-festival{min-height:50px!important;padding:4px 2px!important}
 }
 </style>
-<script id="sakaker-login-only-holiday-dock-v2-script">
+<script id="sakaker-login-only-holiday-dock-v3-script">
 (()=>{
  'use strict';
  const sync=()=>{
@@ -42231,14 +42235,11 @@ html body.locked #loginOverlay{padding-top:0!important}
     getComputedStyle(overlay).display!=='none' &&
     overlay.getAttribute('aria-hidden')!=='true';
   if(visible){
-    if(clock.parentElement!==overlay)overlay.appendChild(clock);
+    if(clock.parentElement!==dock)dock.prepend(clock);
     if(dock.parentElement!==overlay)overlay.appendChild(dock);
-    clock.style.setProperty('display','block','important');
-    clock.style.setProperty('visibility','visible','important');
     dock.style.setProperty('display','grid','important');
     dock.style.setProperty('visibility','visible','important');
   }else{
-    if(clock.parentElement!==document.body)document.body.appendChild(clock);
     if(dock.parentElement!==document.body)document.body.appendChild(dock);
     dock.style.setProperty('display','none','important');
     dock.style.setProperty('visibility','hidden','important');
