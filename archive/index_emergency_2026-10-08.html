@@ -41962,3 +41962,32 @@ html body #sakGlobalPayment #sakakerBusinessIcon{
   window.addEventListener('load',keepBusinessOutsideDock,{once:true});
 })();
 </script>
+
+
+<!-- sakaker-dock-collect-all-groups-v1: collect legacy icon groups into the unified dock without deleting icons. -->
+<script id="sakaker-dock-collect-all-groups-v1">
+(()=>{
+ 'use strict';
+ const dockId='sakakerAllIconsDock';
+ const groupIds=['sakakerUtilityDock','sakakerCenterFeatureDock','sakUtilityRow'];
+ function collect(){
+  const dock=document.getElementById(dockId);
+  if(!dock)return;
+  const cards=document.querySelector('body > .cards, body main .cards, .cards');
+  const groups=[];
+  if(cards && cards!==dock) groups.push(cards);
+  groupIds.forEach(id=>{const el=document.getElementById(id);if(el&&el!==dock)groups.push(el);});
+  groups.forEach(el=>{
+   if(el.contains(dock)||dock.contains(el))return;
+   if(el.parentElement!==dock)dock.appendChild(el);
+  });
+ }
+ collect();
+ const observer=new MutationObserver(collect);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('DOMContentLoaded',collect,{once:true});
+ window.addEventListener('load',collect,{once:true});
+ window.addEventListener('pageshow',collect);
+ window.addEventListener('resize',collect,{passive:true});
+})();
+</script>
