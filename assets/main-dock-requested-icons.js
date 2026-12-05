@@ -7,7 +7,7 @@
  function ensureDockVisibilityStyle(){
   if(document.getElementById(visibilityStyleId))return;
   const style=document.createElement('style');style.id=visibilityStyleId;
-  style.textContent='#sakakerAllIconsDock:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}';
+  style.textContent='#sakakerAllIconsDock:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}html body #sakakerAllIconsDock{gap:2px!important;column-gap:2px!important}html body #sakakerAllIconsDock > *{margin-inline:0!important}html body #sakakerAllIconsDock > :empty,html body #sakakerAllIconsDock > [hidden],html body #sakakerAllIconsDock > [aria-hidden="true"]{display:none!important}html body #sakakerAllIconsDock .icon-card,html body #sakakerAllIconsDock .sakaker-utility-slot{margin-inline:0!important}';
   (document.head||document.documentElement).appendChild(style);
  }
  const dockId='sakakerAllIconsDock';
