@@ -42087,3 +42087,43 @@ html body.locked #loginOverlay{
   }
 }
 </style>
+
+<!-- sakaker-clock-login-only-v3: show the live date/time exclusively on the login screen -->
+<style id="sakaker-clock-login-only-v3">
+html body:not(.locked) #sakakerWatermarkClock{
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+html body.locked #sakakerWatermarkClock{
+  display:block!important;
+  visibility:visible!important;
+}
+</style>
+<script id="sakaker-clock-login-only-v3-script">
+(()=>{
+  'use strict';
+  const sync=()=>{
+    const clock=document.getElementById('sakakerWatermarkClock');
+    const overlay=document.getElementById('loginOverlay');
+    if(!clock||!overlay)return;
+    const loginVisible=document.body.classList.contains('locked') &&
+      getComputedStyle(overlay).display!=='none' &&
+      overlay.getAttribute('aria-hidden')!=='true';
+    if(loginVisible){
+      if(clock.parentElement!==overlay)overlay.appendChild(clock);
+      clock.style.setProperty('display','block','important');
+      clock.style.setProperty('visibility','visible','important');
+    }else{
+      if(clock.parentElement!==document.body)document.body.appendChild(clock);
+      clock.style.setProperty('display','none','important');
+      clock.style.setProperty('visibility','hidden','important');
+    }
+  };
+  sync();
+  document.addEventListener('DOMContentLoaded',sync);
+  window.addEventListener('load',sync);
+  window.addEventListener('pageshow',sync);
+  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
+})();
+</script>
