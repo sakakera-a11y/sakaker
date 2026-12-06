@@ -23,6 +23,10 @@
  function move(n,d){
   if(excluded(n)||!n.isConnected)return;
   const t=n.closest('.sakaker-utility-slot')||n;
+  // The ostrich/utility renderer owns nodes inside #sakakerUtilityDock.
+  // Never pull its slots back out: doing so races rebuildIconAppearance()
+  // and causes launchers to jump between the shared dock and utility row.
+  if(t.closest('#sakakerUtilityDock'))return;
   if(excluded(t)||t===d)return;
   // Keep the launcher's own hidden/visible state and all feature-owned data attributes.
   // CSS owns sizing, flex layout, and visibility; the collector only reparents nodes.
