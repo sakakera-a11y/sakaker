@@ -5945,7 +5945,7 @@ html body #loginBox #loginCopyright{
 </div>
 </div>
 
-<div id="emeraldLibraryButton">
+<div id="emeraldLibraryButton" role="button" tabindex="0" aria-label="مكتبة الفيديو الزمردية" aria-haspopup="dialog" aria-controls="sakVideoLibraryPageOverlay" aria-expanded="false">
   🎥 مكتبة الفيديو الزمردية<br/>Emerald Video Library
 </div>
 
@@ -7694,21 +7694,7 @@ function toggleLivePopup() {
   }
 </script>
 <script>
-// فتح / إغلاق المكتبة
-  document.getElementById('emeraldLibraryButton').addEventListener('click', function() {
-    const content = document.getElementById('emeraldLibraryContent');
-    if (!content) return;
-    content.style.display = (content.style.display === 'block') ? 'none' : 'block';
-
-    if (content.style.display === 'block') {
-      const sections = ['musicSection','docSection','cartoonSection','moviesSection',
-                        'sportsSection','educationSection','religiousSection','gamesSection'];
-      sections.forEach(id => {
-        const sec = document.getElementById(id);
-        if (sec) sec.style.display = 'none';
-      });
-    }
-  });
+// Library opening is handled once by the final page-overlay controller below.
 
   function toggleEmeraldSection(id) {
     const section = document.getElementById(id);
@@ -40396,14 +40382,19 @@ function open(){
   f.src='/videos.html?v=20261006-library2';
   o.classList.add('open');
   document.documentElement.style.overflow='hidden';
+  const trigger=document.getElementById('emeraldLibraryButton');
+  if(trigger)trigger.setAttribute('aria-expanded','true');
   const old=document.getElementById('emeraldLibraryContent');
   if(old)old.style.setProperty('display','none','important');
+  o.querySelector('#sakVideoLibraryPageClose')?.focus();
 }
 function close(){
   const o=document.getElementById('sakVideoLibraryPageOverlay');if(!o)return;
   o.classList.remove('open');
   const f=o.querySelector('#sakVideoLibraryPageFrame');if(f)f.src='about:blank';
   document.documentElement.style.overflow=oldOverflow;
+  const trigger=document.getElementById('emeraldLibraryButton');
+  if(trigger){trigger.setAttribute('aria-expanded','false');trigger.focus();}
 }
 document.addEventListener('click',e=>{
   const btn=e.target.closest?.('#emeraldLibraryButton');
@@ -42567,3 +42558,34 @@ html body.locked #loginOverlay #bird-sound{
   visibility:visible!important;
 }
 </style>
+
+<!-- SAKAKER ICON INTERACTION RELIABILITY -->
+<style id="sakaker-icon-interaction-reliability-v1">
+html body #sakakerAllIconsDock :is(.icon-card,.sakaker-utility-slot > *,#sakakerBusinessIcon,#emOpenBtn,.launcher),
+html body #emeraldLibraryButton{
+  touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+html body #sakakerAllIconsDock :is(.icon-card,.sakaker-utility-slot > *,#sakakerBusinessIcon,#emOpenBtn,.launcher):focus-visible,
+html body #emeraldLibraryButton:focus-visible{
+  outline:2px solid #fff!important;
+  outline-offset:3px!important;
+  filter:drop-shadow(0 0 5px rgba(110,255,222,.8))!important;
+}
+</style>
+<script id="sakaker-icon-interaction-reliability-js">
+(()=>{
+  'use strict';
+  const libraryButton=document.getElementById('emeraldLibraryButton');
+  if(libraryButton && libraryButton.dataset.sakKeyboardActivation!=='1'){
+    libraryButton.dataset.sakKeyboardActivation='1';
+    libraryButton.addEventListener('keydown',event=>{
+      if(event.key!=='Enter' && event.key!==' ')return;
+      event.preventDefault();
+      if(event.repeat)return;
+      libraryButton.click();
+    });
+  }
+})();
+</script>
+
