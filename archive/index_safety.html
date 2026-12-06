@@ -42599,3 +42599,26 @@ html body #emeraldLibraryButton:focus-visible{
 })();
 </script>
 
+
+<!-- SAKAKER STABLE ICON DISPLAY: disable recurring icon flash/pulse animations without changing layout or click handlers -->
+<style id="sakaker-stable-icon-display-v1">
+/* Keep dock icons visually steady. Earlier map-star and chess/glow keyframes
+   caused recurring flashes; preserve each icon's appearance, size and actions. */
+html body #sakakerAllIconsDock :is(.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry),
+html body #sakakerAllIconsDock :is(.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry) *,
+html body #sakakerAllIconsDock :is(.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry)::before,
+html body #sakakerAllIconsDock :is(.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry)::after,
+html body #sakakerAllIconsDock :is(.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry) *::before,
+html body #sakakerAllIconsDock :is(.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry) *::after{
+  animation:none!important;
+  -webkit-animation:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  html body #sakakerAllIconsDock *,
+  html body #sakakerAllIconsDock *::before,
+  html body #sakakerAllIconsDock *::after{
+    animation:none!important;
+    transition:none!important;
+  }
+}
+</style>
