@@ -300,18 +300,12 @@ html body #sakakerAllIconsDock#sakakerAllIconsDock .sakaker-utility-slot > .sak-
   margin:0!important;
 }
 
-/* Every visible icon uses the same synchronized disappearance cycle. */
+/* Keep every launcher continuously visible. A global blink/hide cycle
+   made unrelated icons appear to disappear during normal use. */
 html body #sakakerAllIconsDock#sakakerAllIconsDock .sak-ostrich-icon{
-  animation:sakUnifiedIconVisibility 7s ease-in-out infinite!important;
-}
-@keyframes sakUnifiedIconVisibility{
-  0%,39%,61%,100%{opacity:1;visibility:visible}
-  44%,56%{opacity:0;visibility:hidden}
-}
-@media(prefers-reduced-motion:reduce){
-  html body #sakakerAllIconsDock#sakakerAllIconsDock .sak-ostrich-icon{
-    animation:none!important;opacity:1!important;visibility:visible!important
-  }
+  opacity:1!important;
+  visibility:visible!important;
+  animation:none!important;
 }
 
 html body #sakakerAllIconsDock#sakakerAllIconsDock .sak-ostrich-icon:hover .sak-ostrich-art,
