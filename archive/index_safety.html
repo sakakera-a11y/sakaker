@@ -5673,7 +5673,7 @@ birdBtn.addEventListener('click',async e=>{
 
 <button id="siteLangToggle" type="button">EN</button>
 
-<div class="launcher" role="button" tabindex="0" title="عرض الخريطة">
+<div id="sakMapLauncher" class="launcher" role="button" tabindex="0" title="عرض الخريطة">
 <span>
         خرائط
         <br/>
@@ -7605,7 +7605,7 @@ document.addEventListener("DOMContentLoaded", () => {
 setInterval(loadWeather, 1800000);
 </script>
 <script>
-const launcher = document.querySelector('.launcher');
+const launcher = document.getElementById('sakMapLauncher');
 const overlay = document.querySelector('.overlay');
 const closeBtn = document.getElementById('mapCloseBtn');
 const mapFrame = document.getElementById('mapFrame');
@@ -19959,7 +19959,7 @@ body.sakaker-music-open #sakakerBusinessCenterHost{
 
   const mapFrame = document.getElementById('mapFrame');
   const mapClose = document.getElementById('mapCloseBtn');
-  const launcher = document.querySelector('.launcher');
+  const launcher = document.getElementById('sakMapLauncher');
 
   if(!mapFrame || !mapClose || !launcher) return;
 
@@ -37391,7 +37391,7 @@ html body:not(.locked) #sakakerBusinessAd{
 <script id="sakaker-final-consolidation-js">
 (()=>{'use strict';
   function arrangeBusiness(){
-    const star=document.querySelector('.launcher');
+    const star=document.getElementById('sakMapLauncher');
     const host=document.getElementById('sakakerBusinessCenterHost');
     if(!star||!host||!star.parentElement)return;
     if(host.parentElement!==star.parentElement||host.previousElementSibling!==star){
@@ -41296,7 +41296,7 @@ html body #sakHolidayCountdowns #sakCastleIndexIcon .sak-index-orb{
   if(castle.parentElement!==dock)dock.append(castle);
  }
  function placeMap(){
-  const map=$('.launcher'),forum=$('#sakCastleForumIcon'),dock=$('#sakakerAllIconsDock');
+  const map=$('#sakMapLauncher'),forum=$('#sakCastleForumIcon'),dock=$('#sakakerAllIconsDock');
   if(!map||!dock)return;
   /* Keep the map immediately after the Castle Forum icon. */
   const target=forum&&forum.parentElement===dock?forum:$('#sakShoppingIcon');
