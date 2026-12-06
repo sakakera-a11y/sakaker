@@ -53,6 +53,7 @@ try {
         row.menuOpened = false;
         row.menuClosedByEscape = false;
       }
+      if (await menu.count()) { await menu.first().click({ force: true }); await page.waitForTimeout(200); }
       row.dockTargets = await page.evaluate(() => {
         const dock = document.getElementById("sakakerAllIconsDock");
         if (!dock) return { count: 0, blocked: [] };
@@ -89,6 +90,7 @@ try {
         row.libraryOpenedByKeyboard = false;
         row.libraryClosedAndFocusRestored = false;
       }
+      await page.keyboard.press("Escape");
       row.duplicateDomIds = await page.evaluate(() => {
         const ids = [...document.querySelectorAll("[id]")].map(e => e.id).filter(Boolean);
         return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
@@ -99,6 +101,7 @@ try {
       if (!row.layout.paymentButtonHidden) row.failure = (row.failure ? row.failure+"; " : "") + "payment launcher is visible";
       if (!row.libraryOpenedByKeyboard || !row.libraryClosedAndFocusRestored) row.failure = (row.failure ? row.failure+"; " : "") + "video library keyboard/open/close interaction failed";
       if (!row.layout.businessIcon.exists || !row.layout.businessIcon.visible) row.failure = (row.failure ? row.failure+"; " : "") + "Sakaker Business icon is missing/hidden";
+      if (!row.dockTargets.count) row.failure = (row.failure ? row.failure+"; " : "") + "no visible dock targets found";
       if (row.dockTargets.blocked.length) row.failure = (row.failure ? row.failure+"; " : "") + "one or more dock targets are covered";
     } catch (error) {
       row.failure = error.message;
