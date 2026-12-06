@@ -38877,6 +38877,9 @@ html body #loginBox #loginTitle{font-size:18px!important;margin:8px 0!important}
 html body #loginBox .loginAction{font-size:12px!important;padding:9px 10px!important;min-height:40px!important;margin:5px 0!important;width:100%!important;box-sizing:border-box!important}
 html body #loginBox #loginCopyright{font-size:9px!important;margin-top:10px!important}
 html body #sakGlobalPayment{position:fixed!important;inset:auto!important;left:max(8px,env(safe-area-inset-left))!important;bottom:max(6px,env(safe-area-inset-bottom))!important;width:auto!important;height:auto!important;max-width:calc(100vw - 16px)!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;z-index:2147483647!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;color:white!important}
+/* Hide payment controls across the entire Sakaker site while preserving the Business icon container. */
+html body #sakGlobalPayment #sakPaymentLaunch,
+html body #sakGlobalPayment #sakPaymentPanel{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 html body #sakGlobalPayment:popover-open,html body.locked #sakGlobalPayment{display:block!important}
 #sakGlobalPayment::backdrop{background:transparent;pointer-events:none}
 html body #sakPaymentLaunch{display:flex!important;align-items:center;gap:6px;min-height:44px;padding:7px 12px!important;background:linear-gradient(135deg,#174d66,#6c397b 58%,#a14279)!important;border:1px solid #f0c8e6!important;border-radius:16px!important;box-shadow:0 0 14px #ed91ca66,inset 0 1px 0 #ffffff66!important;color:#fff4fc!important;font:700 12px Tahoma,Arial,sans-serif;text-shadow:0 1px 3px #172535;cursor:pointer}
@@ -38948,7 +38951,7 @@ html body #sakPaymentPanel{position:absolute;left:0;bottom:calc(100% + 8px);widt
  document.addEventListener('toggle',e=>{if(e.target!==payment&&e.newState==='open')raise();},true);
  new MutationObserver(raise).observe(document.body,{attributes:true,attributeFilter:['open'],subtree:true});
  window.addEventListener('resize',()=>{if(footer)document.body.style.setProperty('--sak-copyright-clearance',Math.ceil(innerHeight-footer.getBoundingClientRect().top+5)+'px');},{passive:true});
- language();raise();measure();preparePayment();
+ language();raise();measure(); /* Payment UI hidden site-wide; do not initialize PayPal in the background. */
 })();
 </script>
 <style id="sak-compact-holidays-news">
