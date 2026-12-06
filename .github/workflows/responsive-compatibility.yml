@@ -95,6 +95,37 @@ jobs:
             }
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
+      - name: Check icon menu and map button interactions
+        run: |
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+            page.setDefaultTimeout(12000);
+            const failures = [];
+            page.on('pageerror', error => failures.push('page error: ' + error.message));
+            await page.goto('http://127.0.0.1:9001/index.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
+            const menu = page.locator('#sakakerMainUnifiedMenuButton');
+            const dock = page.locator('#sakakerAllIconsDock');
+            await menu.waitFor({ state: 'visible' });
+            await menu.click();
+            if (await menu.getAttribute('aria-expanded') !== 'true') failures.push('icon menu did not open');
+            if (!await dock.evaluate(el => el.classList.contains('sakaker-main-menu-open'))) failures.push('dock open state missing');
+            const map = page.locator('#sakMapLauncher');
+            await map.waitFor({ state: 'visible' });
+            await map.click();
+            const overlay = page.locator('#sakakerMapOverlay');
+            await overlay.waitFor({ state: 'visible' });
+            await page.locator('#mapCloseBtn').click();
+            await overlay.waitFor({ state: 'hidden' });
+            await menu.click();
+            if (await menu.getAttribute('aria-expanded') !== 'false') failures.push('icon menu did not close');
+            if (failures.length) throw new Error(failures.join('; '));
+            console.log('PASS icon menu opens/closes; map opens/closes; no uncaught page errors');
+            await browser.close();
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
       - name: Upload mobile viewport screenshots
         if: always()
         uses: actions/upload-artifact@v4
