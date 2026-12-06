@@ -106,14 +106,21 @@ jobs:
             const failures = [];
             page.on('pageerror', error => failures.push('page error: ' + error.message));
             await page.goto('http://127.0.0.1:9001/index.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
-            // Simulate a signed-in session for the menu/map interaction checks.
-            // The real login overlay intentionally hides the main dock until sign-in.
+            // Wait for Firebase's initial auth callback before simulating a signed-in session.
+            // Otherwise its delayed signed-out callback can re-lock the page mid-test.
+            await page.waitForFunction(() => {
+              const login = document.getElementById('loginOverlay');
+              return login && login.style.getPropertyPriority('display') === 'important';
+            }, { timeout: 15000 });
             await page.evaluate(() => {
               document.body.classList.remove('locked');
               const login = document.getElementById('loginOverlay');
-              if (login) login.style.setProperty('display', 'none', 'important');
+              if (login) {
+                login.style.setProperty('display', 'none', 'important');
+                login.setAttribute('aria-hidden', 'true');
+              }
             });
-            await page.waitForTimeout(900);
+            await page.waitForTimeout(500);
             const menu = page.locator('#sakakerMainUnifiedMenuButton');
             const dock = page.locator('#sakakerAllIconsDock');
             await menu.waitFor({ state: 'visible' });
