@@ -5684,7 +5684,7 @@ birdBtn.addEventListener('click',async e=>{
 <div class="overlay">
 <div class="box">
 
-<button aria-label="إغلاق" class="close" id="mapCloseBtn" onclick="closeMap()" type="button">
+<button aria-label="إغلاق" class="close" id="mapCloseBtn" type="button">
             ×
         </button>
 
@@ -7609,15 +7609,22 @@ const launcher = document.getElementById('sakMapLauncher');
 const overlay = document.querySelector('.overlay');
 const closeBtn = document.getElementById('mapCloseBtn');
 const mapFrame = document.getElementById('mapFrame');
+let previousMapBodyOverflow = null;
 
 function closeMap(){
   if(!overlay) return;
   overlay.style.display = 'none';
-  document.body.style.overflow = '';
+  if(previousMapBodyOverflow !== null){
+    document.body.style.overflow = previousMapBodyOverflow;
+    previousMapBodyOverflow = null;
+  }
 }
 
 function openMap(){
   if(!overlay || !mapFrame) return;
+  if(getComputedStyle(overlay).display === 'none'){
+    previousMapBodyOverflow = document.body.style.overflow;
+  }
   overlay.style.display = 'flex';
   document.body.style.overflow = 'hidden';
 
@@ -7666,9 +7673,7 @@ if(overlay){
   });
 }
 
-document.addEventListener('keydown', function(event){
-  if(event.key === 'Escape') closeMap();
-});
+
 </script>
 <script>
 function toggleLivePopup() {
@@ -39413,8 +39418,13 @@ html body.locked #sakBusinessGoldAnchor{display:none!important;}
  let pending=false;
  function place(){
   pending=false;
-  const payment=document.getElementById('sakGlobalPayment'),counter=document.getElementById('sakakerVisitorCounter');
-  const target=payment||counter;if(!target)return;
+  const payment=document.getElementById('sakGlobalPayment');
+  const paymentButton=document.getElementById('sakPaymentLaunch');
+  const counter=document.getElementById('sakakerVisitorCounter');
+  const paymentStyle=paymentButton?getComputedStyle(paymentButton):null;
+  const paymentVisible=!!payment&&!!paymentButton&&!paymentButton.hidden&&
+    paymentStyle.display!=='none'&&paymentStyle.visibility!=='hidden'&&Number(paymentStyle.opacity)>0;
+  const target=paymentVisible?payment:counter;if(!target)return;
   const r=target.getBoundingClientRect(),size=innerWidth<=600?54:62;
   anchor.style.setProperty('--gold-left',Math.max(8,Math.min(innerWidth-size-8,r.left+(r.width-size)/2))+'px');
   anchor.style.setProperty('--gold-top',Math.max(8,Math.min(innerHeight-size-20,r.top-size-20))+'px');
