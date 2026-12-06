@@ -10,7 +10,7 @@ const utilityItems=[
   /* Castle Tour is positioned independently at the top-center of the page. */
   {key:'pong',selectors:['#pongGame-btn']},
   {key:'music',selectors:['#emOpenBtn','#emeraldMusicHost #emOpenBtn','#emeraldMusicHost button','#emeraldMusicHost [role="button"]']},
-  {key:'map',selectors:['#mapIcon','.launcher[data-map]','.launcher[aria-label*="خريطة"]','.launcher[title*="خريطة"]','.launcher']},
+  {key:'map',selectors:['#sakMapLauncher','#mapIcon','.launcher[data-map]','.launcher[aria-label*="خريطة"]','.launcher[title*="خريطة"]','.launcher[aria-label*="Maps" i]','.launcher[title*="Maps" i]']},
   {key:'business',selectors:['#sakakerBusinessAd']},
   /* Keep the hidden launchers registered without affecting the visible order. */
   {key:'textLibrary',finder:findTextLibrary},
