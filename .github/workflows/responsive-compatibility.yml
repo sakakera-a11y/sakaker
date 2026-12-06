@@ -106,6 +106,14 @@ jobs:
             const failures = [];
             page.on('pageerror', error => failures.push('page error: ' + error.message));
             await page.goto('http://127.0.0.1:9001/index.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
+            // Simulate a signed-in session for the menu/map interaction checks.
+            // The real login overlay intentionally hides the main dock until sign-in.
+            await page.evaluate(() => {
+              document.body.classList.remove('locked');
+              const login = document.getElementById('loginOverlay');
+              if (login) login.style.setProperty('display', 'none', 'important');
+            });
+            await page.waitForTimeout(900);
             const menu = page.locator('#sakakerMainUnifiedMenuButton');
             const dock = page.locator('#sakakerAllIconsDock');
             await menu.waitFor({ state: 'visible' });
