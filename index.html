@@ -42013,27 +42013,32 @@ html body #sakGlobalPayment #sakakerBusinessIcon{
   body.locked #emeraldMusicHost{visibility:hidden!important}
 </style>
 
-<!-- Sakaker final dock rule: every site icon stays in the unified dock except Sakaker Business. -->
-<script id="sakaker-dock-exclude-business-final-v1">
+<!-- Sakaker unified dock rule: keep every site launcher, including Business, inside the same open/close container. -->
+<script id="sakaker-dock-include-business-final-v2">
 (()=>{
   'use strict';
-  function keepBusinessOutsideDock(){
-    const dock=document.getElementById('sakakerAllIconsDock');
-    const icon=document.getElementById('sakakerBusinessIcon');
-    if(!dock||!icon||!dock.contains(icon)) return;
-    let anchor=document.getElementById('sakBusinessGoldAnchor');
-    if(!anchor){
-      anchor=document.createElement('div');
-      anchor.id='sakBusinessGoldAnchor';
-      document.body.appendChild(anchor);
-    }
-    anchor.appendChild(icon);
+  const dockId='sakakerAllIconsDock',iconId='sakakerBusinessIcon';
+  let scheduled=false;
+  function keepBusinessInDock(){
+    scheduled=false;
+    const dock=document.getElementById(dockId);
+    const icon=document.getElementById(iconId);
+    if(!dock||!icon||icon.closest('#loginOverlay,[role="dialog"],dialog'))return;
+    if(icon.parentElement!==dock)dock.appendChild(icon);
+    icon.style.setProperty('position','relative','important');
+    icon.style.setProperty('inset','auto','important');
+    icon.style.setProperty('transform','none','important');
   }
-  keepBusinessOutsideDock();
-  document.addEventListener('DOMContentLoaded',keepBusinessOutsideDock,{once:true});
-  const observer=new MutationObserver(keepBusinessOutsideDock);
-  observer.observe(document.documentElement,{childList:true,subtree:true});
-  window.addEventListener('load',keepBusinessOutsideDock,{once:true});
+  function schedule(){
+    if(scheduled)return;
+    scheduled=true;
+    requestAnimationFrame(keepBusinessInDock);
+  }
+  keepBusinessInDock();
+  document.addEventListener('DOMContentLoaded',keepBusinessInDock,{once:true});
+  window.addEventListener('load',keepBusinessInDock,{once:true});
+  window.addEventListener('pageshow',keepBusinessInDock);
+  new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 
