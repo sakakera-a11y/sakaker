@@ -68,10 +68,36 @@ try {
         }).filter(Boolean);
         return { count: visible.length, blocked: blocked.slice(0,30) };
       });
+      const libraryButton = page.locator("#emeraldLibraryButton");
+      if (await libraryButton.count()) {
+        await libraryButton.focus();
+        await page.keyboard.press("Enter");
+        await page.waitForTimeout(250);
+        row.libraryOpenedByKeyboard = await page.evaluate(() => {
+          const trigger = document.getElementById("emeraldLibraryButton");
+          const overlay = document.getElementById("sakVideoLibraryPageOverlay");
+          return trigger?.getAttribute("aria-expanded") === "true" && !!overlay?.classList.contains("open");
+        });
+        const libraryClose = page.locator("#sakVideoLibraryPageClose");
+        if (await libraryClose.count()) await libraryClose.click({ timeout: 5000, force: true });
+        await page.waitForTimeout(100);
+        row.libraryClosedAndFocusRestored = await page.evaluate(() => {
+          const trigger = document.getElementById("emeraldLibraryButton");
+          return trigger?.getAttribute("aria-expanded") === "false" && document.activeElement === trigger;
+        });
+      } else {
+        row.libraryOpenedByKeyboard = false;
+        row.libraryClosedAndFocusRestored = false;
+      }
+      row.duplicateDomIds = await page.evaluate(() => {
+        const ids = [...document.querySelectorAll("[id]")].map(e => e.id).filter(Boolean);
+        return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+      });
       if (width <= 430) await page.screenshot({ path: "artifacts/sakaker-"+width+"x"+height+".png", fullPage: true });
       if (row.layout.documentWidth > width + 1) row.failure = "horizontal overflow";
       if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape) row.failure = (row.failure ? row.failure+"; " : "") + "main menu interaction failed";
       if (!row.layout.paymentButtonHidden) row.failure = (row.failure ? row.failure+"; " : "") + "payment launcher is visible";
+      if (!row.libraryOpenedByKeyboard || !row.libraryClosedAndFocusRestored) row.failure = (row.failure ? row.failure+"; " : "") + "video library keyboard/open/close interaction failed";
       if (!row.layout.businessIcon.exists || !row.layout.businessIcon.visible) row.failure = (row.failure ? row.failure+"; " : "") + "Sakaker Business icon is missing/hidden";
       if (row.dockTargets.blocked.length) row.failure = (row.failure ? row.failure+"; " : "") + "one or more dock targets are covered";
     } catch (error) {
