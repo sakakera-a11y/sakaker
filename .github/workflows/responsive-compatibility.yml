@@ -111,7 +111,7 @@ jobs:
             await page.waitForFunction(() => {
               const login = document.getElementById('loginOverlay');
               return login && login.style.getPropertyPriority('display') === 'important';
-            }, { timeout: 15000 });
+            }, null, { timeout: 15000 });
             await page.evaluate(() => {
               document.body.classList.remove('locked');
               const login = document.getElementById('loginOverlay');
