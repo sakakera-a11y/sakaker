@@ -4469,6 +4469,29 @@ html body .cn-news-ticker{
 
 <!-- SAKAKER MAP STAR FLASHER -->
 <link rel="stylesheet" href="/assets/responsive-compatibility.css?v=20261205-1">
+<style id="sakaker-map-gold-compass-isolated">
+/* خرائط سكاكر فقط: مظهر ذهبي معزول بالكامل عن بقية الموقع */
+html body #sakakerMapOverlay{background:rgba(8,7,3,.88)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
+html body #sakakerMapOverlay .box{background:linear-gradient(145deg,#241b08,#100e08 72%)!important;color:#fff7dc!important;border:1px solid rgba(232,190,91,.88)!important;box-shadow:0 0 0 1px rgba(255,220,130,.12),0 18px 55px rgba(0,0,0,.62),0 0 32px rgba(212,166,65,.22)!important}
+html body #sakakerMapOverlay .mapContent{background:linear-gradient(155deg,#211a0b,#111008 78%)!important;color:#fff6d8!important}
+html body #sakakerMapOverlay .mapTitle{color:#f6d77d!important;text-shadow:0 0 10px rgba(234,190,85,.45)!important}
+html body #sakakerMapOverlay :is(input,select,option){background:#211b0e!important;color:#fff4d1!important;-webkit-text-fill-color:#fff4d1!important;border:1px solid #b99243!important;box-shadow:inset 0 0 8px rgba(255,214,125,.06)!important}
+html body #sakakerMapOverlay input::placeholder{color:#cbbd96!important}
+html body #sakakerMapOverlay button{background:linear-gradient(135deg,#f0d58b,#b8872d)!important;color:#241805!important;border:1px solid #ffe5a1!important;box-shadow:0 3px 12px rgba(190,145,53,.2)!important}
+html body #sakakerMapOverlay button:hover{background:linear-gradient(135deg,#ffe8a8,#d5a744)!important;filter:brightness(1.04)}
+html body #sakakerMapOverlay #mapCloseBtn{background:linear-gradient(135deg,#f3d58b,#a87825)!important;color:#281b05!important;border:1px solid #ffe7ac!important}
+html body #sakakerMapOverlay :is(label,p,summary,#sakakerMapMeta,#sakakerMapHelp,#sakakerMapCoords,#sakakerMapPermission){color:#f4e6bd!important}
+html body #sakakerMapOverlay #mapFrame{border:2px solid #c49b48!important;box-shadow:0 0 18px rgba(212,170,82,.2)!important}
+html body #sakakerMapOverlay #sakMapExtras{background:rgba(112,78,22,.16)!important;border:1px solid rgba(221,184,103,.52)!important}
+html body #sakakerMapOverlay #sakFavorites button{background:linear-gradient(135deg,#f0d58b,#b8872d)!important}
+html body #sakakerMapOverlay .sak-map-compass{align-self:flex-end;display:flex;align-items:center;gap:9px;margin:10px 2px 0;padding:7px 12px;border:1px solid rgba(231,194,105,.72);border-radius:14px;background:linear-gradient(145deg,rgba(72,51,14,.72),rgba(24,19,8,.9));color:#f5d987;font:800 13px/1.3 Tahoma,Arial,sans-serif;box-shadow:0 0 14px rgba(207,164,67,.14)}
+html body #sakakerMapOverlay .sak-map-compass-rose{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border:1px solid #d7b45f;border-radius:50%;background:radial-gradient(circle,#4b3916,#171208 72%);box-shadow:inset 0 0 9px rgba(255,220,130,.18),0 0 8px rgba(220,175,80,.18)}
+html body #sakakerMapOverlay .sak-map-compass-needle{width:24px;height:24px;display:block;transform:rotate(0deg);transform-origin:50% 50%;transition:transform .12s linear}
+html body #sakakerMapOverlay .sak-map-compass-label{display:flex;flex-direction:column;gap:1px}
+html body #sakakerMapOverlay .sak-map-compass-label strong{font-size:14px;color:#ffe39a}
+html body #sakakerMapOverlay .sak-map-compass-label small{font-size:10px;color:#d6c394}
+@media(max-width:600px){html body #sakakerMapOverlay .sak-map-compass{margin-top:7px;padding:6px 10px}html body #sakakerMapOverlay .sak-map-compass-rose{width:36px;height:36px;flex-basis:36px}}
+</style>
 </head>
 <body>
 
@@ -20429,6 +20452,38 @@ body.sakaker-music-open #sakakerBusinessCenterHost{
     updatePermission();
   }
 
+  // بوصلة مستقلة داخل نافذة الخرائط فقط؛ لا تغيّر الأيقونة أو عناصر الموقع الأخرى.
+  function buildNorthCompass(){
+    if(mapContent.querySelector('.sak-map-compass')) return;
+    const compass=document.createElement('div');
+    compass.className='sak-map-compass';
+    compass.setAttribute('role','img');
+    compass.setAttribute('aria-label',lang()==='en'?'Compass showing north':'بوصلة توضح اتجاه الشمال');
+    compass.innerHTML='<span class="sak-map-compass-rose" aria-hidden="true"><svg class="sak-map-compass-needle" viewBox="0 0 32 32"><path d="M16 2 L22 18 L16 15 L10 18 Z" fill="#ffe59a" stroke="#fff0bd" stroke-width=".8"/><path d="M16 30 L10 14 L16 17 L22 14 Z" fill="#9b7128" stroke="#d9b45e" stroke-width=".8"/><circle cx="16" cy="16" r="2" fill="#fff0bd"/></svg></span><span class="sak-map-compass-label"><strong class="sak-map-compass-n">N · الشمال</strong><small class="sak-map-compass-status">اتجاه الشمال</small></span>';
+    mapContent.insertBefore(compass,mapFrame);
+    const needle=compass.querySelector('.sak-map-compass-needle');
+    const north=compass.querySelector('.sak-map-compass-n');
+    const status=compass.querySelector('.sak-map-compass-status');
+    function compassLanguage(){
+      const english=lang()==='en';
+      north.textContent=english?'N · North':'N · الشمال';
+      status.textContent=english?'North direction':'اتجاه الشمال';
+      compass.setAttribute('aria-label',english?'Compass showing north':'بوصلة توضح اتجاه الشمال');
+    }
+    compassLanguage();
+    window.addEventListener('deviceorientationabsolute',function(e){
+      let heading=null;
+      if(typeof e.webkitCompassHeading==='number') heading=e.webkitCompassHeading;
+      else if(e.absolute && typeof e.alpha==='number') heading=(360-e.alpha)%360;
+      if(heading!==null && Number.isFinite(heading)) needle.style.transform='rotate('+(-heading)+'deg)';
+    },true);
+    window.addEventListener('deviceorientation',function(e){
+      if(typeof e.webkitCompassHeading==='number' && Number.isFinite(e.webkitCompassHeading)) needle.style.transform='rotate('+(-e.webkitCompassHeading)+'deg)';
+    },true);
+    return compass;
+  }
+
+  buildNorthCompass();
   buildTools();
   applyMapLanguage();
   updatePermission();
