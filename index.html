@@ -7393,8 +7393,8 @@ document.getElementById('quizModal').style.display='none';
    السنة
 ================================================== */
 
-document.getElementById('year').textContent=
-new Date().getFullYear();
+const yearElement=document.getElementById('year');
+if(yearElement) yearElement.textContent=new Date().getFullYear();
 
 /* ==================================================
    زر ESC
@@ -7499,7 +7499,7 @@ function applySiteLanguage() {
     siteLang === "ar" ? "rtl" : "ltr"
   );
   loadWeather();
-  translatePongUI();
+  if(typeof window.translatePongUI === 'function') window.translatePongUI();
   if (typeof window.updateVisitorCounterLanguage === "function")
     window.updateVisitorCounterLanguage();
 }
@@ -37511,7 +37511,7 @@ html body #sakMusicPlayer .sak-music-box{max-height:88dvh;overflow:auto;box-sizi
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 /* تم إلغاء شريط الخرائط/الموسيقى المنفصل؛ الأيقونتان تبقيان داخل شبكة الأدوات الموحدة sakakerUtilityDock لتجنب سحب إحداهما فوق الأخرى. */
-const overlay=$('sakakerMapOverlay'),frame=$('mapFrame');
+const overlay=$('sakakerMapOverlay'),frame=$('mapFrame'),mapButton=$('sakMapLauncher');
 if(overlay&&frame){
  const panel=overlay.querySelector('.box');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','الخرائط والملاحة');
  const extras=document.createElement('details');extras.id='sakMapExtras';extras.open=true;
@@ -37526,7 +37526,7 @@ if(overlay&&frame){
  $('sakSavePlace').onclick=()=>{const place=target();if(!place){notice('ابحث عن مكان أو اكتب الوجهة أولاً.');return}const updated=[place,...favorites.filter(x=>x!==place)].slice(0,12);try{localStorage.setItem('sakMapFavorites',JSON.stringify(updated));favorites=updated;renderFavorites();notice('تم حفظ المكان على هذا الجهاز.')}catch(_){notice('تعذر الحفظ في هذا المتصفح.')}};
  $('sakSharePlace').onclick=async()=>{const place=target();if(!place){notice('اختر مكاناً أولاً.');return}const link='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place);try{await navigator.clipboard.writeText(link);notice('تم نسخ رابط المكان.')}catch(_){notice('رابط المكان: '+link)}};
  extras.querySelectorAll('[data-near]').forEach(b=>b.onclick=()=>{const place=target();if(!place){notice('ابحث عن مدينة أو اضغط موقعي الحالي أولاً.');return}search(b.dataset.near+' near '+place)});
- mapButton?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();overlay.style.display='flex';document.body.style.overflow='hidden';if(!frame.getAttribute('src'))search('Saudi Arabia');$('sakakerMapSearch')?.focus()},true);
+ /* The original openMap handler owns map opening and geolocation; avoid a second competing click handler. */
  const oldClose=window.closeMap;window.closeMap=function(){oldClose?.();mapButton?.focus()};
  panel.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const focusable=[...panel.querySelectorAll('button,input,select,iframe,summary,a[href]')].filter(el=>el.getClientRects().length&&!el.disabled);const first=focusable[0],last=focusable.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}});
 }
