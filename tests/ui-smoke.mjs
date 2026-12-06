@@ -1,0 +1,89 @@
+import { chromium } from "playwright";
+import fs from "node:fs/promises";
+
+const cases = [[320,720],[360,800],[390,844],[430,932],[768,1024],[1024,768],[1366,768],[1920,1080]];
+const report = { generatedAt: new Date().toISOString(), cases: [], pageErrors: [], consoleErrors: [], notes: [] };
+const browser = await chromium.launch({ headless: true });
+try {
+  for (const [width,height] of cases) {
+    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+    page.on("pageerror", error => report.pageErrors.push({ viewport: width+"x"+height, message: error.message, stack: error.stack?.slice(0,1800) }));
+    page.on("console", message => {
+      if (message.type() === "error") report.consoleErrors.push({ viewport: width+"x"+height, message: message.text().slice(0,500) });
+    });
+    const row = { viewport: width+"x"+height };
+    try {
+      const response = await page.goto("http://127.0.0.1:9001/index.html", { waitUntil: "domcontentloaded", timeout: 60000 });
+      row.httpStatus = response?.status() ?? null;
+      await page.waitForTimeout(1800);
+      await page.evaluate(() => {
+        document.body.classList.remove("locked");
+        const login = document.getElementById("loginOverlay");
+        if (login) login.style.setProperty("display", "none", "important");
+      });
+      await page.waitForTimeout(700);
+      row.layout = await page.evaluate(() => ({
+        viewportWidth: innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        documentHeight: document.documentElement.scrollHeight,
+        menuButton: !!document.getElementById("sakakerMainUnifiedMenuButton"),
+        dock: !!document.getElementById("sakakerAllIconsDock"),
+        businessIcon: (() => {
+          const e = document.getElementById("sakakerBusinessIcon");
+          if (!e) return { exists: false };
+          const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+          return { exists: true, visible: !!(r.width && r.height) && s.display !== "none" && s.visibility !== "hidden" && Number(s.opacity) > 0, parent: e.parentElement?.id || e.parentElement?.className || e.parentElement?.tagName };
+        })(),
+        paymentButtonHidden: (() => {
+          const e = document.getElementById("sakPaymentLaunch");
+          if (!e) return true;
+          const s = getComputedStyle(e), r = e.getBoundingClientRect();
+          return s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0 || !r.width || !r.height;
+        })()
+      }));
+      const menu = page.locator("#sakakerMainUnifiedMenuButton");
+      if (await menu.count()) {
+        await menu.first().click({ timeout: 8000, force: true });
+        await page.waitForTimeout(250);
+        row.menuOpened = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() > 0;
+        await page.keyboard.press("Escape");
+        await page.waitForTimeout(100);
+        row.menuClosedByEscape = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() === 0;
+      } else {
+        row.menuOpened = false;
+        row.menuClosedByEscape = false;
+      }
+      row.dockTargets = await page.evaluate(() => {
+        const dock = document.getElementById("sakakerAllIconsDock");
+        if (!dock) return { count: 0, blocked: [] };
+        const nodes = [...dock.querySelectorAll("button,a,[role='button'],.icon-card,.sak-shore-gull,.launcher")];
+        const visible = nodes.filter(e => {
+          const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+          return r.width>8 && r.height>8 && s.display!=="none" && s.visibility!=="hidden" && Number(s.opacity)>0;
+        });
+        const blocked = visible.map(e => {
+          const r=e.getBoundingClientRect(), x=Math.max(0,Math.min(innerWidth-1,r.left+r.width/2)), y=Math.max(0,Math.min(innerHeight-1,r.top+r.height/2));
+          const top=document.elementFromPoint(x,y);
+          return (top===e || e.contains(top)) ? null : { id:e.id, label:(e.getAttribute("aria-label")||e.innerText||e.title||e.className||e.tagName).toString().slice(0,70), coveredBy:top?.id||top?.className||top?.tagName };
+        }).filter(Boolean);
+        return { count: visible.length, blocked: blocked.slice(0,30) };
+      });
+      if (width <= 430) await page.screenshot({ path: "artifacts/sakaker-"+width+"x"+height+".png", fullPage: true });
+      if (row.layout.documentWidth > width + 1) row.failure = "horizontal overflow";
+      if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape) row.failure = (row.failure ? row.failure+"; " : "") + "main menu interaction failed";
+      if (!row.layout.paymentButtonHidden) row.failure = (row.failure ? row.failure+"; " : "") + "payment launcher is visible";
+      if (!row.layout.businessIcon.exists || !row.layout.businessIcon.visible) row.failure = (row.failure ? row.failure+"; " : "") + "Sakaker Business icon is missing/hidden";
+      if (row.dockTargets.blocked.length) row.failure = (row.failure ? row.failure+"; " : "") + "one or more dock targets are covered";
+    } catch (error) {
+      row.failure = error.message;
+    }
+    report.cases.push(row);
+    await page.close();
+  }
+} finally {
+  await browser.close();
+  await fs.mkdir("artifacts", { recursive: true });
+  await fs.writeFile("artifacts/ui-smoke-report.json", JSON.stringify(report, null, 2));
+}
+console.log(JSON.stringify(report, null, 2));
+if (report.cases.some(x => x.failure) || report.pageErrors.length) process.exitCode = 1;
