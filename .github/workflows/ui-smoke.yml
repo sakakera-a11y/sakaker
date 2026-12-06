@@ -1,0 +1,50 @@
+name: Sakaker UI interaction smoke tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'assets/**'
+      - 'tests/ui-smoke.mjs'
+      - '.github/workflows/ui-smoke.yml'
+permissions:
+  contents: read
+concurrency:
+  group: sakaker-ui-smoke-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Start local site
+        run: |
+          python3 -m http.server 9001 --bind 127.0.0.1 > /tmp/sakaker-http.log 2>&1 &
+          echo $! > /tmp/sakaker-http.pid
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:9001/index.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/sakaker-http.log
+          exit 1
+      - name: Verify menus, dock targets, payment hiding and responsive layout
+        run: |
+          mkdir -p artifacts
+          node tests/ui-smoke.mjs
+      - name: Upload browser diagnostics and mobile screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sakaker-ui-smoke-diagnostics
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
