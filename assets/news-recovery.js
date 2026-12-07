@@ -2,7 +2,7 @@
    Load the new Castle Newspaper and the independent crossword interface. */
 (()=>{
   'use strict';
-  if(!window.__sakCastleNewspaperLoaded&&!document.getElementById('sakCastleNewspaperLegacyLoader')){
+  if(!window.__sakCastleNewspaperLoaded&&!document.getElementById('sakCastleNewspaperLegacyLoader')&&!document.querySelector('script[src*="/assets/castle-newspaper.js"]')){
     const script=document.createElement('script');
     script.id='sakCastleNewspaperLegacyLoader';
     script.src='/assets/castle-newspaper.js?v=20261203-newspaper-fix3';
