@@ -1,6 +1,12 @@
 name: Daily video library fetcher
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "videos.html"
+      - ".github/scripts/update_video_library.py"
+      - ".github/workflows/daily-video-library-fetcher.yml"
   schedule:
     - cron: "0 5 * * *"
   workflow_dispatch:
