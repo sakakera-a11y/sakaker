@@ -42852,3 +42852,57 @@ html body #sakSecondStreamCircleSecure .sak-umm-kulthum-photo{
  html body #sakSecondStreamCircleSecure{width:76px!important;height:76px!important;min-width:76px!important;min-height:76px!important;max-width:76px!important;max-height:76px!important;}
 }
 </style>
+
+
+<!-- SAKAKER MAIN ICONS COLLAPSIBLE PANEL v1 -->
+<style id="sakaker-main-icons-toggle-v1">
+html body main > section.cards.sakaker-icons-collapsible{
+  display:none!important;
+}
+html body main > section.cards.sakaker-icons-collapsible.sakaker-icons-open{
+  display:grid!important;
+}
+html body #sakakerMainIconsToggle{
+  position:fixed!important;left:18px!important;bottom:22px!important;z-index:2147483000!important;
+  width:58px!important;height:58px!important;border-radius:50%!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  border:2px solid rgba(255,230,150,.9)!important;
+  color:#fff!important;background:linear-gradient(145deg,rgba(8,30,55,.96),rgba(5,90,100,.92))!important;
+  box-shadow:0 0 14px rgba(255,218,110,.65),inset 0 0 12px rgba(255,255,255,.15)!important;
+  font-size:28px!important;font-weight:700!important;cursor:pointer!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+html body #sakakerMainIconsToggle[aria-expanded="true"]{background:linear-gradient(145deg,#6e4812,#123c50)!important}
+@media(max-width:600px){
+ html body #sakakerMainIconsToggle{left:12px!important;bottom:14px!important;width:52px!important;height:52px!important;font-size:25px!important}
+}
+</style>
+<script id="sakaker-main-icons-toggle-v1-script">
+(function(){
+ function init(){
+  var panel=document.querySelector('main > section.cards[aria-label="خدمات الموقع"]')||document.querySelector('main > section.cards');
+  if(!panel)return;
+  panel.classList.add('sakaker-icons-collapsible');
+  var btn=document.getElementById('sakakerMainIconsToggle');
+  if(!btn){
+   btn=document.createElement('button');
+   btn.id='sakakerMainIconsToggle';btn.type='button';
+   btn.setAttribute('aria-label','فتح وإغلاق الأيقونات');
+   btn.setAttribute('aria-controls','sakakerMainIconsPanel');
+   btn.setAttribute('aria-expanded','false');
+   btn.textContent='☰';
+   document.body.appendChild(btn);
+  }
+  panel.id='sakakerMainIconsPanel';
+  function setOpen(open){
+   panel.classList.toggle('sakaker-icons-open',open);
+   btn.setAttribute('aria-expanded',String(open));
+   btn.textContent=open?'×':'☰';
+   btn.setAttribute('aria-label',open?'إغلاق الأيقونات':'فتح الأيقونات');
+  }
+  setOpen(false);
+  btn.addEventListener('click',function(){setOpen(!panel.classList.contains('sakaker-icons-open'));});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
