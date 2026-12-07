@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Fetch fresh, unique YouTube video IDs for the six public library categories."""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import requests
+
+REPO = Path(__file__).resolve().parents[2]
+HTML_PATH = REPO / "videos.html"
+TARGETS = ("music", "doc", "cartoon", "movies", "sports", "education")
+TARGET_COUNT = 30
+PLAYLIST_LIMIT = 200
+DATA_RE = re.compile(r"const DATA=(\{.*?\});const I18N=", re.S)
+VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
+SESSION = requests.Session()
+SESSION.headers.update({"User-Agent": "SakakerVideoLibraryBot/1.0 (+https://www.sakaker.co/)"})
+
+def load_data(html: str):
+    match = DATA_RE.search(html)
+    if not match:
+        raise RuntimeError("Could not locate the DATA object in videos.html")
+    try:
+        data = json.loads(match.group(1))
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"DATA is not valid JSON: {exc}") from exc
+    return match, data
+
+def fetch_playlist(playlist_id: str):
+    url = f"https://www.youtube.com/playlist?list={playlist_id}"
+    cmd = [
+        sys.executable, "-m", "yt_dlp", "--flat-playlist", "--dump-single-json",
+        "--playlist-end", str(PLAYLIST_LIMIT), "--no-warnings", "--ignore-errors", url,
+    ]
+    result = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
+    if result.returncode != 0 and not result.stdout.strip():
+        raise RuntimeError(f"Unable to read source playlist {playlist_id}: {result.stderr[-500:]}")
+    try:
+        payload = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"Invalid playlist response for {playlist_id}") from exc
+    return payload.get("entries") or []
+
+def available_video(video_id: str) -> bool:
+    if not VIDEO_ID_RE.fullmatch(video_id):
+        return False
+    url = f"https://www.youtube.com/watch?v={video_id}"
+    try:
+        response = SESSION.get(
+            "https://www.youtube.com/oembed",
+            params={"url": url, "format": "json"},
+            timeout=18,
+        )
+        return response.status_code == 200 and bool(response.json().get("title"))
+    except (requests.RequestException, ValueError):
+        return False
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--history-file", default="video-library-history.json")
+    args = parser.parse_args()
+
+    html = HTML_PATH.read_text(encoding="utf-8")
+    match, data = load_data(html)
+    for key in TARGETS:
+        if key not in data or not isinstance(data[key].get("seeds"), list):
+            raise RuntimeError(f"Missing target category or seeds: {key}")
+
+    history_path = REPO / args.history_file
+    if history_path.exists():
+        history = json.loads(history_path.read_text(encoding="utf-8"))
+    else:
+        history = {"used_ids": []}
+    used = set(history.get("used_ids", []))
+
+    playlist_ids = []
+    for key in TARGETS:
+        for seed in data[key]["seeds"]:
+            pid = seed.get("list")
+            if pid and pid not in playlist_ids:
+                if not re.fullmatch(r"UU[A-Za-z0-9_-]{22}", pid):
+                    raise RuntimeError(f"Unexpected uploads playlist ID in {key}: {pid}")
+                playlist_ids.append(pid)
+
+    playlist_cache = {}
+    for pid in playlist_ids:
+        print(f"Reading source playlist {pid}", flush=True)
+        playlist_cache[pid] = fetch_playlist(pid)
+
+    # Mark the currently displayed playlist entries as already used before
+    # selecting replacements, preventing the first run from recycling them.
+    for key in TARGETS:
+        for seed in data[key]["seeds"]:
+            pid, index = seed.get("list"), seed.get("index", 0)
+            if pid and isinstance(index, int) and 0 <= index < len(playlist_cache[pid]):
+                entry = playlist_cache[pid][index] or {}
+                old_id = entry.get("id")
+                if old_id and VIDEO_ID_RE.fullmatch(old_id):
+                    used.add(old_id)
+            if seed.get("id"):
+                used.add(seed["id"])
+
+    newly_selected = []
+    for key in TARGETS:
+        chosen = []
+        local_seen = set()
+        source_order = []
+        for seed in data[key]["seeds"]:
+            pid = seed.get("list")
+            if pid and pid not in source_order:
+                source_order.append(pid)
+
+        for pid in source_order:
+            for entry in playlist_cache[pid]:
+                if len(chosen) >= TARGET_COUNT:
+                    break
+                if not entry:
+                    continue
+                video_id = entry.get("id")
+                title = (entry.get("title") or "").strip()
+                if not video_id or not title or video_id in used or video_id in local_seen:
+                    continue
+                if not available_video(video_id):
+                    continue
+                local_seen.add(video_id)
+                used.add(video_id)
+                chosen.append({"ar": title, "en": title, "id": video_id})
+                newly_selected.append(video_id)
+                time.sleep(0.12)
+            if len(chosen) >= TARGET_COUNT:
+                break
+
+        if len(chosen) != TARGET_COUNT:
+            raise RuntimeError(
+                f"{key}: found only {len(chosen)} valid, unused videos; "
+                f"need {TARGET_COUNT}. No files were changed."
+            )
+        data[key]["seeds"] = chosen
+        print(f"{key}: selected {len(chosen)} unique videos", flush=True)
+
+    # Ensure only the six requested seed arrays changed in the DATA structure.
+    rebuilt = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    new_html = html[:match.start(1)] + rebuilt + html[match.end(1):]
+    if new_html == html:
+        print("No library changes required.")
+        return
+
+    # Re-parse and validate the final DATA block before writing anything.
+    _, verified = load_data(new_html)
+    all_new = []
+    for key in TARGETS:
+        seeds = verified[key]["seeds"]
+        ids = [item.get("id") for item in seeds]
+        if len(ids) != TARGET_COUNT or len(set(ids)) != TARGET_COUNT or any(not x for x in ids):
+            raise RuntimeError(f"Final validation failed for {key}")
+        all_new.extend(ids)
+    if len(all_new) != len(set(all_new)):
+        raise RuntimeError("Duplicate video IDs found across target categories")
+
+    # Protected sections must remain byte-for-byte identical at the data level.
+    for key, original in json.loads(match.group(1)).items():
+        if key not in TARGETS and verified[key] != original:
+            raise RuntimeError(f"Protected category changed unexpectedly: {key}")
+
+    history["used_ids"] = sorted(used)
+    history["updated_at"] = datetime.now(timezone.utc).isoformat()
+    HTML_PATH.write_text(new_html, encoding="utf-8")
+    history_path.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Updated videos.html with {len(newly_selected)} unique video IDs.")
+    print(f"History now contains {len(history['used_ids'])} IDs.")
+
+if __name__ == "__main__":
+    main()
