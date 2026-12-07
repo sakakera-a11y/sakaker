@@ -1,8 +1,8 @@
 /* SAKAKER — unified homepage icon dock.
    Preserve original nodes and handlers; collect every launcher into the closed dock. */
 (()=>{'use strict';
- if(window.__sakMainDockRequestedIconsV13)return;
- window.__sakMainDockRequestedIconsV13=true;
+ if(window.__sakMainDockRequestedIconsV14)return;
+ window.__sakMainDockRequestedIconsV14=true;
  const visibilityStyleId='sakaker-main-dock-visibility-v13';
  function ensureDockVisibilityStyle(){
   if(document.getElementById(visibilityStyleId))return;
@@ -23,10 +23,9 @@
  function move(n,d){
   if(excluded(n)||!n.isConnected)return;
   const t=n.closest('.sakaker-utility-slot')||n;
-  // The ostrich/utility renderer owns nodes inside #sakakerUtilityDock.
-  // Never pull its slots back out: doing so races rebuildIconAppearance()
-  // and causes launchers to jump between the shared dock and utility row.
-  if(t.closest('#sakakerUtilityDock'))return;
+  // Utility slots are intentionally transferred into the unified dock.
+  // Original nodes are moved (not cloned), so their click handlers and feature
+  // state remain intact. The utility wrapper is flattened below by collect().
   if(excluded(t)||t===d)return;
   // Keep the launcher's own hidden/visible state and all feature-owned data attributes.
   // CSS owns sizing, flex layout, and visibility; the collector only reparents nodes.
@@ -36,6 +35,14 @@
   if(!t.classList.contains('sakaker-utility-slot')){
    for(const [k,v] of Object.entries({position:'relative',inset:'auto',transform:'none'}))
     t.style.setProperty(k,v,'important');
+  }else{
+   // Former utility children used #sakakerUtilityDock-scoped positioning rules.
+   // Reapply only their placement reset after leaving that legacy wrapper.
+   const child=t.querySelector('#facebookVideoIcon,#liveFlasher,#emeraldLibraryButton,#pongGame-btn,#shipIcon_new,#sakakerBusinessAd,.launcher');
+   if(child){
+    for(const [k,v] of Object.entries({position:'relative',inset:'auto',top:'auto',right:'auto',bottom:'auto',left:'auto',margin:'0',maxWidth:'100%',maxHeight:'100%'}))
+     child.style.setProperty(k,v,'important');
+   }
   }
  }
  function styleLaunchers(d){
