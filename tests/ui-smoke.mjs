@@ -63,12 +63,33 @@ try {
           return r.width>8 && r.height>8 && s.display!=="none" && s.visibility!=="hidden" && Number(s.opacity)>0;
         });
         const blocked = visible.map(e => {
-          const r=e.getBoundingClientRect(), x=Math.max(0,Math.min(innerWidth-1,r.left+r.width/2)), y=Math.max(0,Math.min(innerHeight-1,r.top+r.height/2));
+          // The unified dock is horizontally scrollable; bring each target into
+          // the viewport before checking its real hit target (never clamp an
+          // off-screen center to the viewport edge).
+          e.scrollIntoView({ block: "nearest", inline: "nearest" });
+          const r=e.getBoundingClientRect();
+          const inViewport=r.right>0 && r.left<innerWidth && r.bottom>0 && r.top<innerHeight;
+          if(!inViewport) return { id:e.id, label:(e.getAttribute("aria-label")||e.innerText||e.title||e.className||e.tagName).toString().slice(0,70), outOfViewport:true };
+          const x=Math.max(0,Math.min(innerWidth-1,r.left+r.width/2)), y=Math.max(0,Math.min(innerHeight-1,r.top+r.height/2));
           const top=document.elementFromPoint(x,y);
           return (top===e || e.contains(top)) ? null : { id:e.id, label:(e.getAttribute("aria-label")||e.innerText||e.title||e.className||e.tagName).toString().slice(0,70), coveredBy:top?.id||top?.className||top?.tagName };
         }).filter(Boolean);
         return { count: visible.length, blocked: blocked.slice(0,30) };
       });
+      const shoppingButton = page.locator("#sakShoppingIcon");
+      row.shoppingLauncherFound = await shoppingButton.count() > 0;
+      if (row.shoppingLauncherFound) {
+        await shoppingButton.scrollIntoViewIfNeeded();
+        await shoppingButton.click({ timeout: 8000 });
+        await page.waitForTimeout(300);
+        row.shoppingDialogOpened = await page.locator("#sakShoppingDialog").evaluate(el => el instanceof HTMLDialogElement && el.open).catch(() => false);
+        if (row.shoppingDialogOpened) {
+          await page.keyboard.press("Escape");
+          await page.waitForTimeout(150);
+        }
+      } else {
+        row.shoppingDialogOpened = false;
+      }
       const liveButton = page.locator("#liveFlasher");
       row.liveChannelsButtonInDock = await page.evaluate(() => {
         const dock = document.getElementById("sakakerAllIconsDock");
@@ -139,6 +160,7 @@ try {
       if (!row.layout.businessIcon.exists || !row.layout.businessIcon.visible) row.failure = (row.failure ? row.failure+"; " : "") + "Sakaker Business icon is missing/hidden";
       if (!row.dockTargets.count) row.failure = (row.failure ? row.failure+"; " : "") + "no visible dock targets found";
       if (row.dockTargets.blocked.length) row.failure = (row.failure ? row.failure+"; " : "") + "one or more dock targets are covered";
+      if (!row.shoppingDialogOpened) row.failure = (row.failure ? row.failure+"; " : "") + "shopping launcher did not open its dialog";
     } catch (error) {
       row.failure = error.message;
     }
