@@ -69,6 +69,40 @@ try {
         }).filter(Boolean);
         return { count: visible.length, blocked: blocked.slice(0,30) };
       });
+      const liveButton = page.locator("#liveFlasher");
+      row.liveChannelsButtonInDock = await page.evaluate(() => {
+        const dock = document.getElementById("sakakerAllIconsDock");
+        const button = document.getElementById("liveFlasher");
+        return !!dock && !!button && dock.contains(button);
+      });
+      if (await liveButton.count()) {
+        await liveButton.click({ timeout: 5000, force: true });
+        await page.waitForTimeout(250);
+        row.liveChannelsOpened = await page.evaluate(() => {
+          const trigger = document.getElementById("liveFlasher");
+          const popup = document.getElementById("livePopup");
+          return trigger?.getAttribute("aria-expanded") === "true" &&
+            !!popup && getComputedStyle(popup).display !== "none" &&
+            getComputedStyle(popup).visibility !== "hidden";
+        });
+        const liveClose = page.locator("#closePopup");
+        if (await liveClose.count()) await liveClose.click({ timeout: 5000, force: true });
+        await page.waitForTimeout(100);
+        row.liveChannelsClosed = await page.evaluate(() => {
+          const trigger = document.getElementById("liveFlasher");
+          const popup = document.getElementById("livePopup");
+          return trigger?.getAttribute("aria-expanded") === "false" &&
+            (!popup || getComputedStyle(popup).display === "none");
+        });
+      } else {
+        row.liveChannelsOpened = false;
+        row.liveChannelsClosed = false;
+      }
+      row.videoLibraryButtonInDock = await page.evaluate(() => {
+        const dock = document.getElementById("sakakerAllIconsDock");
+        const button = document.getElementById("emeraldLibraryButton");
+        return !!dock && !!button && dock.contains(button);
+      });
       const libraryButton = page.locator("#emeraldLibraryButton");
       if (await libraryButton.count()) {
         await libraryButton.focus();
@@ -99,6 +133,8 @@ try {
       if (row.layout.documentWidth > width + 1) row.failure = "horizontal overflow";
       if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape) row.failure = (row.failure ? row.failure+"; " : "") + "main menu interaction failed";
       if (!row.layout.paymentButtonHidden) row.failure = (row.failure ? row.failure+"; " : "") + "payment launcher is visible";
+      if (!row.liveChannelsButtonInDock || !row.liveChannelsOpened || !row.liveChannelsClosed) row.failure = (row.failure ? row.failure+"; " : "") + "live channels launcher open/close interaction failed";
+      if (!row.videoLibraryButtonInDock) row.failure = (row.failure ? row.failure+"; " : "") + "video library launcher is outside the unified dock";
       if (!row.libraryOpenedByKeyboard || !row.libraryClosedAndFocusRestored) row.failure = (row.failure ? row.failure+"; " : "") + "video library keyboard/open/close interaction failed";
       if (!row.layout.businessIcon.exists || !row.layout.businessIcon.visible) row.failure = (row.failure ? row.failure+"; " : "") + "Sakaker Business icon is missing/hidden";
       if (!row.dockTargets.count) row.failure = (row.failure ? row.failure+"; " : "") + "no visible dock targets found";
