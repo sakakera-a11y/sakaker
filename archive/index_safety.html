@@ -42043,31 +42043,54 @@ html body #sakGlobalPayment #sakakerBusinessIcon{
 </script>
 
 
-<!-- sakaker-dock-collect-all-groups-v1: collect legacy icon groups into the unified dock without deleting icons. -->
-<script id="sakaker-dock-collect-all-groups-v1">
+<!-- sakaker-dock-collect-all-groups-v2: collect every main icon group and standalone launcher into the same open/close dock. -->
+<script id="sakaker-dock-collect-all-groups-v2">
 (()=>{
  'use strict';
  const dockId='sakakerAllIconsDock';
  const groupIds=['sakakerUtilityDock','sakakerCenterFeatureDock','sakUtilityRow'];
+ const launcherIds=['liveFlasher','emeraldLibraryButton','sakakerBusinessIcon','shipIcon_new'];
+ let queued=false;
  function collect(){
+  queued=false;
   const dock=document.getElementById(dockId);
   if(!dock)return;
-  const cards=document.querySelector('body > .cards, body main .cards, .cards');
   const groups=[];
-  if(cards && cards!==dock) groups.push(cards);
-  groupIds.forEach(id=>{const el=document.getElementById(id);if(el&&el!==dock)groups.push(el);});
+  document.querySelectorAll('.cards').forEach(el=>{
+   if(el!==dock && el.querySelector(':scope > .icon-card') && !el.closest('#loginOverlay,[role="dialog"],dialog')) groups.push(el);
+  });
+  groupIds.forEach(id=>{
+   const el=document.getElementById(id);
+   if(el && el!==dock && !el.closest('#loginOverlay,[role="dialog"],dialog')) groups.push(el);
+  });
+  launcherIds.forEach(id=>{
+   const el=document.getElementById(id);
+   if(el && el!==dock && !el.closest('#loginOverlay,[role="dialog"],dialog')) groups.push(el);
+  });
   groups.forEach(el=>{
    if(el.contains(dock)||dock.contains(el))return;
    if(el.parentElement!==dock)dock.appendChild(el);
+   if(launcherIds.includes(el.id)){
+    ['position','inset','top','right','bottom','left','transform','margin'].forEach(prop=>el.style.removeProperty(prop));
+    el.style.setProperty('position','relative','important');
+    el.style.setProperty('inset','auto','important');
+    el.style.setProperty('transform','none','important');
+    el.style.setProperty('margin','0','important');
+   }
   });
  }
+ function schedule(){
+  if(queued)return;
+  queued=true;
+  requestAnimationFrame(collect);
+ }
  collect();
- const observer=new MutationObserver(collect);
+ const observer=new MutationObserver(schedule);
  observer.observe(document.documentElement,{childList:true,subtree:true});
  document.addEventListener('DOMContentLoaded',collect,{once:true});
  window.addEventListener('load',collect,{once:true});
  window.addEventListener('pageshow',collect);
- window.addEventListener('resize',collect,{passive:true});
+ window.addEventListener('resize',schedule,{passive:true});
 })();
 </script>
 
