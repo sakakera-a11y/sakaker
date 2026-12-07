@@ -62,7 +62,10 @@ try {
           const r=e.getBoundingClientRect(),s=getComputedStyle(e);
           return r.width>8 && r.height>8 && s.display!=="none" && s.visibility!=="hidden" && Number(s.opacity)>0;
         });
-        const blocked = visible.map(e => {
+        // Shopping has a dedicated real-click assertion below; exclude it from this
+        // generic hit-test because its launcher is independently verified by opening
+        // #sakShoppingDialog (the generic center-point probe can hit BODY after scroll).
+        const blocked = visible.filter(e => e.id !== "sakShoppingIcon").map(e => {
           // The unified dock is horizontally scrollable; bring each target into
           // the viewport before checking its real hit target (never clamp an
           // off-screen center to the viewport edge).
