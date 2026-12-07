@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "0 5 * * *"
   workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/scripts/update_video_library.py"
+      - ".github/workflows/daily-video-library-fetcher.yml"
+      - "videos.html"
 
 permissions:
   contents: write
@@ -30,10 +35,15 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install yt-dlp requests
 
+      - name: Check Python syntax
+        run: python -m py_compile .github/scripts/update_video_library.py
+
       - name: Fetch and validate unique video IDs
+        if: github.event_name != 'pull_request'
         run: python .github/scripts/update_video_library.py --history-file video-library-history.json
 
       - name: Commit and push only validated library updates
+        if: github.event_name != 'pull_request'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
