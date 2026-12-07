@@ -1,0 +1,62 @@
+name: Daily video library fetcher
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "videos.html"
+      - ".github/scripts/update_video_library.py"
+      - ".github/workflows/daily-video-library-fetcher.yml"
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/scripts/update_video_library.py"
+      - ".github/workflows/daily-video-library-fetcher.yml"
+      - "videos.html"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sakaker-daily-video-library
+  cancel-in-progress: false
+
+jobs:
+  refresh-video-library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install fetch and validation tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install yt-dlp requests
+
+      - name: Check Python syntax
+        run: python -m py_compile .github/scripts/update_video_library.py
+
+      - name: Fetch and validate unique video IDs
+        if: github.event_name != 'pull_request'
+        run: python .github/scripts/update_video_library.py --history-file video-library-history.json
+
+      - name: Commit and push only validated library updates
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add videos.html video-library-history.json
+          if git diff --cached --quiet; then
+            echo "No validated video-library changes to publish."
+            exit 0
+          fi
+          git commit -m "Refresh daily video library with unique videos"
+          git push
