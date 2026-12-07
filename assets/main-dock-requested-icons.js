@@ -89,8 +89,33 @@
  }
  function start(){
   collect();let q=false;
-  const obs=new MutationObserver(()=>{if(q)return;q=true;requestAnimationFrame(()=>{q=false;collect();});});
-  obs.observe(document.documentElement,{childList:true,subtree:true});
+  const candidateSelector=[
+   '.cards','.icon-card','.launcher','.sakaker-utility-slot','.sakaker-dock-entry',
+   '#sakakerCenterFeatureDock','#sakakerUtilityDock','#sakLearningDock',
+   '#liveFlasher','#emeraldLibraryButton','#pongGame-btn','#sakakerOfficialYoutubeCard',
+   '#sakNewsLaunch','#visitorPostsCard','#sakCastleTourBtn','#castleStoriesIndexCard',
+   '#sakCastleForumIcon','#sakEmeraldChessIcon','#sakCreativeIcon','#sakChatIcon',
+   '#sakCastleIndexIcon','#shipIcon_new','#sakakerBusinessAd','#sakShoppingIcon',
+   '#sakAudioVideoIcon','#sakAgeCard','#sakCastleStoriesBtn'
+  ].join(',');
+  function containsLauncher(node){
+   if(!node||node.nodeType!==1)return false;
+   if(node.closest&&node.closest('#'+dockId))return false;
+   try{return node.matches(candidateSelector)||!!node.querySelector(candidateSelector);}
+   catch(_){return false;}
+  }
+  const obs=new MutationObserver(records=>{
+   if(q)return;
+   let relevant=false;
+   for(const record of records){
+    if(record.target&&record.target.closest&&record.target.closest('#'+dockId))continue;
+    for(const node of record.addedNodes){if(containsLauncher(node)){relevant=true;break;}}
+    if(relevant)break;
+   }
+   if(!relevant)return;
+   q=true;requestAnimationFrame(()=>{q=false;collect();});
+  });
+  obs.observe(document.body,{childList:true,subtree:true});
   addEventListener('load',collect);addEventListener('pageshow',collect);
   document.addEventListener('click',e=>{if(e.target.closest('#siteLangToggle'))setTimeout(collect,80);},true);
   [800,2200,5000,9000].forEach(ms=>setTimeout(collect,ms));
