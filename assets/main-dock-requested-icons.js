@@ -11,7 +11,7 @@
   (document.head||document.documentElement).appendChild(style);
  }
  const dockId='sakakerAllIconsDock';
- const floating=['#liveFlasher','#emeraldLibraryButton','#pongGame-btn','#sakakerOfficialYoutubeCard','#sakNewsLaunch','#visitorPostsCard','#sakCastleTourBtn','#castleStoriesIndexCard','#sakCastleForumIcon','#sakEmeraldChessIcon','#sakCreativeIcon','#sakChatIcon','#sakCastleIndexIcon','#shipIcon_new','#sakakerBusinessAd','#sakShoppingIcon','#sakEmeraldChessIcon','#sakAudioVideoIcon','#sakAgeCard','#sakCastleStoriesBtn'];
+ const floating=['#sakSecondStreamCorner','#sakSecondStreamCircle','#liveFlasher','#emeraldLibraryButton','#pongGame-btn','#sakakerOfficialYoutubeCard','#sakNewsLaunch','#visitorPostsCard','#sakSecondStreamCorner','#sakCastleTourBtn','#castleStoriesIndexCard','#sakCastleForumIcon','#sakEmeraldChessIcon','#sakCreativeIcon','#sakChatIcon','#sakCastleIndexIcon','#shipIcon_new','#sakakerBusinessAd','#sakShoppingIcon','#sakEmeraldChessIcon','#sakAudioVideoIcon','#sakAgeCard','#sakCastleStoriesBtn'];
  const excluded=n=>!n||n.id==='emOpenBtn'||!!n.closest('#emeraldMusicHost,#sakEntertainmentStationRuntime,#loginOverlay,dialog,[role="dialog"],#sakVideoLibraryPageOverlay,#sakLearningModal');
  function host(){
   ensureDockVisibilityStyle();
@@ -90,7 +90,7 @@
  function start(){
   collect();let q=false;
   const candidateSelector=[
-   '.cards','.icon-card','.launcher','.sakaker-utility-slot','.sakaker-dock-entry',
+   '.cards','.icon-card','.launcher','.sakaker-utility-slot','.sakaker-dock-entry','#sakSecondStreamCorner','#sakSecondStreamCircle',
    '#sakakerCenterFeatureDock','#sakakerUtilityDock','#sakLearningDock',
    '#liveFlasher','#emeraldLibraryButton','#pongGame-btn','#sakakerOfficialYoutubeCard',
    '#sakNewsLaunch','#visitorPostsCard','#sakCastleTourBtn','#castleStoriesIndexCard',
