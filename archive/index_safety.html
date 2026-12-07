@@ -42705,3 +42705,125 @@ html body #sakakerAllIconsDock :is(.icon-card,.launcher,.sakaker-utility-slot,.s
   }
 }
 </style>
+
+
+<!-- SAKAKER ICON DOCK CLOSE + BUSINESS BOTTOM-LEFT v1 -->
+<style id="sakaker-dock-close-business-corner-v1">
+html body #sakakerAllIconsDock{
+  position:fixed!important;
+}
+html body #sakakerAllIconsDock #sakakerDockCloseButton{
+  position:absolute!important;
+  top:-30px!important;
+  right:4px!important;
+  z-index:2147483647!important;
+  width:28px!important;
+  height:28px!important;
+  min-width:28px!important;
+  min-height:28px!important;
+  padding:0!important;
+  border:1px solid rgba(255,215,0,.9)!important;
+  border-radius:50%!important;
+  background:rgba(5,25,23,.94)!important;
+  color:#ffd700!important;
+  font:700 20px/1 Tahoma,Arial,sans-serif!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  cursor:pointer!important;
+  box-shadow:0 0 10px rgba(255,215,0,.35)!important;
+}
+html body #sakakerDockReopenButton{
+  position:fixed!important;
+  left:50%!important;
+  bottom:max(8px,env(safe-area-inset-bottom))!important;
+  transform:translateX(-50%)!important;
+  z-index:2147483647!important;
+  display:none;
+  min-width:94px!important;
+  min-height:34px!important;
+  padding:6px 14px!important;
+  border:1px solid rgba(255,215,0,.85)!important;
+  border-radius:22px!important;
+  background:rgba(3,35,31,.94)!important;
+  color:#ffe58a!important;
+  font:700 12px Tahoma,Arial,sans-serif!important;
+  box-shadow:0 0 12px rgba(0,255,200,.25)!important;
+}
+html body #sakakerBusinessAd{
+  position:fixed!important;
+  left:max(12px,env(safe-area-inset-left))!important;
+  right:auto!important;
+  top:auto!important;
+  bottom:max(14px,env(safe-area-inset-bottom))!important;
+  width:68px!important;
+  height:68px!important;
+  z-index:2147483646!important;
+}
+html body #sakakerBusinessIcon{
+  width:60px!important;
+  height:60px!important;
+}
+html body #sakakerBusinessAd.sakakerBusinessHidden,
+html body #sakakerBusinessAd .sakakerBusinessHidden,
+html body #sakakerBusinessIcon.sakakerBusinessHidden{
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  transform:none!important;
+}
+@media(max-width:600px){
+  html body #sakakerBusinessAd{
+    left:max(10px,env(safe-area-inset-left))!important;
+    right:auto!important;
+    bottom:max(12px,env(safe-area-inset-bottom))!important;
+  }
+}
+</style>
+<script id="sakaker-dock-close-business-corner-v1-script">
+(function(){
+  'use strict';
+  function setup(){
+    const dock=document.getElementById('sakakerAllIconsDock');
+    const business=document.getElementById('sakakerBusinessAd');
+    if(business && business.parentElement!==document.body){
+      document.body.appendChild(business);
+    }
+    if(!dock)return;
+    let close=dock.querySelector('#sakakerDockCloseButton');
+    if(!close){
+      close=document.createElement('button');
+      close.type='button';
+      close.id='sakakerDockCloseButton';
+      close.textContent='×';
+      close.setAttribute('aria-label','إغلاق حاوية الأيقونات');
+      close.title='إغلاق حاوية الأيقونات';
+      dock.appendChild(close);
+      close.addEventListener('click',function(){
+        dock.style.setProperty('display','none','important');
+        const reopen=document.getElementById('sakakerDockReopenButton');
+        if(reopen)reopen.style.setProperty('display','block','important');
+      });
+    }
+    let reopen=document.getElementById('sakakerDockReopenButton');
+    if(!reopen){
+      reopen=document.createElement('button');
+      reopen.type='button';
+      reopen.id='sakakerDockReopenButton';
+      reopen.textContent='☰ الأيقونات';
+      reopen.setAttribute('aria-label','إظهار حاوية الأيقونات');
+      document.body.appendChild(reopen);
+      reopen.addEventListener('click',function(){
+        dock.style.removeProperty('display');
+        dock.style.setProperty('display','flex','important');
+        reopen.style.setProperty('display','none','important');
+      });
+    }
+  }
+  setup();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);
+  const observer=new MutationObserver(setup);
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener('pageshow',setup);
+})();
+</script>
