@@ -59,4 +59,7 @@ jobs:
             exit 0
           fi
           git commit -m "Refresh daily video library with unique videos"
+          # A user edit or another automation may have reached main while
+          # this job was fetching. Rebase the validated data update first.
+          git pull --rebase origin main
           git push
