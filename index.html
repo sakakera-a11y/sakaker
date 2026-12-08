@@ -42811,9 +42811,14 @@ html body #sakakerBusinessIcon.sakakerBusinessHidden{
       close.title='إغلاق حاوية الأيقونات';
       dock.appendChild(close);
       close.addEventListener('click',function(){
+        dock.classList.remove('sakaker-main-menu-open');
+        dock.classList.add('sakaker-main-menu-collapsed');
         const menuButton=document.getElementById('sakakerMainUnifiedMenuButton');
-        if(menuButton && dock.classList.contains('sakaker-main-menu-open'))menuButton.click();
-        else {dock.classList.remove('sakaker-main-menu-open');dock.classList.add('sakaker-main-menu-collapsed');}
+        if(menuButton){
+          const en=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
+          menuButton.setAttribute('aria-expanded','false');
+          menuButton.setAttribute('aria-label',en?'Open icons menu':'فتح قائمة الأيقونات');
+        }
         const reopen=document.getElementById('sakakerDockReopenButton');
         if(reopen)reopen.style.setProperty('display','block','important');
       });
@@ -42828,9 +42833,14 @@ html body #sakakerBusinessIcon.sakakerBusinessHidden{
       document.body.appendChild(reopen);
       reopen.addEventListener('click',function(event){
         event.stopPropagation();
+        dock.classList.remove('sakaker-main-menu-collapsed');
+        dock.classList.add('sakaker-main-menu-open');
         const menuButton=document.getElementById('sakakerMainUnifiedMenuButton');
-        if(menuButton && !dock.classList.contains('sakaker-main-menu-open'))menuButton.click();
-        else {dock.classList.remove('sakaker-main-menu-collapsed');dock.classList.add('sakaker-main-menu-open');}
+        if(menuButton){
+          const en=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
+          menuButton.setAttribute('aria-expanded','true');
+          menuButton.setAttribute('aria-label',en?'Close icons menu':'إغلاق قائمة الأيقونات');
+        }
         dock.style.removeProperty('display');
         reopen.style.setProperty('display','none','important');
       });
