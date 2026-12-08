@@ -41425,12 +41425,12 @@ html body .sak-index-link .sak-index-castle-thumb{
 }
 </style>
 <style id="sakaker-index-below-language-and-compact-dock">
-/* Keep the castle index outside the dock, directly below the language switch. */
+/* Place the castle index directly below the language control at the top-left. */
 html body #sakCastleIndexIcon{
   position:fixed!important;
-  top:50px!important;
-  right:8px!important;
-  left:auto!important;
+  top:48px!important;
+  left:6px!important;
+  right:auto!important;
   bottom:auto!important;
   z-index:900499!important;
   display:flex!important;
@@ -41445,23 +41445,35 @@ html body #sakCastleIndexIcon{
   margin:0!important;
   padding:0!important;
 }
-html body #sakCastleIndexIcon .sak-index-orb{
-  width:50px!important;height:50px!important;margin:0!important;
-}
+html body #sakCastleIndexIcon .sak-index-orb{width:50px!important;height:50px!important;margin:0!important}
 html body #sakCastleIndexIcon small{margin:0!important;padding:0!important;line-height:1.2!important}
 
-/* Compact the dock as one continuous row: no flex gaps or item margins. */
+/* Keep every dock icon adjacent, with no gaps or item margins. */
 html body #sakakerAllIconsDock,
 html body #sakakerAllIconsDock .cards,
 html body #sakakerAllIconsDock #sakakerUtilityDock,
 html body #sakakerAllIconsDock #sakakerCenterFeatureDock,
 html body #sakakerAllIconsDock .sakaker-utility-slot{
-  gap:0!important;column-gap:0!important;row-gap:0!important;
+  gap:0!important;
+  column-gap:0!important;
+  row-gap:0!important;
 }
 html body #sakakerAllIconsDock{
   justify-content:flex-start!important;
-  padding-left:0!important;padding-right:0!important;
+  padding-inline:0!important;
 }
+html body #sakakerAllIconsDock .cards{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  justify-content:flex-start!important;
+  align-items:center!important;
+  gap:0!important;
+  padding:0!important;
+  margin:0!important;
+  overflow-x:auto!important;
+  scrollbar-width:none!important;
+}
+html body #sakakerAllIconsDock .cards::-webkit-scrollbar{display:none!important}
 html body #sakakerAllIconsDock > *,
 html body #sakakerAllIconsDock .cards > *,
 html body #sakakerAllIconsDock .icon-card,
@@ -41478,8 +41490,9 @@ html body #sakakerAllIconsDock #emeraldMusicHost{
   margin-inline:0!important;
 }
 @media(max-width:480px){
-  html body #sakCastleIndexIcon{top:50px!important;right:7px!important;left:auto!important}
-  html body #sakakerAllIconsDock{gap:0!important;padding-inline:0!important}
+  html body #sakCastleIndexIcon{top:43px!important;left:5px!important;right:auto!important}
+  html body #sakakerAllIconsDock,
+  html body #sakakerAllIconsDock .cards{gap:0!important;padding-inline:0!important}
 }
 </style>
 
