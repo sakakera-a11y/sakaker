@@ -41377,10 +41377,11 @@ html body #sakHolidayCountdowns #sakCastleIndexIcon .sak-index-orb{
  const $=s=>document.querySelector(s);
  function placeCastle(){
   const castle=$('#sakCastleIndexIcon'),dock=$('#sakakerAllIconsDock');
-  if(!castle||!dock)return;
+  if(!castle)return;
   castle.style.display='flex';
   castle.setAttribute('aria-label',document.documentElement.lang==='en'?'Castle manuscripts':'مخطوطات القلعة');
-  if(castle.parentElement!==dock)dock.append(castle);
+  const topTools=document.getElementById('sakakerTopTools')||document.body;
+  if(castle.parentElement!==topTools)topTools.append(castle);
  }
  function placeMap(){
   const map=$('#sakMapLauncher'),forum=$('#sakCastleForumIcon'),dock=$('#sakakerAllIconsDock');
@@ -41609,91 +41610,9 @@ html body #emeraldMusicHost #emPanel .emBlack{
 
 
 <style id="sakaker-main-dock-closed-by-default-v8">html body #sakakerAllIconsDock:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
-<script defer src="/assets/main-dock-requested-icons.js?v=20261209-unified-visibility-v3"></script>
+<script defer src="/assets/main-dock-requested-icons.js?v=20261209-unified-visibility-v4"></script>
 
-<!-- sakaker-dock-icon-unified-behavior-v1 -->
-<style id="sakaker-dock-icon-unified-behavior-v1">
-/* Every app launcher placed inside the unified dock must obey the same dock state. */
-html body #sakakerAllIconsDock.sakaker-main-menu-open :is(
-  .icon-card,.launcher,.sakaker-utility-slot,
-  [data-sakaker-util],[data-sakaker-dock-key],
-  #liveFlasher,#emeraldLibraryButton,#pongGame-btn,
-  #sakMapLauncher,#sakakerBusinessAd,#shipIcon_new,#facebookVideoIcon
-){
-  position:relative!important;
-  inset:auto!important;
-  top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
-  transform:none!important;
-  visibility:visible!important;
-  opacity:1!important;
-  pointer-events:auto!important;
-  float:none!important;
-}
-html body #sakakerAllIconsDock.sakaker-main-menu-open :is(
-  .icon-card,.launcher,.sakaker-utility-slot,
-  [data-sakaker-util],[data-sakaker-dock-key],
-  #liveFlasher,#emeraldLibraryButton,#pongGame-btn,
-  #sakMapLauncher,#sakakerBusinessAd,#shipIcon_new,#facebookVideoIcon
-){
-  max-width:100%!important;
-}
-html body #sakakerAllIconsDock.sakaker-main-menu-collapsed{
-  display:none!important;visibility:hidden!important;pointer-events:none!important;
-}
-</style>
-<script id="sakaker-dock-icon-unified-behavior-v1-js">
-(()=>{
- 'use strict';
- const dockId='sakakerAllIconsDock';
- const candidates=[
-  '#liveFlasher','#emeraldLibraryButton','#pongGame-btn',
-  '#sakMapLauncher','#sakakerBusinessAd','#shipIcon_new',
-  '#facebookVideoIcon'
- ].join(',');
- let busy=false;
- function isProtected(el){
-  return !!el.closest(
-   '#sakakerTopTools,#sakFestiveHeader,#sakakerDockReopenButton,'+
-   '#sakCastleIndexModal,[role="dialog"],[aria-modal="true"],'+
-   '#loginOverlay,.modal,.popup'
-  ) || el.id==='sakCastleIndexIcon';
- }
- function collect(){
-  const dock=document.getElementById(dockId);
-  if(!dock||busy)return;
-  busy=true;
-  try{
-   const found=new Set();
-   document.querySelectorAll('.icon-card').forEach(el=>{
-    if(!dock.contains(el)&&!isProtected(el))found.add(el);
-   });
-   document.querySelectorAll(candidates).forEach(el=>{
-    if(el&&!dock.contains(el)&&!isProtected(el))found.add(el);
-   });
-   document.querySelectorAll('.launcher,[data-sakaker-util],[data-sakaker-dock-key]').forEach(el=>{
-    if(dock.contains(el)||isProtected(el))return;
-    const cs=getComputedStyle(el);
-    if(cs.position==='fixed' || el.matches('[data-sakaker-util],[data-sakaker-dock-key]'))found.add(el);
-   });
-   found.forEach(el=>{
-    if(!el.isConnected||dock.contains(el))return;
-    dock.appendChild(el);
-   });
-  }finally{busy=false}
- }
- function start(){
-  collect();
-  const observer=new MutationObserver(()=>{if(!busy)collect()});
-  observer.observe(document.body,{childList:true,subtree:true});
-  document.addEventListener('click',e=>{
-   if(e.target.closest('#siteLangToggle'))setTimeout(collect,80);
-  },true);
-  [250,700,1400,2600,5000].forEach(ms=>setTimeout(collect,ms));
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
- else start();
-})();
-</script>
+
 </body>
 </html>
 
@@ -43132,7 +43051,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd{
   'sakakerBusinessAd','facebookVideoIcon','pongGame-btn','sakEmeraldChessIcon',
   'emOpenBtn','sakakerMapIcon','liveFlasher','emeraldLibraryButton',
   'sakNewsLaunch','sakShoppingIcon','sakCreativeIcon','sakChatIcon',
-  'sakCastleIndexIcon','sakAgeCard','sakakerOfficialYoutubeCard',
+  'sakAgeCard','sakakerOfficialYoutubeCard',
   'visitorPostsCard','sakCastleTourBtn','castleStoriesIndexCard',
   'sakCastleForumIcon','sakCastleStoriesBtn'
  ];
@@ -43194,9 +43113,12 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakMapLauncher{
  'use strict';
  const dockId='sakakerAllIconsDock';
  const managedIds=[
-  'sakMapLauncher','liveFlasher','emeraldLibraryButton','shipIcon_new',
-  'pongGame-btn','sakakerBusinessAd','sakShoppingIcon',
-  'sakEmeraldChessIcon','sakChatIcon','sakCreativeIcon'
+  'sakMapLauncher','sakakerMapIcon','liveFlasher','emeraldLibraryButton',
+  'shipIcon_new','pongGame-btn','sakakerBusinessAd','sakShoppingIcon',
+  'sakEmeraldChessIcon','sakChatIcon','sakCreativeIcon','facebookVideoIcon',
+  'sakNewsLaunch','sakAgeCard','sakakerOfficialYoutubeCard','visitorPostsCard',
+  'sakCastleTourBtn','castleStoriesIndexCard','sakCastleForumIcon',
+  'sakCastleStoriesBtn','emOpenBtn'
  ];
  let queued=false;
  function collect(){
