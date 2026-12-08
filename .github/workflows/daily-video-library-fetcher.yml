@@ -63,3 +63,58 @@ jobs:
           # this job was fetching. Rebase the validated data update first.
           git pull --rebase origin main
           git push
+
+  notify-on-failure:
+    needs: refresh-video-library
+    if: ${{ always() && needs.refresh-video-library.result == 'failure' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Email failure alert
+        env:
+          OUTLOOK_SMTP_EMAIL: ${{ secrets.OUTLOOK_SMTP_EMAIL }}
+          OUTLOOK_SMTP_APP_PASSWORD: ${{ secrets.OUTLOOK_SMTP_APP_PASSWORD }}
+          ALERT_TO: sakaker@outlook.com
+          REPOSITORY: ${{ github.repository }}
+          WORKFLOW_NAME: ${{ github.workflow }}
+          RUN_ID: ${{ github.run_id }}
+          SERVER_URL: ${{ github.server_url }}
+          BRANCH: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          python - <<'PY'
+          import os
+          import smtplib
+          import ssl
+          from email.message import EmailMessage
+
+          sender = os.environ.get("OUTLOOK_SMTP_EMAIL", "").strip()
+          password = os.environ.get("OUTLOOK_SMTP_APP_PASSWORD", "").strip()
+          if not sender or not password:
+              print("::warning::Email alert not sent: add OUTLOOK_SMTP_EMAIL and OUTLOOK_SMTP_APP_PASSWORD repository secrets.")
+              raise SystemExit(0)
+
+          repo = os.environ["REPOSITORY"]
+          run_url = f'{os.environ["SERVER_URL"]}/{repo}/actions/runs/{os.environ["RUN_ID"]}'
+          message = EmailMessage()
+          message["Subject"] = "تنبيه: فشل تحديث مكتبة الفيديو في سكاكر"
+          message["From"] = sender
+          message["To"] = os.environ["ALERT_TO"]
+          message.set_content(
+              "تعذر إكمال التحديث الآلي لمكتبة الفيديو.\n\n"
+              f"المستودع: {repo}\n"
+              f"سير العمل: {os.environ['WORKFLOW_NAME']}\n"
+              f"الفرع: {os.environ['BRANCH']}\n"
+              f"سبب التشغيل: {os.environ['EVENT_NAME']}\n"
+              f"تفاصيل التشغيل والسجل: {run_url}\n"
+          )
+
+          with smtplib.SMTP("smtp-mail.outlook.com", 587, timeout=30) as smtp:
+              smtp.ehlo()
+              smtp.starttls(context=ssl.create_default_context())
+              smtp.ehlo()
+              smtp.login(sender, password)
+              smtp.send_message(message)
+
+          print(f"Failure alert sent to {os.environ['ALERT_TO']}.")
+          PY
