@@ -42981,3 +42981,87 @@ html body #sakakerBusinessAd{
 </style>
 <!-- Legacy duplicate close/reopen dock controls removed.
      The unified menu button #sakakerMainUnifiedMenuButton is the only dock control. -->
+
+
+<!-- SAKAKER DOCK FIX: collect floating launchers and video circles into the unified dock -->
+<style id="sakaker-dock-floating-items-v3">
+/* Floating launchers become ordinary dock tiles while the dock is open. */
+html body #sakakerAllIconsDock.sakaker-main-menu-open > :is(
+  #sakakerBusinessAd,#facebookVideoIcon,#pongGame-btn,#sakEmeraldChessIcon,
+  #liveFlasher,#emeraldLibraryButton,#shipIcon_new,#emOpenBtn,#sakakerMapIcon
+){
+  position:relative!important;
+  inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  transform:none!important;translate:none!important;margin:0!important;
+  z-index:auto!important;flex:0 0 58px!important;
+  width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;
+  max-width:58px!important;max-height:58px!important;
+}
+/* Keep the two video preview circles at their original left/right screen positions,
+   but make them children of the dock so closing the dock hides them as well. */
+html body #sakakerAllIconsDock.sakaker-main-menu-open > .video-top-container-fixed,
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakSecondStreamCorner{
+  position:fixed!important;top:50%!important;bottom:auto!important;
+  transform:translateY(-50%)!important;translate:none!important;
+  width:128px!important;height:128px!important;min-width:128px!important;min-height:128px!important;
+  max-width:128px!important;max-height:128px!important;z-index:810000!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open > .video-top-container-fixed{
+  left:max(8px,env(safe-area-inset-left))!important;right:auto!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakSecondStreamCorner{
+  right:max(8px,env(safe-area-inset-right))!important;left:auto!important;
+}
+@media(max-width:600px){
+  html body #sakakerAllIconsDock.sakaker-main-menu-open > .video-top-container-fixed,
+  html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakSecondStreamCorner{
+    width:94px!important;height:94px!important;min-width:94px!important;min-height:94px!important;
+    max-width:94px!important;max-height:94px!important;
+  }
+}
+/* Override legacy fixed positioning on the business launcher only while inside the dock. */
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd{
+  position:relative!important;inset:auto!important;transform:none!important;
+  width:58px!important;height:58px!important;margin:0!important;
+}
+</style>
+<script id="sakaker-dock-floating-items-v3">
+(()=>{
+ 'use strict';
+ const dockId='sakakerAllIconsDock';
+ const extraIds=[
+  'sakakerBusinessAd','facebookVideoIcon','pongGame-btn','sakEmeraldChessIcon',
+  'emOpenBtn','sakakerMapIcon'
+ ];
+ let queued=false;
+ function collect(){
+  queued=false;
+  const dock=document.getElementById(dockId);
+  if(!dock)return;
+  const extras=[];
+  extraIds.forEach(id=>{
+   const el=document.getElementById(id);
+   if(el && el!==dock && !el.closest('#loginOverlay,[role="dialog"],dialog'))extras.push(el);
+  });
+  const firstCircle=document.querySelector('.video-top-container-fixed');
+  const secondCircle=document.getElementById('sakSecondStreamCorner');
+  if(firstCircle && !firstCircle.closest('#loginOverlay,[role="dialog"],dialog'))extras.push(firstCircle);
+  if(secondCircle && !secondCircle.closest('#loginOverlay,[role="dialog"],dialog'))extras.push(secondCircle);
+  extras.forEach(el=>{
+   if(el===dock || el.contains(dock) || dock.contains(el))return;
+   dock.appendChild(el);
+  });
+ }
+ function schedule(){
+  if(queued)return;
+  queued=true;
+  requestAnimationFrame(collect);
+ }
+ collect();
+ const observer=new MutationObserver(schedule);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('DOMContentLoaded',collect,{once:true});
+ window.addEventListener('load',collect,{once:true});
+ window.addEventListener('pageshow',collect);
+})();
+</script>
