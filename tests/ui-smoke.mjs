@@ -171,7 +171,7 @@ try {
       });
       if (width <= 430) await page.screenshot({ path: "artifacts/sakaker-"+width+"x"+height+".png", fullPage: true });
       if (row.layout.documentWidth > width + 1) row.failure = "horizontal overflow";
-      if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape || !row.dockCloseButtonVisible || !row.dockClosedByButton || !row.dockReopenButtonVisible || !row.dockReopenedByButton || !row.menuButtonExpandedAfterDockReopen || !row.menuButtonLabelAfterDockReopen) row.failure = (row.failure ? row.failure+"; " : "") + "main menu close/reopen interaction failed";
+      if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape || !row.dockCloseButtonVisible || !row.dockClosedByButton || !row.dockReopenButtonVisible || !row.dockReopenedByButton || !row.menuButtonExpandedAfterDockReopen || !row.menuButtonLabelAfterDockReopen) row.failure = (row.failure ? row.failure+"; " : "") + "main menu close/reopen interaction failed (" + JSON.stringify({closeVisible:row.dockCloseButtonVisible,closed:row.dockClosedByButton,reopenVisible:row.dockReopenButtonVisible,reopened:row.dockReopenedByButton,expanded:row.menuButtonExpandedAfterDockReopen,label:row.menuButtonLabelAfterDockReopen}) + ")";
       if (!row.layout.paymentButtonHidden) row.failure = (row.failure ? row.failure+"; " : "") + "payment launcher is visible";
       if (!row.liveChannelsButtonInDock || !row.liveChannelsOpened || !row.liveChannelsClosed) row.failure = (row.failure ? row.failure+"; " : "") + "live channels launcher open/close interaction failed";
       if (!row.videoLibraryButtonInDock) row.failure = (row.failure ? row.failure+"; " : "") + "video library launcher is outside the unified dock";
