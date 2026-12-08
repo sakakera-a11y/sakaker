@@ -41716,6 +41716,50 @@ html body.locked #sakSecondStreamCorner #sakSecondStreamCircleSecure{
   cursor:pointer!important;
 }
 </style>
+
+<!-- SAKAKER: isolate the two floating circles from idle embedded players -->
+<style id="sakaker-circle-player-conflict-final">
+/* Keep the two circular launchers clean: no embedded player behind/inside them */
+html body .video-top-container-fixed .video-circle .miniVideo,
+html body .video-top-container-fixed .video-circle iframe,
+html body .video-top-container-fixed .video-circle video,
+html body #sakSecondStreamCorner #sakSecondStreamPreview,
+html body #sakSecondStreamCorner #sakSecondEyeReliablePreview,
+html body #sakSecondStreamCorner iframe,
+html body #sakSecondStreamCorner video,
+html body #sakSecondStreamCircleSecure iframe,
+html body #sakSecondStreamCircleSecure video {
+  display:none !important;
+  visibility:hidden !important;
+  opacity:0 !important;
+  pointer-events:none !important;
+}
+
+/* Retain a clean visual surface on each circle */
+html body .video-top-container-fixed .video-circle {
+  overflow:hidden !important;
+  isolation:isolate !important;
+  background:
+    linear-gradient(145deg,rgba(0,0,0,.20),rgba(0,0,0,.78)),
+    url("https://i.ytimg.com/vi/n7eQejkXbnM/hqdefault.jpg") center/cover no-repeat !important;
+}
+html body #sakSecondStreamCircle,
+html body #sakSecondStreamCircleSecure {
+  overflow:hidden !important;
+  isolation:isolate !important;
+}
+
+/* The shared rectangular player must remain closed until explicitly opened */
+html body #videoBoxFixed:not(.sak-player-open) {
+  display:none !important;
+  visibility:hidden !important;
+  pointer-events:none !important;
+}
+html body #videoBoxFixed.sak-player-open {
+  visibility:visible !important;
+  pointer-events:auto !important;
+}
+</style>
 </body>
 </html>
 
