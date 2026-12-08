@@ -42932,3 +42932,81 @@ html body #sakakerMainIconsToggle[aria-expanded="true"]{background:linear-gradie
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
+
+
+<!-- SAKAKER FINAL ICON STABILITY + SINGLE DOCK CONTROL v2 -->
+<style id="sakaker-final-icon-stability-v2">
+/* Stop decorative pulse/flash loops on interactive launchers, including
+   independent icons that are temporarily outside the unified dock. */
+html body :is(.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry,
+ #liveFlasher,#emeraldLibraryButton,#sakakerBusinessIcon,#sakEmeraldChessIcon,
+ #facebookVideoIcon,#pongGame-btn,#shipIcon_new,#emOpenBtn,#sakakerMapIcon),
+html body :is(.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry,
+ #liveFlasher,#emeraldLibraryButton,#sakakerBusinessIcon,#sakEmeraldChessIcon,
+ #facebookVideoIcon,#pongGame-btn,#shipIcon_new,#emOpenBtn,#sakakerMapIcon) *,
+html body :is(.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry,
+ #liveFlasher,#emeraldLibraryButton,#sakakerBusinessIcon,#sakEmeraldChessIcon,
+ #facebookVideoIcon,#pongGame-btn,#shipIcon_new,#emOpenBtn,#sakakerMapIcon)::before,
+html body :is(.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry,
+ #liveFlasher,#emeraldLibraryButton,#sakakerBusinessIcon,#sakEmeraldChessIcon,
+ #facebookVideoIcon,#pongGame-btn,#shipIcon_new,#emOpenBtn,#sakakerMapIcon)::after,
+html body :is(.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry,
+ #liveFlasher,#emeraldLibraryButton,#sakakerBusinessIcon,#sakEmeraldChessIcon,
+ #facebookVideoIcon,#pongGame-btn,#shipIcon_new,#emOpenBtn,#sakakerMapIcon) *::before,
+html body :is(.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry,
+ #liveFlasher,#emeraldLibraryButton,#sakakerBusinessIcon,#sakEmeraldChessIcon,
+ #facebookVideoIcon,#pongGame-btn,#shipIcon_new,#emOpenBtn,#sakakerMapIcon) *::after{
+ animation:none!important;-webkit-animation:none!important;
+}
+/* Keep one dock close/reopen control; remove the duplicate floating toggle. */
+html body #sakakerMainIconsToggle{display:none!important}
+html body main > section.cards.sakaker-icons-collapsible,
+html body main > section.cards.sakaker-icons-collapsible.sakaker-icons-open{
+ display:revert!important;
+}
+/* Business remains anchored at the lower-left even while grouped with the dock. */
+html body #sakakerBusinessAd{
+ position:fixed!important;left:max(10px,env(safe-area-inset-left))!important;
+ right:auto!important;top:auto!important;bottom:max(12px,env(safe-area-inset-bottom))!important;
+ z-index:2147483646!important;visibility:visible!important;opacity:1!important;
+ pointer-events:auto!important;
+}
+</style>
+<script id="sakaker-final-dock-control-v2">
+(()=>{
+ 'use strict';
+ function ensureDockControls(){
+   const dock=document.getElementById('sakakerAllIconsDock');
+   if(!dock)return false;
+   /* Replace legacy listeners so the close/reopen pair has one predictable action. */
+   ['sakakerDockCloseButton','sakakerDockReopenButton'].forEach(id=>{
+     const old=document.getElementById(id);if(old)old.remove();
+   });
+   const close=document.createElement('button');
+   close.type='button';close.id='sakakerDockCloseButton';close.textContent='×';
+   close.setAttribute('aria-label','إغلاق حاوية الأيقونات');close.title='إغلاق حاوية الأيقونات';
+   dock.appendChild(close);
+   const reopen=document.createElement('button');
+   reopen.type='button';reopen.id='sakakerDockReopenButton';reopen.textContent='☰ الأيقونات';
+   reopen.setAttribute('aria-label','إظهار حاوية الأيقونات');
+   document.body.appendChild(reopen);
+   close.addEventListener('click',()=>{
+     dock.classList.remove('sakaker-main-menu-open');
+     dock.classList.add('sakaker-main-menu-collapsed');
+     dock.style.setProperty('display','none','important');
+     reopen.style.setProperty('display','block','important');
+   });
+   reopen.addEventListener('click',()=>{
+     dock.style.removeProperty('display');
+     dock.classList.remove('sakaker-main-menu-collapsed');
+     dock.classList.add('sakaker-main-menu-open');
+     reopen.style.setProperty('display','none','important');
+   });
+   return true;
+ }
+ let tries=0;
+ function boot(){if(ensureDockControls())return;if(tries++<40)setTimeout(boot,250);}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ window.addEventListener('load',boot,{once:true});
+})();
+</script>
