@@ -41278,44 +41278,14 @@ html body.sak-dock-closed #sakakerDockToggle{box-shadow:0 0 16px rgba(0,255,210,
 
 
 <style id="sakaker-side-circles-unified-dock-v1">
-/* دوائر المشاهدة خارج رصيف الأيقونات: دائرة على كل جانب */
-html body .video-top-container-fixed{
-  position:fixed !important;
-  left:max(8px,env(safe-area-inset-left)) !important;
-  right:auto !important;
-  top:50% !important;
-  bottom:auto !important;
-  transform:translateY(-50%) !important;
-  z-index:800400 !important;
-}
-html body #sakSecondStreamCorner{
-  position:fixed !important;
-  right:max(8px,env(safe-area-inset-right)) !important;
-  left:auto !important;
-  top:50% !important;
-  bottom:auto !important;
-  transform:translateY(-50%) !important;
-  z-index:800400 !important;
-}
-/* نفس حركة الفتح والإغلاق لكل عناصر الرصيف؛ زر الرصيف يتحكم بالحاوية كلها */
+/* توحيد الانتقال البصري لأيقونات الرصيف مع أزرار التحكم الجانبية */
 html body #sakakerAllIconsDock :is(.icon-card,.sakaker-utility-slot,#shipIcon_new,#sakakerBusinessAd,#facebookVideoIcon,#liveFlasher,#emeraldLibraryButton,#pongGame-btn,.launcher,#emeraldMusicHost){
-  transition:opacity .28s ease,transform .32s ease !important;
-  transform-origin:center center !important;
-}
-html body.sak-dock-closed #sakakerAllIconsDock :is(.icon-card,.sakaker-utility-slot,#shipIcon_new,#sakakerBusinessAd,#facebookVideoIcon,#liveFlasher,#emeraldLibraryButton,#pongGame-btn,.launcher,#emeraldMusicHost){
-  opacity:0 !important;
-  transform:scale(.88) !important;
-  pointer-events:none !important;
-}
-@media(max-width:600px){
-  html body .video-top-container-fixed{left:5px !important;top:42% !important;}
-  html body #sakSecondStreamCorner{right:5px !important;top:42% !important;}
+  transition:opacity .28s ease,filter .28s ease !important;
 }
 @media(prefers-reduced-motion:reduce){
   html body #sakakerAllIconsDock :is(.icon-card,.sakaker-utility-slot,#shipIcon_new,#sakakerBusinessAd,#facebookVideoIcon,#liveFlasher,#emeraldLibraryButton,#pongGame-btn,.launcher,#emeraldMusicHost){transition:none !important;}
 }
 </style>
-<!-- sakaker-side-circles-unified-dock-v1 -->
 
 <!-- Dock side layout + unified icon interaction; branch preview only -->
 <style id="sak-dock-side-unified">
