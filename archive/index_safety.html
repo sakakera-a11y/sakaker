@@ -8607,31 +8607,9 @@ window.addEventListener('orientationchange', adjustLayoutOnOrientation);
 
   });
 
-  /*
-    تظهر 20 ثانية
-    ثم تختفي دقيقتين
-    ثم تعود
-  */
-
-  function showIcon(){
-
-    icon.classList.remove("sakakerBusinessHidden");
-
-    setTimeout(function(){
-
-      icon.classList.add("sakakerBusinessHidden");
-
-      setTimeout(function(){
-
-        showIcon();
-
-      },120000); // دقيقتان
-
-    },20000); // 20 ثانية
-
-  }
-
-  showIcon();
+  /* تبقى أيقونة Business ظاهرة دائماً بشكل مستقل؛
+     لا تستخدم مؤقت إخفاء يتعارض مع إدارة ظهور الأيقونات. */
+  icon.classList.remove("sakakerBusinessHidden");
 
 })();
 </script>
