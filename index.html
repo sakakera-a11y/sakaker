@@ -42992,3 +42992,33 @@ html body #sakakerBusinessAd{
  window.addEventListener('load',boot,{once:true});
 })();
 </script>
+
+
+<!-- SAKAKER FIX: remove rectangular frame from floating stream preview -->
+<style id="sakaker-stream-preview-no-square-v1">
+html body :is(.video-top-container-fixed,#sakSecondStreamCorner){
+  width:clamp(76px,14vw,124px)!important;
+  height:clamp(76px,14vw,124px)!important;
+  min-width:0!important;min-height:0!important;
+  aspect-ratio:1/1!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+html body :is(.video-top-container-fixed,#sakSecondStreamCorner) :is(.video-circle,#sakSecondStreamCircleSecure,#sakSecondStreamCircle,#sakSecondStreamPreview,.miniVideo){
+  width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;
+  max-width:100%!important;max-height:100%!important;
+  aspect-ratio:1/1!important;
+  border-radius:50%!important;
+  clip-path:circle(50% at 50% 50%)!important;
+  overflow:hidden!important;
+  object-fit:cover!important;
+}
+@media(max-width:600px){
+ html body :is(.video-top-container-fixed,#sakSecondStreamCorner){
+  width:76px!important;height:76px!important;
+  min-width:76px!important;min-height:76px!important;
+ }
+}
+</style>
