@@ -49,10 +49,87 @@ def fetch_playlist(playlist_id: str):
     return payload.get("entries") or []
 
 def available_video(video_id: str) -> bool:
-    # yt-dlp has already read the live public uploads playlist. Its entries
-    # are the source of truth here; YouTube oEmbed can return 403/429 to
-    # automated runners and would incorrectly reject every valid candidate.
-    return bool(VIDEO_ID_RE.fullmatch(video_id))
+    # YouTube candidates come from live uploads playlists. Archive.org IDs
+    # are accepted only after metadata confirms a playable MP4 file.
+    return bool(VIDEO_ID_RE.fullmatch(video_id) or re.fullmatch(r"archive:[A-Za-z0-9._-]+", video_id))
+
+
+ARCHIVE_TERMS = {
+    "music": ["music", "concert", "classical music", "live performance"],
+    "doc": ["documentary", "science documentary", "nature documentary", "history"],
+    "cartoon": ["animation", "animated short", "cartoon"],
+    "movies": ["feature film", "short film", "silent film", "public domain film"],
+    "sports": ["sports", "football", "basketball", "athletics"],
+    "education": ["educational film", "lecture", "science", "learning"],
+}
+
+
+def fetch_archive_fallback(category: str, used: set[str], needed: int):
+    """Find openly licensed, directly playable Archive.org videos as fallback."""
+    terms = ARCHIVE_TERMS[category]
+    clauses = " OR ".join(
+        f'title:"{term}" OR subject:"{term}"' for term in terms
+    )
+    params = {
+        "q": f"mediatype:movies AND ({clauses})",
+        "fl[]": ["identifier", "title"],
+        "rows": 100,
+        "page": 1,
+        "output": "json",
+        "sort[]": "downloads desc",
+    }
+    response = SESSION.get(
+        "https://archive.org/advancedsearch.php", params=params, timeout=35
+    )
+    response.raise_for_status()
+    docs = response.json().get("response", {}).get("docs", [])
+    found = []
+    for doc in docs:
+        identifier = doc.get("identifier", "")
+        video_id = f"archive:{identifier}"
+        title = (doc.get("title") or "").strip()
+        if not identifier or not title or video_id in used:
+            continue
+        if not re.fullmatch(r"[A-Za-z0-9._-]+", identifier):
+            continue
+        try:
+            meta_response = SESSION.get(
+                f"https://archive.org/metadata/{identifier}", timeout=25
+            )
+            meta_response.raise_for_status()
+            metadata = meta_response.json()
+        except (requests.RequestException, ValueError):
+            continue
+        meta = metadata.get("metadata") or {}
+        license_url = str(meta.get("licenseurl") or meta.get("license_url") or "").lower()
+        rights = str(meta.get("rights") or "").lower()
+        openly_licensed = (
+            "creativecommons.org/licenses/" in license_url
+            or "creativecommons.org/publicdomain/" in license_url
+            or "public domain" in rights
+        )
+        if not openly_licensed:
+            continue
+        files = metadata.get("files") or []
+        has_video = any(
+            str(item.get("name", "")).lower().endswith((".mp4", ".ogv", ".webm"))
+            and item.get("name")
+            for item in files
+        )
+        if not has_video:
+            continue
+        found.append({
+            "ar": title,
+            "en": title,
+            "id": video_id,
+            "url": f"https://archive.org/embed/{identifier}",
+            "source": "archive.org",
+        })
+        used.add(video_id)
+        if len(found) >= needed:
+            break
+        time.sleep(0.15)
+    return found
 
 def main():
     parser = argparse.ArgumentParser()
@@ -139,10 +216,20 @@ def main():
             if len(chosen) >= TARGET_COUNT:
                 break
 
+        # If YouTube does not provide enough fresh entries, automatically
+        # fill the remainder from openly licensed Archive.org videos.
+        if len(chosen) < TARGET_COUNT:
+            missing = TARGET_COUNT - len(chosen)
+            print(f"{key}: YouTube supplied {len(chosen)}; searching Archive.org for {missing} more", flush=True)
+            fallback = fetch_archive_fallback(key, used, missing)
+            chosen.extend(fallback)
+            newly_selected.extend(item["id"] for item in fallback)
+
         if len(chosen) != TARGET_COUNT:
             raise RuntimeError(
-                f"{key}: found only {len(chosen)} valid, unused videos; "
-                f"need {TARGET_COUNT}. No files were changed."
+                f"{key}: YouTube plus approved alternative sources supplied only "
+                f"{len(chosen)} valid, unused videos; need {TARGET_COUNT}. "
+                "No files were changed."
             )
         data[key]["seeds"] = chosen
         print(f"{key}: selected {len(chosen)} unique videos", flush=True)
