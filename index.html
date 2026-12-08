@@ -43700,6 +43700,67 @@ html body.locked #sakSecondStreamCorner #sakSecondStreamCircle{
 }
 </style>
 
+
+<!-- SAKAKER RADIO CIRCLE ON LOGIN SCREEN v2 -->
+<style id="sakaker-radio-circle-login-visible-v2">
+/* The radio circle remains above the full-screen login overlay. */
+html body.locked > #sakSecondStreamCorner{
+  position:fixed!important;
+  left:max(10px,env(safe-area-inset-left))!important;
+  right:auto!important;
+  top:auto!important;
+  bottom:max(12px,env(safe-area-inset-bottom))!important;
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  z-index:2147483647!important;
+  pointer-events:none!important;
+}
+html body.locked #sakSecondStreamCorner,
+html body.locked #sakSecondStreamCorner *{
+  visibility:visible!important;
+  opacity:1!important;
+}
+html body.locked #sakSecondStreamCorner #sakSecondStreamCircle{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  position:relative!important;
+  z-index:2147483647!important;
+}
+html body.locked #loginOverlay{
+  z-index:2147483000!important;
+}
+</style>
+<script id="sakaker-radio-circle-login-visible-v2">
+(()=>{
+ 'use strict';
+ function exposeRadioOnLogin(){
+  const radio=document.getElementById('sakSecondStreamCorner');
+  if(!radio)return;
+  if(radio.parentElement!==document.body)document.body.appendChild(radio);
+  if(document.body.classList.contains('locked')){
+   radio.style.setProperty('display','flex','important');
+   radio.style.setProperty('visibility','visible','important');
+   radio.style.setProperty('opacity','1','important');
+   radio.style.setProperty('z-index','2147483647','important');
+   const circle=radio.querySelector('#sakSecondStreamCircle');
+   if(circle){
+    circle.style.setProperty('visibility','visible','important');
+    circle.style.setProperty('opacity','1','important');
+    circle.style.setProperty('pointer-events','auto','important');
+   }
+  }
+ }
+ exposeRadioOnLogin();
+ new MutationObserver(exposeRadioOnLogin).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ document.addEventListener('DOMContentLoaded',exposeRadioOnLogin,{once:true});
+ window.addEventListener('load',exposeRadioOnLogin,{once:true});
+ window.addEventListener('pageshow',exposeRadioOnLogin);
+})();
+</script>
+
 <!-- SAKAKER CIRCLES POSITION FIX v5: override dock-open legacy side swapping -->
 <style id="sakaker-circles-position-fix-v5">
 /* Channel/video circle stays at right-middle, including when the dock reparents it */
