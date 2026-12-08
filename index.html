@@ -42977,7 +42977,8 @@ html body #sakakerBusinessAd{
      reopen.style.setProperty('display','block','important');
      syncMenuButton(false);
    });
-   reopen.addEventListener('click',()=>{
+   reopen.addEventListener('click',(event)=>{
+     event.stopPropagation();
      dock.style.removeProperty('display');
      dock.classList.remove('sakaker-main-menu-collapsed');
      dock.classList.add('sakaker-main-menu-open');
