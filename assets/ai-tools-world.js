@@ -110,8 +110,17 @@
 
   function start() {
     refresh();
-    const observer = new MutationObserver(function () {
-      if (document.getElementById('sakakerAllIconsDock')) refresh();
+    const observer = new MutationObserver(function (records) {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node.nodeType !== 1) continue;
+          if (node.id === 'sakakerAllIconsDock' ||
+              (node.querySelector && node.querySelector('#sakakerAllIconsDock'))) {
+            refresh();
+            return;
+          }
+        }
+      }
     });
     observer.observe(document.body, { childList: true, subtree: true });
     const langObserver = new MutationObserver(refresh);
