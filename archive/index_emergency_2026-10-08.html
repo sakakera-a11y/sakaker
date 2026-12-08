@@ -43274,3 +43274,49 @@ html body:not(.sakaker-dock-closed) :is(
  window.addEventListener('pageshow',sync);
 })();
 </script>
+
+
+<!-- SAKAKER FINAL DOCK NORMALIZER: collect remaining fixed launcher wrappers under the same dock state. -->
+<style id="sakaker-dock-normalize-fixed-wrappers-v1">
+html body #sakakerAllIconsDock.sakaker-main-menu-open > :is(#sakakerResponsiveDock,#sakakerPongDock,#sakBusinessGoldAnchor){
+  position:static!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  transform:none!important;translate:none!important;width:auto!important;height:auto!important;
+  min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+  margin:0!important;padding:0!important;display:contents!important;overflow:visible!important;
+  pointer-events:auto!important;z-index:auto!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakBusinessGoldAnchor #sakakerBusinessIcon{
+  position:relative!important;inset:auto!important;transform:none!important;translate:none!important;
+  width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;
+  max-width:58px!important;max-height:58px!important;margin:0!important;pointer-events:auto!important;
+}
+</style>
+<script id="sakaker-dock-normalize-fixed-wrappers-v1">
+(()=>{
+ 'use strict';
+ const dockId='sakakerAllIconsDock';
+ const wrapperIds=['sakakerResponsiveDock','sakakerPongDock','sakBusinessGoldAnchor'];
+ let queued=false;
+ function collect(){
+  queued=false;
+  const dock=document.getElementById(dockId);
+  if(!dock)return;
+  wrapperIds.forEach(id=>{
+   const el=document.getElementById(id);
+   if(!el||el===dock||el.contains(dock)||el.closest('#loginOverlay,[role="dialog"],dialog'))return;
+   if(!dock.contains(el))dock.appendChild(el);
+  });
+ }
+ function schedule(){
+  if(queued)return;
+  queued=true;
+  requestAnimationFrame(collect);
+ }
+ collect();
+ const observer=new MutationObserver(schedule);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('DOMContentLoaded',collect,{once:true});
+ window.addEventListener('load',collect,{once:true});
+ window.addEventListener('pageshow',collect);
+})();
+</script>
