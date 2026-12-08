@@ -42070,7 +42070,7 @@ html body #sakGlobalPayment #sakakerBusinessIcon{
  'use strict';
  const dockId='sakakerAllIconsDock';
  const groupIds=['sakakerUtilityDock','sakakerCenterFeatureDock','sakUtilityRow'];
- const launcherIds=['liveFlasher','emeraldLibraryButton','shipIcon_new','pongGame-btn','sakakerBusinessAd'];
+ const launcherIds=['liveFlasher','emeraldLibraryButton','shipIcon_new','pongGame-btn','sakakerBusinessAd','sakMapLauncher','sakShoppingIcon','sakCastleForumIcon','sakCreativeIcon','sakChatIcon','sakEmeraldChessIcon','sakakerMapPaymentDock'];
  let queued=false;
  function collect(){
   queued=false;
@@ -42115,6 +42115,18 @@ html body #sakGlobalPayment #sakakerBusinessIcon{
 })();
 </script>
 
+<style id="sakaker-unified-dock-all-launchers-v1">
+/* كل أدوات الإطلاق التي جُمعت داخل الرصيف تخضع لحالة الفتح والإغلاق نفسها */
+html body #sakakerAllIconsDock.sakaker-main-menu-open > :is(#sakMapLauncher,#sakShoppingIcon,#sakCastleForumIcon,#sakCreativeIcon,#sakChatIcon,#sakEmeraldChessIcon,#sakakerMapPaymentDock){
+  position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  transform:none!important;flex:0 0 58px!important;width:58px!important;height:58px!important;
+  min-width:58px!important;min-height:58px!important;max-width:58px!important;max-height:58px!important;
+  margin:0!important;z-index:auto!important;pointer-events:auto!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-collapsed{
+  display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
+</style>
 
 <!-- sakaker-clock-top-under-actions-login-v1: keep the live date/time below the top download and music controls and visible on login -->
 <style id="sakaker-clock-top-under-actions-login-v1-style">
