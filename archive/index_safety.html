@@ -42070,7 +42070,7 @@ html body #sakGlobalPayment #sakakerBusinessIcon{
  'use strict';
  const dockId='sakakerAllIconsDock';
  const groupIds=['sakakerUtilityDock','sakakerCenterFeatureDock','sakUtilityRow'];
- const launcherIds=['liveFlasher','emeraldLibraryButton','shipIcon_new','pongGame-btn','sakakerBusinessAd'];
+ const launcherIds=['liveFlasher','emeraldLibraryButton','shipIcon_new','pongGame-btn','sakakerBusinessAd','sakMapLauncher','sakShoppingIcon','sakCastleForumIcon','sakCreativeIcon','sakChatIcon','sakEmeraldChessIcon','sakakerMapPaymentDock'];
  let queued=false;
  function collect(){
   queued=false;
@@ -42115,6 +42115,18 @@ html body #sakGlobalPayment #sakakerBusinessIcon{
 })();
 </script>
 
+<style id="sakaker-unified-dock-all-launchers-v1">
+/* كل أدوات الإطلاق التي جُمعت داخل الرصيف تخضع لحالة الفتح والإغلاق نفسها */
+html body #sakakerAllIconsDock.sakaker-main-menu-open > :is(#sakMapLauncher,#sakShoppingIcon,#sakCastleForumIcon,#sakCreativeIcon,#sakChatIcon,#sakEmeraldChessIcon,#sakakerMapPaymentDock){
+  position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  transform:none!important;flex:0 0 58px!important;width:58px!important;height:58px!important;
+  min-width:58px!important;min-height:58px!important;max-width:58px!important;max-height:58px!important;
+  margin:0!important;z-index:auto!important;pointer-events:auto!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-collapsed{
+  display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
+</style>
 
 <!-- sakaker-clock-top-under-actions-login-v1: keep the live date/time below the top download and music controls and visible on login -->
 <style id="sakaker-clock-top-under-actions-login-v1-style">
@@ -43061,6 +43073,60 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd{
    const wrapper=el.closest('.icon-card,.sakaker-utility-slot');
    if(wrapper && wrapper!==el)return;
    dock.appendChild(el);
+  });
+ }
+ function schedule(){
+  if(queued)return;
+  queued=true;
+  requestAnimationFrame(collect);
+ }
+ collect();
+ const observer=new MutationObserver(schedule);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('DOMContentLoaded',collect,{once:true});
+ window.addEventListener('load',collect,{once:true});
+ window.addEventListener('pageshow',collect);
+})();
+</script>
+
+
+<!-- sakaker-dock-unify-all-launchers-v3: keep all main launchers inside the same open/close dock -->
+<style id="sakaker-dock-unify-all-launchers-v3-style">
+html body #sakakerAllIconsDock.sakaker-main-menu-collapsed{
+  display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open > :is(#sakMapLauncher,#liveFlasher,#emeraldLibraryButton,#shipIcon_new,#pongGame-btn,#sakakerBusinessAd,#sakShoppingIcon,#sakEmeraldChessIcon,#sakChatIcon,#sakCreativeIcon){
+  position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  transform:none!important;translate:none!important;visibility:visible!important;pointer-events:auto!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakMapLauncher{
+  flex:0 0 58px!important;width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;
+}
+</style>
+<script id="sakaker-dock-unify-all-launchers-v3">
+(()=>{
+ 'use strict';
+ const dockId='sakakerAllIconsDock';
+ const managedIds=[
+  'sakMapLauncher','liveFlasher','emeraldLibraryButton','shipIcon_new',
+  'pongGame-btn','sakakerBusinessAd','sakShoppingIcon',
+  'sakEmeraldChessIcon','sakChatIcon','sakCreativeIcon'
+ ];
+ let queued=false;
+ function collect(){
+  queued=false;
+  const dock=document.getElementById(dockId);
+  if(!dock)return;
+  managedIds.forEach(id=>{
+   const el=document.getElementById(id);
+   if(!el||el===dock||el.contains(dock)||el.closest('#loginOverlay,[role="dialog"],dialog'))return;
+   if(!dock.contains(el))dock.appendChild(el);
+   ['position','inset','top','right','bottom','left','transform','translate','margin'].forEach(p=>el.style.removeProperty(p));
+   el.style.setProperty('position','relative','important');
+   el.style.setProperty('inset','auto','important');
+   el.style.setProperty('transform','none','important');
+   el.style.setProperty('translate','none','important');
+   el.dataset.sakDockManaged='true';
   });
  }
  function schedule(){
