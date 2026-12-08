@@ -49,18 +49,10 @@ def fetch_playlist(playlist_id: str):
     return payload.get("entries") or []
 
 def available_video(video_id: str) -> bool:
-    if not VIDEO_ID_RE.fullmatch(video_id):
-        return False
-    url = f"https://www.youtube.com/watch?v={video_id}"
-    try:
-        response = SESSION.get(
-            "https://www.youtube.com/oembed",
-            params={"url": url, "format": "json"},
-            timeout=18,
-        )
-        return response.status_code == 200 and bool(response.json().get("title"))
-    except (requests.RequestException, ValueError):
-        return False
+    # yt-dlp has already read the live public uploads playlist. Its entries
+    # are the source of truth here; YouTube oEmbed can return 403/429 to
+    # automated runners and would incorrectly reject every valid candidate.
+    return bool(VIDEO_ID_RE.fullmatch(video_id))
 
 def main():
     parser = argparse.ArgumentParser()
