@@ -41624,86 +41624,7 @@ html body #sakakerAllIconsDock #sakakerMapIcon{
 }
 </style>
 
-<!-- مواضع مستقلة لأيقونتي الراديو والقنوات المباشرة -->
-<style id="sak-live-radio-channel-position-fix">
-html body #liveFlasher{
-  position:fixed!important;
-  left:auto!important;
-  right:max(14px,env(safe-area-inset-right))!important;
-  top:50%!important;
-  bottom:auto!important;
-  transform:translateY(-50%)!important;
-  width:62px!important;
-  height:62px!important;
-  z-index:2147483004!important;
-}
-html body #liveFlasher:hover{transform:translateY(-50%) scale(1.08)!important}
-html body #sakRadioFlasher{
-  position:fixed!important;
-  left:max(14px,env(safe-area-inset-left))!important;
-  right:auto!important;
-  top:auto!important;
-  bottom:max(14px,env(safe-area-inset-bottom))!important;
-  width:62px!important;
-  height:62px!important;
-  padding:0!important;
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:center!important;
-  justify-content:center!important;
-  gap:1px!important;
-  border:1px solid rgba(255,255,255,.9)!important;
-  border-radius:50%!important;
-  color:#fff!important;
-  background:radial-gradient(circle at 32% 25%,#fff 0%,#c9a5ff 8%,#7944c8 42%,#30145f 100%)!important;
-  box-shadow:0 0 10px #d7b7ff,0 0 24px rgba(153,91,255,.8),inset 0 0 12px rgba(255,255,255,.35)!important;
-  font:900 23px/1 Tajawal,Tahoma,Arial,sans-serif!important;
-  cursor:pointer!important;
-  z-index:2147483005!important;
-  animation:sakRadioLauncherPulse 2s ease-in-out infinite!important;
-}
-html body #sakRadioFlasher span{font:800 8px/1.1 Tajawal,Tahoma,Arial,sans-serif!important;white-space:nowrap!important}
-html body #sakRadioFlasher:focus-visible,html body #liveFlasher:focus-visible{outline:3px solid #fff!important;outline-offset:3px!important}
-@keyframes sakRadioLauncherPulse{0%,100%{filter:brightness(.96)}50%{filter:brightness(1.2)}}
-@media(max-width:600px){
- html body #liveFlasher{width:56px!important;height:56px!important;right:max(10px,env(safe-area-inset-right))!important}
- html body #sakRadioFlasher{width:56px!important;height:56px!important;left:max(10px,env(safe-area-inset-left))!important;bottom:max(10px,env(safe-area-inset-bottom))!important}
-}
-</style>
-<button type="button" id="sakRadioFlasher" aria-label="فتح الراديو" aria-haspopup="dialog" aria-controls="livePopup" aria-expanded="false">📻<span>الراديو</span></button>
-<script>
-(function(){
-  const radioButton=document.getElementById('sakRadioFlasher');
-  if(!radioButton || radioButton.dataset.sakBound==='1') return;
-  radioButton.dataset.sakBound='1';
-  function syncRadioLabel(){
-    const en=document.documentElement.lang==='en';
-    radioButton.setAttribute('aria-label',en?'Open radio':'فتح الراديو');
-    const label=radioButton.querySelector('span');
-    if(label) label.textContent=en?'Radio':'الراديو';
-  }
-  radioButton.addEventListener('click',function(){
-    const popup=document.getElementById('livePopup');
-    if(!popup) return;
-    popup.style.display='block';
-    radioButton.setAttribute('aria-expanded','true');
-    const openRadio=()=>{
-      const tab=document.getElementById('sakLiveRadioTab');
-      if(tab){tab.click();return true}
-      return false;
-    };
-    if(!openRadio()) [80,220,500].forEach(ms=>setTimeout(openRadio,ms));
-  });
-  const popup=document.getElementById('livePopup');
-  if(popup){
-    new MutationObserver(()=>{
-      if(getComputedStyle(popup).display==='none') radioButton.setAttribute('aria-expanded','false');
-    }).observe(popup,{attributes:true,attributeFilter:['style','class']});
-  }
-  new MutationObserver(syncRadioLabel).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  syncRadioLabel();
-})();
-</script>
+
 
 </body>
 </html>
@@ -43412,3 +43333,26 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakBusinessGoldAnchor #
  window.addEventListener('pageshow',collect);
 })();
 </script>
+
+
+<!-- موضع أيقونة القنوات الأصلية فقط؛ دون إنشاء أيقونات جديدة -->
+<style id="sak-original-live-channel-position">
+html body #liveFlasher{
+ position:fixed!important;
+ left:auto!important;
+ right:max(14px,env(safe-area-inset-right))!important;
+ top:50%!important;
+ bottom:auto!important;
+ transform:translateY(-50%)!important;
+ z-index:2147483004!important;
+}
+html body #liveFlasher:hover{transform:translateY(-50%) scale(1.07)!important}
+@media(max-width:600px){
+ html body #liveFlasher{
+  right:max(10px,env(safe-area-inset-right))!important;
+  top:50%!important;
+  bottom:auto!important;
+ }
+}
+</style>
+
