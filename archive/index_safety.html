@@ -41654,6 +41654,46 @@ html body.locked #sakSecondStreamCorner #sakSecondStreamCircle{
 
 
 
+
+<!-- SAKAKER RADIO CIRCLE LOGIN SUPPORT v2 -->
+<style id="sakaker-radio-circle-login-always-on-v2">
+/* Keep the existing radio circle accessible above the login screen, at bottom-left. */
+html body.locked #sakSecondStreamCorner{
+  display:flex!important;position:fixed!important;
+  left:max(10px,env(safe-area-inset-left))!important;right:auto!important;
+  top:auto!important;bottom:max(12px,env(safe-area-inset-bottom))!important;
+  width:76px!important;height:76px!important;
+  visibility:visible!important;opacity:1!important;
+  pointer-events:none!important;z-index:2147483647!important;
+}
+html body.locked #sakSecondStreamCorner #sakSecondStreamCircle,
+html body.locked #sakSecondStreamCorner #sakSecondStreamCircleSecure{
+  visibility:visible!important;opacity:1!important;
+  pointer-events:auto!important;cursor:pointer!important;
+}
+</style>
+<script id="sakaker-radio-circle-login-always-on-v2">
+(()=>{
+ 'use strict';
+ function keepRadioOnLogin(){
+  const radio=document.getElementById('sakSecondStreamCorner');
+  if(!radio||!document.body)return;
+  if(radio.parentElement!==document.body)document.body.appendChild(radio);
+  if(document.body.classList.contains('locked')){
+   radio.style.setProperty('visibility','visible','important');
+   radio.style.setProperty('opacity','1','important');
+   radio.style.setProperty('z-index','2147483647','important');
+  }
+ }
+ const start=()=>{
+  keepRadioOnLogin();
+  new MutationObserver(keepRadioOnLogin).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ window.addEventListener('load',keepRadioOnLogin,{once:true});
+})();
+</script>
+
 </body>
 </html>
 
@@ -43557,6 +43597,20 @@ html body.sakaker-dock-closed .video-top-container-fixed,
 html body.sakaker-dock-closed #sakSecondStreamCorner{
   visibility:visible!important;
   opacity:1!important;
+}
+
+/* Allow the radio control to remain available above the login screen. */
+html body.locked #sakSecondStreamCorner{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:none!important;
+  z-index:2147483005!important;
+}
+html body.locked #sakSecondStreamCorner #sakSecondStreamCircle{
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
 }
 </style>
 
