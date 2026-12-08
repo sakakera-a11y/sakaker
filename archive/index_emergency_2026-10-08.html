@@ -41672,6 +41672,31 @@ html body.locked #sakSecondStreamCorner #sakSecondStreamCircleSecure{
 })();
 </script>
 
+
+<!-- SAKAKER LOGIN RADIO DIALOG VISIBILITY FIX -->
+<style id="sakaker-login-radio-dialog-visibility-fix">
+/* Exempt only the radio/video dialog from the pre-login body-child curtain. */
+html body.locked > dialog#sakCrystalDialog[open]{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  position:fixed!important;
+  z-index:2147483647!important;
+}
+html body.locked > dialog#sakCrystalDialog[open] *,
+html body.locked > dialog#sakCrystalDialog[open] .crystal-head,
+html body.locked > dialog#sakCrystalDialog[open] #sakCrystalStage,
+html body.locked > dialog#sakCrystalDialog[open] #sakCrystalStatus,
+html body.locked > dialog#sakCrystalDialog[open] .crystal-close{
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+html body.locked > dialog#sakCrystalDialog[open] .crystal-close{
+  display:inline-flex!important;
+}
+</style>
 </body>
 </html>
 
