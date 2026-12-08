@@ -41424,98 +41424,30 @@ html body .sak-index-link .sak-index-castle-thumb{
  html body #sakCastleIndexIcon .sak-index-orb{width:50px!important;height:50px!important}
 }
 </style>
-<style id="sakaker-index-below-language-and-compact-dock">
-/* Place the castle index directly below the language control at the top-left. */
-html body #sakCastleIndexIcon{
-  position:fixed!important;
-  top:48px!important;
-  left:6px!important;
-  right:auto!important;
-  bottom:auto!important;
-  z-index:900499!important;
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:center!important;
-  justify-content:flex-start!important;
-  width:70px!important;
-  min-width:70px!important;
-  max-width:70px!important;
-  height:auto!important;
-  min-height:0!important;
-  margin:0!important;
-  padding:0!important;
-}
-html body #sakCastleIndexIcon .sak-index-orb{width:50px!important;height:50px!important;margin:0!important}
-html body #sakCastleIndexIcon small{margin:0!important;padding:0!important;line-height:1.2!important}
-
-/* Keep every dock icon adjacent, with no gaps or item margins. */
-html body #sakakerAllIconsDock,
-html body #sakakerAllIconsDock .cards,
-html body #sakakerAllIconsDock #sakakerUtilityDock,
-html body #sakakerAllIconsDock #sakakerCenterFeatureDock,
-html body #sakakerAllIconsDock .sakaker-utility-slot{
-  gap:0!important;
-  column-gap:0!important;
-  row-gap:0!important;
-}
-html body #sakakerAllIconsDock{
-  justify-content:flex-start!important;
-  padding-inline:0!important;
-}
-html body #sakakerAllIconsDock .cards{
-  display:flex!important;
-  flex-wrap:nowrap!important;
-  justify-content:flex-start!important;
-  align-items:center!important;
-  gap:0!important;
-  padding:0!important;
-  margin:0!important;
-  overflow-x:auto!important;
-  scrollbar-width:none!important;
-}
-html body #sakakerAllIconsDock .cards::-webkit-scrollbar{display:none!important}
-html body #sakakerAllIconsDock > *,
-html body #sakakerAllIconsDock .cards > *,
-html body #sakakerAllIconsDock .icon-card,
-html body #sakakerAllIconsDock .sakaker-utility-slot,
-html body #sakakerAllIconsDock #shipIcon_new,
-html body #sakakerAllIconsDock #sakakerBusinessAd,
-html body #sakakerAllIconsDock #facebookVideoIcon,
-html body #sakakerAllIconsDock #liveFlasher,
-html body #sakakerAllIconsDock #emeraldLibraryButton,
-html body #sakakerAllIconsDock #pongGame-btn,
-html body #sakakerAllIconsDock .launcher,
-html body #sakakerAllIconsDock #emeraldMusicHost{
-  margin:0!important;
-  margin-inline:0!important;
-}
-@media(max-width:480px){
-  html body #sakCastleIndexIcon{top:43px!important;left:5px!important;right:auto!important}
-  html body #sakakerAllIconsDock,
-  html body #sakakerAllIconsDock .cards{gap:0!important;padding-inline:0!important}
-}
-</style>
-
-
 <style id="sakaker-index-language-dynamic-and-zero-gap">
-/* Anchor the standalone castle index directly under the language control. */
+/* Position the standalone index directly below the language switch. */
 html body #sakCastleIndexIcon{
-  position:fixed!important;top:48px!important;right:8px!important;left:auto!important;bottom:auto!important;
+  position:fixed!important;top:58px!important;right:8px!important;left:auto!important;bottom:auto!important;
   z-index:900499!important;display:flex!important;flex-direction:column!important;align-items:center!important;
-  justify-content:flex-start!important;width:62px!important;min-width:62px!important;max-width:62px!important;
+  justify-content:flex-start!important;width:66px!important;min-width:66px!important;max-width:66px!important;
   height:auto!important;min-height:0!important;margin:0!important;padding:0!important;
 }
 html body #sakCastleIndexIcon .sak-index-orb{width:48px!important;height:48px!important;margin:0!important}
 html body #sakCastleIndexIcon small{margin:0!important;padding:0!important;line-height:1.1!important}
-/* Remove spacing between dock icons without changing their artwork or click targets. */
+/* Remove gaps and margins between dock icons while preserving their order and behavior. */
 html body #sakakerAllIconsDock,
 html body #sakakerAllIconsDock .cards,
 html body #sakakerAllIconsDock #sakakerUtilityDock,
 html body #sakakerAllIconsDock #sakakerCenterFeatureDock,
 html body #sakakerAllIconsDock .sakaker-utility-slot{
-  display:flex!important;gap:0!important;column-gap:0!important;row-gap:0!important;
+  gap:0!important;column-gap:0!important;row-gap:0!important;
 }
 html body #sakakerAllIconsDock{justify-content:flex-start!important;padding-inline:0!important}
+html body #sakakerAllIconsDock .cards{
+  display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:center!important;
+  gap:0!important;padding:0!important;margin:0!important;overflow-x:auto!important;scrollbar-width:none!important;
+}
+html body #sakakerAllIconsDock .cards::-webkit-scrollbar{display:none!important}
 html body #sakakerAllIconsDock > *,
 html body #sakakerAllIconsDock .cards > *,
 html body #sakakerAllIconsDock .icon-card,
@@ -41533,27 +41465,33 @@ html body #sakakerAllIconsDock #emeraldMusicHost{
 @media(max-width:480px){
   html body #sakCastleIndexIcon{width:58px!important;min-width:58px!important;max-width:58px!important}
   html body #sakCastleIndexIcon .sak-index-orb{width:44px!important;height:44px!important}
+  html body #sakakerAllIconsDock,
+  html body #sakakerAllIconsDock .cards{gap:0!important;padding-inline:0!important}
 }
 </style>
 <script id="sakaker-index-language-dynamic-position">
-(()=>{
- const place=()=>{
-  const lang=document.getElementById('siteLangToggle');
-  const index=document.getElementById('sakCastleIndexIcon');
-  if(!lang||!index)return;
-  const r=lang.getBoundingClientRect();
-  if(!r.width||!r.height)return;
-  index.style.setProperty('top',Math.round(r.bottom+5)+'px','important');
-  index.style.setProperty('right',Math.max(0,Math.round(window.innerWidth-r.right))+'px','important');
-  index.style.setProperty('left','auto','important');
- };
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place,{once:true});else place();
- window.addEventListener('load',place,{once:true});
- window.addEventListener('resize',place,{passive:true});
- window.addEventListener('orientationchange',place,{passive:true});
- const observer=new MutationObserver(place);
- observer.observe(document.documentElement,{childList:true,subtree:true});
- setTimeout(place,500);setTimeout(place,1600);setTimeout(place,3200);
+(function(){
+  'use strict';
+  function place(){
+    var lang=document.getElementById('siteLangToggle');
+    var index=document.getElementById('sakCastleIndexIcon');
+    if(!lang||!index)return;
+    var rect=lang.getBoundingClientRect();
+    if(!rect.width||!rect.height)return;
+    index.style.setProperty('top',Math.round(rect.bottom+5)+'px','important');
+    index.style.setProperty('right',Math.max(0,Math.round(window.innerWidth-rect.right))+'px','important');
+    index.style.setProperty('left','auto','important');
+  }
+  function schedule(){window.requestAnimationFrame(place);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place,{once:true});else place();
+  window.addEventListener('load',place,{once:true});
+  window.addEventListener('resize',schedule,{passive:true});
+  window.addEventListener('orientationchange',schedule,{passive:true});
+  if('ResizeObserver' in window){
+    var observer=new ResizeObserver(schedule);
+    var lang=document.getElementById('siteLangToggle');
+    if(lang)observer.observe(lang);
+  }
 })();
 </script>
 
