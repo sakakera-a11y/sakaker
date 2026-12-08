@@ -42826,7 +42826,8 @@ html body #sakakerBusinessIcon.sakakerBusinessHidden{
       reopen.textContent='☰ الأيقونات';
       reopen.setAttribute('aria-label','إظهار حاوية الأيقونات');
       document.body.appendChild(reopen);
-      reopen.addEventListener('click',function(){
+      reopen.addEventListener('click',function(event){
+        event.stopPropagation();
         const menuButton=document.getElementById('sakakerMainUnifiedMenuButton');
         if(menuButton && !dock.classList.contains('sakaker-main-menu-open'))menuButton.click();
         else {dock.classList.remove('sakaker-main-menu-collapsed');dock.classList.add('sakaker-main-menu-open');}
