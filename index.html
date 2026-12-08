@@ -42963,17 +42963,26 @@ html body #sakakerBusinessAd{
    reopen.type='button';reopen.id='sakakerDockReopenButton';reopen.textContent='☰ الأيقونات';
    reopen.setAttribute('aria-label','إظهار حاوية الأيقونات');
    document.body.appendChild(reopen);
+   function syncMenuButton(open){
+     const menuButton=document.getElementById('sakakerMainUnifiedMenuButton');
+     if(!menuButton)return;
+     const en=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
+     menuButton.setAttribute('aria-expanded',open?'true':'false');
+     menuButton.setAttribute('aria-label',open?(en?'Close icons menu':'إغلاق قائمة الأيقونات'):(en?'Open icons menu':'فتح قائمة الأيقونات'));
+   }
    close.addEventListener('click',()=>{
      dock.classList.remove('sakaker-main-menu-open');
      dock.classList.add('sakaker-main-menu-collapsed');
      dock.style.setProperty('display','none','important');
      reopen.style.setProperty('display','block','important');
+     syncMenuButton(false);
    });
    reopen.addEventListener('click',()=>{
      dock.style.removeProperty('display');
      dock.classList.remove('sakaker-main-menu-collapsed');
      dock.classList.add('sakaker-main-menu-open');
      reopen.style.setProperty('display','none','important');
+     syncMenuButton(true);
    });
    return true;
  }
