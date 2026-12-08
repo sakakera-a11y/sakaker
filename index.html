@@ -41895,7 +41895,7 @@ html body #sakakerAllIconsDock #sakUtilityRow .launcher::before{
     top:122px!important;bottom:auto!important;
     transform:none!important;width:min(94vw,760px)!important;max-width:94vw!important;
     min-height:0!important;max-height:min(66vh,560px)!important;height:auto!important;
-    padding:14px!important;box-sizing:border-box!important;
+    padding:48px 14px 14px!important;box-sizing:border-box!important;
     display:grid!important;grid-template-columns:repeat(auto-fit,minmax(62px,1fr))!important;
     grid-auto-rows:62px!important;align-content:start!important;justify-items:center!important;
     gap:10px!important;overflow-y:auto!important;overflow-x:hidden!important;
@@ -41926,7 +41926,7 @@ html body #sakakerAllIconsDock #sakUtilityRow .launcher::before{
     html body #sakakerAllIconsDock.sakaker-main-menu-open{
       grid-template-columns:repeat(4,minmax(0,1fr))!important;
       width:calc(100vw - 20px)!important;max-width:calc(100vw - 20px)!important;
-      max-height:62vh!important;
+      max-height:62vh!important;padding-top:48px!important;
     }
   }
 </style>
@@ -42725,8 +42725,8 @@ html body #sakakerAllIconsDock{
 }
 html body #sakakerAllIconsDock #sakakerDockCloseButton{
   position:absolute!important;
-  top:-30px!important;
-  right:4px!important;
+  top:8px!important;
+  right:8px!important;
   z-index:2147483647!important;
   width:28px!important;
   height:28px!important;
@@ -42811,7 +42811,9 @@ html body #sakakerBusinessIcon.sakakerBusinessHidden{
       close.title='إغلاق حاوية الأيقونات';
       dock.appendChild(close);
       close.addEventListener('click',function(){
-        dock.style.setProperty('display','none','important');
+        const menuButton=document.getElementById('sakakerMainUnifiedMenuButton');
+        if(menuButton && dock.classList.contains('sakaker-main-menu-open'))menuButton.click();
+        else {dock.classList.remove('sakaker-main-menu-open');dock.classList.add('sakaker-main-menu-collapsed');}
         const reopen=document.getElementById('sakakerDockReopenButton');
         if(reopen)reopen.style.setProperty('display','block','important');
       });
@@ -42825,8 +42827,10 @@ html body #sakakerBusinessIcon.sakakerBusinessHidden{
       reopen.setAttribute('aria-label','إظهار حاوية الأيقونات');
       document.body.appendChild(reopen);
       reopen.addEventListener('click',function(){
+        const menuButton=document.getElementById('sakakerMainUnifiedMenuButton');
+        if(menuButton && !dock.classList.contains('sakaker-main-menu-open'))menuButton.click();
+        else {dock.classList.remove('sakaker-main-menu-collapsed');dock.classList.add('sakaker-main-menu-open');}
         dock.style.removeProperty('display');
-        dock.style.setProperty('display','flex','important');
         reopen.style.setProperty('display','none','important');
       });
     }
