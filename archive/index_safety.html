@@ -41626,6 +41626,41 @@ html body #sakakerAllIconsDock #sakakerMapIcon{
 
 
 
+
+<!-- SAKAKER ORIGINAL RADIO + LIVE CIRCLE POSITIONS -->
+<style id="sakaker-original-radio-live-circle-positions">
+/* Keep the existing Umm Kulthum radio circle at the lower-left. */
+html body #sakSecondStreamCorner{
+  position:fixed!important;
+  top:auto!important;
+  bottom:max(12px,env(safe-area-inset-bottom))!important;
+  left:max(12px,env(safe-area-inset-left))!important;
+  right:auto!important;
+  transform:none!important;
+  z-index:9502!important;
+}
+/* Keep the existing live-channels launcher at the right-center. */
+html body #liveFlasher{
+  position:fixed!important;
+  top:50%!important;
+  right:max(12px,env(safe-area-inset-right))!important;
+  bottom:auto!important;
+  left:auto!important;
+  transform:translateY(-50%)!important;
+  z-index:9503!important;
+}
+html body #liveFlasher:hover{transform:translateY(-50%) scale(1.06)!important}
+@media(max-width:600px){
+  html body #sakSecondStreamCorner{
+    bottom:max(10px,env(safe-area-inset-bottom))!important;
+    left:max(10px,env(safe-area-inset-left))!important;
+  }
+  html body #liveFlasher{
+    right:max(10px,env(safe-area-inset-right))!important;
+  }
+}
+</style>
+
 </body>
 </html>
 
@@ -42086,7 +42121,7 @@ html body #sakGlobalPayment #sakakerBusinessIcon{
  'use strict';
  const dockId='sakakerAllIconsDock';
  const groupIds=['sakakerUtilityDock','sakakerCenterFeatureDock','sakUtilityRow'];
- const launcherIds=['liveFlasher','emeraldLibraryButton','shipIcon_new','pongGame-btn','sakakerBusinessAd','sakMapLauncher','sakShoppingIcon','sakCastleForumIcon','sakCreativeIcon','sakChatIcon','sakEmeraldChessIcon','sakakerMapPaymentDock'];
+ const launcherIds=['emeraldLibraryButton','shipIcon_new','pongGame-btn','sakakerBusinessAd','sakMapLauncher','sakShoppingIcon','sakCastleForumIcon','sakCreativeIcon','sakChatIcon','sakEmeraldChessIcon','sakakerMapPaymentDock'];
  let queued=false;
  function collect(){
   queued=false;
@@ -43355,4 +43390,30 @@ html body #liveFlasher:hover{transform:translateY(-50%) scale(1.07)!important}
  }
 }
 </style>
+
+<style id="sak-original-radio-circle-position">
+/* نقل دائرة الراديو الأصلية إلى أسفل اليسار مع إبقائها قابلة للنقر */
+html body #sakSecondStreamCorner{
+ position:fixed!important;left:max(14px,env(safe-area-inset-left))!important;
+ right:auto!important;bottom:max(14px,env(safe-area-inset-bottom))!important;
+ top:auto!important;z-index:2147483005!important;
+}
+html body #sakSecondStreamCircle{pointer-events:auto!important;cursor:pointer!important}
+@media(max-width:600px){
+ html body #sakSecondStreamCorner{left:max(10px,env(safe-area-inset-left))!important;bottom:max(12px,env(safe-area-inset-bottom))!important}
+}
+</style>
+<script id="sak-original-circles-position-js">
+(()=>{'use strict';
+ function place(){
+  const live=document.getElementById('liveFlasher');
+  if(live && live.parentElement!==document.body) document.body.appendChild(live);
+  const radio=document.getElementById('sakSecondStreamCorner');
+  if(radio && radio.parentElement!==document.body) document.body.appendChild(radio);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place,{once:true});else place();
+ window.addEventListener('load',place,{once:true});
+})();
+</script>
+
 
