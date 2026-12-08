@@ -110,11 +110,14 @@ def main():
     for key in TARGETS:
         chosen = []
         local_seen = set()
-        source_order = []
-        for seed in data[key]["seeds"]:
-            pid = seed.get("list")
-            if pid and pid not in source_order:
-                source_order.append(pid)
+        # The selected seed records intentionally contain only title and ID.
+        # Read persistent source playlists from the category-level "sources"
+        # field so subsequent daily runs still know where to fetch fresh videos.
+        source_order = list(dict.fromkeys(
+            data[key].get("sources") or [
+                seed.get("list") for seed in data[key]["seeds"] if seed.get("list")
+            ]
+        ))
 
         for pid in source_order:
             for entry in playlist_cache[pid]:
