@@ -93,6 +93,7 @@
   const visitorSection=document.getElementById('visitorPostsSection');
   if(visitorSection&&!visitorSection.querySelector('#visitorPostsCard,.visitor-posts-launcher'))visitorSection.remove();
   styleLaunchers(d);
+  ensureAITools();
  }
  function start(){
   collect();let q=false;
@@ -183,16 +184,16 @@
    modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('.sakaker-ai-tools-close'))closeAITools();});
    document.body.appendChild(modal);
   }
-  const en=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
-  modal.dir=en?'ltr':'rtl';
-  modal.querySelector('#sakakerAIToolsTitle').textContent=en?'AI World':'عالم الذكاء الاصطناعي';
-  modal.querySelector('.sakaker-ai-tools-note').textContent=en?'Choose an official AI service. Some services may require an account or subscription.':'اختر الأداة من موقعها الرسمي. قد تتطلب بعض الخدمات حساباً أو اشتراكاً.';
-  modal.querySelector('.sakaker-ai-tools-close').setAttribute('aria-label',en?'Close':'إغلاق');
+  const englishNow=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
+  modal.dir=englishNow?'ltr':'rtl';
+  modal.querySelector('#sakakerAIToolsTitle').textContent=englishNow?'AI World':'عالم الذكاء الاصطناعي';
+  modal.querySelector('.sakaker-ai-tools-note').textContent=englishNow?'Choose an official AI service. Some services may require an account or subscription.':'اختر الأداة من موقعها الرسمي. قد تتطلب بعض الخدمات حساباً أو اشتراكاً.';
+  modal.querySelector('.sakaker-ai-tools-close').setAttribute('aria-label',englishNow?'Close':'إغلاق');
   const grid=modal.querySelector('.sakaker-ai-tools-grid');grid.replaceChildren();
   aiTools.forEach(tool=>{
    const a=document.createElement('a');a.className='sakaker-ai-tool';a.href=tool.url;a.target='_blank';a.rel='noopener noreferrer';
    const mark=document.createElement('span');mark.className='sakaker-ai-tool-mark';mark.textContent=tool.mark;
-   const label=document.createElement('span');label.textContent=en?tool.en:tool.ar;
+   const label=document.createElement('span');label.textContent=englishNow?tool.en:tool.ar;
    a.append(mark,label);grid.appendChild(a);
   });
  }
