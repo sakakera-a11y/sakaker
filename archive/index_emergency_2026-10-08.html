@@ -41949,6 +41949,17 @@ html body #sakakerAllIconsDock #sakUtilityRow .launcher::before{
   'use strict';
   var dockId='sakakerAllIconsDock',closeId='sakakerDockCloseButton',reopenId='sakakerDockReopenButton',boundDock=null;
   function isOpen(dock){return dock.classList.contains('sakaker-main-menu-open');}
+  function updateReopenLabel(){
+    var reopen=document.getElementById(reopenId);
+    if(!reopen)return;
+    var lang=localStorage.getItem('sakakerLanguage') || localStorage.getItem('sakakerLang') || (document.documentElement.lang==='en'?'en':'ar');
+    var label=lang==='en'?'Open Dock':'فتح الرصيف';
+    reopen.textContent=label;
+    reopen.setAttribute('aria-label',label);
+    reopen.setAttribute('title',label);
+    reopen.setAttribute('data-ar','فتح الرصيف');
+    reopen.setAttribute('data-en','Open Dock');
+  }
   function setState(dock,open){
     dock.classList.toggle('sakaker-main-menu-open',open);
     dock.classList.toggle('sakaker-main-menu-collapsed',!open);
@@ -41957,7 +41968,7 @@ html body #sakakerAllIconsDock #sakUtilityRow .launcher::before{
     if(reopen){
       reopen.style.display=open?'none':'block';
       reopen.setAttribute('aria-expanded',open?'true':'false');
-      reopen.setAttribute('aria-label',open?'إغلاق قائمة الأيقونات':'فتح قائمة الأيقونات');
+      updateReopenLabel();
     }
   }
   function initMenu(){
@@ -41971,14 +41982,16 @@ html body #sakakerAllIconsDock #sakUtilityRow .launcher::before{
     var reopen=document.getElementById(reopenId);
     if(!reopen){
       reopen=document.createElement('button');reopen.id=reopenId;reopen.type='button';
-      reopen.textContent='فتح الرصيف';reopen.setAttribute('aria-label','فتح قائمة الأيقونات');
+      reopen.textContent='فتح الرصيف';
       document.body.appendChild(reopen);
+      updateReopenLabel();
     }
     if(boundDock!==dock){
       close.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();setState(dock,false);});
       reopen.addEventListener('click',function(e){e.preventDefault();setState(dock,true);});
       boundDock=dock;
     }
+    updateReopenLabel();
     setState(dock,isOpen(dock));
     return true;
   }
@@ -41988,6 +42001,11 @@ html body #sakakerAllIconsDock #sakUtilityRow .launcher::before{
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
   window.addEventListener('load',start,{once:true});
+  document.addEventListener('click',function(e){
+    if(e.target && (e.target.id==='siteLangToggle' || e.target.closest && e.target.closest('#siteLangToggle'))){
+      setTimeout(updateReopenLabel,0);
+    }
+  },true);
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'){var dock=document.getElementById(dockId);if(dock&&isOpen(dock))setState(dock,false);}
   });
