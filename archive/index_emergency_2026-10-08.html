@@ -43609,6 +43609,57 @@ html body.locked #sakSecondStreamCorner #sakSecondStreamCircle{
 }
 </style>
 
+
+<!-- SAKAKER LOGIN RADIO CIRCLE VISIBILITY v1 -->
+<style id="sakaker-login-radio-circle-visible">
+/* Show the radio circle above the login overlay without exposing other page controls. */
+html body.locked #sakSecondStreamCorner{
+  position:fixed!important;
+  left:max(10px,env(safe-area-inset-left))!important;
+  right:auto!important;
+  top:auto!important;
+  bottom:max(12px,env(safe-area-inset-bottom))!important;
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:none!important;
+  z-index:2147483647!important;
+}
+html body.locked #sakSecondStreamCircle{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  position:relative!important;
+  z-index:2147483647!important;
+}
+html body.locked #loginOverlay{
+  z-index:2147483000!important;
+}
+</style>
+<script id="sakaker-login-radio-circle-parent">
+(()=>{
+ 'use strict';
+ function keepRadioOnPage(){
+  const radio=document.getElementById('sakSecondStreamCorner');
+  if(!radio)return;
+  // Keep the radio as a page-level element, never nested inside the login overlay or dock.
+  if(radio.parentElement!==document.body)document.body.appendChild(radio);
+  if(document.body.classList.contains('locked')){
+   radio.style.setProperty('visibility','visible','important');
+   radio.style.setProperty('opacity','1','important');
+   radio.style.setProperty('z-index','2147483647','important');
+  }
+ }
+ keepRadioOnPage();
+ const observer=new MutationObserver(keepRadioOnPage);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('DOMContentLoaded',keepRadioOnPage,{once:true});
+ window.addEventListener('load',keepRadioOnPage,{once:true});
+ window.addEventListener('pageshow',keepRadioOnPage);
+})();
+</script>
+
 <!-- SAKAKER PAGE-LEVEL CIRCLES: keep both original circles outside the dock -->
 <style id="sakaker-circles-outside-dock-final">
 /* These two controls belong to the page, not the collapsible icon container. */
@@ -43733,3 +43784,55 @@ html body.locked > #sakSecondStreamCorner #sakSecondStreamCircleSecure{
   z-index:2147483648!important;
 }
 </style>
+
+
+<!-- SAKAKER RADIO ON LOGIN PAGE v2 -->
+<style id="sakaker-radio-on-login-overlay-v2">
+/* Put the radio above the login panel while the login overlay is active. */
+html body.locked #loginOverlay > #sakSecondStreamCorner{
+  display:flex!important;
+  position:fixed!important;
+  left:max(8px,env(safe-area-inset-left))!important;
+  right:auto!important;
+  top:auto!important;
+  bottom:max(70px,calc(env(safe-area-inset-bottom) + 66px))!important;
+  width:76px!important;height:76px!important;
+  visibility:visible!important;opacity:1!important;
+  pointer-events:none!important;
+  z-index:2147483647!important;
+}
+html body.locked #loginOverlay > #sakSecondStreamCorner #sakSecondStreamCircle{
+  display:block!important;
+  visibility:visible!important;opacity:1!important;
+  pointer-events:auto!important;
+  cursor:pointer!important;
+}
+@media(max-width:390px){
+  html body.locked #loginOverlay > #sakSecondStreamCorner{
+    left:max(6px,env(safe-area-inset-left))!important;
+    bottom:max(63px,calc(env(safe-area-inset-bottom) + 60px))!important;
+    width:70px!important;height:70px!important;
+  }
+}
+</style>
+<script id="sakaker-radio-on-login-overlay-v2">
+(()=>{
+ 'use strict';
+ const radioId='sakSecondStreamCorner';
+ function placeRadio(){
+  const radio=document.getElementById(radioId);
+  if(!radio)return;
+  const overlay=document.getElementById('loginOverlay');
+  const locked=document.body.classList.contains('locked');
+  if(locked && overlay && radio.parentElement!==overlay){
+   overlay.appendChild(radio);
+  }else if(!locked && radio.parentElement!==document.body){
+   document.body.appendChild(radio);
+  }
+ }
+ placeRadio();
+ new MutationObserver(placeRadio).observe(document.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
+ document.addEventListener('DOMContentLoaded',placeRadio,{once:true});
+ window.addEventListener('load',placeRadio,{once:true});
+})();
+</script>
