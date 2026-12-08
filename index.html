@@ -37714,7 +37714,6 @@ html body:not(.locked) #sakakerBusinessAd{
 </style>
 <div id="sakLearningDock" aria-label="Learning activities">
   <button class="sak-learning-launch" data-sak-activity="quiz" type="button"><span class="sak-business-icon" aria-hidden="true">💼</span><span data-sak-key="quizLaunch">اختبر معلوماتك</span></button>
-  <button class="sak-learning-launch" data-sak-activity="riddle" type="button"><span class="sak-business-icon" aria-hidden="true">🧩</span><span data-sak-key="riddleLaunch">الألغاز</span></button>
 </div>
 <div id="sakLearningModal" aria-hidden="true"><section class="sak-learning-panel" role="dialog" aria-modal="true"><button class="sak-learning-close" aria-label="Close" type="button">×</button><div id="sakLearningContent"></div></section></div>
 <script id="sakaker-learning-hub-js">
@@ -40988,9 +40987,10 @@ html body #sakImageVideoFrame{
 html body.locked #sakCastleIndexIcon,
 html body.locked #sakCastleIndexModal{display:none!important}
 html body #sakCastleIndexIcon{
-  position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;
-  align-items:center!important;justify-content:flex-start!important;width:var(--sak-cell,58px)!important;
-  height:var(--sak-row,78px)!important;padding:0!important;margin:0!important;border:0!important;
+  position:fixed!important;top:58px!important;right:18px!important;left:auto!important;bottom:auto!important;
+  z-index:2147483647!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:flex-start!important;width:58px!important;
+  height:76px!important;padding:0!important;margin:0!important;border:0!important;
   background:transparent!important;color:#effff9!important;cursor:pointer!important;font:800 9px/1.2 Tahoma,Arial,sans-serif!important
 }
 html body #sakCastleIndexIcon .sak-index-orb{
@@ -41000,6 +41000,8 @@ html body #sakCastleIndexIcon .sak-index-orb{
   border:1px solid #effffb!important;box-shadow:0 0 8px #fff,0 0 20px #64ffd9!important
 }
 html body #sakCastleIndexIcon small{color:#effff9!important;text-shadow:0 1px 2px #000,0 0 6px #64ffd9!important}
+html body .sak-index-castle-thumb{display:block!important;width:29px!important;height:29px!important;object-fit:cover!important;border-radius:7px!important;border:1px solid #fff!important;box-shadow:0 0 8px #ffe6a0!important}
+@media(max-width:480px){html body #sakCastleIndexIcon{top:50px!important;right:8px!important;width:54px!important;height:70px!important}html body #sakCastleIndexIcon .sak-index-orb{width:54px!important;height:54px!important}}
 html body #sakCastleIndexModal{
   position:fixed!important;inset:0!important;z-index:2147483647!important;display:none;align-items:center!important;justify-content:center!important;
   padding:10px!important;background:rgba(0,8,12,.92)!important;backdrop-filter:blur(8px)!important
@@ -41040,6 +41042,7 @@ html body .sak-index-link span{font-size:22px!important}
   ['🌍','ثقافة عامة','General Culture',()=>folder(4)],
   ['💡','معلومة اليوم','Fact of the Day',()=>call('openTodayFact')],
   ['🧩','ألغاز','Riddles',()=>call('openPuzzle')],
+  ['🏰','جولة القلعة','Castle Tour',()=>navigate('/castle-tour.html')],
   ['📜','حكم وأمثال','Wisdom & Proverbs',()=>call('openWisdomLibrary')],
   ['📰','أخبار الموقع','Site News',()=>call('openSiteNewsModal')],
   ['📺','البث والإذاعة','Live TV & Radio',()=>click('liveFlasher')],
@@ -41060,6 +41063,7 @@ html body .sak-index-link span{font-size:22px!important}
  function clickFirst(ids){for(const id of ids){if($(id)){close();$(id).click();return}}}
  function call(name){if(typeof window[name]==='function'){close();window[name]()}}
  function folder(n){if(typeof window.openFolder==='function'){close();window.openFolder(n)}}
+ function navigate(path){close();window.location.href=path}
  function ensure(){
   let m=$('sakCastleIndexModal');
   if(m)return m;
@@ -41076,7 +41080,8 @@ html body .sak-index-link span{font-size:22px!important}
   g.replaceChildren();
   entries.forEach(([ico,ar,enText,run])=>{
    const x=document.createElement('button');x.type='button';x.className='sak-index-link';
-   x.innerHTML='<span aria-hidden="true">'+ico+'</span><b>'+(isEn()?enText:ar)+'</b>';
+   const iconMarkup=ar==='جولة القلعة'?'<img class="sak-index-castle-thumb" src="/assets/castle-tour/gate.jpg" alt="">':ico;
+   x.innerHTML='<span aria-hidden="true">'+iconMarkup+'</span><b>'+(isEn()?enText:ar)+'</b>';
    x.onclick=run;g.append(x);
   });
   if(b){b.querySelector('small').textContent=isEn()?'Index':'الفهرس';b.title=isEn()?'Castle Index':'فهرس القلعة';b.setAttribute('aria-label',b.title)}
@@ -41085,10 +41090,12 @@ html body .sak-index-link span{font-size:22px!important}
  function close(){const m=$('sakCastleIndexModal');if(m)m.classList.remove('is-open');document.documentElement.style.overflow=''}
  function mount(){
   if($('sakCastleIndexIcon'))return;
-  const host=$('sakakerAllIconsDock')||document.querySelector('.cards');if(!host)return;
+  if(!document.body)return;
+  const existing=$('sakCastleIndexIcon');
+  if(existing){if(existing.parentElement!==document.body)document.body.append(existing);return;}
   const b=document.createElement('button');b.id='sakCastleIndexIcon';b.type='button';
   b.innerHTML='<span class="sak-index-orb" aria-hidden="true">🧭</span><small></small>';
-  b.onclick=open;host.append(b);render();
+  b.onclick=open;document.body.append(b);render();
  }
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sakCastleIndexModal')?.classList.contains('is-open')){e.preventDefault();close()}});
  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
