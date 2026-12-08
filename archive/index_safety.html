@@ -41891,7 +41891,35 @@ html body #sakakerAllIconsDock #sakUtilityRow .launcher::before{
 
 <!-- sakaker-main-unified-icons-menu-v1: unified main-site icon menu; music host remains excluded -->
 <style id="sakaker-main-unified-icons-menu-style">
-  /* Keep the existing dock and icon layout; only restore its original close/reopen controls. */
+  /* Keep the original unified dock layout and its icon grid; no separate floating dock toggle. */
+  html body #sakakerAllIconsDock.sakaker-main-menu-collapsed{
+    display:none!important;visibility:hidden!important;pointer-events:none!important;
+  }
+  html body #sakakerAllIconsDock.sakaker-main-menu-open{
+    position:fixed!important;left:auto!important;right:12px!important;
+    top:122px!important;bottom:auto!important;transform:none!important;
+    width:min(94vw,760px)!important;max-width:94vw!important;
+    min-height:0!important;max-height:min(66vh,560px)!important;height:auto!important;
+    padding:48px 14px 14px!important;box-sizing:border-box!important;
+    display:grid!important;grid-template-columns:repeat(auto-fit,minmax(62px,1fr))!important;
+    grid-auto-rows:62px!important;align-content:start!important;justify-items:center!important;
+    gap:10px!important;overflow-y:auto!important;overflow-x:hidden!important;
+    flex-wrap:unset!important;visibility:visible!important;pointer-events:auto!important;
+    background:rgba(3,18,29,.96)!important;border:1px solid rgba(115,255,232,.35)!important;
+    border-radius:20px!important;box-shadow:0 10px 38px rgba(0,0,0,.55),0 0 22px rgba(0,220,200,.16)!important;
+    z-index:2147482990!important;
+  }
+  html body #sakakerAllIconsDock.sakaker-main-menu-open > #emeraldMusicHost{display:none!important}
+  html body #sakakerAllIconsDock.sakaker-main-menu-open .icon-card,
+  html body #sakakerAllIconsDock.sakaker-main-menu-open .sakaker-utility-slot,
+  html body #sakakerAllIconsDock.sakaker-main-menu-open #shipIcon_new,
+  html body #sakakerAllIconsDock.sakaker-main-menu-open #sakakerBusinessAd{
+    flex:0 0 58px!important;width:58px!important;height:58px!important;
+    min-width:58px!important;min-height:58px!important;max-width:58px!important;max-height:58px!important;
+  }
+  html body #sakakerAllIconsDock.sakaker-main-menu-open .cards,
+  html body #sakakerAllIconsDock.sakaker-main-menu-open #sakakerUtilityDock,
+  html body #sakakerAllIconsDock.sakaker-main-menu-open #sakakerCenterFeatureDock{display:contents!important}
   html body #sakakerAllIconsDock #sakakerDockCloseButton{
     position:absolute!important;top:8px!important;right:8px!important;z-index:2147483647!important;
     width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;
@@ -41902,11 +41930,18 @@ html body #sakakerAllIconsDock #sakUtilityRow .launcher::before{
   }
   html body #sakakerDockReopenButton{
     position:fixed!important;left:50%!important;bottom:max(8px,env(safe-area-inset-bottom))!important;
-    transform:translateX(-50%)!important;z-index:2147483647!important;
-    display:none;min-width:94px!important;min-height:34px!important;padding:6px 14px!important;
+    transform:translateX(-50%)!important;z-index:2147483647!important;display:none;
+    min-width:94px!important;min-height:34px!important;padding:6px 14px!important;
     border:1px solid rgba(255,215,0,.85)!important;border-radius:22px!important;
     background:rgba(3,35,31,.94)!important;color:#ffe58a!important;font:700 12px Tahoma,Arial,sans-serif!important;
     box-shadow:0 0 12px rgba(0,255,200,.25)!important;cursor:pointer!important;
+  }
+  @media(max-width:480px){
+    html body #sakakerAllIconsDock.sakaker-main-menu-open{
+      grid-template-columns:repeat(4,minmax(0,1fr))!important;
+      width:calc(100vw - 20px)!important;max-width:calc(100vw - 20px)!important;
+      max-height:62vh!important;padding-top:48px!important;
+    }
   }
 </style>
 <script id="sakaker-main-unified-icons-menu-script">
