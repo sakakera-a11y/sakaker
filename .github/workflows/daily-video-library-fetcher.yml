@@ -72,9 +72,9 @@ jobs:
     steps:
       - name: Email failure alert
         env:
-          OUTLOOK_SMTP_EMAIL: ${{ secrets.OUTLOOK_SMTP_EMAIL }}
-          OUTLOOK_SMTP_APP_PASSWORD: ${{ secrets.OUTLOOK_SMTP_APP_PASSWORD }}
-          ALERT_TO: sakaker@outlook.com
+          GMAIL_SMTP_EMAIL: ${{ secrets.GMAIL_SMTP_EMAIL }}
+          GMAIL_SMTP_APP_PASSWORD: ${{ secrets.GMAIL_SMTP_APP_PASSWORD }}
+          ALERT_TO: sakakera@gmail.com
           REPOSITORY: ${{ github.repository }}
           WORKFLOW_NAME: ${{ github.workflow }}
           RUN_ID: ${{ github.run_id }}
@@ -88,10 +88,10 @@ jobs:
           import ssl
           from email.message import EmailMessage
 
-          sender = os.environ.get("OUTLOOK_SMTP_EMAIL", "").strip()
-          password = os.environ.get("OUTLOOK_SMTP_APP_PASSWORD", "").strip()
+          sender = os.environ.get("GMAIL_SMTP_EMAIL", "").strip()
+          password = os.environ.get("GMAIL_SMTP_APP_PASSWORD", "").replace(" ", "")
           if not sender or not password:
-              print("::warning::Email alert not sent: add OUTLOOK_SMTP_EMAIL and OUTLOOK_SMTP_APP_PASSWORD repository secrets.")
+              print("::warning::Email alert not sent: add GMAIL_SMTP_EMAIL and GMAIL_SMTP_APP_PASSWORD repository secrets.")
               raise SystemExit(0)
 
           repo = os.environ["REPOSITORY"]
@@ -109,7 +109,7 @@ jobs:
               f"تفاصيل التشغيل والسجل: {run_url}\n"
           )
 
-          with smtplib.SMTP("smtp-mail.outlook.com", 587, timeout=30) as smtp:
+          with smtplib.SMTP("smtp.gmail.com", 587, timeout=30) as smtp:
               smtp.ehlo()
               smtp.starttls(context=ssl.create_default_context())
               smtp.ehlo()
