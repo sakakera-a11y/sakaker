@@ -41895,7 +41895,7 @@ html body #sakakerAllIconsDock #sakUtilityRow .launcher::before{
     top:122px!important;bottom:auto!important;
     transform:none!important;width:min(94vw,760px)!important;max-width:94vw!important;
     min-height:0!important;max-height:min(66vh,560px)!important;height:auto!important;
-    padding:14px!important;box-sizing:border-box!important;
+    padding:48px 14px 14px!important;box-sizing:border-box!important;
     display:grid!important;grid-template-columns:repeat(auto-fit,minmax(62px,1fr))!important;
     grid-auto-rows:62px!important;align-content:start!important;justify-items:center!important;
     gap:10px!important;overflow-y:auto!important;overflow-x:hidden!important;
@@ -41926,7 +41926,7 @@ html body #sakakerAllIconsDock #sakUtilityRow .launcher::before{
     html body #sakakerAllIconsDock.sakaker-main-menu-open{
       grid-template-columns:repeat(4,minmax(0,1fr))!important;
       width:calc(100vw - 20px)!important;max-width:calc(100vw - 20px)!important;
-      max-height:62vh!important;
+      max-height:62vh!important;padding-top:48px!important;
     }
   }
 </style>
@@ -42725,8 +42725,8 @@ html body #sakakerAllIconsDock{
 }
 html body #sakakerAllIconsDock #sakakerDockCloseButton{
   position:absolute!important;
-  top:-30px!important;
-  right:4px!important;
+  top:8px!important;
+  right:8px!important;
   z-index:2147483647!important;
   width:28px!important;
   height:28px!important;
@@ -42811,7 +42811,14 @@ html body #sakakerBusinessIcon.sakakerBusinessHidden{
       close.title='إغلاق حاوية الأيقونات';
       dock.appendChild(close);
       close.addEventListener('click',function(){
-        dock.style.setProperty('display','none','important');
+        dock.classList.remove('sakaker-main-menu-open');
+        dock.classList.add('sakaker-main-menu-collapsed');
+        const menuButton=document.getElementById('sakakerMainUnifiedMenuButton');
+        if(menuButton){
+          const en=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
+          menuButton.setAttribute('aria-expanded','false');
+          menuButton.setAttribute('aria-label',en?'Open icons menu':'فتح قائمة الأيقونات');
+        }
         const reopen=document.getElementById('sakakerDockReopenButton');
         if(reopen)reopen.style.setProperty('display','block','important');
       });
@@ -42824,9 +42831,17 @@ html body #sakakerBusinessIcon.sakakerBusinessHidden{
       reopen.textContent='☰ الأيقونات';
       reopen.setAttribute('aria-label','إظهار حاوية الأيقونات');
       document.body.appendChild(reopen);
-      reopen.addEventListener('click',function(){
+      reopen.addEventListener('click',function(event){
+        event.stopPropagation();
+        dock.classList.remove('sakaker-main-menu-collapsed');
+        dock.classList.add('sakaker-main-menu-open');
+        const menuButton=document.getElementById('sakakerMainUnifiedMenuButton');
+        if(menuButton){
+          const en=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
+          menuButton.setAttribute('aria-expanded','true');
+          menuButton.setAttribute('aria-label',en?'Close icons menu':'إغلاق قائمة الأيقونات');
+        }
         dock.style.removeProperty('display');
-        dock.style.setProperty('display','flex','important');
         reopen.style.setProperty('display','none','important');
       });
     }
@@ -42915,5 +42930,83 @@ html body #sakakerMainIconsToggle[aria-expanded="true"]{background:linear-gradie
   btn.addEventListener('click',function(){setOpen(!panel.classList.contains('sakaker-icons-open'));});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+
+
+<!-- SAKAKER FINAL ICON STABILITY + SINGLE DOCK CONTROL v2 -->
+<style id="sakaker-final-icon-stability-v2">
+/* Stop decorative pulse/flash loops on interactive launchers, including
+   independent icons that are temporarily outside the unified dock. */
+html body :is(.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry,
+ #liveFlasher,#emeraldLibraryButton,#sakakerBusinessIcon,#sakEmeraldChessIcon,
+ #facebookVideoIcon,#pongGame-btn,#shipIcon_new,#emOpenBtn,#sakakerMapIcon),
+html body :is(.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry,
+ #liveFlasher,#emeraldLibraryButton,#sakakerBusinessIcon,#sakEmeraldChessIcon,
+ #facebookVideoIcon,#pongGame-btn,#shipIcon_new,#emOpenBtn,#sakakerMapIcon) *,
+html body :is(.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry,
+ #liveFlasher,#emeraldLibraryButton,#sakakerBusinessIcon,#sakEmeraldChessIcon,
+ #facebookVideoIcon,#pongGame-btn,#shipIcon_new,#emOpenBtn,#sakakerMapIcon)::before,
+html body :is(.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry,
+ #liveFlasher,#emeraldLibraryButton,#sakakerBusinessIcon,#sakEmeraldChessIcon,
+ #facebookVideoIcon,#pongGame-btn,#shipIcon_new,#emOpenBtn,#sakakerMapIcon)::after,
+html body :is(.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry,
+ #liveFlasher,#emeraldLibraryButton,#sakakerBusinessIcon,#sakEmeraldChessIcon,
+ #facebookVideoIcon,#pongGame-btn,#shipIcon_new,#emOpenBtn,#sakakerMapIcon) *::before,
+html body :is(.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry,
+ #liveFlasher,#emeraldLibraryButton,#sakakerBusinessIcon,#sakEmeraldChessIcon,
+ #facebookVideoIcon,#pongGame-btn,#shipIcon_new,#emOpenBtn,#sakakerMapIcon) *::after{
+ animation:none!important;-webkit-animation:none!important;
+}
+/* Keep one dock close/reopen control; remove the duplicate floating toggle. */
+html body #sakakerMainIconsToggle{display:none!important}
+html body main > section.cards.sakaker-icons-collapsible,
+html body main > section.cards.sakaker-icons-collapsible.sakaker-icons-open{
+ display:revert!important;
+}
+/* Business remains anchored at the lower-left even while grouped with the dock. */
+html body #sakakerBusinessAd{
+ position:fixed!important;left:max(10px,env(safe-area-inset-left))!important;
+ right:auto!important;top:auto!important;bottom:max(12px,env(safe-area-inset-bottom))!important;
+ z-index:2147483646!important;visibility:visible!important;opacity:1!important;
+ pointer-events:auto!important;
+}
+</style>
+<script id="sakaker-final-dock-control-v2">
+(()=>{
+ 'use strict';
+ function ensureDockControls(){
+   const dock=document.getElementById('sakakerAllIconsDock');
+   if(!dock)return false;
+   /* Replace legacy listeners so the close/reopen pair has one predictable action. */
+   ['sakakerDockCloseButton','sakakerDockReopenButton'].forEach(id=>{
+     const old=document.getElementById(id);if(old)old.remove();
+   });
+   const close=document.createElement('button');
+   close.type='button';close.id='sakakerDockCloseButton';close.textContent='×';
+   close.setAttribute('aria-label','إغلاق حاوية الأيقونات');close.title='إغلاق حاوية الأيقونات';
+   dock.appendChild(close);
+   const reopen=document.createElement('button');
+   reopen.type='button';reopen.id='sakakerDockReopenButton';reopen.textContent='☰ الأيقونات';
+   reopen.setAttribute('aria-label','إظهار حاوية الأيقونات');
+   document.body.appendChild(reopen);
+   close.addEventListener('click',()=>{
+     dock.classList.remove('sakaker-main-menu-open');
+     dock.classList.add('sakaker-main-menu-collapsed');
+     dock.style.setProperty('display','none','important');
+     reopen.style.setProperty('display','block','important');
+   });
+   reopen.addEventListener('click',()=>{
+     dock.style.removeProperty('display');
+     dock.classList.remove('sakaker-main-menu-collapsed');
+     dock.classList.add('sakaker-main-menu-open');
+     reopen.style.setProperty('display','none','important');
+   });
+   return true;
+ }
+ let tries=0;
+ function boot(){if(ensureDockControls())return;if(tries++<40)setTimeout(boot,250);}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ window.addEventListener('load',boot,{once:true});
 })();
 </script>
