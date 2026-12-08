@@ -33972,9 +33972,11 @@ body.sak-media-heavy-open #emOpenBtn{
 
   function setMediaHeavy(active){
     if(!document.body) return;
-    /* V30: تشغيل المشغلات لا يوقف خلفية الموقع */
-    document.body.classList.remove('sak-media-heavy-open');
+    document.body.classList.toggle('sak-media-heavy-open',!!active);
+    if(active) pauseBackground();
+    else if(loggedIn() && !document.hidden) playBackground();
   }
+  window.sakSetMediaHeavy=setMediaHeavy;
 
   /* =======================================================
      خلفية الفيديو
@@ -34155,7 +34157,11 @@ body.sak-media-heavy-open #emOpenBtn{
   }
 
   function playBackground(){
-    if(!loggedIn()) return;
+    if(!loggedIn() || document.hidden || document.body.classList.contains('sak-media-heavy-open')){
+      const current=bgVideo();
+      if(current) try{current.pause()}catch(e){}
+      return;
+    }
 const video =
       ensureBackgroundVideo();
 
@@ -34182,19 +34188,6 @@ const video =
   function pauseBackground(){
     const video = bgVideo();
     if(!video) return;
-
-    if(loggedIn() && document.visibilityState !== 'hidden'){
-      video.classList.add('sak-bg-playing');
-      video.muted = true;
-      video.defaultPlaybackRate = 1.0;
-      video.playbackRate = 1.0;
-      try{
-        const p = video.play();
-        if(p && typeof p.catch === 'function') p.catch(function(){});
-      }catch(e){}
-      return;
-    }
-
     video.classList.remove('sak-bg-playing');
     try{ video.pause(); }catch(e){}
   }
@@ -36984,6 +36977,10 @@ html body:not(.locked) #sakakerBusinessAd{
   }
 
   function prioritizeBackground(){
+    if(document.hidden || document.body.classList.contains('sak-media-heavy-open')){
+      document.querySelectorAll('#sakLoginBackgroundVideo,#sakakerMainVideoBackground').forEach(video=>{try{video.pause()}catch(_){}});
+      return;
+    }
     document.querySelectorAll('#sakLoginBackgroundVideo,#sakakerMainVideoBackground').forEach(video=>{
       video.preload = 'auto';
       video.setAttribute('preload','auto');
@@ -37200,7 +37197,7 @@ html body:not(.locked) #sakakerBusinessAd{
   let refreshQueued = false;
 
   function visibleVideo(video){
-    if(!video) return false;
+    if(!video || document.body.classList.contains('sak-media-heavy-open')) return false;
     const loginVideo = video.id === 'sakLoginBackgroundVideo';
     return loginVideo ? document.body.classList.contains('locked') : !document.body.classList.contains('locked');
   }
@@ -37239,13 +37236,16 @@ html body:not(.locked) #sakakerBusinessAd{
 
   function scheduleRetry(){
     clearTimeout(retryTimer);
-    if(document.hidden || retryIndex >= retryDelays.length) return;
+    if(document.hidden || document.body.classList.contains('sak-media-heavy-open') || retryIndex >= retryDelays.length) return;
     const delay = retryDelays[retryIndex++];
     retryTimer = setTimeout(() => playBackgrounds(false),delay);
   }
 
   function playBackgrounds(fromUser){
-    if(document.hidden) return;
+    if(document.hidden || document.body.classList.contains('sak-media-heavy-open')){
+      ids.forEach(id=>{const video=document.getElementById(id);if(video)try{video.pause()}catch(_){}});
+      return;
+    }
     if(fromUser) retryIndex = 0;
 
     ids.forEach(id => {
@@ -39983,6 +39983,7 @@ let oldOverflow='';
 window.openSakakerEbooks=function(){
   if(!booksLayer||!booksFrame)return;
   oldOverflow=document.documentElement.style.overflow;
+  window.sakSetMediaHeavy?.(true);
   booksFrame.src='/books.html?v=20261008-books9';
   booksLayer.classList.add('sak-open');
   booksLayer.setAttribute('aria-hidden','false');
@@ -39995,6 +39996,7 @@ window.closeSakakerEbooks=function(){
   booksLayer.setAttribute('aria-hidden','true');
   document.documentElement.style.overflow=oldOverflow;
   booksFrame.src='about:blank';
+  window.sakSetMediaHeavy?.(false);
 };
 
 document.getElementById('sakBooksAppClose')?.addEventListener('click',window.closeSakakerEbooks);
@@ -40455,6 +40457,7 @@ function ensure(){
 function open(){
   const o=ensure(),f=o.querySelector('#sakVideoLibraryPageFrame');
   oldOverflow=document.documentElement.style.overflow;
+  window.sakSetMediaHeavy?.(true);
   f.src='/videos.html?v=20261006-library2';
   o.classList.add('open');
   document.documentElement.style.overflow='hidden';
@@ -40468,6 +40471,7 @@ function close(){
   const o=document.getElementById('sakVideoLibraryPageOverlay');if(!o)return;
   o.classList.remove('open');
   const f=o.querySelector('#sakVideoLibraryPageFrame');if(f)f.src='about:blank';
+  window.sakSetMediaHeavy?.(false);
   document.documentElement.style.overflow=oldOverflow;
   const trigger=document.getElementById('emeraldLibraryButton');
   if(trigger){trigger.setAttribute('aria-expanded','false');trigger.focus();}
