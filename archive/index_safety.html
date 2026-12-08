@@ -40722,9 +40722,10 @@ html body #sakImageVideoFrame{
 html body.locked #sakCastleIndexIcon,
 html body.locked #sakCastleIndexModal{display:none!important}
 html body #sakCastleIndexIcon{
-  position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;
-  align-items:center!important;justify-content:flex-start!important;width:var(--sak-cell,58px)!important;
-  height:var(--sak-row,78px)!important;padding:0!important;margin:0!important;border:0!important;
+  position:fixed!important;left:18px!important;right:auto!important;top:56px!important;bottom:auto!important;
+  z-index:2147483000!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:flex-start!important;width:72px!important;
+  height:78px!important;padding:0!important;margin:0!important;border:0!important;
   background:transparent!important;color:#effff9!important;cursor:pointer!important;font:800 9px/1.2 Tahoma,Arial,sans-serif!important
 }
 html body #sakCastleIndexIcon .sak-index-orb{
@@ -40819,7 +40820,7 @@ html body .sak-index-link span{font-size:22px!important}
  function close(){const m=$('sakCastleIndexModal');if(m)m.classList.remove('is-open');document.documentElement.style.overflow=''}
  function mount(){
   if($('sakCastleIndexIcon'))return;
-  const host=$('sakakerAllIconsDock')||document.querySelector('.cards');if(!host)return;
+  const host=document.body;if(!host)return;
   const b=document.createElement('button');b.id='sakCastleIndexIcon';b.type='button';
   b.innerHTML='<span class="sak-index-orb" aria-hidden="true">🧭</span><small></small>';
   b.onclick=open;host.append(b);render();
