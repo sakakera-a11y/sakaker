@@ -23,7 +23,7 @@
   const legacyToggle=document.getElementById('sakakerMainIconsToggle');
   if(legacyToggle)legacyToggle.remove();
  }
- const floating=['#liveFlasher','#emeraldLibraryButton','#pongGame-btn','#sakakerOfficialYoutubeCard','#sakNewsLaunch','#visitorPostsCard','#sakCastleTourBtn','#castleStoriesIndexCard','#sakCastleForumIcon','#sakEmeraldChessIcon','#sakCreativeIcon','#sakChatIcon','#shipIcon_new','#sakakerBusinessAd','#sakShoppingIcon','#sakEmeraldChessIcon','#sakAudioVideoIcon' ,'#sakAgeCard','#sakCastleStoriesBtn'];
+ const floating=['#liveFlasher','#sakSecondStreamCorner','#emeraldLibraryButton','#pongGame-btn','#sakakerOfficialYoutubeCard','#sakNewsLaunch','#visitorPostsCard','#sakCastleTourBtn','#castleStoriesIndexCard','#sakCastleForumIcon','#sakEmeraldChessIcon','#sakCreativeIcon','#sakChatIcon','#shipIcon_new','#sakakerBusinessAd','#sakShoppingIcon','#sakEmeraldChessIcon','#sakAudioVideoIcon' ,'#sakAgeCard','#sakCastleStoriesBtn'];
  const excluded=n=>!n||n.id==='emOpenBtn'||!!n.closest('#emeraldMusicHost,#sakEntertainmentStationRuntime,#loginOverlay,dialog,[role="dialog"],#sakVideoLibraryPageOverlay,#sakLearningModal');
  function host(){
   ensureDockVisibilityStyle();
@@ -98,7 +98,7 @@
   // Riddles lives in a legacy hidden learning dock; move its original button out.
   document.querySelectorAll('#sakLearningDock .sak-learning-launch[data-sak-activity="riddle"]').forEach(n=>move(n,d));
   // These launchers may be created after page load by their own feature modules.
-  ['#emeraldLibraryButton','#sakShoppingIcon','#sakAgeCard','#sakCastleStoriesBtn','#liveFlasher','#visitorPostsCard','#sakNewsLaunch'].forEach(sel=>document.querySelectorAll(sel).forEach(n=>move(n,d)));
+  ['#emeraldLibraryButton','#sakShoppingIcon','#sakAgeCard','#sakCastleStoriesBtn','#liveFlasher','#sakSecondStreamCorner','#visitorPostsCard','#sakNewsLaunch'].forEach(sel=>document.querySelectorAll(sel).forEach(n=>move(n,d)));
   floating.forEach(sel=>document.querySelectorAll(sel).forEach(n=>move(n,d)));
   const learning=document.getElementById('sakLearningDock');
   if(learning&&!learning.children.length)learning.remove();
@@ -116,7 +116,7 @@
    '#sakNewsLaunch','#visitorPostsCard','#sakCastleTourBtn','#castleStoriesIndexCard',
    '#sakCastleForumIcon','#sakEmeraldChessIcon','#sakCreativeIcon','#sakChatIcon',
    '#shipIcon_new','#sakakerBusinessAd','#sakShoppingIcon',
-   '#sakAudioVideoIcon','#sakAgeCard','#sakCastleStoriesBtn'
+   '#sakAudioVideoIcon','#sakAgeCard','#sakCastleStoriesBtn','#sakSecondStreamCorner'
   ].join(',');
   function containsLauncher(node){
    if(!node||node.nodeType!==1)return false;
