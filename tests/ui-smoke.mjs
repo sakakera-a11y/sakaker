@@ -41,9 +41,10 @@ try {
           return s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0 || !r.width || !r.height;
         })()
       }));
-      const menu = page.locator("#sakakerMainUnifiedMenuButton");
-      if (await menu.count()) {
-        await menu.first().click({ timeout: 8000, force: true });
+      const reopen = page.locator("#sakakerDockReopenButton");
+      if (await reopen.count()) {
+        row.dockReopenButtonVisible = await reopen.isVisible().catch(() => false);
+        await reopen.click({ timeout: 8000, force: true });
         await page.waitForTimeout(250);
         row.menuOpened = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() > 0;
         const dockClose = page.locator("#sakakerDockCloseButton");
@@ -52,15 +53,11 @@ try {
           await dockClose.click({ timeout: 5000 });
           await page.waitForTimeout(150);
           row.dockClosedByButton = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-collapsed").count() > 0;
-          const reopen = page.locator("#sakakerDockReopenButton");
           row.dockReopenButtonVisible = await reopen.isVisible().catch(() => false);
           if (row.dockReopenButtonVisible) {
             await reopen.click({ timeout: 5000 });
             await page.waitForTimeout(200);
             row.dockReopenedByButton = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() > 0;
-            row.menuButtonExpandedAfterDockReopen = await menu.getAttribute("aria-expanded") === "true";
-            const menuLabelAfterDockReopen = await menu.getAttribute("aria-label");
-            row.menuButtonLabelAfterDockReopen = (menuLabelAfterDockReopen || "").includes("إغلاق") || (menuLabelAfterDockReopen || "").toLowerCase().includes("close");
           }
         }
         await page.keyboard.press("Escape");
@@ -69,8 +66,8 @@ try {
       } else {
         row.menuOpened = false;
         row.menuClosedByEscape = false;
+        row.dockReopenButtonVisible = false;
       }
-      if (await menu.count()) { await menu.first().click({ force: true }); await page.waitForTimeout(200); }
       row.dockTargets = await page.evaluate(() => {
         const dock = document.getElementById("sakakerAllIconsDock");
         if (!dock) return { count: 0, blocked: [] };
