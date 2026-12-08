@@ -23,7 +23,7 @@ import androidx.browser.customtabs.CustomTabsIntent;
  * an empty native template. Chrome Custom Tabs remain the website/sign-in mode.
  */
 public class MainActivity extends Activity {
-    private static final String SITE_URL = "https://sakaker.co/";
+    private static final String SITE_URL = "https://sakaker1.pages.dev/";
     private static final int EMERALD = 0xFF075E54;
     private static final int DEEP_EMERALD = 0xFF04191C;
     private static final int GOLD = 0xFFE5C76B;
