@@ -43580,6 +43580,35 @@ html body #sakSecondStreamCorner #sakSecondStreamCircle{
 </style>
 
 
+
+<!-- SAKAKER RADIO ON LOGIN SCREEN: allow the radio circle above the login overlay -->
+<style id="sakaker-radio-visible-on-login-final">
+/* Keep the radio shortcut accessible on the locked/login screen as well. */
+html body.locked #sakSecondStreamCorner{
+  display:flex!important;
+  position:fixed!important;
+  left:max(8px,env(safe-area-inset-left))!important;
+  right:auto!important;
+  top:auto!important;
+  bottom:max(70px,calc(env(safe-area-inset-bottom) + 66px))!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  z-index:2147483647!important;
+}
+html body.locked #sakSecondStreamCorner #sakSecondStreamCircle{
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+@media(max-width:390px){
+  html body.locked #sakSecondStreamCorner{
+    left:max(6px,env(safe-area-inset-left))!important;
+    bottom:max(63px,calc(env(safe-area-inset-bottom) + 60px))!important;
+  }
+}
+</style>
+
 <!-- SAKAKER PAGE-LEVEL CIRCLES: keep both original circles outside the dock -->
 <style id="sakaker-circles-outside-dock-final">
 /* These two controls belong to the page, not the collapsible icon container. */
