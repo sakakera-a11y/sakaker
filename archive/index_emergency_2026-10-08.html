@@ -41610,7 +41610,7 @@ html body #emeraldMusicHost #emPanel .emBlack{
 
 
 <style id="sakaker-main-dock-closed-by-default-v8">html body #sakakerAllIconsDock:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
-<script defer src="/assets/main-dock-requested-icons.js?v=20261209-unified-visibility-v4"></script>
+<script defer src="/assets/main-dock-requested-icons.js?v=20261209-circles-outside-dock-v5"></script>
 
 
 
@@ -43244,7 +43244,7 @@ html body:not(.sakaker-dock-closed) :is(
  const dockId='sakakerAllIconsDock';
  const managed=[
   'sakakerBusinessAd','facebookVideoIcon','pongGame-btn','sakEmeraldChessIcon',
-  'liveFlasher','emeraldLibraryButton','shipIcon_new','sakakerMapIcon',
+  'emeraldLibraryButton','shipIcon_new','sakakerMapIcon',
   'sakMapLauncher','sakShoppingIcon','sakCreativeIcon','sakChatIcon',
   'sakNewsLaunch','sakAgeCard','sakakerOfficialYoutubeCard','visitorPostsCard',
   'sakCastleTourBtn','castleStoriesIndexCard','sakCastleForumIcon',
@@ -43267,9 +43267,9 @@ html body:not(.sakaker-dock-closed) :is(
     if(tile===dock||tile.contains(dock))return;
     if(!dock.contains(tile))dock.appendChild(tile);
    });
-   document.querySelectorAll('.video-top-container-fixed,#sakSecondStreamCorner').forEach(node=>{
-    if(node.closest('#loginOverlay,[role="dialog"],dialog'))return;
-    if(!dock.contains(node))dock.appendChild(node);
+   // Radio and channel circles are independent floating controls, not dock entries.
+   document.querySelectorAll('#liveFlasher,#sakSecondStreamCorner,.video-top-container-fixed').forEach(node=>{
+    if(!node.closest('#loginOverlay,[role="dialog"],dialog')&&node.parentElement!==document.body)document.body.appendChild(node);
    });
   }finally{busy=false}
  }
