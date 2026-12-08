@@ -42893,6 +42893,54 @@ html body #sakakerMainIconsToggle[aria-expanded="true"]{background:linear-gradie
 </script>
 
 
+
+<!-- SAKAKER RESTORE ORIGINAL LEFT/RIGHT CIRCULAR PREVIEW POSITIONS -->
+<style id="sakaker-restore-circle-icons-positions">
+html body .video-top-container-fixed,
+html body #sakSecondStreamCorner{
+  position:fixed!important;
+  top:50%!important;
+  bottom:auto!important;
+  width:128px!important;height:128px!important;
+  min-width:128px!important;min-height:128px!important;
+  max-width:128px!important;max-height:128px!important;
+  margin:0!important;padding:0!important;
+  box-sizing:border-box!important;
+  transform:translateY(-50%)!important;
+  translate:none!important;
+  z-index:810000!important;
+}
+html body .video-top-container-fixed{
+  left:max(8px,env(safe-area-inset-left))!important;
+  right:auto!important;
+}
+html body #sakSecondStreamCorner{
+  right:max(8px,env(safe-area-inset-right))!important;
+  left:auto!important;
+}
+html body :is(.video-top-container-fixed,#sakSecondStreamCorner)
+:is(.video-circle,#sakSecondStreamCircleSecure,#sakSecondStreamCircle){
+  width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;
+  max-width:none!important;max-height:none!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:600px){
+  html body .video-top-container-fixed,
+  html body #sakSecondStreamCorner{
+    width:94px!important;height:94px!important;
+    min-width:94px!important;min-height:94px!important;
+    max-width:94px!important;max-height:94px!important;
+  }
+  html body .video-top-container-fixed{
+    left:max(8px,env(safe-area-inset-left))!important;
+  }
+  html body #sakSecondStreamCorner{
+    right:max(8px,env(safe-area-inset-right))!important;
+  }
+}
+</style>
+
 <!-- SAKAKER FINAL ICON STABILITY + SINGLE DOCK CONTROL v2 -->
 <style id="sakaker-final-icon-stability-v2">
 /* Stop decorative pulse/flash loops on interactive launchers, including
