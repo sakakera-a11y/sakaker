@@ -42782,66 +42782,16 @@ html body #sakakerBusinessIcon.sakakerBusinessHidden{
   }
 }
 </style>
-<script id="sakaker-dock-close-business-corner-v1-script">
+<script id="sakaker-business-keep-bottom-left-v2">
 (function(){
   'use strict';
-  function setup(){
-    const dock=document.getElementById('sakakerAllIconsDock');
+  function keepBusiness(){
     const business=document.getElementById('sakakerBusinessAd');
-    if(business && business.parentElement!==document.body){
-      document.body.appendChild(business);
-    }
-    if(!dock)return;
-    let close=dock.querySelector('#sakakerDockCloseButton');
-    if(!close){
-      close=document.createElement('button');
-      close.type='button';
-      close.id='sakakerDockCloseButton';
-      close.textContent='×';
-      close.setAttribute('aria-label','إغلاق حاوية الأيقونات');
-      close.title='إغلاق حاوية الأيقونات';
-      dock.appendChild(close);
-      close.addEventListener('click',function(){
-        dock.classList.remove('sakaker-main-menu-open');
-        dock.classList.add('sakaker-main-menu-collapsed');
-        const menuButton=document.getElementById('sakakerMainUnifiedMenuButton');
-        if(menuButton){
-          const en=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
-          menuButton.setAttribute('aria-expanded','false');
-          menuButton.setAttribute('aria-label',en?'Open icons menu':'فتح قائمة الأيقونات');
-        }
-        const reopen=document.getElementById('sakakerDockReopenButton');
-        if(reopen)reopen.style.setProperty('display','block','important');
-      });
-    }
-    let reopen=document.getElementById('sakakerDockReopenButton');
-    if(!reopen){
-      reopen=document.createElement('button');
-      reopen.type='button';
-      reopen.id='sakakerDockReopenButton';
-      reopen.textContent='☰ الأيقونات';
-      reopen.setAttribute('aria-label','إظهار حاوية الأيقونات');
-      document.body.appendChild(reopen);
-      reopen.addEventListener('click',function(event){
-        event.stopPropagation();
-        dock.classList.remove('sakaker-main-menu-collapsed');
-        dock.classList.add('sakaker-main-menu-open');
-        const menuButton=document.getElementById('sakakerMainUnifiedMenuButton');
-        if(menuButton){
-          const en=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
-          menuButton.setAttribute('aria-expanded','true');
-          menuButton.setAttribute('aria-label',en?'Close icons menu':'إغلاق قائمة الأيقونات');
-        }
-        dock.style.removeProperty('display');
-        reopen.style.setProperty('display','none','important');
-      });
-    }
+    if(business && business.parentElement!==document.body) document.body.appendChild(business);
   }
-  setup();
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);
-  const observer=new MutationObserver(setup);
-  observer.observe(document.documentElement,{childList:true,subtree:true});
-  window.addEventListener('pageshow',setup);
+  keepBusiness();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',keepBusiness,{once:true});
+  window.addEventListener('pageshow',keepBusiness);
 })();
 </script>
 
@@ -42963,50 +42913,5 @@ html body #sakakerBusinessAd{
  pointer-events:auto!important;
 }
 </style>
-<script id="sakaker-final-dock-control-v2">
-(()=>{
- 'use strict';
- function ensureDockControls(){
-   const dock=document.getElementById('sakakerAllIconsDock');
-   if(!dock)return false;
-   /* Replace legacy listeners so the close/reopen pair has one predictable action. */
-   ['sakakerDockCloseButton','sakakerDockReopenButton'].forEach(id=>{
-     const old=document.getElementById(id);if(old)old.remove();
-   });
-   const close=document.createElement('button');
-   close.type='button';close.id='sakakerDockCloseButton';close.textContent='×';
-   close.setAttribute('aria-label','إغلاق حاوية الأيقونات');close.title='إغلاق حاوية الأيقونات';
-   dock.appendChild(close);
-   const reopen=document.createElement('button');
-   reopen.type='button';reopen.id='sakakerDockReopenButton';reopen.textContent='☰ الأيقونات';
-   reopen.setAttribute('aria-label','إظهار حاوية الأيقونات');
-   document.body.appendChild(reopen);
-   function syncMenuButton(open){
-     const menuButton=document.getElementById('sakakerMainUnifiedMenuButton');
-     if(!menuButton)return;
-     const en=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
-     menuButton.setAttribute('aria-expanded',open?'true':'false');
-     menuButton.setAttribute('aria-label',open?(en?'Close icons menu':'إغلاق قائمة الأيقونات'):(en?'Open icons menu':'فتح قائمة الأيقونات'));
-   }
-   close.addEventListener('click',()=>{
-     dock.classList.remove('sakaker-main-menu-open');
-     dock.classList.add('sakaker-main-menu-collapsed');
-     dock.style.setProperty('display','none','important');
-     reopen.style.setProperty('display','block','important');
-     syncMenuButton(false);
-   });
-   reopen.addEventListener('click',()=>{
-     dock.style.removeProperty('display');
-     dock.classList.remove('sakaker-main-menu-collapsed');
-     dock.classList.add('sakaker-main-menu-open');
-     reopen.style.setProperty('display','none','important');
-     syncMenuButton(true);
-   });
-   return true;
- }
- let tries=0;
- function boot(){if(ensureDockControls())return;if(tries++<40)setTimeout(boot,250);}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
- window.addEventListener('load',boot,{once:true});
-})();
-</script>
+<!-- Legacy duplicate close/reopen dock controls removed.
+     The unified menu button #sakakerMainUnifiedMenuButton is the only dock control. -->
