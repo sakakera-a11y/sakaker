@@ -43861,11 +43861,9 @@ html body.locked #loginOverlay > #sakSecondStreamCorner #sakSecondStreamCircle{
  function placeRadio(){
   const radio=document.getElementById(radioId);
   if(!radio)return;
-  const overlay=document.getElementById('loginOverlay');
-  const locked=document.body.classList.contains('locked');
-  if(locked && overlay && radio.parentElement!==overlay){
-   overlay.appendChild(radio);
-  }else if(!locked && radio.parentElement!==document.body){
+  // Keep the radio launcher at the body level in both login and signed-in states.
+  // The login visibility rules are handled by the dedicated radio-login CSS.
+  if(radio.parentElement!==document.body){
    document.body.appendChild(radio);
   }
  }
