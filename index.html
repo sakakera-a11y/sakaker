@@ -41247,7 +41247,7 @@ html body.sak-dock-closed #sakakerDockToggle{box-shadow:0 0 16px rgba(0,255,210,
 @media(prefers-reduced-motion:reduce){html body #sakakerAllIconsDock,html body #sakakerDockToggle,html body :is(.video-top-container-fixed,#sakSecondStreamCorner){transition:none!important}}
 </style>
 <script id="sakaker-unified-dock-toggle">
-(function(){'use strict';function setup(){const dock=document.getElementById('sakakerAllIconsDock');if(!dock||document.getElementById('sakakerDockToggle'))return;const button=document.createElement('button');button.id='sakakerDockToggle';button.type='button';button.setAttribute('aria-controls','sakakerAllIconsDock');button.setAttribute('aria-expanded','true');button.setAttribute('aria-label','إغلاق رصيف الأيقونات');button.title='فتح أو إغلاق جميع أيقونات الرصيف';button.textContent='⌄';button.addEventListener('click',function(){const closed=document.body.classList.toggle('sak-dock-closed');button.setAttribute('aria-expanded',String(!closed));button.setAttribute('aria-label',closed?'فتح رصيف الأيقونات':'إغلاق رصيف الأيقونات');button.title=closed?'فتح جميع أيقونات الرصيف':'إغلاق جميع أيقونات الرصيف';button.textContent=closed?'⌃':'⌄'});document.body.appendChild(button)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();window.addEventListener('load',setup,{once:true})})();
+(function(){'use strict';function setup(){const dock=document.getElementById('sakakerAllIconsDock');if(!dock||document.getElementById('sakakerDockToggle'))return;const button=document.createElement('button');button.id='sakakerDockToggle';button.type='button';button.setAttribute('aria-controls','sakakerAllIconsDock');button.setAttribute('aria-expanded','true');button.setAttribute('aria-label','إغلاق رصيف الأيقونات');button.title='فتح أو إغلاق جميع أيقونات الرصيف';button.textContent='⌄';button.addEventListener('click',function(){const closed=document.body.classList.toggle('sak-dock-closed');const dock=document.getElementById('sakakerAllIconsDock');if(dock){dock.classList.toggle('sakaker-main-menu-open',!closed);dock.classList.toggle('sakaker-main-menu-collapsed',closed);}button.setAttribute('aria-expanded',String(!closed));button.setAttribute('aria-label',closed?'فتح رصيف الأيقونات':'إغلاق رصيف الأيقونات');button.title=closed?'فتح جميع أيقونات الرصيف':'إغلاق جميع أيقونات الرصيف';button.textContent=closed?'⌃':'⌄'});document.body.appendChild(button)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();window.addEventListener('load',setup,{once:true})})();
 </script>
 
 
@@ -41424,10 +41424,77 @@ html body .sak-index-link .sak-index-castle-thumb{
  html body #sakCastleIndexIcon .sak-index-orb{width:50px!important;height:50px!important}
 }
 </style>
+<style id="sakaker-index-language-dynamic-and-zero-gap">
+/* Position the standalone index directly below the language switch. */
+html body #sakCastleIndexIcon{
+  position:fixed!important;top:58px!important;right:8px!important;left:auto!important;bottom:auto!important;
+  z-index:900499!important;display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:flex-start!important;width:66px!important;min-width:66px!important;max-width:66px!important;
+  height:auto!important;min-height:0!important;margin:0!important;padding:0!important;
+}
+html body #sakCastleIndexIcon .sak-index-orb{width:48px!important;height:48px!important;margin:0!important}
+html body #sakCastleIndexIcon small{margin:0!important;padding:0!important;line-height:1.1!important}
+/* Remove gaps and margins between dock icons while preserving their order and behavior. */
+html body #sakakerAllIconsDock,
+html body #sakakerAllIconsDock .cards,
+html body #sakakerAllIconsDock #sakakerUtilityDock,
+html body #sakakerAllIconsDock #sakakerCenterFeatureDock,
+html body #sakakerAllIconsDock .sakaker-utility-slot{
+  gap:0!important;column-gap:0!important;row-gap:0!important;
+}
+html body #sakakerAllIconsDock{justify-content:flex-start!important;padding-inline:0!important}
+html body #sakakerAllIconsDock .cards{
+  display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:center!important;
+  gap:0!important;padding:0!important;margin:0!important;overflow-x:auto!important;scrollbar-width:none!important;
+}
+html body #sakakerAllIconsDock .cards::-webkit-scrollbar{display:none!important}
+html body #sakakerAllIconsDock > *,
+html body #sakakerAllIconsDock .cards > *,
+html body #sakakerAllIconsDock .icon-card,
+html body #sakakerAllIconsDock .sakaker-utility-slot,
+html body #sakakerAllIconsDock #shipIcon_new,
+html body #sakakerAllIconsDock #sakakerBusinessAd,
+html body #sakakerAllIconsDock #facebookVideoIcon,
+html body #sakakerAllIconsDock #liveFlasher,
+html body #sakakerAllIconsDock #emeraldLibraryButton,
+html body #sakakerAllIconsDock #pongGame-btn,
+html body #sakakerAllIconsDock .launcher,
+html body #sakakerAllIconsDock #emeraldMusicHost{
+  margin:0!important;margin-inline:0!important;
+}
+@media(max-width:480px){
+  html body #sakCastleIndexIcon{width:58px!important;min-width:58px!important;max-width:58px!important}
+  html body #sakCastleIndexIcon .sak-index-orb{width:44px!important;height:44px!important}
+  html body #sakakerAllIconsDock,
+  html body #sakakerAllIconsDock .cards{gap:0!important;padding-inline:0!important}
+}
+</style>
+<script id="sakaker-index-language-dynamic-position">
+(function(){
+  'use strict';
+  function place(){
+    var lang=document.getElementById('siteLangToggle');
+    var index=document.getElementById('sakCastleIndexIcon');
+    if(!lang||!index)return;
+    var rect=lang.getBoundingClientRect();
+    if(!rect.width||!rect.height)return;
+    index.style.setProperty('top',Math.round(rect.bottom+5)+'px','important');
+    index.style.setProperty('right',Math.max(0,Math.round(window.innerWidth-rect.right))+'px','important');
+    index.style.setProperty('left','auto','important');
+  }
+  function schedule(){window.requestAnimationFrame(place);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place,{once:true});else place();
+  window.addEventListener('load',place,{once:true});
+  window.addEventListener('resize',schedule,{passive:true});
+  window.addEventListener('orientationchange',schedule,{passive:true});
+  if('ResizeObserver' in window){
+    var observer=new ResizeObserver(schedule);
+    var lang=document.getElementById('siteLangToggle');
+    if(lang)observer.observe(lang);
+  }
+})();
+</script>
+
 </body>
+
 </html>
-
-
-
-
-
