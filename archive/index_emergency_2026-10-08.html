@@ -43043,10 +43043,8 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd{
    const el=document.getElementById(id);
    if(el && el!==dock && !el.closest('#loginOverlay,[role="dialog"],dialog'))extras.push(el);
   });
-  const firstCircle=document.querySelector('.video-top-container-fixed');
-  const secondCircle=document.getElementById('sakSecondStreamCorner');
-  if(firstCircle && !firstCircle.closest('#loginOverlay,[role="dialog"],dialog'))extras.push(firstCircle);
-  if(secondCircle && !secondCircle.closest('#loginOverlay,[role="dialog"],dialog'))extras.push(secondCircle);
+  // Video preview circles stay independent of the collapsible icon dock.
+  // Their fixed left/right positioning is handled by #sakaker-restore-circle-icons-positions.
   extras.forEach(el=>{
    if(el===dock || el.contains(dock) || dock.contains(el))return;
    dock.appendChild(el);
