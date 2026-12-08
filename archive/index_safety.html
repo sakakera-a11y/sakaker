@@ -43519,3 +43519,37 @@ html body #sakSecondStreamCorner #sakSecondStreamCircle{
   }
 }
 </style>
+
+<!-- SAKAKER CIRCLES POSITION FIX v5: override dock-open legacy side swapping -->
+<style id="sakaker-circles-position-fix-v5">
+/* Channel/video circle stays at right-middle, including when the dock reparents it */
+html body #sakakerAllIconsDock.sakaker-main-menu-open > .video-top-container-fixed,
+html body #sakakerAllIconsDock.sakaker-main-menu-open .video-top-container-fixed{
+  position:fixed!important;
+  top:50%!important;
+  right:max(8px,env(safe-area-inset-right))!important;
+  left:auto!important;
+  bottom:auto!important;
+  width:78px!important;height:78px!important;
+  min-width:78px!important;min-height:78px!important;
+  max-width:78px!important;max-height:78px!important;
+  padding:0!important;margin:0!important;
+  transform:translateY(-50%)!important;
+  z-index:2147483004!important;
+}
+/* Radio circle stays at bottom-left, including when the dock reparents it */
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakSecondStreamCorner,
+html body #sakakerAllIconsDock.sakaker-main-menu-open #sakSecondStreamCorner{
+  position:fixed!important;
+  top:auto!important;bottom:max(10px,env(safe-area-inset-bottom))!important;
+  left:max(8px,env(safe-area-inset-left))!important;right:auto!important;
+  width:76px!important;height:76px!important;
+  min-width:76px!important;min-height:76px!important;
+  max-width:76px!important;max-height:76px!important;
+  transform:none!important;
+  z-index:2147483005!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open #sakSecondStreamCircle{
+  pointer-events:auto!important;cursor:pointer!important;
+}
+</style>
