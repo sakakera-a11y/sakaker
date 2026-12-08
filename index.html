@@ -41292,217 +41292,36 @@ html body #sakakerAllIconsDock :is(.icon-card,.sakaker-utility-slot,#shipIcon_ne
 
 
 
-<style id="sakaker-force-side-circles-v3">
-/* تثبيت دائرتي البث خارج الرصيف على حافتي الشاشة */
-html body .video-top-container-fixed,
-html body #sakSecondStreamCorner{
- position:fixed!important;top:50%!important;bottom:auto!important;
- display:flex!important;align-items:center!important;justify-content:center!important;
- margin:0!important;z-index:800600!important;transform:translateY(-50%)!important;
- width:clamp(44px,12vw,66px)!important;height:clamp(44px,12vw,66px)!important;
- transition:opacity .28s ease,visibility .28s ease,transform .28s ease!important;
-}
-html body .video-top-container-fixed{left:max(5px,env(safe-area-inset-left))!important;right:auto!important}
-html body #sakSecondStreamCorner{right:max(5px,env(safe-area-inset-right))!important;left:auto!important}
-html body .video-top-container-fixed .video-circle,
-html body #sakSecondStreamCircle{
- width:calc(100% - 6px)!important;height:calc(100% - 6px)!important;
- min-width:0!important;max-width:100%!important;min-height:0!important;max-height:100%!important;
-}
-html body.sak-dock-closed :is(.video-top-container-fixed,#sakSecondStreamCorner){
- opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(-50%) scale(.78)!important;
-}
-html body:not(.sak-dock-closed) :is(.video-top-container-fixed,#sakSecondStreamCorner){
- opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:translateY(-50%) scale(1)!important;
-}
-@media(prefers-reduced-motion:reduce){html body .video-top-container-fixed,html body #sakSecondStreamCorner{transition:none!important}}
-</style>
 
-<style id="sakaker-side-circles-outside-dock-final">
-/* دائرتا المعاينة خارج الرصيف: واحدة عند حافة اليسار والأخرى عند حافة اليمين */
-html body .video-top-container-fixed{position:fixed!important;left:max(8px,env(safe-area-inset-left))!important;right:auto!important;top:auto!important;bottom:calc(58px + 37px + 14px)!important;width:82px!important;height:82px!important;padding:0!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;transform:none!important;z-index:800650!important;pointer-events:none!important}
-html body .video-top-container-fixed .video-circle{width:76px!important;height:76px!important;min-width:76px!important;max-width:76px!important;min-height:76px!important;max-height:76px!important;pointer-events:auto!important}
-html body #sakSecondStreamCorner{position:fixed!important;left:auto!important;right:max(8px,env(safe-area-inset-right))!important;top:auto!important;bottom:calc(58px + 37px + 14px)!important;width:82px!important;height:82px!important;margin:0!important;padding:0!important;transform:none!important;z-index:800650!important;pointer-events:auto!important}
-html body #sakakerAllIconsDock{left:50%!important;right:auto!important;width:calc(100vw - 190px)!important;max-width:calc(100vw - 190px)!important;min-width:0!important;transform:translateX(-50%)!important}
-html body.sak-dock-closed :is(.video-top-container-fixed,#sakSecondStreamCorner){opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:scale(.78)!important}
-html body:not(.sak-dock-closed) :is(.video-top-container-fixed,#sakSecondStreamCorner){opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:scale(1)!important}
-@media(max-width:700px){
-html body .video-top-container-fixed,html body #sakSecondStreamCorner{width:70px!important;height:70px!important;bottom:calc(58px + 37px + 12px + env(safe-area-inset-bottom))!important}
-html body .video-top-container-fixed .video-circle{width:66px!important;height:66px!important;min-width:66px!important;max-width:66px!important;min-height:66px!important;max-height:66px!important}
-html body #sakSecondStreamCorner{right:max(5px,env(safe-area-inset-right))!important}
-html body .video-top-container-fixed{left:max(5px,env(safe-area-inset-left))!important}
-html body #sakakerAllIconsDock{width:calc(100vw - 158px)!important;max-width:calc(100vw - 158px)!important;bottom:58px!important}
-}
-@media(max-width:360px){
-html body #sakakerAllIconsDock{width:calc(100vw - 142px)!important;max-width:calc(100vw - 142px)!important}
-html body .video-top-container-fixed,html body #sakSecondStreamCorner{width:62px!important;height:62px!important}
-html body .video-top-container-fixed .video-circle{width:58px!important;height:58px!important;min-width:58px!important;max-width:58px!important;min-height:58px!important;max-height:58px!important}
-}
-@media(prefers-reduced-motion:reduce){html body :is(.video-top-container-fixed,#sakSecondStreamCorner,#sakakerAllIconsDock){transition:none!important}}
-</style>
-
-
-<style id="sakaker-side-circles-edge-alignment-v4">
-html body .video-top-container-fixed,html body #sakSecondStreamCorner{
- position:fixed!important;top:auto!important;
- bottom:calc(env(safe-area-inset-bottom) + clamp(160px,20vh,260px))!important;
- width:clamp(48px,10vw,66px)!important;height:clamp(48px,10vw,66px)!important;
- max-width:20vw!important;max-height:20vw!important;margin:0!important;padding:0!important;
- display:flex!important;align-items:center!important;justify-content:center!important;
- transform:none!important;z-index:800650!important;
- transition:opacity .28s ease,visibility .28s ease,transform .28s ease!important;
-}
-html body .video-top-container-fixed{left:max(6px,env(safe-area-inset-left))!important;right:auto!important}
-html body #sakSecondStreamCorner{right:max(6px,env(safe-area-inset-right))!important;left:auto!important}
-html body .video-top-container-fixed .video-circle,html body #sakSecondStreamCircle{
- width:calc(100% - 6px)!important;height:calc(100% - 6px)!important;
- min-width:0!important;max-width:100%!important;min-height:0!important;max-height:100%!important;
-}
-html body.sak-dock-closed :is(.video-top-container-fixed,#sakSecondStreamCorner){
- opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:scale(.82)!important;
-}
-html body:not(.sak-dock-closed) :is(.video-top-container-fixed,#sakSecondStreamCorner){
- opacity:1!important;visibility:visible!important;pointer-events:none!important;transform:scale(1)!important;
-}
-html body:not(.sak-dock-closed) .video-top-container-fixed .video-circle,
-html body:not(.sak-dock-closed) #sakSecondStreamCircle{pointer-events:auto!important}
-@media(max-width:390px){
- html body .video-top-container-fixed,html body #sakSecondStreamCorner{
-  width:52px!important;height:52px!important;
-  bottom:calc(env(safe-area-inset-bottom) + clamp(150px,19vh,220px))!important;
- }
-}
-@media(prefers-reduced-motion:reduce){
- html body .video-top-container-fixed,html body #sakSecondStreamCorner{transition:none!important}
-}
-</style>
-
-<style id="sakaker-preview-circles-edge-layout-v5">
-/* Keep preview circles on the outer left/right edges, vertically aligned with the dock zone. */
+<style id="sakaker-preview-circles-dock-top-final">
+/* Keep both preview circles outside the dock and dynamically align them just above its top edge. */
 html body .video-top-container-fixed,
 html body #sakSecondStreamCorner{
   position:fixed!important;
-  top:auto!important;
-  bottom:calc(env(safe-area-inset-bottom) + clamp(160px,20vh,260px))!important;
-  width:clamp(48px,10vw,66px)!important;
-  height:clamp(48px,10vw,66px)!important;
-  max-width:20vw!important;
-  max-height:20vw!important;
-  margin:0!important;padding:0!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  transform:none!important;z-index:800650!important;
-  transition:opacity .28s ease,visibility .28s ease,transform .28s ease!important;
-}
-html body .video-top-container-fixed{left:max(6px,env(safe-area-inset-left))!important;right:auto!important;pointer-events:none!important}
-html body #sakSecondStreamCorner{right:max(6px,env(safe-area-inset-right))!important;left:auto!important;pointer-events:none!important}
-html body .video-top-container-fixed .video-circle,
-html body #sakSecondStreamCircle{
-  width:calc(100% - 6px)!important;height:calc(100% - 6px)!important;
-  min-width:0!important;max-width:100%!important;min-height:0!important;max-height:100%!important;
-  pointer-events:auto!important;
-}
-html body #sakakerAllIconsDock{
-  left:50%!important;right:auto!important;
-  width:calc(100vw - 160px)!important;max-width:calc(100vw - 160px)!important;
-  min-width:0!important;transform:translateX(-50%)!important;
-}
-html body.sak-dock-closed :is(.video-top-container-fixed,#sakSecondStreamCorner){
-  opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:scale(.82)!important;
-}
-html body:not(.sak-dock-closed) :is(.video-top-container-fixed,#sakSecondStreamCorner){
-  opacity:1!important;visibility:visible!important;transform:scale(1)!important;
-}
-@media(max-width:600px){
-  html body #sakakerAllIconsDock{width:calc(100vw - 124px)!important;max-width:calc(100vw - 124px)!important}
-  html body .video-top-container-fixed,html body #sakSecondStreamCorner{
-    width:clamp(48px,13vw,62px)!important;height:clamp(48px,13vw,62px)!important;
-    bottom:calc(env(safe-area-inset-bottom) + clamp(150px,19vh,220px))!important;
-  }
-}
-@media(max-width:360px){
-  html body #sakakerAllIconsDock{width:calc(100vw - 112px)!important;max-width:calc(100vw - 112px)!important}
-}
-@media(prefers-reduced-motion:reduce){
-  html body :is(.video-top-container-fixed,#sakSecondStreamCorner,#sakakerAllIconsDock){transition:none!important}
-}
-</style>
-
-</body>
-</html>
-
-
-
-
-
-<style id="sakaker-side-circles-edge-alignment-v4">
-/* دائرتا المعاينة خارج الرصيف: اليسرى عند حافة اليسار واليمنى عند حافة اليمين، بمحاذاة منطقة الرصيف. */
-html body .video-top-container-fixed,
-html body #sakSecondStreamCorner{
-  position:fixed!important;
-  top:auto!important;
-  bottom:calc(env(safe-area-inset-bottom) + clamp(160px,20vh,260px))!important;
-  width:clamp(48px,10vw,66px)!important;
-  height:clamp(48px,10vw,66px)!important;
-  max-width:20vw!important;
-  max-height:20vw!important;
-  margin:0!important;padding:0!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  transform:none!important;z-index:800650!important;
-  transition:opacity .28s ease,visibility .28s ease,transform .28s ease!important;
-}
-html body .video-top-container-fixed{left:max(6px,env(safe-area-inset-left))!important;right:auto!important;pointer-events:none!important}
-html body #sakSecondStreamCorner{right:max(6px,env(safe-area-inset-right))!important;left:auto!important;pointer-events:none!important}
-html body .video-top-container-fixed .video-circle,
-html body #sakSecondStreamCircle{
-  width:calc(100% - 6px)!important;height:calc(100% - 6px)!important;
-  min-width:0!important;max-width:100%!important;min-height:0!important;max-height:100%!important;
-  pointer-events:auto!important;
-}
-html body.sak-dock-closed :is(.video-top-container-fixed,#sakSecondStreamCorner){
-  opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:scale(.82)!important;
-}
-html body:not(.sak-dock-closed) :is(.video-top-container-fixed,#sakSecondStreamCorner){
-  opacity:1!important;visibility:visible!important;transform:scale(1)!important;
-}
-@media(max-width:390px){
-  html body .video-top-container-fixed,html body #sakSecondStreamCorner{
-    width:52px!important;height:52px!important;
-    bottom:calc(env(safe-area-inset-bottom) + clamp(150px,19vh,220px))!important;
-  }
-}
-@media(prefers-reduced-motion:reduce){
-  html body .video-top-container-fixed,html body #sakSecondStreamCorner{transition:none!important}
-}
-</style>
-
-<style id="sakaker-preview-circles-left-right-final-v1">
-/* الدائرتان خارج الرصيف: الأولى على يسار الشاشة والثانية على يمينها */
-html body .video-top-container-fixed,
-html body #sakSecondStreamCorner{
-  position:fixed!important;
-  top:auto!important;
-  bottom:calc(env(safe-area-inset-bottom) + clamp(190px,20vh,270px))!important;
-  width:clamp(58px,10vw,76px)!important;
-  height:clamp(58px,10vw,76px)!important;
+  top:var(--sak-preview-circle-top, 50%)!important;
+  bottom:auto!important;
+  width:clamp(52px,12vw,68px)!important;
+  height:clamp(52px,12vw,68px)!important;
   min-width:0!important;
-  max-width:20vw!important;
   min-height:0!important;
-  max-height:20vw!important;
+  max-width:18vw!important;
+  max-height:18vw!important;
   margin:0!important;
   padding:0!important;
   display:flex!important;
   align-items:center!important;
   justify-content:center!important;
-  transform:none!important;
+  transform:translateY(0) scale(1)!important;
   z-index:800650!important;
+  transition:opacity .28s ease,visibility .28s ease,transform .28s ease!important;
 }
 html body .video-top-container-fixed{
-  left:max(8px,env(safe-area-inset-left))!important;
+  left:max(6px,env(safe-area-inset-left))!important;
   right:auto!important;
   pointer-events:none!important;
 }
 html body #sakSecondStreamCorner{
-  right:max(8px,env(safe-area-inset-right))!important;
+  right:max(6px,env(safe-area-inset-right))!important;
   left:auto!important;
   pointer-events:none!important;
 }
@@ -41511,77 +41330,108 @@ html body #sakSecondStreamCorner #sakSecondStreamCircle{
   width:calc(100% - 6px)!important;
   height:calc(100% - 6px)!important;
   min-width:0!important;
-  max-width:100%!important;
   min-height:0!important;
+  max-width:100%!important;
   max-height:100%!important;
   pointer-events:auto!important;
+}
+html body #sakakerAllIconsDock{
+  left:50%!important;
+  right:auto!important;
+  width:calc(100vw - 156px)!important;
+  max-width:calc(100vw - 156px)!important;
+  min-width:0!important;
+  transform:translateX(-50%) translateY(0)!important;
 }
 html body.sak-dock-closed :is(.video-top-container-fixed,#sakSecondStreamCorner){
   opacity:0!important;
   visibility:hidden!important;
   pointer-events:none!important;
-  transform:scale(.82)!important;
+  transform:translateY(-5px) scale(.82)!important;
 }
 html body:not(.sak-dock-closed) :is(.video-top-container-fixed,#sakSecondStreamCorner){
   opacity:1!important;
   visibility:visible!important;
-  pointer-events:none!important;
-  transform:scale(1)!important;
+  transform:translateY(0) scale(1)!important;
 }
-html body:not(.sak-dock-closed) .video-top-container-fixed .video-circle,
-html body:not(.sak-dock-closed) #sakSecondStreamCorner #sakSecondStreamCircle{
-  pointer-events:auto!important;
-}
-@media(max-width:700px){
+@media(max-width:600px){
+  html body #sakakerAllIconsDock{
+    width:calc(100vw - 132px)!important;
+    max-width:calc(100vw - 132px)!important;
+  }
   html body .video-top-container-fixed,
   html body #sakSecondStreamCorner{
-    width:68px!important;
-    height:68px!important;
-    bottom:calc(env(safe-area-inset-bottom) + clamp(190px,20vh,260px))!important;
+    width:clamp(50px,14vw,64px)!important;
+    height:clamp(50px,14vw,64px)!important;
   }
 }
-@media(max-width:390px){
+@media(max-width:360px){
+  html body #sakakerAllIconsDock{
+    width:calc(100vw - 112px)!important;
+    max-width:calc(100vw - 112px)!important;
+  }
   html body .video-top-container-fixed,
   html body #sakSecondStreamCorner{
-    width:58px!important;
-    height:58px!important;
-    bottom:calc(env(safe-area-inset-bottom) + clamp(180px,19vh,230px))!important;
+    width:50px!important;
+    height:50px!important;
   }
 }
 @media(prefers-reduced-motion:reduce){
-  html body .video-top-container-fixed,
-  html body #sakSecondStreamCorner{transition:none!important}
+  html body :is(.video-top-container-fixed,#sakSecondStreamCorner,#sakakerAllIconsDock){
+    transition:none!important;
+  }
 }
 </style>
+<script id="sakaker-preview-circles-dock-top-position">
+(function(){
+  'use strict';
+  function install(){
+    var dock=document.getElementById('sakakerAllIconsDock');
+    if(!dock)return;
+    var selectors=['.video-top-container-fixed','#sakSecondStreamCorner'];
+    function align(){
+      if(document.body.classList.contains('sak-dock-closed'))return;
+      var rect=dock.getBoundingClientRect();
+      if(!rect.height||rect.top<0||rect.top>window.innerHeight)return;
+      selectors.forEach(function(selector){
+        var circle=document.querySelector(selector);
+        if(!circle)return;
+        var height=circle.getBoundingClientRect().height||64;
+        var top=Math.max(6,Math.round(rect.top-height-10));
+        circle.style.setProperty('--sak-preview-circle-top',top+'px');
+      });
+    }
+    function schedule(){
+      window.requestAnimationFrame(align);
+      window.setTimeout(align,360);
+    }
+    schedule();
+    window.addEventListener('load',schedule,{once:true});
+    window.addEventListener('resize',schedule,{passive:true});
+    window.addEventListener('orientationchange',schedule,{passive:true});
+    if('ResizeObserver' in window){
+      var observer=new ResizeObserver(schedule);
+      observer.observe(dock);
+    }
+    var stateObserver=new MutationObserver(function(mutations){
+      mutations.forEach(function(mutation){
+        if(mutation.attributeName==='class')schedule();
+      });
+    });
+    stateObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
+  }
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',install,{once:true});
+  }else{
+    install();
+  }
+})();
+</script>
+
+</body>
+</html>
 
 
-<style id="sakaker-preview-circles-left-right-v6">
-/* دائرتا المعاينة خارج الرصيف: اليسرى على حافة اليسار واليمنى على حافة اليمين */
-html body .video-top-container-fixed,html body #sakSecondStreamCorner{
- position:fixed!important;top:auto!important;
- bottom:calc(env(safe-area-inset-bottom,0px) + clamp(230px,22vh,300px))!important;
- width:clamp(56px,13vw,70px)!important;height:clamp(56px,13vw,70px)!important;
- min-width:0!important;min-height:0!important;max-width:18vw!important;max-height:18vw!important;
- margin:0!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;
- transform:none!important;z-index:2147483000!important;
- transition:opacity .28s ease,visibility .28s ease,transform .28s ease!important;
-}
-html body .video-top-container-fixed{left:max(6px,env(safe-area-inset-left))!important;right:auto!important;pointer-events:none!important}
-html body #sakSecondStreamCorner{right:max(6px,env(safe-area-inset-right))!important;left:auto!important;pointer-events:none!important}
-html body .video-top-container-fixed .video-circle,html body #sakSecondStreamCorner #sakSecondStreamCircle{
- width:calc(100% - 6px)!important;height:calc(100% - 6px)!important;min-width:0!important;min-height:0!important;
- max-width:100%!important;max-height:100%!important;pointer-events:auto!important;
-}
-html body #sakakerAllIconsDock{left:50%!important;right:auto!important;width:calc(100vw - 156px)!important;max-width:calc(100vw - 156px)!important;min-width:0!important;transform:translateX(-50%)!important}
-html body.sak-dock-closed :is(.video-top-container-fixed,#sakSecondStreamCorner){opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:scale(.82)!important}
-html body:not(.sak-dock-closed) :is(.video-top-container-fixed,#sakSecondStreamCorner){opacity:1!important;visibility:visible!important;transform:scale(1)!important}
-@media(max-width:600px){
- html body .video-top-container-fixed,html body #sakSecondStreamCorner{width:clamp(52px,14vw,64px)!important;height:clamp(52px,14vw,64px)!important;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(220px,21vh,280px))!important}
- html body #sakakerAllIconsDock{width:calc(100vw - 132px)!important;max-width:calc(100vw - 132px)!important}
-}
-@media(max-width:360px){
- html body .video-top-container-fixed,html body #sakSecondStreamCorner{width:50px!important;height:50px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 215px)!important}
- html body #sakakerAllIconsDock{width:calc(100vw - 112px)!important;max-width:calc(100vw - 112px)!important}
-}
-@media(prefers-reduced-motion:reduce){html body :is(.video-top-container-fixed,#sakSecondStreamCorner,#sakakerAllIconsDock){transition:none!important}}
-</style>
+
+
+
