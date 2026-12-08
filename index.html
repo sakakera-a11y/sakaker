@@ -42806,7 +42806,9 @@ html body #sakakerBusinessIcon.sakakerBusinessHidden{
   'use strict';
   function keepBusiness(){
     const business=document.getElementById('sakakerBusinessAd');
-    if(business && business.parentElement!==document.body) document.body.appendChild(business);
+    const dock=document.getElementById('sakakerAllIconsDock');
+    const destination=dock||document.body;
+    if(business && business.parentElement!==destination) destination.appendChild(business);
   }
   keepBusiness();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',keepBusiness,{once:true});
@@ -43032,7 +43034,11 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd{
  const dockId='sakakerAllIconsDock';
  const extraIds=[
   'sakakerBusinessAd','facebookVideoIcon','pongGame-btn','sakEmeraldChessIcon',
-  'emOpenBtn','sakakerMapIcon'
+  'emOpenBtn','sakakerMapIcon','liveFlasher','emeraldLibraryButton',
+  'sakNewsLaunch','sakShoppingIcon','sakCreativeIcon','sakChatIcon',
+  'sakCastleIndexIcon','sakAgeCard','sakakerOfficialYoutubeCard',
+  'visitorPostsCard','sakCastleTourBtn','castleStoriesIndexCard',
+  'sakCastleForumIcon','sakCastleStoriesBtn'
  ];
  let queued=false;
  function collect(){
@@ -43044,10 +43050,16 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd{
    const el=document.getElementById(id);
    if(el && el!==dock && !el.closest('#loginOverlay,[role="dialog"],dialog'))extras.push(el);
   });
-  // Video preview circles stay independent of the collapsible icon dock.
-  // Their fixed left/right positioning is handled by #sakaker-restore-circle-icons-positions.
+  // Put all floating launchers and both preview circles under the same
+  // collapsible dock. Their fixed screen positions remain while the dock is open;
+  // when it closes, the dock hides every one of them together.
+  document.querySelectorAll('.video-top-container-fixed,#sakSecondStreamCorner').forEach(el=>{
+   if(!el.closest('#loginOverlay,[role="dialog"],dialog') && !extras.includes(el))extras.push(el);
+  });
   extras.forEach(el=>{
    if(el===dock || el.contains(dock) || dock.contains(el))return;
+   const wrapper=el.closest('.icon-card,.sakaker-utility-slot');
+   if(wrapper && wrapper!==el)return;
    dock.appendChild(el);
   });
  }
