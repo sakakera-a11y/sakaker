@@ -43733,3 +43733,55 @@ html body.locked > #sakSecondStreamCorner #sakSecondStreamCircleSecure{
   z-index:2147483648!important;
 }
 </style>
+
+
+<!-- SAKAKER RADIO ON LOGIN PAGE v2 -->
+<style id="sakaker-radio-on-login-overlay-v2">
+/* Put the radio above the login panel while the login overlay is active. */
+html body.locked #loginOverlay > #sakSecondStreamCorner{
+  display:flex!important;
+  position:fixed!important;
+  left:max(8px,env(safe-area-inset-left))!important;
+  right:auto!important;
+  top:auto!important;
+  bottom:max(70px,calc(env(safe-area-inset-bottom) + 66px))!important;
+  width:76px!important;height:76px!important;
+  visibility:visible!important;opacity:1!important;
+  pointer-events:none!important;
+  z-index:2147483647!important;
+}
+html body.locked #loginOverlay > #sakSecondStreamCorner #sakSecondStreamCircle{
+  display:block!important;
+  visibility:visible!important;opacity:1!important;
+  pointer-events:auto!important;
+  cursor:pointer!important;
+}
+@media(max-width:390px){
+  html body.locked #loginOverlay > #sakSecondStreamCorner{
+    left:max(6px,env(safe-area-inset-left))!important;
+    bottom:max(63px,calc(env(safe-area-inset-bottom) + 60px))!important;
+    width:70px!important;height:70px!important;
+  }
+}
+</style>
+<script id="sakaker-radio-on-login-overlay-v2">
+(()=>{
+ 'use strict';
+ const radioId='sakSecondStreamCorner';
+ function placeRadio(){
+  const radio=document.getElementById(radioId);
+  if(!radio)return;
+  const overlay=document.getElementById('loginOverlay');
+  const locked=document.body.classList.contains('locked');
+  if(locked && overlay && radio.parentElement!==overlay){
+   overlay.appendChild(radio);
+  }else if(!locked && radio.parentElement!==document.body){
+   document.body.appendChild(radio);
+  }
+ }
+ placeRadio();
+ new MutationObserver(placeRadio).observe(document.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
+ document.addEventListener('DOMContentLoaded',placeRadio,{once:true});
+ window.addEventListener('load',placeRadio,{once:true});
+})();
+</script>
