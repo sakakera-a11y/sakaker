@@ -41316,5 +41316,35 @@ html body.sak-dock-closed #sakakerAllIconsDock :is(.icon-card,.sakaker-utility-s
 }
 </style>
 <!-- sakaker-side-circles-unified-dock-v1 -->
+
+<!-- Dock side layout + unified icon interaction; branch preview only -->
+<style id="sak-dock-side-unified">
+html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock{
+ position:fixed!important;inset:auto max(8px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) auto!important;
+ left:auto!important;top:auto!important;transform:none!important;translate:none!important;
+ width:calc(var(--sak-cell,56px)*2 + 26px)!important;max-width:calc(100vw - 16px)!important;
+ height:auto!important;min-height:0!important;max-height:68dvh!important;
+ grid-template-columns:repeat(2,minmax(0,var(--sak-cell,56px)))!important;grid-auto-rows:var(--sak-row,72px)!important;
+ justify-content:center!important;align-content:start!important;gap:7px!important;padding:9px!important;
+ overflow-x:hidden!important;overflow-y:auto!important;border-radius:18px!important;
+ background:rgba(3,23,35,.48)!important;border:1px solid rgba(193,238,228,.22)!important;
+ box-shadow:0 0 12px rgba(75,224,205,.10)!important;box-sizing:border-box!important;
+}
+html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock :is(.icon-card,.sakaker-utility-slot,.sak-shore-gull,#facebookVideoIcon,#liveFlasher,#emeraldLibraryButton,#pongGame-btn,#shipIcon_new,#emOpenBtn,#sakakerBusinessIcon,.launcher,#sakMusicIcon){
+ transition:opacity .22s ease,filter .22s ease,background-color .22s ease,box-shadow .22s ease,border-color .22s ease!important;touch-action:manipulation!important;
+}
+html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock :is(.icon-card,.sak-shore-gull,#facebookVideoIcon,#liveFlasher,#emeraldLibraryButton,#pongGame-btn,#shipIcon_new,#emOpenBtn,#sakakerBusinessIcon,.launcher,#sakMusicIcon):hover,
+html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock :is(.icon-card,.sak-shore-gull,#facebookVideoIcon,#liveFlasher,#emeraldLibraryButton,#pongGame-btn,#shipIcon_new,#emOpenBtn,#sakakerBusinessIcon,.launcher,#sakMusicIcon):focus-visible{
+ filter:brightness(1.12) drop-shadow(0 0 5px rgba(117,255,229,.48))!important;outline:2px solid rgba(220,255,245,.8)!important;outline-offset:2px!important;
+}
+html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock :is(.icon-card,.sak-shore-gull,#facebookVideoIcon,#liveFlasher,#emeraldLibraryButton,#pongGame-btn,#shipIcon_new,#emOpenBtn,#sakakerBusinessIcon,.launcher,#sakMusicIcon):active{filter:brightness(1.2)!important}
+@media(max-width:700px){
+ html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock{--sak-cell:46px;--sak-row:62px;width:calc(var(--sak-cell)*2 + 22px)!important;max-height:62dvh!important;gap:5px!important;padding:6px!important}
+ html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock .sak-shore-gull::after{width:calc(var(--sak-cell) + 8px)!important;font-size:8px!important}
+}
+@media(max-width:360px){html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock{--sak-cell:40px;--sak-row:56px}}
+@media(prefers-reduced-motion:reduce){html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock *{transition:none!important}}
+</style>
+
 </body>
 </html>
