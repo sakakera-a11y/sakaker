@@ -43628,18 +43628,24 @@ html body.sakaker-dock-closed #sakSecondStreamCorner{
   opacity:1!important;
 }
 
-/* Allow the radio control to remain available above the login screen. */
+/* Keep the radio circle visible and tappable on the login screen too. */
+html body.locked #loginOverlay{
+  z-index:2147483000!important;
+}
 html body.locked #sakSecondStreamCorner{
   display:flex!important;
   visibility:visible!important;
   opacity:1!important;
   pointer-events:none!important;
-  z-index:2147483005!important;
+  z-index:2147483647!important;
 }
 html body.locked #sakSecondStreamCorner #sakSecondStreamCircle{
+  display:flex!important;
   visibility:visible!important;
   opacity:1!important;
   pointer-events:auto!important;
+  position:relative!important;
+  z-index:2147483647!important;
 }
 </style>
 
@@ -43698,5 +43704,32 @@ html body.locked > #sakSecondStreamCorner::before,
 html body.locked > #sakSecondStreamCorner::after{
   visibility:visible!important;
   opacity:1!important;
+}
+</style>
+
+
+<!-- SAKAKER RADIO LOGIN TOP-LAYER FINAL OVERRIDE -->
+<style id="sakaker-radio-login-top-layer-final">
+/* The login overlay is a sibling of the radio control; keep the radio above it. */
+html body.locked > #sakSecondStreamCorner{
+  display:flex!important;
+  position:fixed!important;
+  left:max(10px,env(safe-area-inset-left))!important;
+  right:auto!important;
+  top:auto!important;
+  bottom:max(12px,env(safe-area-inset-bottom))!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:none!important;
+  z-index:2147483648!important;
+}
+html body.locked > #sakSecondStreamCorner #sakSecondStreamCircle,
+html body.locked > #sakSecondStreamCorner #sakSecondStreamCircleSecure{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  cursor:pointer!important;
+  z-index:2147483648!important;
 }
 </style>
