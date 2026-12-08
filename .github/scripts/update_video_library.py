@@ -82,9 +82,16 @@ def main():
 
     playlist_ids = []
     for key in TARGETS:
-        for seed in data[key]["seeds"]:
-            pid = seed.get("list")
-            if pid and pid not in playlist_ids:
+        # Keep source playlists separately from displayed videos. The daily
+        # refresh replaces seed entries, so playlist metadata must not live
+        # only inside those replaceable entries.
+        source_ids = data[key].get("sources") or [
+            seed.get("list") for seed in data[key]["seeds"] if seed.get("list")
+        ]
+        if not source_ids:
+            raise RuntimeError(f"Missing persistent source playlists for {key}")
+        for pid in source_ids:
+            if pid not in playlist_ids:
                 if not re.fullmatch(r"UU[A-Za-z0-9_-]{22}", pid):
                     raise RuntimeError(f"Unexpected uploads playlist ID in {key}: {pid}")
                 playlist_ids.append(pid)
