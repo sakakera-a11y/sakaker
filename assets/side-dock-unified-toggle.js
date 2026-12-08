@@ -17,7 +17,7 @@
   controls.push(button);
  }
  function update(){
-  const open=!dock.classList.contains('sak-dock-closed');
+  const open=!document.body.classList.contains('sak-dock-closed');
   controls.forEach((button,index)=>{
    button.setAttribute('aria-expanded',String(open));
    button.setAttribute('aria-label',open?(isEn()?'Close icon dock':'إغلاق رصيف الأيقونات'):(isEn()?'Open icon dock':'فتح رصيف الأيقونات'));
@@ -27,7 +27,7 @@
   });
  }
  function toggle(){
-  dock.classList.toggle('sak-dock-closed');
+  document.body.classList.toggle('sak-dock-closed');
   update();
  }
  make('left');make('right');update();
