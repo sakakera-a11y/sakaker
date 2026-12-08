@@ -161,56 +161,13 @@ function buildGull(){
   svg.appendChild(el('circle',{cx:'57',cy:'48',r:'1.1',fill:'#3b320e'}));
   return svg;
 }
+window.openSakCastleTour=openTour;
 function ensure(){
-  if(!document.body)return;
-  installStyle();
-  let button=document.getElementById(ID);
-  if(!button){
-    button=document.createElement('button');
-    button.id=ID;
-    button.type='button';
-  }
-  button.classList.add('sak-ostrich-icon','sakaker-dock-entry');
-  button.classList.remove('sak-cycle-hidden');
-  button.dataset.sakakerDockKey='castleTour';
-  let art=button.querySelector(':scope > .sak-ostrich-art');
-  if(!art){
-    art=document.createElement('span');
-    art.className='sak-ostrich-art';
-    button.prepend(art);
-  }
-  if(art.dataset.sakCastleGraphic!=='1'){
-    art.replaceChildren();
-    art.textContent='🏰';
-    art.dataset.sakCastleGraphic='1';
-    art.style.setProperty('font-size','39px','important');
-    art.style.setProperty('line-height','1','important');
-    art.style.setProperty('filter','drop-shadow(0 0 8px #ffd975)','important');
-  }
-  let label=button.querySelector(':scope > .sak-ostrich-name');
-  if(!label){
-    label=document.createElement('span');
-    label.className='sak-ostrich-name';
-    button.appendChild(label);
-  }
-  const title=english()?'Castle Tour':'جولة القلعة';
-  if(label.textContent)label.textContent=''; // Icon only; aria-label remains descriptive
-  if(button.title!==title)button.title=title;
-  if(button.getAttribute('aria-label')!==title)button.setAttribute('aria-label',title);
-  if(button.dataset.sakCastleBound!=='1'){
-    button.addEventListener('click',openTour);
-    button.dataset.sakCastleBound='1';
-  }
-  /* Keep the existing Castle Tour button at the top of the page,
-     centered immediately before the visitor/festive counters. */
-  const festiveHeader=document.getElementById('sakFestiveHeader');
-  if(festiveHeader&&festiveHeader.parentElement){
-    if(button.parentElement!==festiveHeader.parentElement||button.nextElementSibling!==festiveHeader){
-      festiveHeader.parentElement.insertBefore(button,festiveHeader);
-    }
-  }else if(button.parentElement!==document.body||document.body.firstElementChild!==button){
-    document.body.prepend(button);
-  }
+  /* The tour is now launched from the Castle Index; remove any stale standalone launcher. */
+  const button=document.getElementById(ID);
+  if(button)button.remove();
+  const style=document.getElementById(STYLE);
+  if(style)style.remove();
 }
 function init(){
   ensure();
