@@ -41254,5 +41254,22 @@ html body .cards #castleStoriesIndexCard:focus-visible{
 
 <script src="/assets/news-recovery.js?v=20261104-news-recovery-1" defer></script>
 
+
+
+<style id="sakaker-side-circles-unified-dock">
+html body .video-top-container-fixed{left:max(8px,env(safe-area-inset-left))!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important}
+html body #sakSecondStreamCorner{right:max(8px,env(safe-area-inset-right))!important;left:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important}
+html body #sakakerAllIconsDock{bottom:58px!important;transition:transform .32s ease,opacity .28s ease!important;transform:translateX(-50%) translateY(0)!important}
+html body.sak-dock-closed #sakakerAllIconsDock{transform:translateX(-50%) translateY(calc(100% + 70px))!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+html body #sakakerDockToggle{position:fixed!important;left:50%!important;right:auto!important;bottom:max(7px,env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;z-index:800700!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;border:1px solid rgba(255,255,255,.75)!important;color:#eaffff!important;background:linear-gradient(145deg,rgba(0,95,86,.92),rgba(8,22,40,.96))!important;box-shadow:0 0 12px rgba(0,255,210,.3),inset 0 0 8px rgba(255,255,255,.12)!important;font-size:20px!important;line-height:1!important;cursor:pointer!important;transition:transform .25s ease,box-shadow .25s ease!important}
+html body #sakakerDockToggle:focus-visible{outline:3px solid #00e6c3!important;outline-offset:3px!important}
+html body.sak-dock-closed #sakakerDockToggle{box-shadow:0 0 16px rgba(0,255,210,.52)!important}
+@media(max-width:600px){html body #sakakerAllIconsDock{bottom:58px!important;width:min(96vw,1200px)!important;max-width:96vw!important}html body .video-top-container-fixed,html body #sakSecondStreamCorner{width:calc(min(var(--sak-preview-size,76px),76px)*1.15)!important;height:min(var(--sak-preview-size,76px),76px)!important}}
+@media(prefers-reduced-motion:reduce){html body #sakakerAllIconsDock,html body #sakakerDockToggle{transition:none!important}}
+</style>
+<script id="sakaker-unified-dock-toggle">
+(function(){'use strict';function setup(){const dock=document.getElementById('sakakerAllIconsDock');if(!dock||document.getElementById('sakakerDockToggle'))return;const button=document.createElement('button');button.id='sakakerDockToggle';button.type='button';button.setAttribute('aria-controls','sakakerAllIconsDock');button.setAttribute('aria-expanded','true');button.setAttribute('aria-label','إغلاق رصيف الأيقونات');button.title='فتح أو إغلاق جميع أيقونات الرصيف';button.textContent='⌄';button.addEventListener('click',function(){const closed=document.body.classList.toggle('sak-dock-closed');button.setAttribute('aria-expanded',String(!closed));button.setAttribute('aria-label',closed?'فتح رصيف الأيقونات':'إغلاق رصيف الأيقونات');button.title=closed?'فتح جميع أيقونات الرصيف':'إغلاق جميع أيقونات الرصيف';button.textContent=closed?'⌃':'⌄'});document.body.appendChild(button)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();window.addEventListener('load',setup,{once:true})})();
+</script>
+
 </body>
 </html>
