@@ -128,4 +128,78 @@
   [800,2200,5000,9000].forEach(ms=>setTimeout(collect,ms));
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+}
+ /* SAKAKER AI TOOLS — one bilingual launcher inside the existing unified dock. */
+ const aiTools=[
+  {name:'ChatGPT',ar:'شات جي بي تي',en:'ChatGPT',url:'https://chatgpt.com/',mark:'✳'},
+  {name:'Gemini',ar:'جيميني',en:'Gemini',url:'https://gemini.google.com/',mark:'✦'},
+  {name:'Claude',ar:'كلود',en:'Claude',url:'https://claude.ai/',mark:'✴'},
+  {name:'Copilot',ar:'كوبايلوت',en:'Copilot',url:'https://copilot.microsoft.com/',mark:'◈'},
+  {name:'DeepSeek',ar:'ديب سيك',en:'DeepSeek',url:'https://chat.deepseek.com/',mark:'深'},
+  {name:'Grok',ar:'غروك',en:'Grok',url:'https://grok.com/',mark:'𝕏'},
+  {name:'Perplexity',ar:'بيربلكسيتي',en:'Perplexity',url:'https://www.perplexity.ai/',mark:'⌕'},
+  {name:'Meta AI',ar:'ميتا AI',en:'Meta AI',url:'https://www.meta.ai/',mark:'∞'},
+  {name:'NotebookLM',ar:'نوتبوك إل إم',en:'NotebookLM',url:'https://notebooklm.google.com/',mark:'▤'}
+ ];
+ function ensureAITools(){
+  const d=document.getElementById(dockId);if(!d)return;
+  let tile=document.getElementById('sakakerAIToolsLauncher');
+  if(!tile){
+   tile=document.createElement('button');tile.id='sakakerAIToolsLauncher';tile.type='button';
+   tile.className='sakaker-ai-tools-launcher';tile.setAttribute('aria-haspopup','dialog');
+   tile.addEventListener('click',openAITools);
+  }
+  if(tile.parentElement!==d)d.appendChild(tile);
+  const en=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
+  tile.innerHTML='<span class="sakaker-ai-tools-symbol" aria-hidden="true">✨</span><span class="sakaker-ai-tools-label"></span>';
+  tile.querySelector('.sakaker-ai-tools-label').textContent=en?'AI World':'عالم الذكاء الاصطناعي';
+  tile.setAttribute('aria-label',en?'Open AI tools':'فتح أدوات الذكاء الاصطناعي');
+  tile.title=en?'AI World':'عالم الذكاء الاصطناعي';
+  let style=document.getElementById('sakaker-ai-tools-style');
+  if(!style){
+   style=document.createElement('style');style.id='sakaker-ai-tools-style';
+   style.textContent=`
+    #sakakerAllIconsDock #sakakerAIToolsLauncher{display:flex;flex:0 0 78px;min-width:78px;max-width:88px;min-height:72px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px;border:1px solid rgba(0,255,204,.55);border-radius:14px;background:linear-gradient(145deg,rgba(0,55,51,.96),rgba(5,24,38,.96));color:#fff;font:800 11px/1.35 Tajawal,Tahoma,Arial,sans-serif;text-align:center;cursor:pointer;box-shadow:0 0 12px rgba(0,255,204,.16);touch-action:manipulation}
+    #sakakerAllIconsDock #sakakerAIToolsLauncher .sakaker-ai-tools-symbol{font-size:27px;line-height:1;color:#ffe58a;text-shadow:0 0 10px rgba(255,215,0,.65)}
+    #sakakerAIToolsModal{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:rgba(0,0,0,.82);backdrop-filter:blur(8px)}
+    #sakakerAIToolsModal.is-open{display:flex}
+    #sakakerAIToolsModal .sakaker-ai-tools-panel{width:min(560px,96vw);max-height:88dvh;overflow:auto;box-sizing:border-box;padding:18px;border:1px solid rgba(0,255,204,.58);border-radius:20px;background:linear-gradient(145deg,#052e2b,#071b2b);color:#fff;box-shadow:0 0 28px rgba(0,255,204,.24);font-family:Tajawal,Tahoma,Arial,sans-serif}
+    #sakakerAIToolsModal .sakaker-ai-tools-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+    #sakakerAIToolsModal h2{margin:0;color:#ffe58a;font-size:20px}
+    #sakakerAIToolsModal .sakaker-ai-tools-close{width:34px;height:34px;border:1px solid #ffd700;border-radius:50%;background:#102c2b;color:#ffd700;font-size:20px;cursor:pointer}
+    #sakakerAIToolsModal .sakaker-ai-tools-note{margin:0 0 14px;color:#c9e5df;font-size:13px;line-height:1.7}
+    #sakakerAIToolsModal .sakaker-ai-tools-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+    #sakakerAIToolsModal .sakaker-ai-tool{display:flex;min-height:74px;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 4px;border:1px solid rgba(0,255,204,.28);border-radius:13px;background:rgba(255,255,255,.055);color:#fff;text-decoration:none;text-align:center;font-size:12px;font-weight:800}
+    #sakakerAIToolsModal .sakaker-ai-tool-mark{font-size:23px;color:#ffe58a;line-height:1}
+    #sakakerAIToolsModal .sakaker-ai-tool:focus-visible,#sakakerAIToolsModal button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+    @media(max-width:420px){#sakakerAIToolsModal .sakaker-ai-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#sakakerAIToolsModal .sakaker-ai-tools-panel{padding:14px}}
+   `;
+   (document.head||document.documentElement).appendChild(style);
+  }
+  let modal=document.getElementById('sakakerAIToolsModal');
+  if(!modal){
+   modal=document.createElement('div');modal.id='sakakerAIToolsModal';modal.setAttribute('aria-hidden','true');
+   modal.innerHTML='<section class="sakaker-ai-tools-panel" role="dialog" aria-modal="true" aria-labelledby="sakakerAIToolsTitle"><div class="sakaker-ai-tools-head"><h2 id="sakakerAIToolsTitle"></h2><button class="sakaker-ai-tools-close" type="button" aria-label="Close">×</button></div><p class="sakaker-ai-tools-note"></p><div class="sakaker-ai-tools-grid"></div></section>';
+   modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('.sakaker-ai-tools-close'))closeAITools();});
+   document.body.appendChild(modal);
+  }
+  const en=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
+  modal.dir=en?'ltr':'rtl';
+  modal.querySelector('#sakakerAIToolsTitle').textContent=en?'AI World':'عالم الذكاء الاصطناعي';
+  modal.querySelector('.sakaker-ai-tools-note').textContent=en?'Choose an official AI service. Some services may require an account or subscription.':'اختر الأداة من موقعها الرسمي. قد تتطلب بعض الخدمات حساباً أو اشتراكاً.';
+  modal.querySelector('.sakaker-ai-tools-close').setAttribute('aria-label',en?'Close':'إغلاق');
+  const grid=modal.querySelector('.sakaker-ai-tools-grid');grid.replaceChildren();
+  aiTools.forEach(tool=>{
+   const a=document.createElement('a');a.className='sakaker-ai-tool';a.href=tool.url;a.target='_blank';a.rel='noopener noreferrer';
+   const mark=document.createElement('span');mark.className='sakaker-ai-tool-mark';mark.textContent=tool.mark;
+   const label=document.createElement('span');label.textContent=en?tool.en:tool.ar;
+   a.append(mark,label);grid.appendChild(a);
+  });
+ }
+ function openAITools(){ensureAITools();const m=document.getElementById('sakakerAIToolsModal');if(m){m.classList.add('is-open');m.setAttribute('aria-hidden','false');}}
+ function closeAITools(){const m=document.getElementById('sakakerAIToolsModal');if(m){m.classList.remove('is-open');m.setAttribute('aria-hidden','true');}}
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAITools();});
+ const aiLangObserver=new MutationObserver(()=>{ensureAITools();if(document.getElementById('sakakerAIToolsModal')){const m=document.getElementById('sakakerAIToolsModal');if(m.classList.contains('is-open'))openAITools();}});
+ aiLangObserver.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+
 })();
