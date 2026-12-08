@@ -51,7 +51,11 @@ def fetch_playlist(playlist_id: str):
 def available_video(video_id: str) -> bool:
     # YouTube candidates come from live uploads playlists. Archive.org IDs
     # are accepted only after metadata confirms a playable MP4 file.
-    return bool(VIDEO_ID_RE.fullmatch(video_id) or re.fullmatch(r"archive:[A-Za-z0-9._-]+", video_id))
+    return bool(
+        VIDEO_ID_RE.fullmatch(video_id)
+        or re.fullmatch(r"archive:[A-Za-z0-9._-]+", video_id)
+        or re.fullmatch(r"commons:[0-9]+", video_id)
+    )
 
 
 ARCHIVE_TERMS = {
@@ -130,6 +134,63 @@ def fetch_archive_fallback(category: str, used: set[str], needed: int):
             break
         time.sleep(0.15)
     return found
+
+def fetch_commons_fallback(category: str, used: set[str], needed: int):
+    """Search Wikimedia Commons for freely licensed playable video files."""
+    terms = ARCHIVE_TERMS[category]
+    query = "filemime:video/mp4 (" + " OR ".join(terms) + ")"
+    params = {
+        "action": "query",
+        "format": "json",
+        "generator": "search",
+        "gsrsearch": query,
+        "gsrnamespace": 6,
+        "gsrlimit": 50,
+        "prop": "imageinfo",
+        "iiprop": "url|mime|extmetadata",
+    }
+    response = SESSION.get(
+        "https://commons.wikimedia.org/w/api.php",
+        params=params,
+        timeout=35,
+    )
+    response.raise_for_status()
+    pages = (response.json().get("query") or {}).get("pages") or {}
+    found = []
+    for page in pages.values():
+        page_id = page.get("pageid")
+        title = (page.get("title") or "").removeprefix("File:").strip()
+        video_id = f"commons:{page_id}" if page_id else ""
+        info = (page.get("imageinfo") or [{}])[0]
+        mime = str(info.get("mime") or "").lower()
+        url = info.get("url") or ""
+        metadata = info.get("extmetadata") or {}
+        license_name = str((metadata.get("LicenseShortName") or {}).get("value") or "").lower()
+        license_url = str((metadata.get("LicenseUrl") or {}).get("value") or "").lower()
+        allowed = (
+            "cc0" in license_name
+            or "public domain" in license_name
+            or "cc by" in license_name
+            or "creativecommons.org/licenses/" in license_url
+            or "creativecommons.org/publicdomain/" in license_url
+        )
+        if (
+            not video_id or video_id in used or not title or not url
+            or not mime.startswith("video/") or not allowed
+        ):
+            continue
+        found.append({
+            "ar": title,
+            "en": title,
+            "id": video_id,
+            "url": url,
+            "source": "Wikimedia Commons",
+        })
+        used.add(video_id)
+        if len(found) >= needed:
+            break
+    return found
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -224,6 +285,12 @@ def main():
             fallback = fetch_archive_fallback(key, used, missing)
             chosen.extend(fallback)
             newly_selected.extend(item["id"] for item in fallback)
+            missing = TARGET_COUNT - len(chosen)
+            if missing:
+                print(f"{key}: Archive.org supplied {len(fallback)}; searching Wikimedia Commons for {missing} more", flush=True)
+                commons = fetch_commons_fallback(key, used, missing)
+                chosen.extend(commons)
+                newly_selected.extend(item["id"] for item in commons)
 
         if len(chosen) != TARGET_COUNT:
             raise RuntimeError(
