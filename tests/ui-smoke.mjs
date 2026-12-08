@@ -46,6 +46,20 @@ try {
         await menu.first().click({ timeout: 8000, force: true });
         await page.waitForTimeout(250);
         row.menuOpened = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() > 0;
+        const dockClose = page.locator("#sakakerDockCloseButton");
+        row.dockCloseButtonVisible = await dockClose.isVisible().catch(() => false);
+        if (row.dockCloseButtonVisible) {
+          await dockClose.click({ timeout: 5000 });
+          await page.waitForTimeout(150);
+          row.dockClosedByButton = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-collapsed").count() > 0;
+          const reopen = page.locator("#sakakerDockReopenButton");
+          row.dockReopenButtonVisible = await reopen.isVisible().catch(() => false);
+          if (row.dockReopenButtonVisible) {
+            await reopen.click({ timeout: 5000 });
+            await page.waitForTimeout(200);
+            row.dockReopenedByButton = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() > 0;
+          }
+        }
         await page.keyboard.press("Escape");
         await page.waitForTimeout(100);
         row.menuClosedByEscape = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() === 0;
@@ -155,7 +169,7 @@ try {
       });
       if (width <= 430) await page.screenshot({ path: "artifacts/sakaker-"+width+"x"+height+".png", fullPage: true });
       if (row.layout.documentWidth > width + 1) row.failure = "horizontal overflow";
-      if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape) row.failure = (row.failure ? row.failure+"; " : "") + "main menu interaction failed";
+      if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape || !row.dockCloseButtonVisible || !row.dockClosedByButton || !row.dockReopenButtonVisible || !row.dockReopenedByButton) row.failure = (row.failure ? row.failure+"; " : "") + "main menu close/reopen interaction failed";
       if (!row.layout.paymentButtonHidden) row.failure = (row.failure ? row.failure+"; " : "") + "payment launcher is visible";
       if (!row.liveChannelsButtonInDock || !row.liveChannelsOpened || !row.liveChannelsClosed) row.failure = (row.failure ? row.failure+"; " : "") + "live channels launcher open/close interaction failed";
       if (!row.videoLibraryButtonInDock) row.failure = (row.failure ? row.failure+"; " : "") + "video library launcher is outside the unified dock";
