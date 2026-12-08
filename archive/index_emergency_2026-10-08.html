@@ -31814,7 +31814,6 @@ html body #sakakerBusinessCenterHost #sakakerBusinessIcon{
 }
 
 /* الإخفاء مع تسجيل الدخول والنوافذ الكاملة */
-body.locked #sakSecondStreamCorner,
 body.sakaker-fb-popup-open #sakSecondStreamCorner,
 body.sakaker-live-popup-open #sakSecondStreamCorner,
 body.sakaker-live-video-open #sakSecondStreamCorner,
@@ -41628,6 +41627,29 @@ html body #sakakerAllIconsDock #sakakerMapIcon{
 
 
 
+
+
+<!-- SAKAKER RADIO CIRCLE ON LOGIN SCREEN -->
+<style id="sakaker-radio-circle-login-visible">
+/* Keep the radio launcher available on the login screen as a page-level control. */
+html body.locked #sakSecondStreamCorner{
+  display:flex!important;
+  position:fixed!important;
+  left:max(8px,env(safe-area-inset-left))!important;
+  right:auto!important;
+  top:auto!important;
+  bottom:max(70px,calc(env(safe-area-inset-bottom) + 66px))!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:none!important;
+  z-index:2147483647!important;
+}
+html body.locked #sakSecondStreamCorner #sakSecondStreamCircle{
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+</style>
 
 </body>
 </html>
