@@ -43125,12 +43125,8 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd{
    const el=document.getElementById(id);
    if(el && el!==dock && !el.closest('#loginOverlay,[role="dialog"],dialog'))extras.push(el);
   });
-  // Put all floating launchers and both preview circles under the same
-  // collapsible dock. Their fixed screen positions remain while the dock is open;
-  // when it closes, the dock hides every one of them together.
-  document.querySelectorAll('.video-top-container-fixed,#sakSecondStreamCorner').forEach(el=>{
-   if(!el.closest('#loginOverlay,[role="dialog"],dialog') && !extras.includes(el))extras.push(el);
-  });
+  // The two original preview/radio circles are independent page controls.
+  // Do not collect or move them into the collapsible dock.
   extras.forEach(el=>{
    if(!el || el===dock || el.contains(dock))return;
    // Move the complete icon tile/utility slot, not only its inner launcher.
@@ -43222,7 +43218,6 @@ html body.sakaker-dock-closed :is(
   #sakNewsLaunch,#sakAgeCard,#sakakerOfficialYoutubeCard,#visitorPostsCard,
   #sakCastleTourBtn,#castleStoriesIndexCard,#sakCastleForumIcon,
   #sakCastleStoriesBtn,#sakakerMapPaymentDock,
-  .video-top-container-fixed,#sakSecondStreamCorner
 ):not(#sakakerDockReopenButton){
   visibility:hidden!important;opacity:0!important;pointer-events:none!important;
 }
@@ -43233,8 +43228,7 @@ html body:not(.sakaker-dock-closed) :is(
   #sakNewsLaunch,#sakAgeCard,#sakakerOfficialYoutubeCard,#visitorPostsCard,
   #sakCastleTourBtn,#castleStoriesIndexCard,#sakCastleForumIcon,
   #sakCastleStoriesBtn,#sakakerMapPaymentDock,
-  .video-top-container-fixed,#sakSecondStreamCorner
-){
+ ){
   visibility:visible!important;opacity:1!important;pointer-events:auto!important;
 }
 </style>
@@ -43517,6 +43511,27 @@ html body #sakSecondStreamCorner #sakSecondStreamCircle{
     left:max(8px,env(safe-area-inset-left))!important;
     bottom:max(10px,env(safe-area-inset-bottom))!important;
   }
+}
+</style>
+
+
+<!-- SAKAKER PAGE-LEVEL CIRCLES: keep both original circles outside the dock -->
+<style id="sakaker-circles-outside-dock-final">
+/* These two controls belong to the page, not the collapsible icon container. */
+html body .video-top-container-fixed,
+html body #sakSecondStreamCorner{
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:none!important;
+}
+html body .video-top-container-fixed .video-circle,
+html body #sakSecondStreamCorner #sakSecondStreamCircle{
+  pointer-events:auto!important;
+}
+html body.sakaker-dock-closed .video-top-container-fixed,
+html body.sakaker-dock-closed #sakSecondStreamCorner{
+  visibility:visible!important;
+  opacity:1!important;
 }
 </style>
 
