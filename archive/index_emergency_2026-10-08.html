@@ -42959,6 +42959,50 @@ html body :is(.video-top-container-fixed,#sakSecondStreamCorner)
 }
 </style>
 
+
+<!-- SAKAKER FINAL DOCK VISIBILITY SYNC v4: keep fixed-position launchers inside the one collapsible dock -->
+<style id="sakaker-dock-fixed-icons-sync-v4">
+  html body #sakakerAllIconsDock.sakaker-main-menu-collapsed{
+    display:none!important;visibility:hidden!important;pointer-events:none!important;
+  }
+  html body #sakakerAllIconsDock.sakaker-main-menu-open > :is(#emeraldMusicHost,#sakBusinessGoldAnchor,#sakLearningDock){
+    visibility:visible!important;pointer-events:auto!important;
+  }
+  html body #sakakerAllIconsDock.sakaker-main-menu-collapsed > :is(#emeraldMusicHost,#sakBusinessGoldAnchor,#sakLearningDock){
+    visibility:hidden!important;pointer-events:none!important;
+  }
+</style>
+<script id="sakaker-dock-fixed-icons-sync-v4">
+(()=>{
+ 'use strict';
+ const dockId='sakakerAllIconsDock';
+ const fixedLaunchers=['emeraldMusicHost','sakBusinessGoldAnchor','sakLearningDock'];
+ let queued=false;
+ function collect(){
+  queued=false;
+  const dock=document.getElementById(dockId);
+  if(!dock)return;
+  fixedLaunchers.forEach(id=>{
+   const el=document.getElementById(id);
+   if(!el||el===dock||el.contains(dock)||el.closest('#loginOverlay,[role="dialog"],dialog'))return;
+   if(el.parentElement!==dock)dock.appendChild(el);
+   el.dataset.sakDockVisibilityManaged='true';
+  });
+ }
+ function schedule(){
+  if(queued)return;
+  queued=true;
+  requestAnimationFrame(collect);
+ }
+ collect();
+ const observer=new MutationObserver(schedule);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('DOMContentLoaded',collect,{once:true});
+ window.addEventListener('load',collect,{once:true});
+ window.addEventListener('pageshow',collect);
+})();
+</script>
+
 <!-- SAKAKER FINAL ICON STABILITY + SINGLE DOCK CONTROL v2 -->
 <style id="sakaker-final-icon-stability-v2">
 /* Stop decorative pulse/flash loops on interactive launchers, including
