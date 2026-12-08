@@ -43897,3 +43897,69 @@ html body.locked #loginOverlay > #sakSecondStreamCorner #sakSecondStreamCircle{
  window.addEventListener('load',placeRadio,{once:true});
 })();
 </script>
+
+
+<!-- SAKAKER RADIO LOGIN FINAL v3 -->
+<style id="sakaker-radio-login-final-v3">
+/* Show the radio launcher above the login curtain without exposing other page controls. */
+html body.locked #loginOverlay{
+  z-index:2147483000!important;
+}
+html body.locked > #sakSecondStreamCorner{
+  position:fixed!important;
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  left:max(10px,env(safe-area-inset-left))!important;
+  right:auto!important;
+  top:auto!important;
+  bottom:max(12px,env(safe-area-inset-bottom))!important;
+  z-index:2147483647!important;
+  pointer-events:none!important;
+}
+html body.locked > #sakSecondStreamCorner #sakSecondStreamCircle{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  position:relative!important;
+  z-index:2147483647!important;
+}
+</style>
+<script id="sakaker-radio-login-final-v3">
+(()=>{
+ 'use strict';
+ const radioId='sakSecondStreamCorner';
+ function keepRadioAvailable(){
+  const radio=document.getElementById(radioId);
+  if(!radio)return;
+  // Keep the radio as a page-level element, never inside the login panel or dock.
+  if(radio.parentElement!==document.body)document.body.appendChild(radio);
+  const login=document.getElementById('loginOverlay');
+  const loginVisible=document.body.classList.contains('locked') ||
+    !!(login && getComputedStyle(login).display!=='none' &&
+       getComputedStyle(login).visibility!=='hidden' &&
+       Number(getComputedStyle(login).opacity||1)>0);
+  if(!loginVisible)return;
+  radio.style.setProperty('display','flex','important');
+  radio.style.setProperty('visibility','visible','important');
+  radio.style.setProperty('opacity','1','important');
+  radio.style.setProperty('z-index','2147483647','important');
+  radio.style.setProperty('pointer-events','none','important');
+  const circle=radio.querySelector('#sakSecondStreamCircle');
+  if(circle){
+   circle.style.setProperty('display','flex','important');
+   circle.style.setProperty('visibility','visible','important');
+   circle.style.setProperty('opacity','1','important');
+   circle.style.setProperty('pointer-events','auto','important');
+   circle.style.setProperty('z-index','2147483647','important');
+  }
+ }
+ const observer=new MutationObserver(keepRadioAvailable);
+ observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});
+ keepRadioAvailable();
+ document.addEventListener('DOMContentLoaded',keepRadioAvailable,{once:true});
+ window.addEventListener('load',keepRadioAvailable,{once:true});
+ window.addEventListener('pageshow',keepRadioAvailable);
+})();
+</script>
