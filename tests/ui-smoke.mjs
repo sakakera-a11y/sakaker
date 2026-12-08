@@ -59,7 +59,8 @@ try {
             await page.waitForTimeout(200);
             row.dockReopenedByButton = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() > 0;
             row.menuButtonExpandedAfterDockReopen = await menu.getAttribute("aria-expanded") === "true";
-            row.menuButtonLabelAfterDockReopen = (menu.getAttribute("aria-label") || "").includes("إغلاق") || (menu.getAttribute("aria-label") || "").toLowerCase().includes("close");
+            const menuLabelAfterDockReopen = await menu.getAttribute("aria-label");
+            row.menuButtonLabelAfterDockReopen = (menuLabelAfterDockReopen || "").includes("إغلاق") || (menuLabelAfterDockReopen || "").toLowerCase().includes("close");
           }
         }
         await page.keyboard.press("Escape");
