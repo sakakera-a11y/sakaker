@@ -44059,3 +44059,58 @@ html body.locked dialog#sakCrystalDialog[open] .crystal-close{
   pointer-events:auto!important;
 }
 </style>
+
+
+<!-- SAKAKER: show only the two media circles on login and keep their shared player usable -->
+<style id="sakaker-two-circles-login-final">
+html body.locked > .video-top-container-fixed,
+html body.locked > #sakSecondStreamCorner{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:none!important;
+  z-index:2147483647!important;
+}
+html body.locked > .video-top-container-fixed .video-circle,
+html body.locked > #sakSecondStreamCorner #sakSecondStreamCircleSecure{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  position:relative!important;
+  z-index:2147483647!important;
+}
+html body.locked > .video-top-container-fixed{
+  position:fixed!important;
+  top:50%!important;
+  left:max(8px,env(safe-area-inset-left))!important;
+  right:auto!important;
+  transform:translateY(-50%)!important;
+}
+html body.locked > #sakSecondStreamCorner{
+  position:fixed!important;
+  top:50%!important;
+  left:auto!important;
+  right:max(8px,env(safe-area-inset-right))!important;
+  bottom:auto!important;
+  transform:translateY(-50%)!important;
+}
+html body.locked #loginOverlay{z-index:2147483000!important}
+html body.locked > dialog#sakCrystalDialog[open],
+html body.locked > dialog#sakCrystalDialog[open] *{
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+html body.locked > dialog#sakCrystalDialog[open]{
+  display:block!important;
+  position:fixed!important;
+  z-index:2147483647!important;
+}
+@media(max-width:600px){
+  html body.locked > .video-top-container-fixed{width:94px!important;height:94px!important}
+  html body.locked > .video-top-container-fixed .video-circle{width:94px!important;height:94px!important;min-width:94px!important;min-height:94px!important}
+  html body.locked > #sakSecondStreamCorner{width:94px!important;height:94px!important}
+  html body.locked > #sakSecondStreamCorner #sakSecondStreamCircleSecure{width:94px!important;height:94px!important}
+}
+</style>
