@@ -54,7 +54,7 @@ function itemsFor(key){
     })
     .map((x,i)=>({
       ar:x.ar,en:x.en,id:x.id||null,list:x.list||null,
-      url:x.id?videoUrl(x.id,x.start||0):(x.list?playlistUrl(x.list,x.index||0):null),
+      url:x.url||(x.id?videoUrl(x.id,x.start||0):(x.list?playlistUrl(x.list,x.index||0):null)),
       href:x.href||null,external:!!x.external,n:i+1
     }));
 }
@@ -66,7 +66,7 @@ function renderShells(){const host=document.getElementById('library'),openKey=Ob
 function toggleSection(key){const was=!!state[key]?.open;for(const k of Object.keys(DATA))state[k]={open:false,shown:state[k]?.shown||PAGE};state[key]={open:!was,shown:state[key]?.shown||PAGE};renderShells();if(!was)setTimeout(()=>document.querySelector('[data-key="'+key+'"]')?.scrollIntoView({block:'nearest',behavior:'smooth'}),20)}
 function renderSection(key){const section=document.querySelector('[data-key="'+key+'"]');if(!section||!state[key]?.open)return;const grid=section.querySelector('.videoGrid'),more=section.querySelector('.moreWrap'),q=(document.getElementById('librarySearch').value||'').trim().toLowerCase(),all=ALL[key],filtered=q?all.filter(x=>(x.ar+' '+x.en+' '+x.n).toLowerCase().includes(q)):all,limit=q?filtered.length:Math.min(state[key].shown||PAGE,filtered.length),shown=filtered.slice(0,limit);grid.innerHTML='';if(!shown.length){grid.innerHTML='<div class="empty">'+t('no')+'</div>'}else{const frag=document.createDocumentFragment();shown.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='emeraldVideoCircle';b.setAttribute('aria-label',lang==='ar'?item.ar:item.en);{
       const preview=document.createElement('span');preview.className='videoPreview';
-      if(item.id){
+      if(item.id && !String(item.id).startsWith('archive:')){
         const img=document.createElement('img');img.src='https://i.ytimg.com/vi/'+item.id+'/mqdefault.jpg';img.alt='';img.loading='lazy';img.decoding='async';preview.appendChild(img);
       }else{
         preview.classList.add('videoPreviewFallback');preview.textContent='▶';
