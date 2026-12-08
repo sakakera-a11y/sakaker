@@ -24,7 +24,7 @@
   if(legacyToggle)legacyToggle.remove();
  }
  const floating=['#liveFlasher','#sakSecondStreamCorner','#emeraldLibraryButton','#pongGame-btn','#sakakerOfficialYoutubeCard','#sakNewsLaunch','#visitorPostsCard','#sakCastleTourBtn','#castleStoriesIndexCard','#sakCastleForumIcon','#sakEmeraldChessIcon','#sakCreativeIcon','#sakChatIcon','#shipIcon_new','#sakakerBusinessAd','#sakShoppingIcon','#sakEmeraldChessIcon','#sakAudioVideoIcon' ,'#sakAgeCard','#sakCastleStoriesBtn'];
- const excluded=n=>!n||n.id==='emOpenBtn'||!!n.closest('#emeraldMusicHost,#sakEntertainmentStationRuntime,#loginOverlay,dialog,[role="dialog"],#sakVideoLibraryPageOverlay,#sakLearningModal');
+ const excluded=n=>!n||n.id==='emOpenBtn'||!!n.closest('#liveFlasher,#sakSecondStreamCorner,.video-top-container-fixed,#emeraldMusicHost,#sakEntertainmentStationRuntime,#loginOverlay,dialog,[role="dialog"],#sakVideoLibraryPageOverlay,#sakLearningModal')||!!n.querySelector('#liveFlasher,#sakSecondStreamCorner,.video-top-container-fixed');
  function host(){
   ensureDockVisibilityStyle();
   let d=document.getElementById(dockId);
@@ -71,7 +71,10 @@
   }
  }
  function collect(){
-  if(!document.body)return;normalizeLegacyIconsPanel();ensureDockVisibilityStyle();const d=host();
+  if(!document.body)return;
+  // These two original floating circles must remain outside the dock.
+  document.querySelectorAll('#liveFlasher,#sakSecondStreamCorner,.video-top-container-fixed').forEach(n=>{if(!n.closest('#loginOverlay,dialog,[role="dialog"]')&&n.parentElement!==document.body)document.body.appendChild(n);});
+  normalizeLegacyIconsPanel();ensureDockVisibilityStyle();const d=host();
   // Move the original homepage icon collection as one unit first. This catches cards
   // that are not individually marked as launchers while preserving their original handlers.
   document.querySelectorAll('body .cards').forEach(n=>move(n,d));
