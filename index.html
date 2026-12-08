@@ -43964,3 +43964,37 @@ html body.locked > #sakSecondStreamCorner #sakSecondStreamCircle{
  window.addEventListener('pageshow',keepRadioAvailable);
 })();
 </script>
+
+<!-- SAKAKER: keep both existing floating circles visible and usable on login -->
+<style id="sakaker-login-both-circles-visibility">
+/* Show the two existing launchers above the login overlay without changing their players. */
+html body.locked .video-top-container-fixed{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:none!important;
+  z-index:2147483648!important;
+}
+html body.locked .video-top-container-fixed .video-circle,
+html body.locked .video-top-container-fixed .video-circle *{
+  visibility:visible!important;
+  opacity:1!important;
+}
+html body.locked .video-top-container-fixed .video-circle{
+  pointer-events:auto!important;
+  cursor:pointer!important;
+  z-index:2147483648!important;
+}
+html body.locked #sakSecondStreamCorner{
+  visibility:visible!important;
+  opacity:1!important;
+  z-index:2147483648!important;
+}
+html body.locked #sakSecondStreamCorner #sakSecondStreamCircle,
+html body.locked #sakSecondStreamCorner #sakSecondStreamCircleSecure{
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  cursor:pointer!important;
+}
+</style>
