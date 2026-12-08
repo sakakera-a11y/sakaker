@@ -43069,10 +43069,12 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd{
    if(!el.closest('#loginOverlay,[role="dialog"],dialog') && !extras.includes(el))extras.push(el);
   });
   extras.forEach(el=>{
-   if(el===dock || el.contains(dock) || dock.contains(el))return;
-   const wrapper=el.closest('.icon-card,.sakaker-utility-slot');
-   if(wrapper && wrapper!==el)return;
-   dock.appendChild(el);
+   if(!el || el===dock || el.contains(dock))return;
+   // Move the complete icon tile/utility slot, not only its inner launcher.
+   // This prevents wrapped icons from remaining fixed outside the collapsible dock.
+   const tile=el.closest('.icon-card,.sakaker-utility-slot') || el;
+   if(tile===dock || tile.contains(dock) || dock.contains(tile))return;
+   dock.appendChild(tile);
   });
  }
  function schedule(){
