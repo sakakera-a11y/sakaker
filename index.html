@@ -43628,18 +43628,24 @@ html body.sakaker-dock-closed #sakSecondStreamCorner{
   opacity:1!important;
 }
 
-/* Allow the radio control to remain available above the login screen. */
+/* Keep the radio circle visible and tappable on the login screen too. */
+html body.locked #loginOverlay{
+  z-index:2147483000!important;
+}
 html body.locked #sakSecondStreamCorner{
   display:flex!important;
   visibility:visible!important;
   opacity:1!important;
   pointer-events:none!important;
-  z-index:2147483005!important;
+  z-index:2147483647!important;
 }
 html body.locked #sakSecondStreamCorner #sakSecondStreamCircle{
+  display:flex!important;
   visibility:visible!important;
   opacity:1!important;
   pointer-events:auto!important;
+  position:relative!important;
+  z-index:2147483647!important;
 }
 </style>
 
