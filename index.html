@@ -41271,8 +41271,9 @@ html body.sak-dock-closed #sakakerDockToggle{box-shadow:0 0 16px rgba(0,255,210,
 @media(max-width:600px){html body #sakakerAllIconsDock{bottom:58px!important;width:min(96vw,1200px)!important;max-width:96vw!important}html body .video-top-container-fixed,html body #sakSecondStreamCorner{width:88px!important;max-width:22vw!important;height:76px!important;max-height:22vw!important}}
 @media(prefers-reduced-motion:reduce){html body #sakakerAllIconsDock,html body #sakakerDockToggle,html body :is(.video-top-container-fixed,#sakSecondStreamCorner){transition:none!important}}
 </style>
-<link rel="stylesheet" href="/assets/side-dock-unified-toggle.css?v=1">
-<script src="/assets/side-dock-unified-toggle.js?v=1" defer></script>
+<script id="sakaker-unified-dock-toggle">
+(function(){'use strict';function setup(){const dock=document.getElementById('sakakerAllIconsDock');if(!dock||document.getElementById('sakakerDockToggle'))return;const button=document.createElement('button');button.id='sakakerDockToggle';button.type='button';button.setAttribute('aria-controls','sakakerAllIconsDock');button.setAttribute('aria-expanded','true');button.setAttribute('aria-label','إغلاق رصيف الأيقونات');button.title='فتح أو إغلاق جميع أيقونات الرصيف';button.textContent='⌄';button.addEventListener('click',function(){const closed=document.body.classList.toggle('sak-dock-closed');button.setAttribute('aria-expanded',String(!closed));button.setAttribute('aria-label',closed?'فتح رصيف الأيقونات':'إغلاق رصيف الأيقونات');button.title=closed?'فتح جميع أيقونات الرصيف':'إغلاق جميع أيقونات الرصيف';button.textContent=closed?'⌃':'⌄'});document.body.appendChild(button)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();window.addEventListener('load',setup,{once:true})})();
+</script>
 
 
 
