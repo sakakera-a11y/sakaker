@@ -11,6 +11,18 @@
   (document.head||document.documentElement).appendChild(style);
  }
  const dockId='sakakerAllIconsDock';
+ function normalizeLegacyIconsPanel(){
+  // Retire the older independent icon-panel toggle. The unified dock is the
+  // sole visibility controller for homepage launchers.
+  document.querySelectorAll('main > section.cards.sakaker-icons-collapsible, #sakakerAllIconsDock > section.cards.sakaker-icons-collapsible').forEach(panel=>{
+   panel.classList.remove('sakaker-icons-collapsible','sakaker-icons-open');
+   panel.removeAttribute('aria-hidden');
+   panel.style.removeProperty('display');
+   panel.style.removeProperty('visibility');
+  });
+  const legacyToggle=document.getElementById('sakakerMainIconsToggle');
+  if(legacyToggle)legacyToggle.remove();
+ }
  const floating=['#liveFlasher','#emeraldLibraryButton','#pongGame-btn','#sakakerOfficialYoutubeCard','#sakNewsLaunch','#visitorPostsCard','#sakCastleTourBtn','#castleStoriesIndexCard','#sakCastleForumIcon','#sakEmeraldChessIcon','#sakCreativeIcon','#sakChatIcon','#shipIcon_new','#sakakerBusinessAd','#sakShoppingIcon','#sakEmeraldChessIcon','#sakAudioVideoIcon' ,'#sakAgeCard','#sakCastleStoriesBtn'];
  const excluded=n=>!n||n.id==='emOpenBtn'||!!n.closest('#emeraldMusicHost,#sakEntertainmentStationRuntime,#loginOverlay,dialog,[role="dialog"],#sakVideoLibraryPageOverlay,#sakLearningModal');
  function host(){
@@ -59,7 +71,7 @@
   }
  }
  function collect(){
-  if(!document.body)return;ensureDockVisibilityStyle();const d=host();
+  if(!document.body)return;normalizeLegacyIconsPanel();ensureDockVisibilityStyle();const d=host();
   // Move the original homepage icon collection as one unit first. This catches cards
   // that are not individually marked as launchers while preserving their original handlers.
   document.querySelectorAll('body .cards').forEach(n=>move(n,d));
