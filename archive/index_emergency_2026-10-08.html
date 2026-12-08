@@ -32002,6 +32002,7 @@ body.sakaker-music-open #sakSecondStreamCorner{
         previewHls.on(
           Hls.Events.MANIFEST_PARSED,
           function(){
+            if(generation !== circlePlayerGeneration) return;
             video.play()
               .catch(function(){});
           }
@@ -33952,6 +33953,9 @@ body.sak-media-heavy-open #emOpenBtn{
   let circleHls = null;
   let hlsPromise = null;
   let bgRetryTimer = null;
+  // Prevent a late HLS load from reopening the player after it was closed
+  // or after the user switched back to the YouTube circle.
+  let circlePlayerGeneration = 0;
 
   function loggedIn(){
     return !!document.body &&
@@ -34354,6 +34358,7 @@ const video =
   }
 
   function openYoutubeCircle(){
+    circlePlayerGeneration++;
     const box = playerBox();
     const iframe = playerIframe();
 
@@ -34407,6 +34412,7 @@ const video =
   }
 
   async function openHlsCircle(){
+    const generation = ++circlePlayerGeneration;
     const box = playerBox();
     const iframe = playerIframe();
 
@@ -34472,6 +34478,8 @@ const video =
       const Hls =
         await loadHls();
 
+      if(generation !== circlePlayerGeneration) return;
+
       if(
         Hls &&
         Hls.isSupported()
@@ -34506,6 +34514,7 @@ const video =
   }
 
   function closeCirclePlayer(){
+    circlePlayerGeneration++;
     const box = playerBox();
     const iframe = playerIframe();
 
