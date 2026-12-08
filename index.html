@@ -38098,6 +38098,11 @@ html body #sakSecondStreamCircleSecure .sak-radio-preview b{font:900 10px/1.25 T
    document.querySelector('.video-top-container-fixed')?.classList.add('sak-eye-peer-hidden');
    frame.style.display='block';
    frame.title='إذاعة أم كلثوم – بث مباشر';
+   // لا تفتح نافذة البث إلا بعد طلب المستخدم، وأوقف فيديو الخلفية أثناء تشغيلها.
+   window.sakSetMediaHeavy?.(true);
+   document.body?.classList.add('sak-fixed-video-open');
+   box.classList.add('sak-player-open');
+   frame.loading='lazy';
    frame.src=OFFICIAL_RADIO_PAGE;
    box.style.display='block';
    if(title)title.textContent='📻 إذاعة أم كلثوم';
