@@ -43371,17 +43371,44 @@ html body #sakSecondStreamCircle{pointer-events:auto!important;cursor:pointer!im
  html body #sakSecondStreamCorner{left:max(10px,env(safe-area-inset-left))!important;bottom:max(12px,env(safe-area-inset-bottom))!important}
 }
 </style>
-<script id="sak-original-circles-position-js">
-(()=>{'use strict';
- function place(){
-  const live=document.getElementById('liveFlasher');
-  if(live && live.parentElement!==document.body) document.body.appendChild(live);
-  const radio=document.getElementById('sakSecondStreamCorner');
-  if(radio && radio.parentElement!==document.body) document.body.appendChild(radio);
+<style id="sak-original-circles-dock-position-final">
+/* Keep the original two circles as children of the unified dock so its
+   existing open/close visibility control applies to both. Their screen
+   positions remain independent of the dock layout. */
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #liveFlasher,
+html body #sakakerAllIconsDock.sakaker-main-menu-open #liveFlasher{
+ position:fixed!important;
+ left:auto!important;
+ right:max(14px,env(safe-area-inset-right))!important;
+ top:50%!important;
+ bottom:auto!important;
+ transform:translateY(-50%)!important;
+ z-index:2147483004!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakSecondStreamCorner,
+html body #sakakerAllIconsDock.sakaker-main-menu-open #sakSecondStreamCorner{
+ position:fixed!important;
+ left:max(14px,env(safe-area-inset-left))!important;
+ right:auto!important;
+ top:auto!important;
+ bottom:max(14px,env(safe-area-inset-bottom))!important;
+ transform:none!important;
+ z-index:2147483005!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open #sakSecondStreamCircle{
+ pointer-events:auto!important;cursor:pointer!important;
+}
+@media(max-width:600px){
+ html body #sakakerAllIconsDock.sakaker-main-menu-open #liveFlasher{
+  right:max(10px,env(safe-area-inset-right))!important;
+  top:50%!important;bottom:auto!important;
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place,{once:true});else place();
- window.addEventListener('load',place,{once:true});
-})();
-</script>
+ html body #sakakerAllIconsDock.sakaker-main-menu-open #sakSecondStreamCorner{
+  left:max(10px,env(safe-area-inset-left))!important;
+  right:auto!important;bottom:max(12px,env(safe-area-inset-bottom))!important;
+ }
+}
+</style>
+
 
 
