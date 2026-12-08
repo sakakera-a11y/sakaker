@@ -41553,3 +41553,35 @@ html body:not(.sak-dock-closed) #sakSecondStreamCorner #sakSecondStreamCircle{
   html body #sakSecondStreamCorner{transition:none!important}
 }
 </style>
+
+
+<style id="sakaker-preview-circles-left-right-v6">
+/* دائرتا المعاينة خارج الرصيف: اليسرى على حافة اليسار واليمنى على حافة اليمين */
+html body .video-top-container-fixed,html body #sakSecondStreamCorner{
+ position:fixed!important;top:auto!important;
+ bottom:calc(env(safe-area-inset-bottom,0px) + clamp(230px,22vh,300px))!important;
+ width:clamp(56px,13vw,70px)!important;height:clamp(56px,13vw,70px)!important;
+ min-width:0!important;min-height:0!important;max-width:18vw!important;max-height:18vw!important;
+ margin:0!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ transform:none!important;z-index:2147483000!important;
+ transition:opacity .28s ease,visibility .28s ease,transform .28s ease!important;
+}
+html body .video-top-container-fixed{left:max(6px,env(safe-area-inset-left))!important;right:auto!important;pointer-events:none!important}
+html body #sakSecondStreamCorner{right:max(6px,env(safe-area-inset-right))!important;left:auto!important;pointer-events:none!important}
+html body .video-top-container-fixed .video-circle,html body #sakSecondStreamCorner #sakSecondStreamCircle{
+ width:calc(100% - 6px)!important;height:calc(100% - 6px)!important;min-width:0!important;min-height:0!important;
+ max-width:100%!important;max-height:100%!important;pointer-events:auto!important;
+}
+html body #sakakerAllIconsDock{left:50%!important;right:auto!important;width:calc(100vw - 156px)!important;max-width:calc(100vw - 156px)!important;min-width:0!important;transform:translateX(-50%)!important}
+html body.sak-dock-closed :is(.video-top-container-fixed,#sakSecondStreamCorner){opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:scale(.82)!important}
+html body:not(.sak-dock-closed) :is(.video-top-container-fixed,#sakSecondStreamCorner){opacity:1!important;visibility:visible!important;transform:scale(1)!important}
+@media(max-width:600px){
+ html body .video-top-container-fixed,html body #sakSecondStreamCorner{width:clamp(52px,14vw,64px)!important;height:clamp(52px,14vw,64px)!important;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(220px,21vh,280px))!important}
+ html body #sakakerAllIconsDock{width:calc(100vw - 132px)!important;max-width:calc(100vw - 132px)!important}
+}
+@media(max-width:360px){
+ html body .video-top-container-fixed,html body #sakSecondStreamCorner{width:50px!important;height:50px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 215px)!important}
+ html body #sakakerAllIconsDock{width:calc(100vw - 112px)!important;max-width:calc(100vw - 112px)!important}
+}
+@media(prefers-reduced-motion:reduce){html body :is(.video-top-container-fixed,#sakSecondStreamCorner,#sakakerAllIconsDock){transition:none!important}}
+</style>
