@@ -43150,3 +43150,83 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakMapLauncher{
  window.addEventListener('pageshow',collect);
 })();
 </script>
+
+<!-- SAKAKER UNIFIED DOCK VISIBILITY AUTHORITY v1 -->
+<style id="sakaker-unified-dock-visibility-authority-style">
+/* Keep independent header controls and the castle index untouched.
+   Every other floating launcher is shown/hidden by the same dock state. */
+html body.sakaker-dock-closed :is(
+  #sakakerBusinessAd,#facebookVideoIcon,#pongGame-btn,#sakEmeraldChessIcon,
+  #liveFlasher,#emeraldLibraryButton,#shipIcon_new,#sakakerMapIcon,
+  #sakMapLauncher,#sakShoppingIcon,#sakCreativeIcon,#sakChatIcon,
+  #sakNewsLaunch,#sakAgeCard,#sakakerOfficialYoutubeCard,#visitorPostsCard,
+  #sakCastleTourBtn,#castleStoriesIndexCard,#sakCastleForumIcon,
+  #sakCastleStoriesBtn,#sakakerMapPaymentDock,
+  .video-top-container-fixed,#sakSecondStreamCorner
+):not(#sakakerDockReopenButton){
+  visibility:hidden!important;opacity:0!important;pointer-events:none!important;
+}
+html body:not(.sakaker-dock-closed) :is(
+  #sakakerBusinessAd,#facebookVideoIcon,#pongGame-btn,#sakEmeraldChessIcon,
+  #liveFlasher,#emeraldLibraryButton,#shipIcon_new,#sakakerMapIcon,
+  #sakMapLauncher,#sakShoppingIcon,#sakCreativeIcon,#sakChatIcon,
+  #sakNewsLaunch,#sakAgeCard,#sakakerOfficialYoutubeCard,#visitorPostsCard,
+  #sakCastleTourBtn,#castleStoriesIndexCard,#sakCastleForumIcon,
+  #sakCastleStoriesBtn,#sakakerMapPaymentDock,
+  .video-top-container-fixed,#sakSecondStreamCorner
+){
+  visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+}
+</style>
+<script id="sakaker-unified-dock-visibility-authority">
+(()=>{
+ 'use strict';
+ const dockId='sakakerAllIconsDock';
+ const managed=[
+  'sakakerBusinessAd','facebookVideoIcon','pongGame-btn','sakEmeraldChessIcon',
+  'liveFlasher','emeraldLibraryButton','shipIcon_new','sakakerMapIcon',
+  'sakMapLauncher','sakShoppingIcon','sakCreativeIcon','sakChatIcon',
+  'sakNewsLaunch','sakAgeCard','sakakerOfficialYoutubeCard','visitorPostsCard',
+  'sakCastleTourBtn','castleStoriesIndexCard','sakCastleForumIcon',
+  'sakCastleStoriesBtn','sakakerMapPaymentDock'
+ ];
+ let busy=false;
+ function sync(){
+  if(busy)return;
+  const dock=document.getElementById(dockId);
+  if(!dock)return;
+  busy=true;
+  try{
+   const open=dock.classList.contains('sakaker-main-menu-open') &&
+              !dock.classList.contains('sakaker-main-menu-collapsed');
+   document.body.classList.toggle('sakaker-dock-closed',!open);
+   managed.forEach(id=>{
+    const node=document.getElementById(id);
+    if(!node||node===dock||node.closest('#loginOverlay,[role="dialog"],dialog'))return;
+    const tile=node.closest('.icon-card,.sakaker-utility-slot')||node;
+    if(tile===dock||tile.contains(dock))return;
+    if(!dock.contains(tile))dock.appendChild(tile);
+   });
+   document.querySelectorAll('.video-top-container-fixed,#sakSecondStreamCorner').forEach(node=>{
+    if(node.closest('#loginOverlay,[role="dialog"],dialog'))return;
+    if(!dock.contains(node))dock.appendChild(node);
+   });
+  }finally{busy=false}
+ }
+ let queued=false;
+ function schedule(){
+  if(queued)return;
+  queued=true;
+  requestAnimationFrame(()=>{queued=false;sync()});
+ }
+ const start=()=>{
+  sync();
+  const dock=document.getElementById(dockId);
+  if(dock)new MutationObserver(schedule).observe(dock,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
+  new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ window.addEventListener('load',sync,{once:true});
+ window.addEventListener('pageshow',sync);
+})();
+</script>
