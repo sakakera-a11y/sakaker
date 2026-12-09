@@ -41478,8 +41478,19 @@ html body #sakakerTopTools #sakCastleIndexIcon small{font-size:6px!important;lin
     box-shadow:none!important;border-radius:50%!important;display:flex!important;align-items:center!important;
     justify-content:center!important;cursor:pointer!important;pointer-events:auto!important;
   }
+  #sakakerTopCenterActions #sakakerAIToolsLauncher{
+    position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+    transform:none!important;translate:none!important;flex:0 0 48px!important;width:48px!important;height:48px!important;
+    min-width:48px!important;min-height:48px!important;max-width:48px!important;max-height:48px!important;
+    margin:0!important;padding:2px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+    gap:1px!important;border:1px solid rgba(0,255,204,.7)!important;border-radius:50%!important;
+    background:rgba(0,45,48,.82)!important;box-shadow:0 0 10px rgba(0,255,220,.45)!important;
+    pointer-events:auto!important;
+  }
+  #sakakerTopCenterActions #sakakerAIToolsLauncher .sakaker-ai-tools-symbol{font-size:20px!important;line-height:1!important}
+  #sakakerTopCenterActions #sakakerAIToolsLauncher .sakaker-ai-tools-label{font-size:7px!important;line-height:1!important;white-space:nowrap!important}
   #sakakerTopCenterActions .sakaker-top-download{
-    position:relative!important;left:-20px!important;
+    position:relative!important;left:0!important;
     width:48px;height:48px;min-width:48px;min-height:48px;display:inline-flex;
     align-items:center;justify-content:center;color:#eaffff;text-decoration:none;font-size:30px;
     font-weight:900;background:transparent;border:0;border-radius:50%;
@@ -41489,9 +41500,11 @@ html body #sakakerTopTools #sakCastleIndexIcon small{font-size:6px!important;lin
   #sakakerTopCenterActions #emOpenBtn:focus-visible{outline:2px solid #ffd700!important;outline-offset:3px!important}
   @media(max-width:600px){
     #sakakerTopCenterActions{top:max(48px,calc(env(safe-area-inset-top) + 44px))!important;gap:10px!important}
-    #sakakerTopCenterActions #emOpenBtn,#sakakerTopCenterActions .sakaker-top-download{
+    #sakakerTopCenterActions #emOpenBtn,#sakakerTopCenterActions .sakaker-top-download,
+    #sakakerTopCenterActions #sakakerAIToolsLauncher{
       width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
       max-width:42px!important;max-height:42px!important}
+    #sakakerTopCenterActions #sakakerAIToolsLauncher{flex-basis:42px!important}
     #sakakerTopCenterActions .sakaker-top-download{font-size:27px}
   }
 </style>
@@ -41511,6 +41524,10 @@ html body #sakakerTopTools #sakCastleIndexIcon small{font-size:6px!important;lin
       download.setAttribute('download','sakaker-3.9.8.apk');download.rel='noopener';download.textContent='⇩';
       dock.appendChild(music);dock.appendChild(download);document.body.appendChild(dock);
     }else if(music.parentElement!==dock){dock.insertBefore(music,dock.firstChild)}
+    // AI World is inserted after Music Studio and before the app-download icon.
+    var ai=document.getElementById('sakakerAIToolsLauncher');
+    var downloadButton=dock.querySelector('.sakaker-top-download');
+    if(ai && downloadButton && ai.parentElement!==dock)dock.insertBefore(ai,downloadButton);
     return true;
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountTopActions,{once:true});
