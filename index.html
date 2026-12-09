@@ -6299,14 +6299,12 @@ window.firebaseStorage =
    💾 حفظ تسجيل الدخول
 ========================================================= */
 
-try{
-    await setPersistence(
-        auth,
-        browserLocalPersistence
-    );
-}catch(e){
+const persistenceReady = setPersistence(
+    auth,
+    browserLocalPersistence
+).catch(e => {
     console.warn("Auth persistence unavailable; continuing with current session:", e && e.code ? e.code : e);
-}
+});
 
 /* =========================================================
    🌐 نظام اللغة
@@ -6515,6 +6513,7 @@ async function runSocialLogin(providerName, provider){
     setSocialLoginBusy(true);
 
     try{
+        await persistenceReady;
         await signInWithPopup(auth, provider);
     }catch(e){
         socialLoginError(providerName, e);
