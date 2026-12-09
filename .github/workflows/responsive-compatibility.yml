@@ -78,8 +78,14 @@ jobs:
                 });
                 await page.waitForTimeout(500);
                 const reopen = page.locator('#sakakerDockReopenButton');
-                if (await reopen.isVisible().catch(() => false)) {
-                  await reopen.click({ force: true });
+                const dockAlreadyOpen = await page.locator('#sakakerAllIconsDock.sakaker-main-menu-open').count() > 0;
+                if (!dockAlreadyOpen) {
+                  await reopen.waitFor({ state: 'visible' });
+                  // A delayed menu initializer can open the dock between the
+                  // visibility check and click; re-check state to avoid clicking
+                  // a reopen control that has just been hidden.
+                  const openedDuringWait = await page.locator('#sakakerAllIconsDock.sakaker-main-menu-open').count() > 0;
+                  if (!openedDuringWait) await reopen.click({ force: true });
                   await page.waitForFunction(() => document.getElementById('sakakerAllIconsDock')?.classList.contains('sakaker-main-menu-open'));
                 }
                 const before = await page.evaluate(() => ({
