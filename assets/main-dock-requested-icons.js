@@ -159,15 +159,23 @@
  function ensureAITools(){
   const d=document.getElementById(dockId);if(!d)return;
   let tile=document.getElementById('sakakerAIToolsLauncher');
+  // The visible green puzzle tile is rendered outside the dock on some homepage
+  // layouts. Find it globally and replace it in its exact position, not only in d.
+  const oldPuzzleCard=document.querySelector('.cards .sak-text-library-card, .sakLearningDock .sak-learning-launch[data-sak-activity="riddle"], #sakLearningDock .sak-learning-launch[data-sak-activity="riddle"]');
   if(!tile){
    tile=document.createElement('button');tile.id='sakakerAIToolsLauncher';tile.type='button';
-   tile.className='sakaker-ai-tools-launcher';tile.setAttribute('aria-haspopup','dialog');
+   tile.setAttribute('aria-haspopup','dialog');
    tile.addEventListener('click',openAITools);
   }
-  // Replace the old homepage Riddles card in-place so AI World occupies its exact icon position.
-  const oldPuzzleCard=d.querySelector('.sak-text-library-card');
-  if(oldPuzzleCard && oldPuzzleCard!==tile)oldPuzzleCard.replaceWith(tile);
-  else if(tile.parentElement!==d)d.appendChild(tile);
+  if(oldPuzzleCard && oldPuzzleCard!==tile){
+   tile.className=(oldPuzzleCard.className||'')+' sakaker-ai-tools-launcher';
+   tile.removeAttribute('data-sak-activity');
+   oldPuzzleCard.replaceWith(tile);
+  }else if(tile.parentElement!==d && !tile.isConnected){
+   d.appendChild(tile);
+  }else if(tile.isConnected && tile.parentElement!==d){
+   // Keep an already-positioned AI launcher where it was placed.
+  }
   const en=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
   tile.innerHTML='<span class="sakaker-ai-tools-symbol" aria-hidden="true">✨</span><span class="sakaker-ai-tools-label"></span>';
   tile.querySelector('.sakaker-ai-tools-label').textContent=en?'AI World':'عالم الذكاء الاصطناعي';
@@ -177,8 +185,8 @@
   if(!style){
    style=document.createElement('style');style.id='sakaker-ai-tools-style';
    style.textContent=`
-    #sakakerAllIconsDock #sakakerAIToolsLauncher{display:flex;flex:0 0 78px;min-width:78px;max-width:88px;min-height:72px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px;border:1px solid rgba(0,255,204,.55);border-radius:14px;background:linear-gradient(145deg,rgba(0,55,51,.96),rgba(5,24,38,.96));color:#fff;font:800 11px/1.35 Tajawal,Tahoma,Arial,sans-serif;text-align:center;cursor:pointer;box-shadow:0 0 12px rgba(0,255,204,.16);touch-action:manipulation}
-    #sakakerAllIconsDock #sakakerAIToolsLauncher .sakaker-ai-tools-symbol{font-size:27px;line-height:1;color:#ffe58a;text-shadow:0 0 10px rgba(255,215,0,.65)}
+    #sakakerAIToolsLauncher{display:flex;flex:0 0 78px;min-width:78px;max-width:88px;min-height:72px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px;border:1px solid rgba(0,255,204,.55);border-radius:14px;background:linear-gradient(145deg,rgba(0,55,51,.96),rgba(5,24,38,.96));color:#fff;font:800 11px/1.35 Tajawal,Tahoma,Arial,sans-serif;text-align:center;cursor:pointer;box-shadow:0 0 12px rgba(0,255,204,.16);touch-action:manipulation}
+    #sakakerAIToolsLauncher .sakaker-ai-tools-symbol{font-size:27px;line-height:1;color:#ffe58a;text-shadow:0 0 10px rgba(255,215,0,.65)}
     #sakakerAIToolsModal{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:rgba(0,0,0,.82);backdrop-filter:blur(8px)}
     #sakakerAIToolsModal.is-open{display:flex}
     #sakakerAIToolsModal .sakaker-ai-tools-panel{width:min(560px,96vw);max-height:88dvh;overflow:auto;box-sizing:border-box;padding:18px;border:1px solid rgba(0,255,204,.58);border-radius:20px;background:linear-gradient(145deg,#052e2b,#071b2b);color:#fff;box-shadow:0 0 28px rgba(0,255,204,.24);font-family:Tajawal,Tahoma,Arial,sans-serif}
