@@ -41765,6 +41765,8 @@ html body #videoBoxFixed.sak-player-open {
 <style id="sakaker-login-channel-circle-between-panel-counter">
 /* During login, move the existing channel/video circle into the gap below the login panel. */
 html body.locked .video-top-container-fixed{
+  visibility:visible!important;
+  opacity:1!important;
   position:fixed!important;
   top:var(--sak-login-channel-top,calc(50% + 180px))!important;
   left:50%!important;
@@ -41802,6 +41804,18 @@ html body.locked .video-top-container-fixed .video-circle{
     min-width:68px!important;min-height:64px!important;
     max-width:68px!important;max-height:64px!important;
   }
+}
+/* The login overlay hides other page elements globally; explicitly exempt this circle only. */
+html body.locked .video-top-container-fixed,
+html body.locked .video-top-container-fixed .video-circle{
+  visibility:visible!important;
+  opacity:1!important;
+}
+html body.locked #videoBoxFixed{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
 }
 </style>
 <script id="sakaker-login-channel-circle-positioner">
