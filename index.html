@@ -3488,13 +3488,13 @@ iframe{
     overflow-y:auto!important;
 }
 
-/* جميع الأيقونات */
+/* لا تفرض موضعاً موحداً على كل الأيقونات.
+   لكل أيقونة موضعها وحاويتها الخاصة؛ فرض right:12px كان يجمعها
+   فوق بعضها ويغطي مناطق التفاعل في شاشات الجوال. */
 [id*="Icon"]{
-    width:72px!important;
-    height:72px!important;
-    left:auto!important;
-    right:12px!important;
-    transition:.3s;
+    max-width:min(72px, 18vw);
+    max-height:min(72px, 18vw);
+    transition:opacity .2s ease, filter .2s ease;
 }
 
 /* النصوص */
