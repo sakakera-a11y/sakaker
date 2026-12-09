@@ -6134,26 +6134,14 @@ window.firebaseStorage =
    💾 حفظ تسجيل الدخول
 ========================================================= */
 
-/* لا نسمح بتعليق بناء واجهة الدخول إذا تأخر حفظ الجلسة.
-   نحاول حفظ الجلسة محليًا، لكن نتابع تهيئة الواجهة بعد مهلة محدودة. */
+/* لا نوقف تهيئة واجهة الدخول انتظارًا لحفظ الجلسة.
+   تُحاول Firebase حفظها بالخلفية، وتُنتظر عند ضغط زر الدخول فقط. */
 const persistenceTask = setPersistence(
     auth,
     browserLocalPersistence
 ).catch(e => {
     console.warn("Auth persistence unavailable; continuing with current session:", e && e.code ? e.code : e);
 });
-
-let persistenceTimeoutId;
-await Promise.race([
-    persistenceTask,
-    new Promise(resolve => {
-        persistenceTimeoutId = setTimeout(() => {
-            console.warn("Auth persistence is taking too long; continuing login UI initialization.");
-            resolve();
-        }, 2500);
-    })
-]);
-if(persistenceTimeoutId) clearTimeout(persistenceTimeoutId);
 
 /* =========================================================
    🌐 نظام اللغة
@@ -6362,6 +6350,12 @@ async function runSocialLogin(providerName, provider){
     setSocialLoginBusy(true);
 
     try{
+        /* لا تجعل تهيئة الصفحة تنتظر؛ عند بدء الدخول ننتظر حفظ الجلسة
+           حتى 2.5 ثانية فقط ثم نتابع تسجيل الدخول. */
+        await Promise.race([
+            persistenceTask,
+            new Promise(resolve => setTimeout(resolve, 2500))
+        ]);
         await signInWithPopup(auth, provider);
     }catch(e){
         socialLoginError(providerName, e);
