@@ -143,7 +143,6 @@
   [800,2200,5000,9000].forEach(ms=>setTimeout(collect,ms));
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
-}
  /* SAKAKER AI TOOLS — one bilingual launcher inside the existing unified dock. */
  const aiTools=[
   {name:'ChatGPT',ar:'شات جي بي تي',en:'ChatGPT',url:'https://chatgpt.com/',mark:'✳'},
