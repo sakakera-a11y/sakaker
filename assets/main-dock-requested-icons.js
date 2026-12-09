@@ -60,7 +60,6 @@
  function styleLaunchers(d){
   const en=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
   const labels=[
-   ['.sak-learning-launch[data-sak-activity="riddle"]',en?'Riddles':'الألغاز'],
    ['#sakNewsLaunch',en?'Site News':'أخبار الموقع'],
    ['#emeraldLibraryButton',en?'Video Library':'مكتبة الفيديو'],
    ['#sakShoppingIcon',en?'Shopping & offers':'التسوق والعروض']
@@ -98,8 +97,8 @@
   document.querySelectorAll('.icon-card').forEach(n=>move(n,d));
   // Catch launchers and utility slots that are not .icon-card (the common source of stray icons).
   document.querySelectorAll('.launcher,.sakaker-utility-slot,.sakaker-dock-entry').forEach(n=>move(n,d));
-  // Riddles lives in a legacy hidden learning dock; move its original button out.
-  document.querySelectorAll('#sakLearningDock .sak-learning-launch[data-sak-activity="riddle"]').forEach(n=>move(n,d));
+  // Remove the standalone Riddles launcher; AI World takes its place in the icon collection.
+  document.querySelectorAll('#sakLearningDock .sak-learning-launch[data-sak-activity="riddle"],#sakakerAllIconsDock .sak-learning-launch[data-sak-activity="riddle"]').forEach(n=>n.remove());
   // These launchers may be created after page load by their own feature modules.
   ['#emeraldLibraryButton','#sakShoppingIcon','#sakAgeCard','#sakCastleStoriesBtn','#liveFlasher','#sakSecondStreamCorner','#visitorPostsCard','#sakNewsLaunch'].forEach(sel=>document.querySelectorAll(sel).forEach(n=>move(n,d)));
   floating.forEach(sel=>document.querySelectorAll(sel).forEach(n=>move(n,d)));
@@ -165,7 +164,10 @@
    tile.className='sakaker-ai-tools-launcher';tile.setAttribute('aria-haspopup','dialog');
    tile.addEventListener('click',openAITools);
   }
-  if(tile.parentElement!==d)d.appendChild(tile);
+  // Replace the old homepage Riddles card in-place so AI World occupies its exact icon position.
+  const oldPuzzleCard=d.querySelector('.sak-text-library-card');
+  if(oldPuzzleCard && oldPuzzleCard!==tile)oldPuzzleCard.replaceWith(tile);
+  else if(tile.parentElement!==d)d.appendChild(tile);
   const en=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
   tile.innerHTML='<span class="sakaker-ai-tools-symbol" aria-hidden="true">✨</span><span class="sakaker-ai-tools-label"></span>';
   tile.querySelector('.sakaker-ai-tools-label').textContent=en?'AI World':'عالم الذكاء الاصطناعي';
