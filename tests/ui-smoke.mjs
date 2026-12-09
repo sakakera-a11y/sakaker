@@ -108,10 +108,11 @@ try {
         row.shoppingDialogOpened = false;
       }
       const liveButton = page.locator("#liveFlasher");
-      row.liveChannelsButtonInDock = await page.evaluate(() => {
+      row.liveChannelsButtonIndependent = await page.evaluate(() => {
         const dock = document.getElementById("sakakerAllIconsDock");
         const button = document.getElementById("liveFlasher");
-        return !!dock && !!button && dock.contains(button);
+        // The live-channel launcher is deliberately a floating control outside the dock.
+        return !!button && (!dock || !dock.contains(button)) && button.parentElement === document.body;
       });
       if (await liveButton.count()) {
         await liveButton.click({ timeout: 5000, force: true });
@@ -124,7 +125,8 @@ try {
             getComputedStyle(popup).visibility !== "hidden";
         });
         const liveClose = page.locator("#closePopup");
-        if (await liveClose.count()) await liveClose.click({ timeout: 5000, force: true });
+        row.liveCloseButtonVisible = await liveClose.isVisible().catch(() => false);
+        if (row.liveCloseButtonVisible) await liveClose.click({ timeout: 5000 });
         await page.waitForTimeout(100);
         row.liveChannelsClosed = await page.evaluate(() => {
           const trigger = document.getElementById("liveFlasher");
@@ -171,7 +173,7 @@ try {
       if (row.layout.documentWidth > width + 1) row.failure = "horizontal overflow";
       if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape || !row.dockCloseButtonVisible || !row.dockClosedByButton || !row.dockReopenButtonVisible || !row.dockReopenedByButton || !row.menuButtonExpandedAfterDockReopen || !row.menuButtonLabelAfterDockReopen) row.failure = (row.failure ? row.failure+"; " : "") + "main menu close/reopen interaction failed (" + JSON.stringify({closeVisible:row.dockCloseButtonVisible,closed:row.dockClosedByButton,reopenVisible:row.dockReopenButtonVisible,reopened:row.dockReopenedByButton,expanded:row.menuButtonExpandedAfterDockReopen,label:row.menuButtonLabelAfterDockReopen}) + ")";
       if (!row.layout.paymentButtonHidden) row.failure = (row.failure ? row.failure+"; " : "") + "payment launcher is visible";
-      if (!row.liveChannelsButtonInDock || !row.liveChannelsOpened || !row.liveChannelsClosed) row.failure = (row.failure ? row.failure+"; " : "") + "live channels launcher open/close interaction failed";
+      if (!row.liveChannelsButtonIndependent || !row.liveChannelsOpened || !row.liveChannelsClosed || !row.liveCloseButtonVisible) row.failure = (row.failure ? row.failure+"; " : "") + "live channels launcher open/close interaction failed";
       if (!row.videoLibraryButtonInDock) row.failure = (row.failure ? row.failure+"; " : "") + "video library launcher is outside the unified dock";
       if (!row.libraryOpenedByKeyboard || !row.libraryClosedAndFocusRestored) row.failure = (row.failure ? row.failure+"; " : "") + "video library keyboard/open/close interaction failed";
       if (!row.layout.businessIcon.exists || !row.layout.businessIcon.visible) row.failure = (row.failure ? row.failure+"; " : "") + "Sakaker Business icon is missing/hidden";

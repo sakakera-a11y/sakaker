@@ -19736,6 +19736,10 @@ html body #videoOverlay #closeVideo{
     const isOpen=getComputedStyle(livePopup).display !== 'none';
     if(isOpen){window.closeLivePopup();return;}
     clearPopupClasses();
+    /* The live-channel dialog and the global radio player are mutually exclusive layers. */
+    const globalPlayer=document.getElementById('sakGlobalPlayerOverlay');
+    if(globalPlayer) globalPlayer.style.display='none';
+    body.classList.remove('sak-global-player-open');
     livePopupPreviousOverflow=body.style.overflow;
     livePopup.style.display='flex';
     livePopup.setAttribute('aria-hidden','false');
@@ -42436,7 +42440,7 @@ html body #sakGlobalPayment #sakakerBusinessIcon{
 (()=>{
  'use strict';
  const dockId='sakakerAllIconsDock';
- const groupIds=['sakakerUtilityDock','sakakerCenterFeatureDock','sakUtilityRow'];
+ const groupIds=['sakakerUtilityDock','sakakerCenterFeatureDock','sakUtilityRow','sakBusinessGoldAnchor'];
  const launcherIds=['emeraldLibraryButton','shipIcon_new','pongGame-btn','sakakerBusinessAd','sakMapLauncher','sakShoppingIcon','sakCastleForumIcon','sakCreativeIcon','sakChatIcon','sakEmeraldChessIcon','sakakerMapPaymentDock'];
  let queued=false;
  function collect(){
