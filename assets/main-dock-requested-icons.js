@@ -7,7 +7,23 @@
  function ensureDockVisibilityStyle(){
   if(document.getElementById(visibilityStyleId))return;
   const style=document.createElement('style');style.id=visibilityStyleId;
-  style.textContent='body.locked #liveFlasher,body.locked #sakSecondStreamCorner{display:none!important;visibility:hidden!important;pointer-events:none!important}#sakakerAllIconsDock:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}html body #sakakerAllIconsDock{gap:2px!important;column-gap:2px!important}html body #sakakerAllIconsDock > *{margin-inline:0!important}html body #sakakerAllIconsDock > :empty,html body #sakakerAllIconsDock > [hidden],html body #sakakerAllIconsDock > [aria-hidden="true"]{display:none!important}html body #sakakerAllIconsDock .icon-card,html body #sakakerAllIconsDock .sakaker-utility-slot{margin-inline:0!important}';
+  style.textContent=`
+  #sakakerAllIconsDock:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}
+  html body #sakakerAllIconsDock{display:flex!important;flex-flow:row nowrap!important;align-items:center!important;gap:8px!important;column-gap:8px!important;max-width:calc(100vw - 16px)!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important}
+  html body #sakakerAllIconsDock > *{position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;transform:none!important;translate:none!important;flex:0 0 auto!important;margin:0!important}
+  html body #sakakerAllIconsDock > :empty,html body #sakakerAllIconsDock > [hidden],html body #sakakerAllIconsDock > [aria-hidden="true"]{display:none!important}
+  html body #sakakerAllIconsDock .icon-card,html body #sakakerAllIconsDock .sakaker-utility-slot{margin-inline:0!important}
+  /* The live-channel circle belongs to the top quick-actions row, never the dock. */
+  html body #sakakerTopCenterActions{position:fixed!important;top:max(48px,calc(env(safe-area-inset-top) + 44px))!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:center!important;gap:clamp(7px,2vw,12px)!important;width:max-content!important;max-width:calc(100vw - 16px)!important;z-index:2147483647!important;pointer-events:none!important}
+  html body #sakakerTopCenterActions>*{position:relative!important;inset:auto!important;transform:none!important;flex:0 0 auto!important;pointer-events:auto!important}
+  html body #sakakerTopCenterActions #liveFlasher{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;max-width:48px!important;max-height:48px!important;border-radius:50%!important;overflow:hidden!important;pointer-events:auto!important}
+  html body #sakSecondStreamCorner{display:flex!important;visibility:visible!important;opacity:1!important;position:fixed!important;left:max(8px,env(safe-area-inset-left))!important;right:auto!important;top:auto!important;bottom:max(10px,env(safe-area-inset-bottom))!important;width:76px!important;height:76px!important;min-width:76px!important;min-height:76px!important;max-width:76px!important;max-height:76px!important;transform:none!important;z-index:2147483647!important;pointer-events:none!important}
+  html body #sakSecondStreamCorner #sakSecondStreamCircle,html body #sakSecondStreamCorner #sakSecondStreamCircleSecure{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;pointer-events:auto!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important}
+  html body #sakakerAllIconsDock.sakaker-main-menu-open #sakakerBusinessAd{position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;transform:none!important;translate:none!important;z-index:auto!important;flex:0 0 68px!important;width:68px!important;height:76px!important;max-width:68px!important;margin:0!important}
+  html body #sakakerVisitorCounter{left:calc(50% + 44px)!important;right:auto!important;bottom:max(6px,env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:calc(100vw - 108px)!important;max-width:calc(100vw - 108px)!important;box-sizing:border-box!important}
+  @media(max-width:600px){html body #sakakerTopCenterActions #liveFlasher{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important}html body #sakSecondStreamCorner{width:66px!important;height:66px!important;min-width:66px!important;min-height:66px!important;max-width:66px!important;max-height:66px!important}html body #sakakerVisitorCounter{left:calc(50% + 38px)!important;width:calc(100vw - 92px)!important;max-width:calc(100vw - 92px)!important}}
+  @media(max-width:370px){html body #sakSecondStreamCorner{width:60px!important;height:60px!important;min-width:60px!important;min-height:60px!important;max-width:60px!important;max-height:60px!important}html body #sakakerVisitorCounter{left:calc(50% + 34px)!important;width:calc(100vw - 82px)!important;max-width:calc(100vw - 82px)!important}}
+  `;
   (document.head||document.documentElement).appendChild(style);
  }
  const dockId='sakakerAllIconsDock';
@@ -72,7 +88,7 @@
  function collect(){
   if(!document.body)return;
   // These two original floating circles must remain outside the dock.
-  document.querySelectorAll('#liveFlasher,#sakSecondStreamCorner,.video-top-container-fixed').forEach(n=>{if(!n.closest('#loginOverlay,dialog,[role="dialog"]')&&n.parentElement!==document.body)document.body.appendChild(n);});
+  document.querySelectorAll('#sakSecondStreamCorner,.video-top-container-fixed').forEach(n=>{if(!n.closest('#loginOverlay,dialog,[role="dialog"]')&&n.parentElement!==document.body)document.body.appendChild(n);});
   normalizeLegacyIconsPanel();ensureDockVisibilityStyle();const d=host();
   // Move the original homepage icon collection as one unit first. This catches cards
   // that are not individually marked as launchers while preserving their original handlers.
