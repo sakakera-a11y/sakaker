@@ -4504,10 +4504,10 @@ html body #sakakerAllIconsDock *::after {
 }
 </style>
 </head>
-<body>
+<body class="locked">
 
 <div id="loginOverlay">
-<video id="sakLoginBackgroundVideo" autoplay loop muted playsinline webkit-playsinline preload="metadata" aria-hidden="true" src="https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/%D8%B6%D8%B9_%D8%A7%D9%84%D8%A7%D9%85%D9%88%D8%A7%D8%AC_%D8%AA%D8%AA%D9%84%D8%A7%D8%B7%D9%85_%D9%88%D9%83%D8%B0%D9%84%D9%83_%D8%A7%D9%84%D8%B3%D9%81%D9%8A%D9%86.mp4"></video>
+<video id="sakLoginBackgroundVideo" autoplay loop muted playsinline webkit-playsinline preload="none" aria-hidden="true" data-src="https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/%D8%B6%D8%B9_%D8%A7%D9%84%D8%A7%D9%85%D9%88%D8%A7%D8%AC_%D8%AA%D8%AA%D9%84%D8%A7%D8%B7%D9%85_%D9%88%D9%83%D8%B0%D9%84%D9%83_%D8%A7%D9%84%D8%B3%D9%81%D9%8A%D9%86.mp4"></video>
 
 <div id="bird-sound-btn" title="تشغيل/إيقاف صوت البحر والنوارس" style="
   position: fixed;
@@ -34868,22 +34868,68 @@ html body #videoBoxFixed.sak-player-open:not(.sak-hls-mode) #sakCircleExternal {
 </style>
 <script id="sakaker-login-video-lifecycle">
 (function(){
+  'use strict';
   const video = document.getElementById('sakLoginBackgroundVideo');
-  function syncLoginVideo(){
-    if(!video) return;
-    if(document.body.classList.contains('locked') && !document.hidden){
-      video.muted = true;
-      video.defaultPlaybackRate = 1.0;
-      video.playbackRate = 1.0;
-      const play = video.play();
-      if(play) play.catch(function(){});
-    }else{ video.pause(); }
+  const overlay = document.getElementById('loginOverlay');
+  if(!video || !overlay) return;
+
+  let loadTimer = 0;
+  let loaded = false;
+
+  function loadLoginVideo(){
+    if(loaded || document.hidden || !document.body.classList.contains('locked')) return;
+    const source = video.getAttribute('data-src');
+    if(!source) return;
+    loaded = true;
+    video.src = source;
+    video.load();
+    playLoginVideo();
   }
+
+  function playLoginVideo(){
+    if(!loaded || document.hidden || !document.body.classList.contains('locked')) return;
+    video.muted = true;
+    video.defaultPlaybackRate = 1;
+    video.playbackRate = 1;
+    const request = video.play();
+    if(request && typeof request.catch === 'function') request.catch(function(){});
+  }
+
+  function scheduleLoginVideo(){
+    if(loaded || document.hidden || !document.body.classList.contains('locked')) return;
+    if(loadTimer) window.clearTimeout(loadTimer);
+    /* Give the login interface a full paint before requesting the background video. */
+    window.requestAnimationFrame(function(){
+      loadTimer = window.setTimeout(loadLoginVideo, 900);
+    });
+  }
+
+  function syncLoginVideo(){
+    if(document.body.classList.contains('locked')){
+      scheduleLoginVideo();
+      if(loaded) playLoginVideo();
+    }else{
+      if(loadTimer) window.clearTimeout(loadTimer);
+      video.pause();
+    }
+  }
+
   new MutationObserver(syncLoginVideo).observe(document.body, {attributes:true,attributeFilter:['class']});
-  document.addEventListener('visibilitychange',syncLoginVideo);
-  document.getElementById('loginOverlay').addEventListener('pointerdown',syncLoginVideo);
-  video.addEventListener('loadedmetadata',syncLoginVideo);
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){
+      if(loadTimer) window.clearTimeout(loadTimer);
+      video.pause();
+    }else{
+      syncLoginVideo();
+    }
+  });
+  overlay.addEventListener('pointerdown',function(){
+    if(!loaded) loadLoginVideo();
+    else playLoginVideo();
+  },{passive:true});
+  video.addEventListener('loadeddata',playLoginVideo);
   syncLoginVideo();
+
   const box = document.getElementById('videoBoxFixed');
   if(box){
     const link = document.createElement('a');
