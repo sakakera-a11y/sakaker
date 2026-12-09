@@ -44159,3 +44159,59 @@ html body.locked > dialog#sakCrystalDialog[open]{
   html body.locked > #sakSecondStreamCorner #sakSecondStreamCircleSecure{width:94px!important;height:94px!important}
 }
 </style>
+
+
+<!-- SAKAKER FINAL: prevent idle media layers from appearing behind either floating circle -->
+<style id="sakaker-final-floating-circle-media-isolation">
+/* The launchers remain clickable, but never host an idle iframe/video surface. */
+html body .video-top-container-fixed,
+html body #sakSecondStreamCorner {
+  isolation:isolate!important;
+  contain:layout paint style!important;
+  background:transparent!important;
+}
+html body .video-top-container-fixed .video-circle,
+html body #sakSecondStreamCorner #sakSecondStreamCircle,
+html body #sakSecondStreamCorner #sakSecondStreamCircleSecure {
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  background-color:#07151c!important;
+}
+/* Hide only embedded media inside the two launcher controls; keep labels and click targets. */
+html body .video-top-container-fixed iframe,
+html body .video-top-container-fixed video,
+html body .video-top-container-fixed object,
+html body .video-top-container-fixed embed,
+html body #sakSecondStreamCorner iframe,
+html body #sakSecondStreamCorner video,
+html body #sakSecondStreamCorner object,
+html body #sakSecondStreamCorner embed {
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+/* The shared player is visible exclusively after an explicit launcher action. */
+html body #videoBoxFixed:not(.sak-player-open) {
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+html body #videoBoxFixed.sak-player-open {
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  position:fixed!important;
+  z-index:2147483646!important;
+}
+/* Preserve the actual two circle hit areas even though their wrappers ignore taps. */
+html body .video-top-container-fixed .video-circle,
+html body #sakSecondStreamCorner #sakSecondStreamCircle,
+html body #sakSecondStreamCorner #sakSecondStreamCircleSecure {
+  pointer-events:auto!important;
+  cursor:pointer!important;
+}
+</style>
