@@ -6134,14 +6134,26 @@ window.firebaseStorage =
    💾 حفظ تسجيل الدخول
 ========================================================= */
 
-try{
-    await setPersistence(
-        auth,
-        browserLocalPersistence
-    );
-}catch(e){
+/* لا نسمح بتعليق بناء واجهة الدخول إذا تأخر حفظ الجلسة.
+   نحاول حفظ الجلسة محليًا، لكن نتابع تهيئة الواجهة بعد مهلة محدودة. */
+const persistenceTask = setPersistence(
+    auth,
+    browserLocalPersistence
+).catch(e => {
     console.warn("Auth persistence unavailable; continuing with current session:", e && e.code ? e.code : e);
-}
+});
+
+let persistenceTimeoutId;
+await Promise.race([
+    persistenceTask,
+    new Promise(resolve => {
+        persistenceTimeoutId = setTimeout(() => {
+            console.warn("Auth persistence is taking too long; continuing login UI initialization.");
+            resolve();
+        }, 2500);
+    })
+]);
+if(persistenceTimeoutId) clearTimeout(persistenceTimeoutId);
 
 /* =========================================================
    🌐 نظام اللغة
