@@ -44516,14 +44516,7 @@ html body #emeraldMusicHost.sak-music-portal #emPanel .emClose{
   width:42px!important;height:42px!important;z-index:2147483647!important;
   pointer-events:auto!important;
 }
-/* While the studio is open, header controls are suspended rather than overlapping it. */
-html body.sak-music-studio-open #userProfile,
-html body.sak-music-studio-open #sakCastleIndexIcon,
-html body.sak-music-studio-open #siteLangToggle,
-html body.sak-music-studio-open #sakakerTopCenterActions,
-html body.sak-music-studio-open #sakCastleIndexModal{
-  visibility:hidden!important;opacity:0!important;pointer-events:none!important;
-}
+/* Keep the page header intact; the isolated studio overlay handles layering. */
 html body.sak-music-studio-open{overflow:hidden!important}
 @media(max-width:720px){
  html body #emeraldMusicHost.sak-music-portal #emPanel .emBox{
@@ -44552,3 +44545,43 @@ html body.sak-music-studio-open{overflow:hidden!important}
  },true);
 })();
 </script>
+
+<!-- SAKAKER MUSIC STUDIO: final visible-content and viewport isolation safeguard -->
+<style id="sakaker-music-studio-visible-content-v2">
+html body #emeraldMusicHost.sak-music-portal #emPanel{
+  position:fixed!important;inset:0!important;z-index:2147483647!important;
+  display:flex!important;align-items:stretch!important;justify-content:stretch!important;
+  width:100vw!important;height:100vh!important;height:100dvh!important;
+  max-width:none!important;max-height:none!important;margin:0!important;
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  overflow:hidden!important;background:rgba(0,8,9,.94)!important;
+}
+html body #emeraldMusicHost.sak-music-portal #emPanel>.emModal{
+  position:fixed!important;inset:0!important;display:flex!important;
+  align-items:stretch!important;justify-content:stretch!important;
+  width:100vw!important;height:100vh!important;height:100dvh!important;
+  max-width:none!important;max-height:none!important;margin:0!important;
+  opacity:1!important;visibility:visible!important;overflow:hidden!important;
+  background:rgba(0,8,9,.94)!important;
+}
+html body #emeraldMusicHost.sak-music-portal #emPanel .emBox{
+  display:block!important;position:relative!important;flex:1 1 auto!important;
+  width:100vw!important;max-width:100vw!important;
+  height:100vh!important;height:100dvh!important;
+  min-height:100vh!important;min-height:100dvh!important;
+  max-height:none!important;margin:0!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+html body #emeraldMusicHost.sak-music-portal #emPanel .emTopbar,
+html body #emeraldMusicHost.sak-music-portal #emPanel .emRow,
+html body #emeraldMusicHost.sak-music-portal #emPanel .emKeysWrap,
+html body #emeraldMusicHost.sak-music-portal #emPanel .emCredit,
+html body #emeraldMusicHost.sak-music-portal #emPanel .sak-em-section-title{
+  visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+}
+html body #emeraldMusicHost.sak-music-portal #emPanel .emClose{
+  z-index:2147483647!important;pointer-events:auto!important;
+}
+</style>
