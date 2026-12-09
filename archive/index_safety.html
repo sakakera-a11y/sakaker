@@ -44422,3 +44422,29 @@ html body #sakSecondStreamCorner #sakSecondStreamCircleSecure {
   cursor:pointer!important;
 }
 </style>
+
+
+<!-- SAKAKER login/media hit-testing isolation: keep the login controls clickable while preserving the two floating media circles. -->
+<style id="sakaker-login-media-interaction-isolation-v1">
+html body.locked #loginOverlay{
+  z-index:2147483647!important;
+  pointer-events:none!important;
+}
+html body.locked #loginOverlay #loginBox,
+html body.locked #loginOverlay #loginBox *,
+html body.locked #loginOverlay #bird-sound-btn{
+  pointer-events:auto!important;
+}
+html body.locked > .video-top-container-fixed,
+html body.locked > #sakSecondStreamCorner{
+  pointer-events:none!important;
+  z-index:2147483647!important;
+}
+html body.locked > .video-top-container-fixed .video-circle,
+html body.locked > #sakSecondStreamCorner #sakSecondStreamCircleSecure{
+  pointer-events:auto!important;
+}
+html body.locked #loginOverlay #sakLoginBackgroundVideo{
+  pointer-events:none!important;
+}
+</style>
