@@ -138,9 +138,9 @@
    q=true;requestAnimationFrame(()=>{q=false;collect();});
   });
   obs.observe(document.body,{childList:true,subtree:true});
-  addEventListener('load',collect);addEventListener('pageshow',collect);
+  addEventListener('pageshow',e=>{if(e.persisted)collect();});
   document.addEventListener('click',e=>{if(e.target.closest('#siteLangToggle'))setTimeout(collect,80);},true);
-  [800,2200,5000,9000].forEach(ms=>setTimeout(collect,ms));
+  
  }
  /* SAKAKER AI TOOLS — one bilingual launcher inside the existing unified dock. */
  const aiTools=[
