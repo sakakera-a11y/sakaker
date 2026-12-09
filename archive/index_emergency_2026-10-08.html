@@ -41927,35 +41927,35 @@ html body.locked #videoBoxFixed{
  const circle=document.querySelector('.video-top-container-fixed');
  const panel=document.getElementById('loginBox');
  const overlay=document.getElementById('loginOverlay');
- const counter=document.getElementById('sakakerVisitorCounter');
+ const countdowns=document.getElementById('sakBottomHolidayCountdowns')||document.getElementById('sakHolidayCountdowns');
  if(!circle||!panel||!overlay)return;
  let frame=0;
  function place(){
   frame=0;
   if(!document.body.classList.contains('locked')){
-   circle.style.removeProperty('--sak-login-channel-top');
-   circle.style.removeProperty('top');
+   ['top','right','left','transform'].forEach(key=>circle.style.removeProperty(key));
    return;
   }
   const vh=window.visualViewport?.height||window.innerHeight||0;
   const panelRect=panel.getBoundingClientRect();
-  const counterRect=counter?.getBoundingClientRect();
+  const target=countdowns&&countdowns.getBoundingClientRect();
+  const countdownVisible=target&&target.height>0&&target.width>0&&
+    getComputedStyle(countdowns).visibility!=='hidden'&&
+    getComputedStyle(countdowns).display!=='none';
   const size=window.innerWidth<=600?70:78;
-  const gapTop=Math.max(8,panelRect.bottom+8);
-  const counterVisible=counterRect&&counterRect.height>0&&
-    getComputedStyle(counter).visibility!=='hidden'&&
-    getComputedStyle(counter).display!=='none';
-  const gapBottom=counterVisible?counterRect.top-8:vh-size-12;
-  let y=gapTop;
-  if(gapBottom>=gapTop+size)y=Math.min(gapTop+(gapBottom-gapTop-size)/2,gapBottom-size);
-  else y=Math.min(gapTop,Math.max(8,vh-size-8));
-  y=Math.max(8,Math.min(y,vh-size-8));
+  const preferredTop=countdownVisible?target.bottom+8:panelRect.bottom+8;
+  const y=Math.max(8,Math.min(preferredTop,vh-size-8));
   circle.style.setProperty('top',Math.round(y)+'px','important');
+  circle.style.setProperty('right','max(10px, env(safe-area-inset-right))','important');
+  circle.style.setProperty('left','auto','important');
+  circle.style.setProperty('transform','none','important');
  }
  function queue(){if(!frame)frame=requestAnimationFrame(place);}
  const ro=new ResizeObserver(queue);
  ro.observe(panel);
- if(counter)ro.observe(counter);
+ if(countdowns)ro.observe(countdowns);
+ const dock=document.getElementById('sakakerBottomTimeDock');
+ if(dock)ro.observe(dock);
  window.addEventListener('resize',queue,{passive:true});
  window.visualViewport?.addEventListener('resize',queue,{passive:true});
  window.addEventListener('pageshow',queue);
@@ -44442,5 +44442,24 @@ html body.locked > #sakSecondStreamCorner #sakSecondStreamCircleSecure{
 }
 html body.locked #loginOverlay #sakLoginBackgroundVideo{
   pointer-events:none!important;
+}
+</style>
+
+<!-- SAKAKER LOGIN CHANNEL CIRCLE: directly below the countdowns on the right -->
+<style id="sakaker-login-channel-circle-under-countdown">
+html body.locked .video-top-container-fixed{
+  position:fixed!important;
+  left:auto!important;
+  right:max(10px,env(safe-area-inset-right))!important;
+  top:auto!important;
+  bottom:auto!important;
+  transform:none!important;
+  margin:0!important;
+  z-index:2147483648!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+html body.locked .video-top-container-fixed .video-circle{
+  pointer-events:auto!important;
 }
 </style>
