@@ -1,6 +1,13 @@
 name: Lighthouse performance report
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'assets/**'
+      - '.lighthouserc.json'
+      - '.github/workflows/lighthouse-performance.yml'
   push:
     branches: [main]
     paths:
