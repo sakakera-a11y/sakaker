@@ -13,7 +13,7 @@ try {
     });
     const row = { viewport: width+"x"+height };
     try {
-      const response = await page.goto("http://127.0.0.1:9001/index.html", { waitUntil: "domcontentloaded", timeout: 60000 });
+      const response = await page.goto("http://127.0.0.1:9001/index.html", { waitUntil: "domcontentloaded", timeout: 20000 });
       row.httpStatus = response?.status() ?? null;
       await page.waitForTimeout(1800);
       row.firebaseAuthReady = await page.waitForFunction(() => !!window.firebaseAuth, null, { timeout: 15000 }).then(() => true).catch(() => false);
@@ -190,6 +190,10 @@ try {
     }
     report.cases.push(row);
     await page.close();
+    if (row.failure && row.failure.includes("page.goto: Timeout")) {
+      report.notes.push("Stopped remaining viewport checks after the first page-load timeout; repeating the same timeout on every viewport adds no diagnostic value.");
+      break;
+    }
   }
 } finally {
   await browser.close();
