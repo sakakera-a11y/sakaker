@@ -134,14 +134,18 @@ jobs:
             const reopen = page.locator('#sakakerDockReopenButton');
             await dock.waitFor({ state: 'attached' });
             await reopen.waitFor({ state: 'visible' });
-            const initial = await dock.evaluate(el => ({
-              nodes: [...el.querySelectorAll('button,a,[role="button"],.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry')]
-                .filter(node => node.id !== 'sakakerDockCloseButton'),
-              ids: [...el.querySelectorAll('button,a,[role="button"],.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry')]
-                .filter(node => node.id !== 'sakakerDockCloseButton')
-                .map((node, index) => node.id || node.getAttribute('aria-label') || node.className || String(index))
-            }));
-            if (!initial.nodes.length) failures.push('no dock icon nodes found');
+            const initial = await dock.evaluate(el => {
+              const nodes = [...el.querySelectorAll('button,a,[role="button"],.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry')]
+                .filter(node => node.id !== 'sakakerDockCloseButton');
+              // Keep live DOM references in the page context; DOM nodes cannot be
+              // serialized through Playwright's Node-to-page argument bridge.
+              window.__sakakerDockInitialNodes = nodes;
+              return {
+                count: nodes.length,
+                ids: nodes.map((node, index) => node.id || node.getAttribute('aria-label') || node.className || String(index))
+              };
+            });
+            if (!initial.count) failures.push('no dock icon nodes found');
             await reopen.click();
             await page.waitForFunction(() => {
               const el = document.getElementById('sakakerAllIconsDock');
@@ -167,16 +171,17 @@ jobs:
               const el = document.getElementById('sakakerAllIconsDock');
               return el && el.classList.contains('sakaker-main-menu-open');
             });
-            const identity = await dock.evaluate((el, expected) => {
+            const identity = await dock.evaluate(el => {
+              const expected = window.__sakakerDockInitialNodes || [];
               const now = [...el.querySelectorAll('button,a,[role="button"],.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry')]
                 .filter(node => node.id !== 'sakakerDockCloseButton');
               return {
-                sameCount: now.length === expected.nodes.length,
-                sameNodes: now.length === expected.nodes.length && now.every((node, index) => node === expected.nodes[index]),
-                allStillInsideDock: expected.nodes.every(node => el.contains(node)),
+                sameCount: now.length === expected.length,
+                sameNodes: now.length === expected.length && now.every((node, index) => node === expected[index]),
+                allStillInsideDock: expected.every(node => el.contains(node)),
                 ids: now.map((node, index) => node.id || node.getAttribute('aria-label') || node.className || String(index))
               };
-            }, initial);
+            });
             if (!identity.sameCount || !identity.sameNodes || !identity.allStillInsideDock) failures.push('dock icon DOM nodes changed during close/reopen');
             if (failures.length) throw new Error(failures.join('; '));
             console.log('PASS dock closes/reopens; original icon nodes and handlers stay on the same DOM elements; map opens/closes; no uncaught page errors', JSON.stringify(identity.ids));
