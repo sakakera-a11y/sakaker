@@ -4,6 +4,9 @@
 <head>
 
 <link rel="manifest" href="/manifest.json"/>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin/>
+<link rel="preconnect" href="https://sakaker-9247f.firebaseapp.com" crossorigin/>
+<link rel="dns-prefetch" href="//identitytoolkit.googleapis.com"/>
 <meta name="theme-color" content="#067b6a"/>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -6176,15 +6179,32 @@ html body #loginBox #loginCopyright{
 </div>
 
 <script>
+/* Keep the login screen informative if the Firebase module itself cannot start. */
+(()=>{
+  const showBootstrapIssue=()=>{
+    if(!document.body.classList.contains("locked"))return;
+    const error=document.getElementById("loginError");
+    if(!error || error.textContent.trim())return;
+    const en=(document.documentElement.lang||"ar").toLowerCase().startsWith("en");
+    error.textContent=navigator.onLine===false
+      ? (en?"❌ The device is offline. Reconnect and retry sign-in.":"❌ الجهاز غير متصل بالإنترنت. أعد الاتصال ثم حاول تسجيل الدخول.")
+      : (en?"❌ Sign-in services have not started yet. Check access to Google services, then retry.":"❌ لم تبدأ خدمات تسجيل الدخول بعد. تحقق من إمكانية الوصول إلى خدمات Google ثم أعد المحاولة.");
+  };
+  window.addEventListener("error",event=>{
+    const target=event.target;
+    if(target && target.tagName==="SCRIPT" && target.type==="module")showBootstrapIssue();
+  },true);
+  window.addEventListener("offline",showBootstrapIssue);
+  window.setTimeout(()=>{if(!window.firebaseAuth)showBootstrapIssue();},20000);
+})();
+</script>
+<script>
 /* 🔒 قفل الموقع قبل تسجيل الدخول */
 document.body.classList.add("locked");
 </script>
 <script type="module">
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-
-import { getAnalytics }
-from "https://www.gstatic.com/firebasejs/12.16.0/firebase-analytics.js";
 
 import {
     getAuth,
@@ -6262,10 +6282,21 @@ window.firebaseApp = app;
 window.sakakerFirebaseConfig = firebaseConfig;
 
 let analytics = null;
-try{
-    analytics = getAnalytics(app);
-}catch(e){
-    console.warn("Firebase Analytics unavailable:", e && e.code ? e.code : e);
+function loadAnalyticsAfterStartup(){
+    import("https://www.gstatic.com/firebasejs/12.16.0/firebase-analytics.js")
+        .then(({getAnalytics}) => {
+            try{
+                analytics = getAnalytics(app);
+            }catch(e){
+                console.warn("Firebase Analytics unavailable:", e && e.code ? e.code : e);
+            }
+        })
+        .catch(e => console.warn("Firebase Analytics module unavailable:", e && e.code ? e.code : e));
+}
+if(document.readyState === "complete"){
+    window.setTimeout(loadAnalyticsAfterStartup, 1200);
+}else{
+    window.addEventListener("load", () => window.setTimeout(loadAnalyticsAfterStartup, 1200), {once:true});
 }
 
 const auth =
@@ -6485,10 +6516,15 @@ function socialLoginError(providerName, e){
             ? "❌ This sign-in provider is not enabled in Firebase Authentication."
             : "❌ مزود تسجيل الدخول غير مفعّل في Firebase Authentication.";
     }else if(code === "auth/network-request-failed"){
-        message =
-            currentLang === "en"
-            ? "❌ Network error. Check the connection and try again."
-            : "❌ خطأ في الاتصال بالشبكة. تحقق من الاتصال ثم حاول مرة أخرى.";
+        if(navigator.onLine === false){
+            message = currentLang === "en"
+                ? "❌ This device reports that it is offline. Restore the connection and try again."
+                : "❌ المتصفح يشير إلى انقطاع اتصال الجهاز. أعد الاتصال ثم حاول مرة أخرى.";
+        }else{
+            message = currentLang === "en"
+                ? "❌ The browser is not reporting an offline state, but Firebase sign-in could not be reached. Check network restrictions for Google services and try again."
+                : "❌ المتصفح لا يبلّغ عن انقطاع الإنترنت، لكن تعذر الوصول إلى خدمة تسجيل الدخول من Firebase. تحقق من عدم حظر خدمات Google ثم أعد المحاولة.";
+        }
     }else{
         message =
             currentLang === "en"
