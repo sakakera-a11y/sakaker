@@ -16,6 +16,8 @@ try {
       const response = await page.goto("http://127.0.0.1:9001/index.html", { waitUntil: "domcontentloaded", timeout: 60000 });
       row.httpStatus = response?.status() ?? null;
       await page.waitForTimeout(1800);
+      row.firebaseAuthReady = await page.waitForFunction(() => !!window.firebaseAuth, null, { timeout: 15000 }).then(() => true).catch(() => false);
+      if (!row.firebaseAuthReady) report.notes.push("Firebase Auth did not initialize at " + row.viewport);
       await page.evaluate(() => {
         document.body.classList.remove("locked");
         const login = document.getElementById("loginOverlay");
@@ -26,7 +28,7 @@ try {
         viewportWidth: innerWidth,
         documentWidth: document.documentElement.scrollWidth,
         documentHeight: document.documentElement.scrollHeight,
-        menuButton: !!document.getElementById("sakakerMainUnifiedMenuButton"),
+        menuButton: !!document.getElementById("sakakerDockReopenButton"),
         dock: !!document.getElementById("sakakerAllIconsDock"),
         businessIcon: (() => {
           const e = document.getElementById("sakakerBusinessIcon");
@@ -58,6 +60,8 @@ try {
             await reopen.click({ timeout: 5000 });
             await page.waitForTimeout(200);
             row.dockReopenedByButton = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() > 0;
+            row.menuButtonExpandedAfterDockReopen = await reopen.getAttribute("aria-expanded") === "true";
+            row.menuButtonLabelAfterDockReopen = /فتح الرصيف|Open Dock/.test((await reopen.getAttribute("aria-label") || "") + " " + (await reopen.textContent() || ""));
           }
         }
         await page.keyboard.press("Escape");
@@ -170,6 +174,7 @@ try {
         return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
       });
       if (width <= 430) await page.screenshot({ path: "artifacts/sakaker-"+width+"x"+height+".png", fullPage: true });
+      if (!row.firebaseAuthReady) row.failure = (row.failure ? row.failure + "; " : "") + "Firebase Auth did not initialize";
       if (row.layout.documentWidth > width + 1) row.failure = "horizontal overflow";
       if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape || !row.dockCloseButtonVisible || !row.dockClosedByButton || !row.dockReopenButtonVisible || !row.dockReopenedByButton || !row.menuButtonExpandedAfterDockReopen || !row.menuButtonLabelAfterDockReopen) row.failure = (row.failure ? row.failure+"; " : "") + "main menu close/reopen interaction failed (" + JSON.stringify({closeVisible:row.dockCloseButtonVisible,closed:row.dockClosedByButton,reopenVisible:row.dockReopenButtonVisible,reopened:row.dockReopenedByButton,expanded:row.menuButtonExpandedAfterDockReopen,label:row.menuButtonLabelAfterDockReopen}) + ")";
       if (!row.layout.paymentButtonHidden) row.failure = (row.failure ? row.failure+"; " : "") + "payment launcher is visible";
