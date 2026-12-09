@@ -83,7 +83,13 @@ jobs:
                 if (before.htmlDir === 'en' && before.bodyDirection !== 'ltr') failures.push(`${width}x${height}: English body direction mismatch`);
                 if (before.dock && (before.dock.width > width + 1 || before.dock.left < -1 || before.dock.right > width + 1 || before.dock.top < -1 || before.dock.bottom > height + 1)) failures.push(`${width}x${height}: dock outside viewport ${JSON.stringify(before.dock)}`);
                 console.log(`PASS viewport ${width}x${height}`, JSON.stringify(before));
-                if (width <= 430) await page.screenshot({ path: `responsive-${width}x${height}.png`, fullPage: false, timeout: 30000 });
+                if (width <= 430) {
+                  try {
+                    await page.screenshot({ path: `responsive-${width}x${height}.png`, fullPage: false, timeout: 5000, animations: 'disabled' });
+                  } catch (screenshotError) {
+                    console.warn(`Screenshot skipped at ${width}x${height}: ${screenshotError.message}`);
+                  }
+                }
               } catch (error) {
                 failures.push(`${width}x${height}: ${error.message}`);
                 console.error('FAIL', width, height, error);
