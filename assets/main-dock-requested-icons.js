@@ -175,7 +175,7 @@
    // Keep an already-positioned AI launcher where it was placed.
   }
   const en=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
-  tile.innerHTML='<span class="sakaker-ai-tools-symbol" aria-hidden="true">✨</span><span class="sakaker-ai-tools-label"></span>';
+  tile.innerHTML='<span class="sakaker-ai-tools-symbol" aria-hidden="true">👤</span><span class="sakaker-ai-tools-label"></span>';
   tile.querySelector('.sakaker-ai-tools-label').textContent=en?'AI World':'عالم الذكاء الاصطناعي';
   tile.setAttribute('aria-label',en?'Open AI tools':'فتح أدوات الذكاء الاصطناعي');
   tile.title=en?'AI World':'عالم الذكاء الاصطناعي';
