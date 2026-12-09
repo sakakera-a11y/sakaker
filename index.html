@@ -41927,15 +41927,19 @@ html body.locked #videoBoxFixed{
  const circle=document.querySelector('.video-top-container-fixed');
  const panel=document.getElementById('loginBox');
  const overlay=document.getElementById('loginOverlay');
- const countdowns=document.getElementById('sakBottomHolidayCountdowns')||document.getElementById('sakHolidayCountdowns');
  if(!circle||!panel||!overlay)return;
- let frame=0;
+ let frame=0,observedCountdown=null;
+ const ro=new ResizeObserver(queue);
  function place(){
   frame=0;
   if(!document.body.classList.contains('locked')){
    ['top','right','left','transform'].forEach(key=>circle.style.removeProperty(key));
    return;
   }
+  const countdowns=document.getElementById('sakBottomHolidayCountdowns')||document.getElementById('sakHolidayCountdowns');
+  if(countdowns&&countdowns!==observedCountdown){ro.observe(countdowns);observedCountdown=countdowns;}
+  const dock=document.getElementById('sakakerBottomTimeDock');
+  if(dock&&dock!==observedCountdown){ro.observe(dock);observedCountdown=dock;}
   const vh=window.visualViewport?.height||window.innerHeight||0;
   const panelRect=panel.getBoundingClientRect();
   const target=countdowns&&countdowns.getBoundingClientRect();
@@ -41951,15 +41955,12 @@ html body.locked #videoBoxFixed{
   circle.style.setProperty('transform','none','important');
  }
  function queue(){if(!frame)frame=requestAnimationFrame(place);}
- const ro=new ResizeObserver(queue);
  ro.observe(panel);
- if(countdowns)ro.observe(countdowns);
- const dock=document.getElementById('sakakerBottomTimeDock');
- if(dock)ro.observe(dock);
  window.addEventListener('resize',queue,{passive:true});
  window.visualViewport?.addEventListener('resize',queue,{passive:true});
  window.addEventListener('pageshow',queue);
  new MutationObserver(queue).observe(document.body,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true});
  queue();
 })();
 </script>
