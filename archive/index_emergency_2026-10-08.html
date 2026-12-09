@@ -41760,6 +41760,92 @@ html body #videoBoxFixed.sak-player-open {
   pointer-events:auto !important;
 }
 </style>
+
+<!-- SAKAKER LOGIN CHANNEL CIRCLE POSITION: BETWEEN LOGIN PANEL AND VISITOR COUNTER -->
+<style id="sakaker-login-channel-circle-between-panel-counter">
+/* During login, move the existing channel/video circle into the gap below the login panel. */
+html body.locked .video-top-container-fixed{
+  position:fixed!important;
+  top:var(--sak-login-channel-top,calc(50% + 180px))!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:auto!important;
+  width:88px!important;
+  height:78px!important;
+  min-width:88px!important;
+  max-width:88px!important;
+  padding:0!important;
+  margin:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  transform:translateX(-50%)!important;
+  z-index:2147483646!important;
+  pointer-events:none!important;
+}
+html body.locked .video-top-container-fixed .video-circle{
+  width:78px!important;
+  height:72px!important;
+  min-width:78px!important;
+  min-height:72px!important;
+  max-width:78px!important;
+  max-height:72px!important;
+  pointer-events:auto!important;
+}
+@media(max-width:600px){
+  html body.locked .video-top-container-fixed{
+    width:76px!important;height:70px!important;
+    min-width:76px!important;max-width:76px!important;
+  }
+  html body.locked .video-top-container-fixed .video-circle{
+    width:68px!important;height:64px!important;
+    min-width:68px!important;min-height:64px!important;
+    max-width:68px!important;max-height:64px!important;
+  }
+}
+</style>
+<script id="sakaker-login-channel-circle-positioner">
+(()=> {
+ 'use strict';
+ const circle=document.querySelector('.video-top-container-fixed');
+ const panel=document.getElementById('loginBox');
+ const overlay=document.getElementById('loginOverlay');
+ const counter=document.getElementById('sakakerVisitorCounter');
+ if(!circle||!panel||!overlay)return;
+ let frame=0;
+ function place(){
+  frame=0;
+  if(!document.body.classList.contains('locked')){
+   circle.style.removeProperty('--sak-login-channel-top');
+   circle.style.removeProperty('top');
+   return;
+  }
+  const vh=window.visualViewport?.height||window.innerHeight||0;
+  const panelRect=panel.getBoundingClientRect();
+  const counterRect=counter?.getBoundingClientRect();
+  const size=window.innerWidth<=600?70:78;
+  const gapTop=Math.max(8,panelRect.bottom+8);
+  const counterVisible=counterRect&&counterRect.height>0&&
+    getComputedStyle(counter).visibility!=='hidden'&&
+    getComputedStyle(counter).display!=='none';
+  const gapBottom=counterVisible?counterRect.top-8:vh-size-12;
+  let y=gapTop;
+  if(gapBottom>=gapTop+size)y=Math.min(gapTop+(gapBottom-gapTop-size)/2,gapBottom-size);
+  else y=Math.min(gapTop,Math.max(8,vh-size-8));
+  y=Math.max(8,Math.min(y,vh-size-8));
+  circle.style.setProperty('top',Math.round(y)+'px','important');
+ }
+ function queue(){if(!frame)frame=requestAnimationFrame(place);}
+ const ro=new ResizeObserver(queue);
+ ro.observe(panel);
+ if(counter)ro.observe(counter);
+ window.addEventListener('resize',queue,{passive:true});
+ window.visualViewport?.addEventListener('resize',queue,{passive:true});
+ window.addEventListener('pageshow',queue);
+ new MutationObserver(queue).observe(document.body,{attributes:true,attributeFilter:['class']});
+ queue();
+})();
+</script>
 </body>
 </html>
 
