@@ -6305,6 +6305,11 @@ function socialLoginError(providerName, e){
             currentLang === "en"
             ? "Sign-in was cancelled."
             : "تم إلغاء تسجيل الدخول.";
+    }else if(code === "auth/persistence-timeout"){
+        message =
+            currentLang === "en"
+            ? "❌ Sign-in setup is taking too long. Check your connection and try again."
+            : "❌ تهيئة تسجيل الدخول تستغرق وقتًا طويلًا. تحقق من الاتصال ثم حاول مجددًا.";
     }else if(code === "auth/popup-blocked"){
         message =
             currentLang === "en"
