@@ -181,6 +181,10 @@
   tile.querySelector('.sakaker-ai-tools-label').textContent=en?'AI World':'عالم الذكاء الاصطناعي';
   tile.setAttribute('aria-label',en?'Open AI tools':'فتح أدوات الذكاء الاصطناعي');
   tile.title=en?'AI World':'عالم الذكاء الاصطناعي';
+  // Put AI World in the top quick-action row, between Music Studio and Download.
+  const topActions=document.getElementById('sakakerTopCenterActions');
+  const topDownload=topActions&&topActions.querySelector('.sakaker-top-download');
+  if(topActions && topDownload && tile.parentElement!==topActions)topActions.insertBefore(tile,topDownload);
   let style=document.getElementById('sakaker-ai-tools-style');
   if(!style){
    style=document.createElement('style');style.id='sakaker-ai-tools-style';
