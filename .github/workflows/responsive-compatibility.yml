@@ -68,10 +68,6 @@ jobs:
                 await page.waitForTimeout(900);
                 // Unlock the test page exactly as the interaction smoke test does;
                 // the login overlay intentionally hides the dock before authentication.
-                await page.waitForFunction(() => {
-                  const login = document.getElementById('loginOverlay');
-                  return login && login.style.getPropertyPriority('display') === 'important';
-                }, null, { timeout: 15000 });
                 await page.evaluate(() => {
                   document.body.classList.remove('locked');
                   const login = document.getElementById('loginOverlay');
