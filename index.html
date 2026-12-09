@@ -41505,6 +41505,28 @@ html body #sakakerAllIconsDock #emeraldMusicHost{
 })();
 </script>
 
+
+<style id="sakaker-login-overlay-hit-testing-fix">
+/* Keep the login panel interactive above floating media controls while locked. */
+html body.locked #loginOverlay{
+  z-index:2147483647!important;
+  pointer-events:none!important;
+}
+html body.locked #loginOverlay #loginBox,
+html body.locked #loginOverlay #loginBox *,
+html body.locked #loginOverlay #bird-sound-btn{
+  pointer-events:auto!important;
+}
+html body.locked > .video-top-container-fixed,
+html body.locked > #sakSecondStreamCorner{
+  pointer-events:none!important;
+  z-index:2147483647!important;
+}
+html body.locked #loginOverlay #sakLoginBackgroundVideo{
+  pointer-events:none!important;
+}
+</style>
+
 </body>
 
 </html>
