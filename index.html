@@ -41628,7 +41628,7 @@ html body #sakakerTopTools #sakCastleIndexIcon small{font-size:6px!important;lin
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountTopActions,{once:true});
   else mountTopActions();
   var tries=0;var retry=setInterval(function(){tries++;if(mountTopActions()||tries>=20)clearInterval(retry)},500);
-  new MutationObserver(function(){mountTopActions()}).observe(document.documentElement,{childList:true,subtree:true});
+  /* The launcher is mounted once after DOM readiness; no document-wide observer is needed here. */
 })();
 </script>
 
@@ -44678,3 +44678,33 @@ html body #sakakerTopCenterActions #liveFlasher span{display:block!important;max
 @media(max-width:600px){
  html body #sakakerTopCenterActions #liveFlasher{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important;flex-basis:42px!important}
 }
+
+<!-- SAKAKER FINAL LOGIN LIVE BUTTON AUTHORITY: override older login hide rules -->
+<style id="sakaker-final-login-live-button-authority-v2">
+html body.locked #sakakerTopCenterActions{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:fixed!important;top:max(52px,calc(env(safe-area-inset-top) + 48px))!important;
+  left:50%!important;right:auto!important;bottom:auto!important;
+  transform:translateX(-50%)!important;translate:none!important;
+  width:max-content!important;height:auto!important;max-width:calc(100vw - 20px)!important;
+  z-index:2147483647!important;pointer-events:auto!important;
+}
+html body.locked #sakakerTopCenterActions #liveFlasher{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;inset:auto!important;transform:none!important;translate:none!important;
+  flex:0 0 48px!important;width:48px!important;height:48px!important;
+  min-width:48px!important;min-height:48px!important;max-width:48px!important;max-height:48px!important;
+  aspect-ratio:1/1!important;box-sizing:border-box!important;border-radius:50%!important;
+  margin:0!important;padding:2px!important;overflow:hidden!important;
+  cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation!important;
+}
+html body.locked #sakakerTopCenterActions #liveFlasher,
+html body.locked #sakakerTopCenterActions #liveFlasher *{visibility:visible!important;pointer-events:auto!important}
+@media(max-width:700px){
+ html body.locked #sakakerTopCenterActions{top:max(48px,calc(env(safe-area-inset-top) + 44px))!important;gap:10px!important}
+ html body.locked #sakakerTopCenterActions #liveFlasher{
+  flex-basis:42px!important;width:42px!important;height:42px!important;
+  min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important;
+ }
+}
+</style>
