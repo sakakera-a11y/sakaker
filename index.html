@@ -6354,14 +6354,11 @@ async function runSocialLogin(providerName, provider){
     setSocialLoginBusy(true);
 
     try{
-        /* انتظر persistence عند بدء محاولة الدخول فقط، لا عند تحميل صفحة الدخول */
+        /* لا تجعل تهيئة الصفحة تنتظر؛ عند بدء الدخول ننتظر حفظ الجلسة
+           مدة قصيرة فقط، ثم نتابع حتى لا تبقى الواجهة معلّقة. */
         await Promise.race([
             persistenceTask,
-            new Promise((_, reject) => setTimeout(() => {
-                const timeoutError = new Error("Auth persistence timed out");
-                timeoutError.code = "auth/persistence-timeout";
-                reject(timeoutError);
-            }, 10000))
+            new Promise(resolve => setTimeout(resolve, 2500))
         ]);
         await signInWithPopup(auth, provider);
     }catch(e){
