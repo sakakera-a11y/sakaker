@@ -16775,11 +16775,6 @@ body.locked #sakakerUtilityDock{
       label:'فيديو فيسبوك'
     },
     {
-      key:'live',
-      selector:'#liveFlasher',
-      label:'قنوات مباشرة'
-    },
-    {
       key:'library',
       selector:'#emeraldLibraryButton',
       label:'مكتبة الفيديو'
@@ -41979,6 +41974,37 @@ html body.locked #videoBoxFixed{
  queue();
 })();
 </script>
+
+<!-- SAKAKER LIVE CHANNEL HEADER LOCK: single owner, true circle on desktop and mobile -->
+<style id="sakaker-live-channel-header-lock-v2">
+html body #sakakerTopCenterActions{
+ position:fixed!important;top:max(52px,calc(env(safe-area-inset-top) + 48px))!important;
+ left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:row!important;
+ gap:14px!important;width:max-content!important;max-width:calc(100vw - 24px)!important;
+ z-index:2147483647!important;pointer-events:none!important;
+}
+html body #sakakerTopCenterActions>*{pointer-events:auto!important}
+html body #sakakerTopCenterActions #liveFlasher{
+ position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+ display:flex!important;flex:0 0 48px!important;width:48px!important;height:48px!important;
+ min-width:48px!important;min-height:48px!important;max-width:48px!important;max-height:48px!important;
+ aspect-ratio:1/1!important;box-sizing:border-box!important;padding:2px!important;margin:0!important;
+ border-radius:50%!important;overflow:hidden!important;transform:none!important;translate:none!important;
+ align-items:center!important;justify-content:center!important;text-align:center!important;
+ white-space:normal!important;line-height:1.05!important;font-size:7px!important;
+}
+html body #sakakerTopCenterActions #liveFlasher span{
+ display:block!important;width:100%!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+@media(max-width:700px){
+ html body #sakakerTopCenterActions{top:max(48px,calc(env(safe-area-inset-top) + 44px))!important;gap:10px!important}
+ html body #sakakerTopCenterActions #liveFlasher{
+  flex-basis:42px!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+  max-width:42px!important;max-height:42px!important;
+ }
+}
+</style>
 </body>
 </html>
 
@@ -43611,8 +43637,9 @@ html body:not(.sakaker-dock-closed) :is(
     if(tile===dock||tile.contains(dock))return;
     if(!dock.contains(tile))dock.appendChild(tile);
    });
-   // Radio and channel circles are independent floating controls, not dock entries.
-   document.querySelectorAll('#liveFlasher,#sakSecondStreamCorner,.video-top-container-fixed').forEach(node=>{
+   // The live-channel button belongs to the dedicated top action bar.
+   // Moving it back to BODY fights the header mount script and creates endless DOM reparenting.
+   document.querySelectorAll('#sakSecondStreamCorner,.video-top-container-fixed').forEach(node=>{
     if(!node.closest('#loginOverlay,[role="dialog"],dialog')&&node.parentElement!==document.body)document.body.appendChild(node);
    });
   }finally{busy=false}
