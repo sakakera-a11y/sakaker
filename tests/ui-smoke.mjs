@@ -169,6 +169,16 @@ try {
         row.musicStudioContentVisible = await page.locator("#emPanel .emRow").count() >= 3 &&
           await page.locator("#emPanel #emKeys").count() === 1 &&
           await page.locator("#emPanel .emClose").isVisible().catch(() => false);
+        row.musicStudioViewportLayer = await page.evaluate(() => {
+          const host = document.getElementById("emeraldMusicHost");
+          const panel = document.getElementById("emPanel");
+          if (!host || !panel) return false;
+          const hr = host.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+          const hs = getComputedStyle(host), ps = getComputedStyle(panel);
+          return hs.display !== "none" && hs.visibility !== "hidden" &&
+            ps.position === "fixed" && pr.width >= innerWidth - 1 && pr.height >= innerHeight - 1 &&
+            pr.left >= -1 && pr.top >= -1 && hr.width >= innerWidth - 1 && hr.height >= innerHeight - 1;
+        });
         const studioClose = page.locator("#emPanel .emClose");
         if (await studioClose.count()) await studioClose.click({ timeout: 5000, force: true });
         await page.waitForFunction(() => !document.getElementById("emPanel"), null, { timeout: 5000 });
@@ -178,7 +188,7 @@ try {
         row.musicStudioContentVisible = false;
         row.musicStudioClosed = false;
       }
-      if (!row.musicLauncherVisible || !row.musicStudioOpened || !row.musicStudioContentVisible || !row.musicStudioClosed) {
+      if (!row.musicLauncherVisible || !row.musicStudioOpened || !row.musicStudioContentVisible || !row.musicStudioViewportLayer || !row.musicStudioClosed) {
         row.failure = (row.failure ? row.failure + "; " : "") + "music studio dock open/content/close interaction failed";
       }
 
