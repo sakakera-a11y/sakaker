@@ -7762,11 +7762,42 @@ if(overlay){
 
 </script>
 <script>
-function toggleLivePopup() {
+function setLivePopupOpen(open, event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    const popup = document.getElementById("livePopup");
+    const trigger = document.getElementById("liveFlasher");
+    if (!popup || !trigger) return;
+    popup.style.display = open ? "block" : "none";
+    popup.setAttribute("aria-hidden", open ? "false" : "true");
+    trigger.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      const close = document.getElementById("closePopup");
+      if (close) close.focus({ preventScroll: true });
+    } else {
+      trigger.focus({ preventScroll: true });
+    }
+  }
+
+  function toggleLivePopup(event) {
     const popup = document.getElementById("livePopup");
     if (!popup) return;
-    popup.style.display = (popup.style.display === "block") ? "none" : "block";
+    const open = popup.style.display !== "block";
+    setLivePopupOpen(open, event);
   }
+
+  function closeLivePopup(event) {
+    setLivePopupOpen(false, event);
+  }
+
+  document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+      const popup = document.getElementById("livePopup");
+      if (popup && popup.style.display === "block") closeLivePopup(event);
+    }
+  });
 
   function openVideo(url) {
     const overlay = document.getElementById("videoOverlay");
@@ -41977,6 +42008,25 @@ html body.locked #videoBoxFixed{
  queue();
 })();
 </script>
+<style id="sakaker-dock-music-visible-v1">
+/* The music launcher is a regular tile in the unified dock; show it only while the dock is open. */
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #emeraldMusicHost{
+  position:static!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+  display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+  width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;
+  max-width:58px!important;max-height:58px!important;margin:0!important;padding:0!important;
+  overflow:visible!important;transform:none!important;z-index:auto!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #emeraldMusicHost #emOpenBtn{
+  position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+  display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+  width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;
+  max-width:58px!important;max-height:58px!important;margin:0!important;transform:none!important;
+}
+html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakBusinessGoldAnchor{
+  position:static!important;inset:auto!important;display:contents!important;transform:none!important;
+}
+</style>
 </body>
 </html>
 
