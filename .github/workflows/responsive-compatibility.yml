@@ -161,7 +161,7 @@ jobs:
                 ids: nodes.map((node, index) => node.id || node.getAttribute('aria-label') || node.className || String(index))
               };
             });
-            if (!initial.nodes.length) failures.push('no dock icon nodes found');
+            if (!initial.count) failures.push('no dock icon nodes found');
             await reopen.click();
             await page.waitForFunction(() => {
               const el = document.getElementById('sakakerAllIconsDock');
