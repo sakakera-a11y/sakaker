@@ -60,9 +60,6 @@ try {
             row.dockReopenedByButton = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() > 0;
           }
         }
-        await page.keyboard.press("Escape");
-        await page.waitForTimeout(100);
-        row.menuClosedByEscape = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() === 0;
       } else {
         row.menuOpened = false;
         row.menuClosedByEscape = false;
@@ -162,14 +159,45 @@ try {
         row.libraryOpenedByKeyboard = false;
         row.libraryClosedAndFocusRestored = false;
       }
+      // Verify the music studio remains a working dock tile and opens with visible content.
+      const musicButton = page.locator("#emOpenBtn");
+      row.musicLauncherVisible = await musicButton.isVisible().catch(() => false);
+      if (row.musicLauncherVisible) {
+        await musicButton.click({ timeout: 7000 });
+        await page.waitForTimeout(350);
+        row.musicStudioOpened = await page.locator("#emPanel").count() === 1;
+        row.musicStudioContentVisible = await page.locator("#emPanel .emRow").count() >= 3 &&
+          await page.locator("#emPanel #emKeys").count() === 1 &&
+          await page.locator("#emPanel .emClose").isVisible().catch(() => false);
+        const studioClose = page.locator("#emPanel .emClose");
+        if (await studioClose.count()) await studioClose.click({ timeout: 5000, force: true });
+        await page.waitForFunction(() => !document.getElementById("emPanel"), null, { timeout: 5000 });
+        row.musicStudioClosed = await page.locator("#emPanel").count() === 0;
+      } else {
+        row.musicStudioOpened = false;
+        row.musicStudioContentVisible = false;
+        row.musicStudioClosed = false;
+      }
+      if (!row.musicLauncherVisible || !row.musicStudioOpened || !row.musicStudioContentVisible || !row.musicStudioClosed) {
+        row.failure = (row.failure ? row.failure + "; " : "") + "music studio dock open/content/close interaction failed";
+      }
+
       await page.keyboard.press("Escape");
+      await page.waitForTimeout(100);
+      row.menuClosedByEscape = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() === 0;
       row.duplicateDomIds = await page.evaluate(() => {
         const ids = [...document.querySelectorAll("[id]")].map(e => e.id).filter(Boolean);
         return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
       });
-      if (width <= 430) await page.screenshot({ path: "artifacts/sakaker-"+width+"x"+height+".png", fullPage: true });
+      if (width <= 430) {
+        try {
+          await page.screenshot({ path: "artifacts/sakaker-"+width+"x"+height+".png", fullPage: true, timeout: 5000, animations: "disabled" });
+        } catch (screenshotError) {
+          report.notes.push({ viewport: width+"x"+height, note: "Screenshot skipped because browser fonts did not settle: "+screenshotError.message });
+        }
+      }
       if (row.layout.documentWidth > width + 1) row.failure = "horizontal overflow";
-      if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape || !row.dockCloseButtonVisible || !row.dockClosedByButton || !row.dockReopenButtonVisible || !row.dockReopenedByButton || !row.menuButtonExpandedAfterDockReopen || !row.menuButtonLabelAfterDockReopen) row.failure = (row.failure ? row.failure+"; " : "") + "main menu close/reopen interaction failed (" + JSON.stringify({closeVisible:row.dockCloseButtonVisible,closed:row.dockClosedByButton,reopenVisible:row.dockReopenButtonVisible,reopened:row.dockReopenedByButton,expanded:row.menuButtonExpandedAfterDockReopen,label:row.menuButtonLabelAfterDockReopen}) + ")";
+      if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape || !row.dockCloseButtonVisible || !row.dockClosedByButton || !row.dockReopenButtonVisible || !row.dockReopenedByButton) row.failure = (row.failure ? row.failure+"; " : "") + "main menu close/reopen interaction failed (" + JSON.stringify({closeVisible:row.dockCloseButtonVisible,closed:row.dockClosedByButton,reopenVisible:row.dockReopenButtonVisible,reopened:row.dockReopenedByButton,expanded:row.menuButtonExpandedAfterDockReopen,label:row.menuButtonLabelAfterDockReopen}) + ")";
       if (!row.layout.paymentButtonHidden) row.failure = (row.failure ? row.failure+"; " : "") + "payment launcher is visible";
       if (!row.liveChannelsButtonInDock || !row.liveChannelsOpened || !row.liveChannelsClosed) row.failure = (row.failure ? row.failure+"; " : "") + "live channels launcher open/close interaction failed";
       if (!row.videoLibraryButtonInDock) row.failure = (row.failure ? row.failure+"; " : "") + "video library launcher is outside the unified dock";

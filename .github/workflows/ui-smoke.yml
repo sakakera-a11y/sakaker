@@ -1,6 +1,13 @@
 name: Sakaker UI interaction smoke tests
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'assets/**'
+      - 'tests/ui-smoke.mjs'
+      - '.github/workflows/ui-smoke.yml'
   push:
     branches: [main]
     paths:
