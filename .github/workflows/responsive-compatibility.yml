@@ -78,8 +78,14 @@ jobs:
                 });
                 await page.waitForTimeout(500);
                 const reopen = page.locator('#sakakerDockReopenButton');
-                if (await reopen.isVisible().catch(() => false)) {
-                  await reopen.click({ force: true });
+                const dockAlreadyOpen = await page.locator('#sakakerAllIconsDock.sakaker-main-menu-open').count() > 0;
+                if (!dockAlreadyOpen) {
+                  await reopen.waitFor({ state: 'visible' });
+                  // A delayed menu initializer can open the dock between the
+                  // visibility check and click; re-check state to avoid clicking
+                  // a reopen control that has just been hidden.
+                  const openedDuringWait = await page.locator('#sakakerAllIconsDock.sakaker-main-menu-open').count() > 0;
+                  if (!openedDuringWait) await reopen.click({ force: true });
                   await page.waitForFunction(() => document.getElementById('sakakerAllIconsDock')?.classList.contains('sakaker-main-menu-open'));
                 }
                 const before = await page.evaluate(() => ({
@@ -187,18 +193,24 @@ jobs:
               const el = document.getElementById('sakakerAllIconsDock');
               return el && el.classList.contains('sakaker-main-menu-open');
             });
+            // The dock collector may finish moving a late-created launcher into the
+            // dock after the first open. Preserve the original DOM nodes, but allow
+            // legitimate late additions and ordering changes.
+            await page.waitForTimeout(900);
             const identity = await dock.evaluate(el => {
               const now = [...el.querySelectorAll('button,a,[role="button"],.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry')]
                 .filter(node => node.id !== 'sakakerDockCloseButton');
               const original = window.__sakakerDockInitialNodes || [];
               return {
-                sameCount: now.length === original.length,
-                sameNodes: now.length === original.length && now.every((node, index) => node === original[index]),
-                allStillInsideDock: original.every(node => node instanceof Node && el.contains(node)),
+                originalCount: original.length,
+                currentCount: now.length,
+                allOriginalNodesPreserved: original.every(node => node instanceof Node && el.contains(node)),
                 ids: now.map((node, index) => node.id || node.getAttribute('aria-label') || node.className || String(index))
               };
             });
-            if (!identity.sameCount || !identity.sameNodes || !identity.allStillInsideDock) failures.push('dock icon DOM nodes changed during close/reopen');
+            if (!identity.allOriginalNodesPreserved || identity.currentCount < identity.originalCount) {
+              failures.push('one or more original dock icon nodes were removed during close/reopen: ' + JSON.stringify(identity));
+            }
             if (failures.length) throw new Error(failures.join('; '));
             console.log('PASS dock closes/reopens; original icon nodes and handlers stay on the same DOM elements; map opens/closes; no uncaught page errors', JSON.stringify(identity.ids));
             await browser.close();
