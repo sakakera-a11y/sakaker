@@ -2052,14 +2052,12 @@ footer strong{
 body{
             margin: 0;
             padding: 0;
-            width: 100vw;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            width: 100%;
+            min-height: 100vh;
+            height: auto;
+            display: block;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             color: white;
-
         }
 
         h1 {
@@ -4244,10 +4242,8 @@ html body .sak-text-library-card .icon-svg{stroke:#132337!important}
   const textItems = [
     {icon:'📚', ar:'الكتب الإلكترونية', en:'E-Books', run:function(){window.openSakakerEbooks();}},
     {icon:'📖', ar:'خواطر وقصص', en:'Thoughts & Stories', run:function(){window.openFolder(1);}},
-    {icon:'❓', ar:'اختبر معلوماتك', en:'Test Your Knowledge', run:function(){window.startQuiz();}},
     {icon:'🌍', ar:'ثقافة عامة', en:'General Culture', run:function(){window.openFolder(4);}},
     {icon:'💡', ar:'معلومة اليوم', en:'Fact of the Day', run:function(){window.openTodayFact();}},
-    {icon:'🧩', ar:'ألغاز', en:'Riddles', run:function(){window.openPuzzle();}},
     {icon:'ℹ️', ar:'تعريف بالموقع', en:'About the Site', run:function(){window.openFolder(5);}},
     {icon:'📰', ar:'أخبار الموقع', en:'Site News', run:function(){window.openSiteNewsModal();}},
     {icon:'📜', ar:'حكم وأمثال', en:'Wisdom & Proverbs', run:function(){window.openWisdomLibrary();}}
@@ -4273,7 +4269,7 @@ html body .sak-text-library-card .icon-svg{stroke:#132337!important}
       modal.querySelector('.sak-text-library-close').addEventListener('click',closeTextLibrary);
     }
     const title=modal.querySelector('h2'), grid=modal.querySelector('.sak-text-library-grid');
-    title.textContent=label('🧩 الألغاز','🧩 Riddles');
+    title.textContent=label('📚 المكتبة النصية','📚 Text Library');
     grid.innerHTML='';
     textItems.forEach(function(item){
       const button=document.createElement('button'); button.type='button'; button.className='sak-text-library-item';
@@ -4401,7 +4397,7 @@ html body .sak-text-library-card .icon-svg{stroke:#132337!important}
 <style id="sakaker-independent-newspaper-news">
 /* إزالة شريط الأخبار القديم من واجهة الصفحة الرئيسية */
 html body #sakakerWorldNews,
-html body .news-ticker{display:none!important;visibility:hidden!important;pointer-events:none!important}
+html body .news-ticker:not(#sakakerNewsSlot){display:none!important;visibility:hidden!important;pointer-events:none!important}
 /* شريط الأخبار الوحيد يبقى داخل صحيفة القلعة، مستقلاً وشفافاً */
 html body .cn-news-ticker{
   display:flex!important;align-items:center;gap:10px;min-width:0;
@@ -6816,23 +6812,23 @@ console.log(
 </script>
 <script>
 /* ==================================================
-   الألغاز - 30 لغزًا
+   ألغاز طبيعة جديدة - 12 لغزًا
 ================================================== */
 
-const riddles=[{"q":["لديك 25 حصانًا ومضمار يسع خمسة، ولا ساعة توقيت. ما أقل عدد سباقات لتحديد أسرع ثلاثة؟","With 25 horses, five lanes and no stopwatch, how many races identify the fastest three?"],"a":["7 سباقات: خمس مجموعات ثم سباق الفائزين؛ يتأهل أول هذا السباق نهائيًا، وتسابق المرشحين الخمسة الباقين لتحديد الثاني والثالث.","7 races: five heats, then their winners. The overall winner is first; race A2, A3, B1, B2 and C1 to determine second and third."]},{"q":["100 باب مغلق؛ في الجولة k تبدل حالة كل باب رقمه مضاعف k، حتى الجولة 100. أي أبواب تبقى مفتوحة؟","100 closed doors are toggled on multiples of k in round k, through round 100. Which stay open?"],"a":["المربعات الكاملة 1،4،9،16،25،36،49،64،81،100؛ عدد قواسمها فردي.","Perfect squares 1,4,9,16,25,36,49,64,81,100: only squares have an odd number of divisors."]},{"q":["أربعة يعبرون جسرًا بمصباح واحد، اثنان كحد أقصى. أزمنتهم 1 و2 و7 و10 دقائق؛ الأبطأ يحدد الزمن. ما أقل مجموع؟","Four people cross with one torch, at most two at once. Times are 1, 2, 7 and 10 minutes. What is the minimum total?"],"a":["17: يعبر 1 و2، يعود 1، يعبر 7 و10، يعود 2، يعبر 1 و2.","17: 1+2 cross, 1 returns, 7+10 cross, 2 returns, 1+2 cross."]},{"q":["حبلان يحترق كل منهما في ساعة بمعدل غير منتظم. كيف تقيس 45 دقيقة بإشعالهما فقط؟","Two ropes each burn for an hour at uneven rates. How can you measure 45 minutes?"],"a":["أشعل الأول من طرفيه والثاني من طرف واحد. عند نفاد الأول بعد 30 دقيقة أشعل الطرف الآخر للثاني، فينفد بعد 15 دقيقة.","Light both ends of one and one end of the other. After 30 minutes the first ends; light the other end of the second for 15 more minutes."]},{"q":["بين 27 كرة كرة أثقل والبقية متساوية. ما أقل عدد وزنات بميزان كفتين لتحديدها يقينًا؟","Among 27 balls exactly one is heavier. What is the minimum number of balance-scale weighings?"],"a":["3: قارن مجموعتين من 9، ثم مجموعتين من 3 في المجموعة المشتبهة، ثم كرة بكرة.","3: compare two groups of 9, then two groups of 3 within the suspect group, then one ball against another."]},{"q":["1000 زجاجة إحداها مسمومة. النتيجة تظهر بعد 24 ساعة ولديك جولة اختبار واحدة. كم كاشفًا ثنائي النتيجة تحتاج؟","One of 1000 bottles is poisoned. Tests return after 24 hours and only one round is possible. How many binary detectors suffice?"],"a":["10: رقّم الزجاجات ثنائيًا واختبر كل خانة؛ 2 أس 10 يساوي 1024.","10: assign binary codes and test each bit; 2 to the tenth power gives 1024 patterns."]},{"q":["رقم من خانتين مجموعهما 11؛ عند عكسهما يزيد العدد 27. ما العدد؟","A two-digit number has digit sum 11. Reversing its digits adds 27. What is it?"],"a":["47؛ 74 ناقص 47 يساوي 27.","47; 74 minus 47 is 27."]},{"q":["ما أصغر عدد موجب يعطي باقي 1 عند قسمته على 2 أو3 أو4 أو5 أو6، ويقبل القسمة على7؟","What is the smallest positive integer leaving remainder 1 on division by 2,3,4,5,6, but divisible by 7?"],"a":["301؛ العدد من صورة 60k+1 وأول قيمة تقبل القسمة على7 عند k=5.","301; it is 60k+1, first divisible by 7 at k=5."]},{"q":["خمسة قراصنة A إلى E يقسمون 100 قطعة. الأكبر يقترح، ويُقبل التصويت بالتعادل، ومن يرفض اقتراحه يُقصى. الأولوية للبقاء ثم المال ثم إقصاء المقترح عند تساوي المال. ما اقتراح A الذي ينجو؟","Five pirates A–E split 100 coins. The senior proposes; ties pass; failed proposers are removed. They prioritize survival, then coins, then removing the proposer when coins tie. What does A propose?"],"a":["A=98 وB=0 وC=1 وD=0 وE=1؛ يشتري صوتي C وE لأنهما يحصلان على صفر دون A.","A=98, B=0, C=1, D=0, E=1. C and E get zero without A, so each accepts one."]},{"q":["بيضتان و100 طابق، والكسر يبدأ من عتبة مجهولة. ما أقل عدد إسقاطات في أسوأ حالة لمعرفة العتبة؟","Two eggs and 100 floors, with an unknown breaking threshold. What is the minimum worst-case number of drops?"],"a":["14؛ ابدأ من14 ثم27 ثم39، بتقليل الفاصل واحدًا كل مرة؛ 14+13+…+1=105.","14: start at 14,27,39, decreasing each gap by one; 14+13+…+1=105."]},{"q":["رقعة شطرنج حُذف منها ركنان متقابلان. هل يمكن تغطيتها بقطع دومينو 1×2؟","Can a chessboard missing two diagonally opposite corners be tiled with 1×2 dominoes?"],"a":["لا؛ حُذف مربعان من لون واحد وكل دومينو يغطي مربعًا من كل لون.","No: both removed squares have the same color, while each domino covers one of each color."]},{"q":["كيف تحصل على4 لترات بوعاء5 لترات وآخر3، دون علامات قياس ومع مصدر ماء؟","How do you measure 4 liters with unmarked 5-liter and 3-liter jugs and a water supply?"],"a":["املأ5 وصب في3؛ أفرغ3 وانقل إليه الباقي2؛ املأ5 وأكمل3 بلتر واحد فيبقى4.","Fill 5, pour into 3, empty 3, transfer the remaining 2 into it, refill 5, then top up 3 with one liter: 4 remain."]},{"q":["حارسان أحدهما صادق والآخر كاذب، وباب نجاة وباب هلاك. ما السؤال الواحد الذي يحدد باب النجاة؟","Two guards, one truthful and one lying, guard safe and fatal doors. What single question identifies safety?"],"a":["اسأل أيهما: أي باب سيقول زميلك إنه للنجاة؟ ثم اختر الباب الآخر.","Ask either which door the other would call safe, then choose the opposite door."]},{"q":["ثلاثة صناديق: تفاح وبرتقال وخليط، وجميع الملصقات خطأ. كيف تصححها بسحب ثمرة واحدة؟","Three boxes contain apples, oranges, and a mix; every label is wrong. How can one fruit draw identify all boxes?"],"a":["اسحب من صندوق الخليط؛ هو نوع خالص. عيّنه بالثمرة، ثم استنتج الباقي بشرط خطأ جميع الملصقات.","Draw from the mixed label: it must be pure. Assign its fruit type, then resolve the other two using the all-labels-wrong constraint."]},{"q":["ستة أشخاص يصافح كل منهم الجميع مرة واحدة. كم مصافحة؟ وإذا كان العدد45 مصافحة فكم شخصًا؟","Six people each shake everyone else once. How many handshakes? How many people give 45 handshakes?"],"a":["15 مصافحة، و10 أشخاص؛ القانون n(n−1)/2.","15 handshakes and 10 people, using n(n−1)/2."]},{"q":["عند أي وقت بين الثالثة والرابعة يتطابق عقربا الساعة تمامًا؟","At what exact time between 3 and 4 do clock hands overlap?"],"a":["بعد الثالثة بـ16 و4/11 دقيقة؛ لأن6t=90+0.5t.","16 and 4/11 minutes after 3, since 6t=90+0.5t."]},{"q":["نرد عادل يُرمى مرتين. إذا عرفت أن مجموع النتيجتين9، فما احتمال ظهور6 مرة واحدة؟","A fair die is rolled twice. Given a sum of 9, what is the probability of exactly one six?"],"a":["1/2: الحالات (3,6)،(4,5)،(5,4)،(6,3)، اثنتان منها تحقق الشرط.","1/2: of (3,6),(4,5),(5,4),(6,3), two qualify."]},{"q":["كم صفرًا في نهاية العدد100!، ولماذا لا يكفي عدّ مضاعفات10؟","How many trailing zeros does 100! have, and why not just count multiples of 10?"],"a":["24: عدد عوامل5 هو20+4؛ مضاعفات25 تضيف عامل5 آخر، وعوامل2 وفيرة.","24: there are 20+4 factors of 5; multiples of 25 supply an extra 5 and factors of 2 are abundant."]},{"q":["في شبكة4×4 مربعات، كم مسارًا من الركن العلوي الأيسر للسفلي الأيمن بخطوات يمين وأسفل فقط؟","On a 4×4-square grid, how many paths go from top left to bottom right using only right and down steps?"],"a":["70: نختار مواضع4 خطوات يمين من8 خطوات، أي 8!/(4!4!).","70: choose positions for four right steps among eight steps, 8!/(4!4!)."]},{"q":["100 شخص في دائرة، يُحذف كل ثاني شخص بدءًا من2، وتتواصل الدورة. أي رقم يبقى؟","100 people stand in a circle. Every second person is eliminated, starting with 2 and continuing around. Which survives?"],"a":["73؛ اكتب100=64+36، والناجي2×36+1.","73: write 100=64+36; the survivor is 2×36+1."]}];
+const riddles=[{"q":["أعيش في الماء صغيرًا بخياشيم، ثم أكبر فأتنفس بالرئتين والجلد. من أنا؟","I begin in water breathing with gills, then grow to breathe with lungs and skin. What am I?"],"a":["الضفدع","A frog"]},{"q":["أحمل بيتي على ظهري، وأترك أثرًا لامعًا خلف خطواتي. من أنا؟","I carry my home on my back and leave a shiny trail behind. What am I?"],"a":["الحلزون","A snail"]},{"q":["أنا غيمة تلامس سطح الأرض وتقلل مدى الرؤية. ما اسمي؟","I am a cloud touching the ground that reduces visibility. What am I?"],"a":["الضباب","Fog"]},{"q":["أقيس سرعة الهواء، وتدور أجزائي كلما اشتدت الرياح. ما أنا؟","I measure how fast air moves, and my cups spin when wind strengthens. What am I?"],"a":["مقياس سرعة الرياح (الأنيمومتر)","Anemometer"]},{"q":["أرسم على خريطة الطقس خطوطًا تصل بين أماكن الضغط المتساوي. ماذا أسمى؟","On a weather map, I connect places with equal air pressure. What am I?"],"a":["خط تساوي الضغط (إيزوبار)","An isobar"]},{"q":["أبدأ جدولًا صغيرًا من الماء والرواسب، ثم أمتد عند مصب النهر إلى فروع متعددة. ما أنا؟","I form where a river deposits sediment and spreads into branches near its mouth. What am I?"],"a":["الدلتا","A delta"]},{"q":["أنا خط وهمي عند صفر درجة عرض، أقسم الأرض إلى نصفين شمالي وجنوبي. من أنا؟","I am an imaginary line at zero degrees latitude dividing Earth into north and south. What am I?"],"a":["خط الاستواء","The Equator"]},{"q":["أعيش على صخر جديد بلا تربة، وأساعد على بدء تكوّن التربة مع الزمن. من أكون غالبًا؟","I colonize bare new rock and help soil begin to form over time. What am I often?"],"a":["الأشنات","Lichens"]},{"q":["يسقط المطر على سفحي المواجه للرياح، بينما يكون الجانب الآخر أكثر جفافًا. ما الظاهرة؟","Rain falls on my windward slope while the opposite side is drier. What is this effect?"],"a":["ظل المطر","Rain shadow"]},{"q":["أعيد العناصر الغذائية إلى التربة عندما أحلل الأوراق وبقايا الكائنات. ما دوري؟","I return nutrients to soil by breaking down leaves and remains. What is my role?"],"a":["التحلل وإعادة تدوير المغذيات","Decomposition and nutrient recycling"]},{"q":["أنا حزام من رياح قوية في طبقات الجو العليا، وأؤثر في مسارات المنخفضات الجوية. ما أنا؟","I am a band of strong upper-level winds that influences storm tracks. What am I?"],"a":["التيار النفاث","The jet stream"]},{"q":["حين أكون دافئًا في وسط وشرق المحيط الهادئ الاستوائي تتغير أنماط الطقس عالميًا. ما اسمي؟","When I become unusually warm in the central and eastern equatorial Pacific, global weather patterns shift. What am I?"],"a":["ظاهرة النينيو","El Niño"]}];
 
 let riddleIndex=0;
 function renderRiddle(){
 const en=document.documentElement.lang==='en',i=en?1:0,r=riddles[riddleIndex],m=document.getElementById('puzzleModal');
-m.dir=en?'ltr':'rtl';m.querySelector('.panel-title').textContent=en?'20 Hard Riddles':'20 لغزًا صعبًا';m.querySelector('h3').textContent=en?'Think before revealing the solution':'فكّر قبل كشف الحل';
-document.getElementById('riddleNumber').textContent=(riddleIndex+1)+' / 20';document.getElementById('puzzleQuestion').textContent=r.q[i];
+m.dir=en?'ltr':'rtl';m.querySelector('.panel-title').textContent=en?(riddles.length+' Nature Riddles'):(riddles.length+' ألغاز عن الطبيعة');m.querySelector('h3').textContent=en?'Think before revealing the solution':'فكّر قبل كشف الحل';
+document.getElementById('riddleNumber').textContent=(riddleIndex+1)+' / '+riddles.length;document.getElementById('puzzleQuestion').textContent=r.q[i];
 document.getElementById('puzzleAnswer').textContent=r.a[i];document.getElementById('puzzleAnswer').style.display='none';
 const labels=en?['Reveal solution','Next riddle','Share riddle']:['كشف الحل','اللغز التالي','مشاركة اللغز'];m.querySelectorAll('.action-row button').forEach((x,j)=>x.textContent=labels[j]);m.querySelector('.close').ariaLabel=en?'Close':'إغلاق';
 }
 function openPuzzle(){document.getElementById('puzzleModal').style.display='flex';renderRiddle();}
 function closePuzzle(){document.getElementById('puzzleModal').style.display='none';}
 function revealAnswer(){document.getElementById('puzzleAnswer').style.display='block';}
-function nextRiddle(){riddleIndex=(riddleIndex+1)%20;renderRiddle();}
+function nextRiddle(){riddleIndex=(riddleIndex+1)%riddles.length;renderRiddle();}
 function shareRiddle(){const text=document.getElementById('puzzleQuestion').textContent;window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(text+'\n'+location.href),'_blank','noopener');}
 new MutationObserver(()=>{if(document.getElementById('puzzleModal').style.display==='flex')renderRiddle();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 /* Daily facts are stored in sak-text-refresh-data below. */
@@ -15337,7 +15333,7 @@ html body #logoutText{
     }
 
     document.querySelectorAll(
-      '#sakakerInfoPanel,.news-ticker,.ticker-wrapper,#clock,#date,#weather,#locationName,#newsContent,#newsContentClone'
+      '#sakakerInfoPanel,.news-ticker:not(#sakakerNewsSlot),.ticker-wrapper,#clock,#date,#weather,#locationName,#newsContent,#newsContentClone'
     ).forEach(function(el){
       if(el !== langBtn) el.remove();
     });
@@ -16773,11 +16769,6 @@ body.locked #sakakerUtilityDock{
       key:'facebook',
       selector:'#facebookVideoIcon',
       label:'فيديو فيسبوك'
-    },
-    {
-      key:'live',
-      selector:'#liveFlasher',
-      label:'قنوات مباشرة'
     },
     {
       key:'library',
@@ -22681,10 +22672,42 @@ html body #sakGlobalStreamDetails{
             )
         : '';
 
-    // Keep the flashing metadata strip empty: both the global-index label
-    // and its standalone count (including the stray 9) stay hidden.
-    meta.textContent = '';
-    meta.style.display = 'none';
+    meta.textContent =
+      isEn()
+        ? (
+          'Worldwide index: ' +
+          total.toLocaleString() +
+          ' channels' +
+          (online
+            ? ' · ' +
+              online.toLocaleString() +
+              ' online in the last scan'
+            : '') +
+          ' · matches: ' +
+          Number(matchCount || 0)
+            .toLocaleString() +
+          (freshness
+            ? ' · updated: ' +
+              freshness
+            : '')
+        )
+        : (
+          'الفهرس العالمي: ' +
+          total.toLocaleString('ar-SA') +
+          ' قناة' +
+          (online
+            ? ' · ' +
+              online.toLocaleString('ar-SA') +
+              ' تعمل في آخر فحص'
+            : '') +
+          ' · النتائج: ' +
+          Number(matchCount || 0)
+            .toLocaleString('ar-SA') +
+          (freshness
+            ? ' · تحديث: ' +
+              freshness
+            : '')
+        );
   }
 
   /* =======================================================
@@ -37399,8 +37422,6 @@ html body:not(.locked) #sakakerBusinessAd{
   .sak-learning-close{position:absolute;top:12px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:#fff1b0;color:#17354b;font-size:23px;cursor:pointer}.sak-learning-title{margin:0 42px 10px 0;color:#ffe788;font-size:24px}.sak-learning-intro{line-height:1.7;color:#d9f5f4}.sak-learning-options{display:grid;gap:10px;margin-top:18px}.sak-learning-options button,.sak-learning-next{border:1px solid rgba(255,255,255,.45);border-radius:13px;padding:13px;background:rgba(255,255,255,.1);color:#fff;text-align:inherit;cursor:pointer;font:inherit}.sak-learning-options button:hover{background:rgba(255,231,136,.25)}.sak-learning-options button.correct{background:#147b58}.sak-learning-options button.wrong{background:#a83c4c}.sak-learning-next{margin-top:16px;background:linear-gradient(135deg,#ffe78a,#5de0d4);color:#103444;font-weight:900}.sak-learning-progress{color:#7df4ed;font-weight:800}.sak-learning-card{margin-top:14px;padding:18px;border:1px solid rgba(255,255,255,.28);border-radius:17px;background:rgba(0,0,0,.17)}.sak-learning-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.sak-learning-actions button{flex:1;min-width:170px;border:0;border-radius:14px;padding:14px;background:linear-gradient(135deg,#ffe78a,#ffc05b);color:#17354b;cursor:pointer;font:800 15px Tajawal,Tahoma,Arial,sans-serif}.sak-cert{margin-top:16px;padding:22px;border:3px double #ffe78a;border-radius:16px;background:linear-gradient(135deg,#1b5971,#13374f);text-align:center}.sak-cert h2{color:#ffe78a}.sak-cert-name{font-size:25px;font-weight:900;color:#fff4c6}@media(max-width:600px){#sakLearningDock{left:8px;bottom:95px}.sak-learning-launch{width:74px;min-height:65px;font-size:10px}.sak-learning-panel{padding:20px 15px}.sak-learning-title{font-size:20px}}
 </style>
 <div id="sakLearningDock" aria-label="Learning activities">
-  <button class="sak-learning-launch" data-sak-activity="quiz" type="button"><span class="sak-business-icon" aria-hidden="true">💼</span><span data-sak-key="quizLaunch">اختبر معلوماتك</span></button>
-  <button class="sak-learning-launch" data-sak-activity="riddle" type="button"><span class="sak-business-icon" aria-hidden="true">🧩</span><span data-sak-key="riddleLaunch">الألغاز</span></button>
 </div>
 <div id="sakLearningModal" aria-hidden="true"><section class="sak-learning-panel" role="dialog" aria-modal="true"><button class="sak-learning-close" aria-label="Close" type="button">×</button><div id="sakLearningContent"></div></section></div>
 <script id="sakaker-learning-hub-js">
@@ -38673,6 +38694,8 @@ html body :is(.video-top-container-fixed,#sakSecondStreamCorner) :is(.video-circ
   const responsive=parseFloat(getComputedStyle(document.body).getPropertyValue('--sak-preview-size'))||130;
   const diameter=Math.round(Math.min(Math.max(target,responsive),innerWidth*.42,responsive*1.25));
   hosts.forEach((host,i)=>{
+   /* The first channel now lives in the login card and has its own responsive dimensions. */
+   if(host.closest('#loginOverlay'))return;
    set(host,{width:diameter+'px',height:diameter+'px','min-width':'0px','min-height':'0px','max-width':'none','max-height':'none','box-sizing':'border-box',scale:'none',zoom:'1'});
    const frame=frames[i];if(!frame)return;
    set(frame,{width:'100%',height:'100%','min-width':'0px','min-height':'0px','max-width':'none','max-height':'none','box-sizing':'border-box',margin:'0px',padding:'0px',transform:'none',scale:'none',zoom:'1','border-width':'2px'});
@@ -40634,14 +40657,15 @@ body.sak-quiz-active :is(#sakVideoLibraryPageOverlay,#facebookVideoPopup,#livePo
 <script id="sak-progressive-all-quiz-20261006-js">
 (()=>{
 'use strict';
-const BANK=[{"qAr":"ما الهدف الأساسي من المنهج السقراطي في الحوار؟","qEn":"What is the primary aim of the Socratic method in dialogue?","oAr":["تلقين الإجابة مباشرة","طرح أسئلة تكشف الافتراضات وتختبرها","إثبات أن الطرف الآخر مخطئ دائمًا","جمع أكبر عدد من الآراء"],"oEn":["Give the answer directly","Ask questions that expose and test assumptions","Prove the other person is always wrong","Collect as many opinions as possible"],"a":1},{"qAr":"متى يكون الاستدلال الاستنباطي صالحًا منطقيًا؟","qEn":"When is a deductive argument logically valid?","oAr":["إذا كانت النتيجة مشهورة","إذا استحال صدق المقدمات وكذب النتيجة معًا","إذا احتوى أرقامًا","إذا وافق رأي الأغلبية"],"oEn":["When the conclusion is popular","When it is impossible for the premises to be true and the conclusion false","When it contains numbers","When it agrees with the majority"],"a":1},{"qAr":"في الحجة المنطقية، ما «المقدمة»؟","qEn":"In an argument, what is a premise?","oAr":["الادعاء الذي يُقدَّم دعمًا للنتيجة","النتيجة النهائية فقط","مثال لا علاقة له بالحجة","اعتراض على السؤال"],"oEn":["A claim offered in support of the conclusion","Only the final conclusion","An unrelated example","An objection to the question"],"a":0},{"qAr":"أي مبدأ منطقي يقول إن القضية لا يمكن أن تكون صادقة وكاذبة بالمعنى نفسه وفي الوقت نفسه؟","qEn":"Which logical principle says a proposition cannot be both true and false in the same respect at the same time?","oAr":["مبدأ عدم التناقض","مبدأ المنفعة","مبدأ الشك","مبدأ الاحتمال"],"oEn":["Law of non-contradiction","Principle of utility","Principle of doubt","Principle of probability"],"a":0},{"qAr":"مهاجمة الشخص بدل مناقشة حجته تُسمّى ماذا؟","qEn":"Attacking the person instead of addressing the argument is called what?","oAr":["القياس","مغالطة الشخصنة","الاستقراء","البرهان بالخلف"],"oEn":["Syllogism","Ad hominem fallacy","Induction","Proof by contradiction"],"a":1},{"qAr":"لماذا لا يكفي الارتباط الإحصائي وحده لإثبات السببية؟","qEn":"Why is statistical correlation alone insufficient to establish causation?","oAr":["لأن الارتباط لا يمكن قياسه","لأن عاملًا ثالثًا أو اتجاهًا عكسيًا قد يفسر العلاقة","لأن السببية لا وجود لها","لأن كل ارتباط عشوائي"],"oEn":["Because correlation cannot be measured","Because a third factor or reverse direction may explain the relation","Because causation does not exist","Because every correlation is random"],"a":1},{"qAr":"أي فرع فلسفي يدرس طبيعة المعرفة ومصادرها وحدودها؟","qEn":"Which branch of philosophy studies the nature, sources, and limits of knowledge?","oAr":["علم الجمال","نظرية المعرفة","فلسفة اللغة فقط","الميتافيزيقا فقط"],"oEn":["Aesthetics","Epistemology","Only philosophy of language","Only metaphysics"],"a":1},{"qAr":"أي فرع فلسفي يدرس ما ينبغي فعله وما يجعل الأفعال صائبة أو خاطئة؟","qEn":"Which branch of philosophy studies what ought to be done and what makes actions right or wrong?","oAr":["الأخلاق","المنطق الرمزي فقط","فلسفة الرياضيات","علم الوجود"],"oEn":["Ethics","Only symbolic logic","Philosophy of mathematics","Ontology"],"a":0},{"qAr":"علم الوجود Ontology يهتم أساسًا بسؤال:","qEn":"Ontology is primarily concerned with the question:","oAr":["ما الذي يوجد وما طبيعة الوجود؟","كيف نكتب برهانًا رياضيًا؟","كيف تعمل الذاكرة؟","ما أجمل لون؟"],"oEn":["What exists and what is the nature of being?","How do we write a mathematical proof?","How does memory work?","What is the most beautiful color?"],"a":0},{"qAr":"ما السمة الأساسية للمعرفة التجريبية؟","qEn":"What is the key feature of empirical knowledge?","oAr":["تعتمد على الملاحظة والخبرة","تعتمد على الحدس وحده","لا تحتاج أي دليل","تُستنتج من التعريفات فقط"],"oEn":["It relies on observation and experience","It relies on intuition alone","It needs no evidence","It follows only from definitions"],"a":0},{"qAr":"مبدأ «نصل أوكام» يفضّل عادةً:","qEn":"Occam's razor generally favors:","oAr":["التفسير الأكثر تعقيدًا دائمًا","التفسير الذي يفترض كيانات إضافية كثيرة","التفسير الأبسط الكافي دون افتراضات زائدة","أقدم تفسير تاريخيًا"],"oEn":["The most complex explanation","The explanation with many extra entities","The simplest adequate explanation without unnecessary assumptions","The historically oldest explanation"],"a":2},{"qAr":"البحث فقط عن المعلومات التي تؤيد رأيك وتجاهل المخالف يُسمّى:","qEn":"Seeking mainly information that supports your view while neglecting contrary evidence is called:","oAr":["تحيز التأكيد","الحياد التام","الاستنباط الصحيح","مبدأ الاقتصاد"],"oEn":["Confirmation bias","Perfect neutrality","Valid deduction","Principle of economy"],"a":0},{"qAr":"إذا كان الشرط A كافيًا لحدوث B، فماذا يعني ذلك؟","qEn":"If condition A is sufficient for B, what does that mean?","oAr":["حدوث A يضمن B","حدوث B يضمن A دائمًا","A وB متناقضان","A لا علاقة له بـB"],"oEn":["A guarantees B","B always guarantees A","A and B contradict each other","A is unrelated to B"],"a":0},{"qAr":"الاستدلال الاستقرائي يختلف عن الاستنباطي لأنه عادةً:","qEn":"Inductive reasoning differs from deduction because it typically:","oAr":["يضمن النتيجة يقينًا","يجعل النتيجة مرجحة لا مضمونة","لا يستخدم أدلة","يعمل فقط في الرياضيات"],"oEn":["Guarantees the conclusion with certainty","Makes the conclusion probable rather than guaranteed","Uses no evidence","Works only in mathematics"],"a":1},{"qAr":"ما فائدة «التجربة الفكرية» في الفلسفة والعلم؟","qEn":"What is the value of a thought experiment in philosophy and science?","oAr":["اختبار مفاهيم ونتائج افتراضية ذهنيًا","استبدال كل تجربة فعلية دائمًا","إثبات أي رأي نريده","منع النقاش"],"oEn":["Mentally test concepts and hypothetical consequences","Always replace every real experiment","Prove any view we want","Prevent discussion"],"a":0},{"qAr":"إذا كان: «إذا أمطرت ابتلت الأرض»، وقد أمطرت؛ فما الاستنتاج الصحيح وفق Modus Ponens؟","qEn":"If 'If it rains, the ground gets wet,' and it rains, what follows by Modus Ponens?","oAr":["الأرض مبتلة","لم تمطر","الأرض جافة بالضرورة","لا يمكن استنتاج شيء"],"oEn":["The ground is wet","It did not rain","The ground must be dry","Nothing can be inferred"],"a":0},{"qAr":"إذا كان: «إذا كان العدد من مضاعفات 4 فهو زوجي»، والعدد ليس زوجيًا؛ فما النتيجة وفق Modus Tollens؟","qEn":"If 'If a number is divisible by 4, it is even,' and the number is not even, what follows by Modus Tollens?","oAr":["هو من مضاعفات 4","ليس من مضاعفات 4","هو أولي بالضرورة","لا نتيجة"],"oEn":["It is divisible by 4","It is not divisible by 4","It must be prime","No conclusion"],"a":1},{"qAr":"من «إذا درست نجحت» و«نجحت» ثم استنتاج «إذن درست»؛ ما الخطأ؟","qEn":"From 'If you study, you pass' and 'you passed,' concluding 'therefore you studied' commits which error?","oAr":["إثبات التالي","نفي المقدم","قياس صحيح","استقراء علمي"],"oEn":["Affirming the consequent","Denying the antecedent","Valid syllogism","Scientific induction"],"a":0},{"qAr":"من «إذا كان الشيء ذهبًا فهو معدن» و«ليس ذهبًا» ثم استنتاج «إذن ليس معدنًا»؛ ما المغالطة؟","qEn":"From 'If something is gold, it is a metal' and 'it is not gold,' concluding 'therefore it is not a metal' is:","oAr":["نفي المقدم","إثبات التالي","Modus Ponens","برهان مباشر"],"oEn":["Denying the antecedent","Affirming the consequent","Modus Ponens","Direct proof"],"a":0},{"qAr":"على من يقع عبء الإثبات عادةً في نقاش عقلاني؟","qEn":"Who normally bears the burden of proof in a rational discussion?","oAr":["من يقدّم الادعاء","من يسمع الادعاء دائمًا","الأكثر شهرة","الأصغر سنًا"],"oEn":["The person making the claim","The listener in every case","The more famous person","The younger person"],"a":0},{"qAr":"يرتبط مفهوم «قابلية التكذيب» عند كارل بوبر بفكرة أن النظرية العلمية ينبغي أن:","qEn":"Karl Popper's idea of falsifiability holds that a scientific theory should:","oAr":["تكون غير قابلة للاختبار","تسمح بملاحظات ممكنة قد تُظهر خطأها","تتفق مع كل نتيجة ممكنة","تكون معقدة جدًا"],"oEn":["Be untestable","Allow possible observations that could show it false","Fit every possible outcome","Be extremely complex"],"a":1},{"qAr":"«مشكلة الاستقراء» عند ديفيد هيوم تسأل أساسًا:","qEn":"David Hume's 'problem of induction' mainly asks:","oAr":["كيف نبرر انتقالنا من انتظام الماضي إلى توقع المستقبل؟","كيف نحل المعادلات؟","كيف نعرّف الكلمات؟","كيف نقيس المسافة؟"],"oEn":["How do we justify moving from past regularities to expectations about the future?","How do we solve equations?","How do we define words?","How do we measure distance?"],"a":0},{"qAr":"في «تمثيل الكهف» عند أفلاطون، الظلال ترمز غالبًا إلى:","qEn":"In Plato's Allegory of the Cave, the shadows commonly symbolize:","oAr":["المظاهر المحدودة التي تُظن حقيقة كاملة","الرياضيات وحدها","العدالة السياسية فقط","اللغة المكتوبة"],"oEn":["Limited appearances mistaken for full reality","Mathematics alone","Political justice only","Written language"],"a":0},{"qAr":"تركز أخلاق الفضيلة الأرسطية بصورة أساسية على:","qEn":"Aristotelian virtue ethics primarily focuses on:","oAr":["تكوين الشخصية والفضائل","النتائج الحسابية وحدها","طاعة أي أمر دون نظر","رفض العادات كليًا"],"oEn":["Character formation and virtues","Only numerical outcomes","Obeying any command without reflection","Rejecting habits entirely"],"a":0},{"qAr":"المبدأ المركزي في النفعية الكلاسيكية هو تقييم الفعل أساسًا بحسب:","qEn":"The central idea of classical utilitarianism evaluates actions mainly by:","oAr":["نتائجها في تعظيم الرفاه أو السعادة","نية الفاعل فقط مهما كانت النتيجة","عمر الفكرة","مدى انتشارها"],"oEn":["Their consequences for maximizing welfare or happiness","Only the agent's intention regardless of outcome","The age of the idea","Its popularity"],"a":0},{"qAr":"في الأخلاق الواجبة Deontology، يُعطى وزن أساسي لـ:","qEn":"In deontological ethics, central weight is given to:","oAr":["الواجبات والقواعد الأخلاقية","اللذة الشخصية وحدها","الربح الاقتصادي فقط","الصدفة"],"oEn":["Duties and moral rules","Personal pleasure alone","Economic profit only","Chance"],"a":0},{"qAr":"«حجاب الجهل» عند جون رولز صُمم لمساعدتنا على التفكير في العدالة من موقع:","qEn":"John Rawls's 'veil of ignorance' is designed to help us think about justice from a position:","oAr":["لا نعرف فيه مكاننا الخاص في المجتمع","نعرف فيه أننا الأغنى","نعرف فيه مهنتنا بدقة","نفضّل فيه جماعتنا مسبقًا"],"oEn":["Where we do not know our own place in society","Where we know we are the richest","Where we know our exact occupation","Where we favor our group in advance"],"a":0},{"qAr":"في التفكير البايزي، وصول دليل جديد يؤثر عادةً في:","qEn":"In Bayesian reasoning, new evidence typically affects:","oAr":["الاحتمال السابق فيُحدَّث إلى احتمال لاحق","الحقيقة المنطقية للتعريفات","معنى الكلمات فقط","عدد الخيارات"],"oEn":["A prior probability, updating it to a posterior probability","The logical truth of definitions","Only the meaning of words","The number of options"],"a":0},{"qAr":"ما «تحيز البقاء» Survivorship Bias؟","qEn":"What is survivorship bias?","oAr":["التركيز على الحالات الناجية وإهمال الحالات التي اختفت أو فشلت","تفضيل المستقبل على الماضي","تذكر الأحداث السعيدة فقط","رفض الإحصاء"],"oEn":["Focusing on surviving cases while overlooking those that disappeared or failed","Preferring the future to the past","Remembering only happy events","Rejecting statistics"],"a":0},{"qAr":"الاستدلال إلى «أفضل تفسير» يُسمّى غالبًا:","qEn":"Reasoning to the 'best explanation' is commonly called:","oAr":["الاستدلال الاختطافي Abduction","الاستنباط فقط","المصادرة على المطلوب","التناقض"],"oEn":["Abductive inference","Deduction only","Begging the question","Contradiction"],"a":0},{"qAr":"ما الذي أظهرته «مسائل غيتييه» بشأن تعريف المعرفة بأنها «اعتقاد صادق مبرر»؟","qEn":"What did Gettier cases show about defining knowledge as 'justified true belief'?","oAr":["أن هذه الشروط قد لا تكون كافية دائمًا للمعرفة","أن الصدق غير مهم","أن التبرير مستحيل","أن كل اعتقاد معرفة"],"oEn":["That these conditions may not always be sufficient for knowledge","That truth is irrelevant","That justification is impossible","That every belief is knowledge"],"a":0},{"qAr":"«نقص التعيين بالدليل» Underdetermination يعني أن:","qEn":"Underdetermination by evidence means that:","oAr":["الدليل المتاح قد ينسجم مع أكثر من تفسير أو نظرية","كل دليل يثبت نظرية واحدة فقط","القياس غير ممكن","النظرية لا تحتاج دليلًا"],"oEn":["Available evidence may fit more than one explanation or theory","Every piece of evidence proves only one theory","Measurement is impossible","A theory needs no evidence"],"a":0},{"qAr":"أطروحة دوهيم-كواين تشير إلى أن اختبار فرضية علمية يعتمد غالبًا أيضًا على:","qEn":"The Duhem-Quine thesis suggests that testing a scientific hypothesis often also depends on:","oAr":["افتراضات مساعدة وظروف خلفية","الفرضية وحدها دون أي شيء آخر","الرأي العام","تعريف لغوي واحد"],"oEn":["Auxiliary assumptions and background conditions","The hypothesis alone and nothing else","Public opinion","A single verbal definition"],"a":0},{"qAr":"تكشف «معضلة العربة» غالبًا عن توتر بين:","qEn":"The trolley problem often highlights a tension between:","oAr":["تقييم النتائج واحترام القيود أو الواجبات","المنطق والرياضيات","اللغة والتاريخ","العلم والفن فقط"],"oEn":["Evaluating consequences and respecting constraints or duties","Logic and mathematics","Language and history","Science and art only"],"a":0},{"qAr":"ما الذي توضحه «معضلة السجين» في نظرية الألعاب؟","qEn":"What does the Prisoner's Dilemma illustrate in game theory?","oAr":["قد تؤدي الخيارات العقلانية فرديًا إلى نتيجة أسوأ جماعيًا","التعاون مستحيل دائمًا","كل لعبة لها فائز واحد","المعلومات الكاملة تمنع الصراع"],"oEn":["Individually rational choices can lead to a worse collective outcome","Cooperation is always impossible","Every game has one winner","Complete information prevents conflict"],"a":0},{"qAr":"في توازن ناش، ماذا يعني أن الاستراتيجية في حالة توازن؟","qEn":"In a Nash equilibrium, what does equilibrium mean?","oAr":["لا يستطيع أي لاعب تحسين نتيجته بتغيير استراتيجيته منفردًا مع ثبات استراتيجيات الآخرين","جميع اللاعبين يحققون النتيجة نفسها","لا توجد أي استراتيجية بديلة","اللعبة انتهت بالتعادل"],"oEn":["No player can improve their outcome by changing strategy alone while others hold theirs fixed","All players get the same payoff","No alternative strategies exist","The game ends in a draw"],"a":0},{"qAr":"ما «مفارقة سمبسون»؟","qEn":"What is Simpson's paradox?","oAr":["قد ينعكس اتجاه علاقة عند تجميع البيانات مقارنةً بالمجموعات الفرعية","كل المتوسطات متساوية","العينة الكبيرة دائمًا منحازة","الاحتمال يتجاوز 100%"],"oEn":["A trend can reverse when data are aggregated compared with subgroup trends","All averages are equal","Large samples are always biased","Probability exceeds 100%"],"a":0},{"qAr":"إهمال المعدل الأساسي Base-rate neglect يعني:","qEn":"Base-rate neglect means:","oAr":["تجاهل الانتشار العام للفئة عند تقدير احتمال حالة معينة","تجاهل كل الأدلة الجديدة","استخدام المتوسط الحسابي","رفض الاحتمالات"],"oEn":["Ignoring the general prevalence of a category when judging a particular case","Ignoring all new evidence","Using the arithmetic mean","Rejecting probability"],"a":0},{"qAr":"في «مغالطة الاقتران»، لماذا يكون القول «A وB» أقل أو مساويًا احتمالًا من «A» وحدها؟","qEn":"In the conjunction fallacy, why must 'A and B' be no more probable than 'A' alone?","oAr":["لأن حالات A وB معًا مجموعة فرعية من حالات A","لأن B يلغي A دائمًا","لأن الاحتمالات لا تُجمع","لأن A يجب أن يكون يقينيًا"],"oEn":["Because cases where A and B are both true are a subset of cases where A is true","Because B always cancels A","Because probabilities cannot be combined","Because A must be certain"],"a":0},{"qAr":"في المنطق الكلاسيكي، مبدأ الثالث المرفوع يُعبَّر عنه عادةً بـ:","qEn":"In classical logic, the law of excluded middle is usually expressed as:","oAr":["P أو ليس P","P و ليس P","إذا P فليس P","لا P ولا ليس P"],"oEn":["P or not-P","P and not-P","If P then not-P","Neither P nor not-P"],"a":0},{"qAr":"في دلالات العوالم الممكنة الشائعة للمنطق الموجهي، القول إن قضية «ضرورية» يعني تقريبًا أنها:","qEn":"In standard possible-world semantics for modal logic, saying a proposition is 'necessary' roughly means it is:","oAr":["صادقة في كل العوالم الممكنة ذات الصلة","صادقة في عالم واحد فقط","محتملة بنسبة 50%","غير قابلة للصياغة"],"oEn":["True in all relevant possible worlds","True in only one world","50% probable","Impossible to formulate"],"a":0},{"qAr":"ما الفرق بين الحجة «الصحيحة Sound» والحجة «الصالحة Valid»؟","qEn":"What distinguishes a sound argument from a merely valid argument?","oAr":["الصحيحة صالحة ومقدماتها صادقة","الصحيحة أطول","الصالحة يجب أن تكون مقدماتها كاذبة","لا فرق"],"oEn":["A sound argument is valid and has true premises","A sound argument is longer","A valid argument must have false premises","There is no difference"],"a":0},{"qAr":"ما «المصادرة على المطلوب» Begging the Question؟","qEn":"What is 'begging the question'?","oAr":["افتراض النتيجة ضمن المقدمات بدل تقديم دعم مستقل لها","طرح سؤال كثيرًا","تغيير الموضوع","استخدام مثال مضاد"],"oEn":["Assuming the conclusion within the premises instead of independently supporting it","Asking too many questions","Changing the subject","Using a counterexample"],"a":0},{"qAr":"مشكلة «هو/ينبغي» عند هيوم تحذر من الانتقال مباشرةً من:","qEn":"Hume's 'is-ought' problem warns against moving directly from:","oAr":["وصف ما هو واقع إلى حكم عما ينبغي أن يكون دون مقدمة معيارية","الرياضيات إلى الفيزياء","الماضي إلى الحاضر","الجزء إلى الكل فقط"],"oEn":["Descriptions of what is to conclusions about what ought to be without a normative premise","Mathematics to physics","Past to present","Part to whole only"],"a":0},{"qAr":"حجة «الغرفة الصينية» لجون سيرل تستهدف أساسًا فكرة أن:","qEn":"John Searle's Chinese Room argument primarily challenges the idea that:","oAr":["معالجة الرموز نحويًا تكفي وحدها للفهم الدلالي","الحواسيب تستخدم الكهرباء","اللغات لها قواعد","الذاكرة محدودة"],"oEn":["Syntactic symbol processing alone is sufficient for semantic understanding","Computers use electricity","Languages have rules","Memory is limited"],"a":0},{"qAr":"إذا فسّرت نظرية كل نتيجة ممكنة بعد وقوعها، فما المشكلة المنهجية الأبرز؟","qEn":"If a theory can explain every possible outcome after it occurs, what is the main methodological problem?","oAr":["تصبح ضعيفة القابلية للاختبار أو التكذيب","تصبح أدق بالضرورة","تصبح رياضية","تصبح أخلاقية"],"oEn":["It becomes weakly testable or falsifiable","It necessarily becomes more accurate","It becomes mathematical","It becomes ethical"],"a":0}];
+const BANK=[{"qAr":"ما أكبر قارات العالم مساحة؟","qEn":"What is the largest continent by area?","oAr":["آسيا","أفريقيا","أوروبا","أمريكا الجنوبية"],"oEn":["Asia","Africa","Europe","South America"],"a":0},{"qAr":"ما عاصمة اليابان؟","qEn":"What is the capital of Japan?","oAr":["كيوتو","طوكيو","أوساكا","ناغويا"],"oEn":["Kyoto","Tokyo","Osaka","Nagoya"],"a":1},{"qAr":"ما اسم الخط الوهمي الذي يقسم الأرض إلى نصفين شمالي وجنوبي؟","qEn":"Which imaginary line divides Earth into the Northern and Southern Hemispheres?","oAr":["مدار السرطان","خط غرينتش","خط الاستواء","مدار الجدي"],"oEn":["Tropic of Cancer","Prime Meridian","Equator","Tropic of Capricorn"],"a":2},{"qAr":"أي محيط هو الأكبر؟","qEn":"Which ocean is the largest?","oAr":["الأطلسي","الهندي","المتجمد الشمالي","الهادئ"],"oEn":["Atlantic","Indian","Arctic","Pacific"],"a":3},{"qAr":"ما الكوكب المعروف بالكوكب الأحمر؟","qEn":"Which planet is known as the Red Planet?","oAr":["المريخ","الزهرة","عطارد","زحل"],"oEn":["Mars","Venus","Mercury","Saturn"],"a":0},{"qAr":"ما النجم الأقرب إلى الأرض؟","qEn":"Which star is closest to Earth?","oAr":["الشعرى اليمانية","الشمس","النجم القطبي","منكب الجوزاء"],"oEn":["Sirius","The Sun","Polaris","Betelgeuse"],"a":1},{"qAr":"ما الجهاز الذي يقيس درجة حرارة الهواء؟","qEn":"Which instrument measures air temperature?","oAr":["البارومتر","الأنيمومتر","الترمومتر","مقياس المطر"],"oEn":["Barometer","Anemometer","Thermometer","Rain gauge"],"a":2},{"qAr":"ما الحالة التي يتحول فيها بخار الماء إلى قطرات سائلة؟","qEn":"What is the process in which water vapour changes into liquid droplets?","oAr":["التبخر","التسامي","التجمد","التكاثف"],"oEn":["Evaporation","Sublimation","Freezing","Condensation"],"a":3},{"qAr":"كم عدد قارات العالم وفق التقسيم الشائع ذي القارات السبع؟","qEn":"How many continents are there in the commonly used seven-continent model?","oAr":["سبع","خمس","ست","ثمان"],"oEn":["Seven","Five","Six","Eight"],"a":0},{"qAr":"ما اسم المجرة التي تنتمي إليها المجموعة الشمسية؟","qEn":"What is the name of the galaxy that contains our Solar System?","oAr":["المرأة المسلسلة","درب التبانة","المثلث","سحابة ماجلان الكبرى"],"oEn":["Andromeda","Milky Way","Triangulum","Large Magellanic Cloud"],"a":1},{"qAr":"ما عاصمة أستراليا؟","qEn":"What is the capital of Australia?","oAr":["سيدني","ملبورن","كانبرا","بيرث"],"oEn":["Sydney","Melbourne","Canberra","Perth"],"a":2},{"qAr":"أي طبقة من الغلاف الجوي تحدث فيها معظم الظواهر الجوية؟","qEn":"In which atmospheric layer does most weather occur?","oAr":["الستراتوسفير","الميزوسفير","الثرموسفير","التروبوسفير"],"oEn":["Stratosphere","Mesosphere","Thermosphere","Troposphere"],"a":3},{"qAr":"ما اسم الحد الفاصل الذي يفصل بين كتلتين هوائيتين مختلفتين؟","qEn":"What is the boundary separating two different air masses called?","oAr":["الجبهة الهوائية","خط الساحل","خط الكنتور","المدار"],"oEn":["Weather front","Coastline","Contour line","Orbit"],"a":0},{"qAr":"ما المرحلة القمرية التي يظهر فيها قرص القمر مضاءً بالكامل تقريبًا؟","qEn":"During which lunar phase does the Moon’s disk appear almost fully illuminated?","oAr":["المحاق","البدر","التربيع الأول","الهلال المتناقص"],"oEn":["New Moon","Full Moon","First Quarter","Waning Crescent"],"a":1},{"qAr":"أي غاز يشكل النسبة الأكبر من الغلاف الجوي للأرض؟","qEn":"Which gas makes up the largest share of Earth’s atmosphere?","oAr":["الأكسجين","ثاني أكسيد الكربون","النيتروجين","الأرجون"],"oEn":["Oxygen","Carbon dioxide","Nitrogen","Argon"],"a":2},{"qAr":"ما اسم المجسم الذي يمثل الأرض بصورة مصغرة؟","qEn":"What is a scaled spherical model of Earth called?","oAr":["الخريطة الطبوغرافية","الأطلس","البوصلة","الكرة الأرضية"],"oEn":["Topographic map","Atlas","Compass","Globe"],"a":3},{"qAr":"ما سبب تعاقب الليل والنهار؟","qEn":"What causes the cycle of day and night?","oAr":["دوران الأرض حول محورها","دوران القمر حول الأرض","دوران الأرض حول الشمس فقط","تغير سطوع الشمس"],"oEn":["Earth rotating on its axis","The Moon orbiting Earth","Earth orbiting the Sun only","Changes in the Sun’s brightness"],"a":0},{"qAr":"ما الأداة التي تقيس الضغط الجوي؟","qEn":"Which instrument measures atmospheric pressure?","oAr":["مقياس المطر","البارومتر","الترمومتر","مقياس الرطوبة"],"oEn":["Rain gauge","Barometer","Thermometer","Hygrometer"],"a":1},{"qAr":"ما أكبر صحراء حارة في العالم؟","qEn":"What is the world’s largest hot desert?","oAr":["غوبي","كالاهاري","الصحراء الكبرى","أتاكاما"],"oEn":["Gobi","Kalahari","Sahara","Atacama"],"a":2},{"qAr":"ما الاسم الذي يطلق على المسار الظاهري السنوي للشمس بين النجوم؟","qEn":"What is the name of the Sun’s apparent annual path against the stars?","oAr":["خط الاستواء السماوي","خط الزوال","الأفق","دائرة البروج"],"oEn":["Celestial equator","Meridian","Horizon","Ecliptic"],"a":3},{"qAr":"لماذا تنخفض درجات الحرارة غالبًا مع الارتفاع في طبقة التروبوسفير؟","qEn":"Why does temperature generally decrease with altitude in the troposphere?","oAr":["لأن الهواء يتمدد ويبرد مع انخفاض الضغط","لأن الأرض تصبح أقرب إلى الشمس","لأن الأوزون يختفي تمامًا","لأن الجاذبية تنعدم"],"oEn":["Air expands and cools as pressure decreases","Earth gets closer to the Sun","Ozone disappears completely","Gravity vanishes"],"a":0},{"qAr":"ما العامل الرئيسي الذي يسبب الفصول الأربعة؟","qEn":"What is the main cause of the four seasons?","oAr":["تغير المسافة بين الأرض والشمس","ميل محور الأرض أثناء دورانها حول الشمس","تغير حجم الشمس","تغير سرعة دوران القمر"],"oEn":["Changing Earth–Sun distance","Earth’s axial tilt as it orbits the Sun","Changes in the Sun’s size","Changes in the Moon’s rotation speed"],"a":1},{"qAr":"ماذا تشير خطوط تساوي الضغط المتقاربة على خريطة الطقس غالبًا؟","qEn":"What do closely spaced isobars on a weather map usually indicate?","oAr":["سماء صافية حتمًا","رطوبة معدومة","تدرج ضغط قوي ورياح أشد غالبًا","انعدام الرياح"],"oEn":["Certainly clear skies","Zero humidity","A strong pressure gradient and often stronger winds","No wind"],"a":2},{"qAr":"ما أعمق نقطة معروفة في محيطات الأرض؟","qEn":"What is the deepest known point in Earth’s oceans?","oAr":["خندق بورتوريكو","خندق تونغا","خندق اليابان","تشالنجر ديب في خندق ماريانا"],"oEn":["Puerto Rico Trench","Tonga Trench","Japan Trench","Challenger Deep in the Mariana Trench"],"a":3},{"qAr":"ما اسم الرياح الموسمية التي تتغير اتجاهاتها حسب الفصول؟","qEn":"What are seasonal winds that reverse direction with the seasons called?","oAr":["الرياح الموسمية","الرياح التجارية","الرياح القطبية","نسيم الوادي"],"oEn":["Monsoon winds","Trade winds","Polar winds","Valley breeze"],"a":0},{"qAr":"ما سبب انحراف الرياح والتيارات البحرية على نطاق واسع بسبب دوران الأرض؟","qEn":"What causes the large-scale deflection of winds and ocean currents due to Earth’s rotation?","oAr":["تأثير الدفيئة","تأثير كوريوليس","المد والجزر","الانكسار الضوئي"],"oEn":["Greenhouse effect","Coriolis effect","Tides","Optical refraction"],"a":1},{"qAr":"أي نوع من السحب يرتبط غالبًا بالعواصف الرعدية الشديدة؟","qEn":"Which cloud type is commonly associated with severe thunderstorms?","oAr":["السمحاق","الطبقية","المزن الركامية","الركامية الطبقية"],"oEn":["Cirrus","Stratus","Cumulonimbus","Stratocumulus"],"a":2},{"qAr":"ما اسم النقطة التي تكون فيها الشمس عمودية تقريبًا وقت الظهر في يوم الانقلاب الصيفي شمالًا؟","qEn":"What is the latitude where the Sun can be nearly overhead at noon on the Northern Hemisphere summer solstice?","oAr":["خط الاستواء","مدار الجدي","الدائرة القطبية الجنوبية","مدار السرطان"],"oEn":["Equator","Tropic of Capricorn","Antarctic Circle","Tropic of Cancer"],"a":3},{"qAr":"ما المقصود بالانقلاب الحراري؟","qEn":"What is a temperature inversion?","oAr":["ارتفاع درجة الحرارة مع الارتفاع ضمن طبقة جوية بدل انخفاضها المعتاد","انخفاض الضغط مع العمق في المحيط","تجمد المطر قبل وصوله للأرض","تغير اتجاه دوران الأرض"],"oEn":["Temperature increasing with altitude in a layer instead of the usual decrease","Pressure decreasing with ocean depth","Rain freezing before reaching the ground","A change in Earth’s rotation direction"],"a":0},{"qAr":"ما اسم المقياس المستخدم لتقدير مقدار الطاقة المنطلقة من الزلازل؟","qEn":"Which scale is used to estimate the size of an earthquake from its seismic moment?","oAr":["بوفورت","العزم الزلزالي (مقياس المقدار اللحظي)","سافير–سمبسون","مقياس فهرنهايت"],"oEn":["Beaufort","Moment magnitude scale","Saffir–Simpson","Fahrenheit scale"],"a":1},{"qAr":"ما العملية التي تولد معظم طاقة النجوم مثل الشمس؟","qEn":"What process generates most of the energy in stars like the Sun?","oAr":["الاحتراق الكيميائي","الانشطار النووي","الاندماج النووي","التبخر"],"oEn":["Chemical combustion","Nuclear fission","Nuclear fusion","Evaporation"],"a":2},{"qAr":"لماذا تبدو النجوم وكأنها تومض عند رؤيتها من سطح الأرض؟","qEn":"Why do stars appear to twinkle when viewed from Earth’s surface?","oAr":["لأنها تنطفئ وتشتعل","لأنها تدور حول الأرض","لأن ضوءها يتغير دائمًا","بسبب اضطراب وانكسار الضوء في الغلاف الجوي"],"oEn":["They repeatedly switch off and on","They orbit Earth","Their light always changes","Atmospheric turbulence and refraction"],"a":3},{"qAr":"ما المقصود بالسنة الضوئية؟","qEn":"What is a light-year?","oAr":["المسافة التي يقطعها الضوء في سنة","الزمن الذي يستغرقه الضوء لعبور المجموعة الشمسية","عمر نجم متوسط","سرعة الضوء في الفراغ"],"oEn":["The distance light travels in one year","The time light takes to cross the Solar System","The age of an average star","The speed of light in vacuum"],"a":0},{"qAr":"ما الذي يحدد شدة تأثير الاحتباس الحراري الطبيعي على حرارة الأرض؟","qEn":"What largely determines the strength of the natural greenhouse effect on Earth?","oAr":["عدد الجبال فقط","تركيز غازات الدفيئة وخصائص امتصاصها للأشعة تحت الحمراء","سرعة دوران القمر","ملوحة المحيطات وحدها"],"oEn":["The number of mountains only","Greenhouse-gas concentrations and their infrared absorption properties","The Moon’s rotation speed","Ocean salinity alone"],"a":1},{"qAr":"ما اسم المنطقة التي تتكون فيها عين الإعصار المداري؟","qEn":"What is the central relatively calm region of a tropical cyclone called?","oAr":["الجبهة الباردة","الحزام المطري","العين","الذيل الجليدي"],"oEn":["Cold front","Rainband","Eye","Ice tail"],"a":2},{"qAr":"ما المقصود بظاهرة النينيو؟","qEn":"What is El Niño?","oAr":["تبريد دوري للمحيط الهندي","زيادة الجليد في القطب الشمالي","ارتفاع دائم لحرارة الأطلسي","دفء غير معتاد لمياه سطح وسط وشرق الهادئ الاستوائي"],"oEn":["Periodic cooling of the Indian Ocean","More Arctic ice","Permanent warming of the Atlantic","Unusual warming of central and eastern equatorial Pacific surface waters"],"a":3},{"qAr":"ما الحد التقريبي الشائع لارتفاع خط كارمان المستخدم اصطلاحًا لبداية الفضاء؟","qEn":"What is the commonly used approximate altitude of the Kármán line?","oAr":["100 كيلومتر","10 كيلومترات","500 كيلومتر","1,000 كيلومتر"],"oEn":["100 kilometres","10 kilometres","500 kilometres","1,000 kilometres"],"a":0},{"qAr":"أي طبقة من الشمس نراها عادة بوصفها سطحها المرئي؟","qEn":"Which layer of the Sun is usually seen as its visible surface?","oAr":["الإكليل","الغلاف الضوئي","المنطقة الإشعاعية","النواة"],"oEn":["Corona","Photosphere","Radiative zone","Core"],"a":1},{"qAr":"ما سبب تشكل ذيل المذنب واتجاهه بعيدًا عن الشمس غالبًا؟","qEn":"Why does a comet’s tail generally point away from the Sun?","oAr":["جاذبية الكواكب فقط","دوران المذنب حول محوره","ضغط الإشعاع والرياح الشمسية","جاذبية المذنب نفسه"],"oEn":["Planetary gravity alone","The comet’s rotation","Radiation pressure and the solar wind","The comet’s own gravity"],"a":2},{"qAr":"ما الظاهرة التي تحدث عندما تنحني أشعة الضوء بفعل جاذبية جسم فلكي ضخم؟","qEn":"What happens when light bends due to the gravity of a massive astronomical object?","oAr":["الانزياح الأحمر الكوني","الاندماج النووي","الاحتجاب القمري","العدسة الجاذبية"],"oEn":["Cosmological redshift","Nuclear fusion","Lunar occultation","Gravitational lensing"],"a":3},{"qAr":"ما العامل الذي يفسر اختلاف الفصول بين نصفي الكرة الأرضية؟","qEn":"What explains opposite seasons in the two hemispheres?","oAr":["ميل محور الأرض؛ فعندما يميل نصف نحو الشمس يميل الآخر بعيدًا","اختلاف حجم القمر","تغير لون المحيطات","اختلاف سرعة الضوء"],"oEn":["Earth’s axial tilt; one hemisphere leans toward the Sun while the other leans away","The Moon’s changing size","Changes in ocean colour","Differences in the speed of light"],"a":0},{"qAr":"ما نوع البقايا النجمية التي تتكون غالبًا بعد انهيار نجم ضخم مع انفجار مستعر أعظم؟","qEn":"What compact stellar remnant can form after a massive star collapses in a supernova?","oAr":["كوكب صخري","نجم نيوتروني","قمر جليدي","مذنب"],"oEn":["A rocky planet","A neutron star","An icy moon","A comet"],"a":1},{"qAr":"ما المقصود بحد روش في علم الفلك؟","qEn":"What is the Roche limit in astronomy?","oAr":["أبعد مسافة يمكن أن يصلها الضوء","حد الغلاف الجوي للأرض","مسافة قد تتفكك داخلها أقمار بفعل قوى المد للجسم الأكبر","الحد الفاصل بين الكواكب والنجوم"],"oEn":["The farthest distance light can travel","The edge of Earth’s atmosphere","A distance within which a satellite may be torn apart by tidal forces","The boundary between planets and stars"],"a":2},{"qAr":"ما المقصود بالمادة المظلمة وفق الأدلة الفلكية؟","qEn":"What is dark matter according to astronomical evidence?","oAr":["غاز مضيء يملأ النجوم","غبار بين كوكبي عادي","ضوء لا يمكن رؤيته بالعين فقط","مادة لا تصدر أو تمتص الضوء بالطريقة المعتادة ويُستدل عليها جاذبيًا"],"oEn":["A luminous gas filling stars","Ordinary interplanetary dust","Light that cannot be seen by the naked eye only","Matter not emitting or absorbing light normally, inferred through gravity"],"a":3},{"qAr":"ما التغذية الراجعة الجليدية–البياض (Albedo)؟","qEn":"What is the ice–albedo feedback?","oAr":["ذوبان الجليد يقلل انعكاس ضوء الشمس فيزيد الامتصاص والاحترار","زيادة الجليد تزيد امتصاص الحرارة دائمًا","السحب تمنع دوران الأرض","الثلج يرفع ملوحة المحيط مباشرة"],"oEn":["Melting ice lowers reflectivity, increasing solar absorption and warming","More ice always increases heat absorption","Clouds stop Earth’s rotation","Snow directly raises ocean salinity"],"a":0},{"qAr":"ما العاملان الرئيسيان اللذان يحددان قوة المد والجزر على الأرض؟","qEn":"What are the two main celestial influences on Earth’s tides?","oAr":["المريخ والزهرة","جاذبية القمر والشمس","الرياح والضغط الجوي فقط","المجال المغناطيسي والشفق القطبي"],"oEn":["Mars and Venus","The gravitational pulls of the Moon and Sun","Wind and air pressure only","The magnetic field and aurora"],"a":1},{"qAr":"ما الذي يفسر تشكل الصحارى شبه المدارية قرب خطي عرض 30 درجة تقريبًا؟","qEn":"What helps explain the formation of subtropical deserts near 30° latitude?","oAr":["صعود هواء رطب باستمرار","انخفاض الجاذبية","هبوط هواء جاف ضمن خلية هادلي وارتفاع الضغط","غياب ضوء الشمس"],"oEn":["Continuous ascent of moist air","Reduced gravity","Descending dry air in the Hadley circulation and high pressure","Absence of sunlight"],"a":2},{"qAr":"ما المقصود بالتأثير الكهروضوئي في سياق رصد الفضاء؟","qEn":"In space observation, what does the photoelectric effect describe?","oAr":["تحول الجاذبية إلى ضوء","انكسار الضوء في السحب","تكون الثقوب السوداء","تحرير إلكترونات من مادة عند امتصاص فوتونات مناسبة الطاقة"],"oEn":["Gravity turning into light","Light refraction in clouds","Formation of black holes","Electrons being released from material after absorbing sufficiently energetic photons"],"a":3},{"qAr":"ما الذي يميز الثقب الأسود من حيث أفق الحدث؟","qEn":"What characterizes a black hole’s event horizon?","oAr":["حد لا يستطيع الضوء أو الإشارات من داخله الهروب إلى الخارج","سطح صلب يمكن الوقوف عليه","منطقة يتوقف فيها الزمن في الكون كله","حلقة من الغاز فقط"],"oEn":["A boundary beyond which light or signals cannot escape outward","A solid surface one could stand on","A region where time stops throughout the universe","A ring of gas only"],"a":0},{"qAr":"ما المقصود بالتذبذب الجنوبي–النينيو (ENSO)؟","qEn":"What is the El Niño–Southern Oscillation (ENSO)?","oAr":["تغير دوري في مدار الأرض حول الشمس","نمط مناخي مترابط بين حرارة المحيط والضغط الجوي في الهادئ الاستوائي","تغير يومي في المد والجزر","دورة نشاط البقع الشمسية"],"oEn":["A periodic change in Earth’s orbit around the Sun","A coupled climate pattern involving ocean temperatures and atmospheric pressure in the tropical Pacific","A daily tidal change","The sunspot cycle"],"a":1} ];
+window.SAK_WILDLIFE_QUIZ_BANK=BANK;
 const modal=document.getElementById('sakLearningModal');
 const out=document.getElementById('sakLearningContent');
 if(!modal||!out)return;
 let index=0,score=0,locked=false,oldOverflow='';
 const en=()=>document.documentElement.lang==='en';
-const level=()=>index<15?0:index<30?1:2;
-const labels=()=>en()?['Foundation','Intermediate','Advanced']:['تأسيسي','متوسط','متقدم'];
+const level=()=>index<10?0:index<20?1:2;
+const labels=()=>en()?['Intermediate','Difficult','Very Difficult']:['متوسط','صعب','صعب جدًا'];
 function close(){
  modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');
  document.body.classList.remove('sak-quiz-active');
@@ -40661,7 +40685,7 @@ function render(){
  const item=BANK[index],lv=level(),labs=labels(),opts=en()?item.oEn:item.oAr;
  out.innerHTML=
  '<h2 class="sak-learning-title">'+(en()?'Test Your Knowledge':'اختبر معلوماتك')+'</h2>'+ 
- '<p class="sak-learning-intro">'+(en()?'46 questions in philosophy, logic, epistemology, and reasoning, progressing from foundations to deeper analysis.':'46 سؤالًا في الفلسفة والمنطق ونظرية المعرفة والاستدلال، تتدرج من الأساسيات إلى التحليل الأعمق.')+'</p>'+ 
+ '<p class="sak-learning-intro">'+(en()?'30 questions about wildlife, weather, and geography, progressing from intermediate to very difficult.':'30 سؤالًا عن الحياة الفطرية والطقس والجغرافيا، تتدرج من المستوى المتوسط إلى الصعب جدًا.')+'</p>'+ 
  '<div class="sak-quiz-levelbar">'+labs.map((x,i)=>'<span class="'+(i===lv?'active':'')+'">'+x+'</span>').join('')+'</div>'+ 
  '<div class="sak-quiz-meta"><span>'+(en()?'Question ':'السؤال ')+(index+1)+' / '+BANK.length+'</span><span>'+(en()?'Level: ':'المستوى: ')+labs[lv]+'</span></div>'+ 
  '<div class="sak-quiz-meter"><i style="width:'+(((index+1)/BANK.length)*100)+'%"></i></div>'+ 
@@ -40817,10 +40841,9 @@ html body .sak-index-link span{font-size:22px!important}
   ['📚','المكتبة النصية','Text Library',()=>call('openSakakerTextLibrary')],
   ['📖','الكتب الإلكترونية','E-Books',()=>call('openSakakerEbooks')],
   ['📝','خواطر وقصص','Thoughts & Stories',()=>folder(1)],
-  ['❓','اختبر معلوماتك','Test Your Knowledge',()=>call('startQuiz')],
+  ['❓','اختبر معلوماتك','Test Your Knowledge',()=>call('openCastleWildlifeQuiz')],
   ['🌍','ثقافة عامة','General Culture',()=>folder(4)],
   ['💡','معلومة اليوم','Fact of the Day',()=>call('openTodayFact')],
-  ['🧩','ألغاز','Riddles',()=>call('openPuzzle')],
   ['📜','حكم وأمثال','Wisdom & Proverbs',()=>call('openWisdomLibrary')],
   ['📰','أخبار الموقع','Site News',()=>call('openSiteNewsModal')],
   ['📺','البث والإذاعة','Live TV & Radio',()=>click('liveFlasher')],
@@ -40887,9 +40910,9 @@ html body .sak-index-link span{font-size:22px!important}
    const en=document.documentElement.lang==='en';
    const label=card.querySelector('.icon-label');
    const sub=card.querySelector('.sub');
-   if(label)label.textContent=en?'Riddles':'الألغاز';
-   if(sub)sub.textContent=en?'Riddles & Challenges':'ألغاز وتحديات';
-   const title=en?'Riddles':'الألغاز';
+   if(label)label.textContent=en?'Visitor Posts':'مشاركات الزوار';
+   if(sub)sub.textContent=en?'Share with site visitors':'شارك محتواك مع زوار الموقع';
+   const title=en?'Visitor Posts':'مشاركات الزوار';
    card.setAttribute('aria-label',title);
    card.setAttribute('title',title);
  }
@@ -41032,7 +41055,7 @@ html body .cards #castleStoriesIndexCard:focus-visible{
 })();
 </script>
 
-<script src="/assets/news-recovery.js?v=20261110-anime60" defer></script>
+<script src="/assets/news-recovery.js?v=20261210-wildlife-news1" defer></script>
 
 <script defer src="/assets/visitor-counter.js?v=20261201-daily-online-no-total"></script>
 
@@ -41339,7 +41362,7 @@ html body #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!im
 
 
 
-<script defer src="/assets/castle-newspaper.js?v=20261203-newspaper-fix5"></script>
+<script defer src="/assets/castle-newspaper.js?v=20261210-wildlife-quiz1"></script>
 <script defer src="/assets/age-calculator.js?v=20261204-age2"></script>
 
 <!-- Sakaker header, castle index and map placement refinements -->
@@ -41601,7 +41624,7 @@ html body #sakakerTopTools #sakCastleIndexIcon small{font-size:6px!important;lin
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountTopActions,{once:true});
   else mountTopActions();
   var tries=0;var retry=setInterval(function(){tries++;if(mountTopActions()||tries>=20)clearInterval(retry)},500);
-  new MutationObserver(function(){mountTopActions()}).observe(document.documentElement,{childList:true,subtree:true});
+  /* The launcher is mounted once after DOM readiness; no document-wide observer is needed here. */
 })();
 </script>
 
@@ -41905,50 +41928,212 @@ html body.locked #videoBoxFixed{
 }
 </style>
 <script id="sakaker-login-channel-circle-positioner">
-(()=> {
- 'use strict';
- const circle=document.querySelector('.video-top-container-fixed');
- const panel=document.getElementById('loginBox');
- const overlay=document.getElementById('loginOverlay');
- if(!circle||!panel||!overlay)return;
- let frame=0,observedCountdown=null;
- const ro=new ResizeObserver(queue);
- function place(){
-  frame=0;
-  if(!document.body.classList.contains('locked')){
-   ['top','right','left','transform'].forEach(key=>circle.style.removeProperty(key));
-   return;
+(()=>{
+  'use strict';
+  const host=document.querySelector('.video-top-container-fixed');
+  const panel=document.getElementById('loginBox');
+  const overlay=document.getElementById('loginOverlay');
+  if(!host||!panel||!overlay)return;
+
+  let wrap=document.getElementById('sakLoginChannelWrap');
+  if(!wrap){
+    wrap=document.createElement('section');
+    wrap.id='sakLoginChannelWrap';
+    wrap.className='sak-login-channel-wrap';
+    wrap.setAttribute('aria-label','البث المباشر');
+
+    const copy=document.createElement('div');
+    copy.className='sak-login-channel-copy';
+
+    const name=document.createElement('strong');
+    name.className='sak-login-channel-name';
+    name.dataset.ar='مباشر';
+    name.dataset.en='LIVE';
+
+    copy.append(name);
+    wrap.append(copy);
+
+    const title=panel.querySelector('#loginTitle');
+    if(title)title.insertAdjacentElement('afterend',wrap);
+    else panel.insertBefore(wrap,panel.firstChild);
   }
-  const countdowns=document.getElementById('sakBottomHolidayCountdowns')||document.getElementById('sakHolidayCountdowns');
-  if(countdowns&&countdowns!==observedCountdown){ro.observe(countdowns);observedCountdown=countdowns;}
-  const dock=document.getElementById('sakakerBottomTimeDock');
-  if(dock&&dock!==observedCountdown){ro.observe(dock);observedCountdown=dock;}
-  const vh=window.visualViewport?.height||window.innerHeight||0;
-  const panelRect=panel.getBoundingClientRect();
-  const target=countdowns&&countdowns.getBoundingClientRect();
-  const countdownVisible=target&&target.height>0&&target.width>0&&
-    getComputedStyle(countdowns).visibility!=='hidden'&&
-    getComputedStyle(countdowns).display!=='none';
-  const size=window.innerWidth<=600?70:78;
-  const preferredTop=countdownVisible?target.bottom+8:panelRect.bottom+8;
-  const y=Math.max(8,Math.min(preferredTop,vh-size-8));
-  circle.style.setProperty('top',Math.round(y)+'px','important');
-  circle.style.setProperty('right','max(10px, env(safe-area-inset-right))','important');
-  circle.style.setProperty('left','auto','important');
-  circle.style.setProperty('transform','none','important');
- }
- function queue(){if(!frame)frame=requestAnimationFrame(place);}
- ro.observe(panel);
- window.addEventListener('resize',queue,{passive:true});
- window.visualViewport?.addEventListener('resize',queue,{passive:true});
- window.addEventListener('pageshow',queue);
- new MutationObserver(queue).observe(document.body,{attributes:true,attributeFilter:['class']});
- new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true});
- queue();
+
+  /* Move the existing control; do not clone it or duplicate its player listeners. */
+  if(host.parentElement!==wrap)wrap.insertBefore(host,wrap.firstChild);
+  host.classList.add('sak-login-channel-inline');
+
+  /* Remove legacy inline 130px sizing so the responsive login-card CSS can size it. */
+  ['width','height','min-width','min-height','max-width','max-height','transform','scale','zoom','margin','padding'].forEach(k=>host.style.removeProperty(k));
+  host.querySelectorAll('.sak-preview-toggle').forEach(button=>button.remove());
+
+  const circle=host.querySelector('.video-circle');
+  if(circle){
+    ['width','height','min-width','min-height','max-width','max-height','transform','scale','zoom','margin','padding','border-width'].forEach(k=>circle.style.removeProperty(k));
+    circle.setAttribute('role','button');
+    circle.setAttribute('tabindex','0');
+    circle.setAttribute('aria-controls','videoBoxFixed');
+    circle.addEventListener('keydown',event=>{
+      if(event.key==='Enter'||event.key===' '){
+        event.preventDefault();
+        circle.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));
+      }
+    });
+  }
+
+  function syncLanguage(){
+    const en=String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
+    wrap.dir=en?'ltr':'rtl';
+    wrap.setAttribute('aria-label',en?'Live broadcast':'البث المباشر');
+    wrap.querySelectorAll('[data-ar][data-en]').forEach(el=>{
+      el.textContent=en?el.dataset.en:el.dataset.ar;
+    });
+    if(circle){
+      circle.setAttribute('aria-label',en?'Open live broadcast':'فتح البث المباشر');
+      circle.title='مباشر';
+    }
+  }
+  syncLanguage();
+  new MutationObserver(syncLanguage).observe(document.documentElement,{
+    attributes:true,attributeFilter:['lang']
+  });
 })();
 </script>
-</body>
-</html>
+
+<!-- SAKAKER LIVE CHANNEL HEADER LOCK: single owner, true circle on desktop and mobile -->
+<style id="sakaker-live-channel-header-lock-v2">
+html body #sakakerTopCenterActions{
+ position:fixed!important;top:max(52px,calc(env(safe-area-inset-top) + 48px))!important;
+ left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:row!important;
+ gap:14px!important;width:max-content!important;max-width:calc(100vw - 24px)!important;
+ z-index:2147483647!important;pointer-events:none!important;
+}
+html body #sakakerTopCenterActions>*{pointer-events:auto!important}
+html body #sakakerTopCenterActions #liveFlasher{
+ position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+ display:flex!important;flex:0 0 48px!important;width:48px!important;height:48px!important;
+ min-width:48px!important;min-height:48px!important;max-width:48px!important;max-height:48px!important;
+ aspect-ratio:1/1!important;box-sizing:border-box!important;padding:2px!important;margin:0!important;
+ border-radius:50%!important;overflow:hidden!important;transform:none!important;translate:none!important;
+ align-items:center!important;justify-content:center!important;text-align:center!important;
+ white-space:normal!important;line-height:1.05!important;font-size:7px!important;
+}
+html body #sakakerTopCenterActions #liveFlasher span{
+ display:block!important;width:100%!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+@media(max-width:700px){
+ html body #sakakerTopCenterActions{top:max(48px,calc(env(safe-area-inset-top) + 44px))!important;gap:10px!important}
+ html body #sakakerTopCenterActions #liveFlasher{
+  flex-basis:42px!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+  max-width:42px!important;max-height:42px!important;
+ }
+}
+</style>
+
+<!-- SAKAKER LOGIN CHANNEL CLICK ACCESS FIX -->
+<style id="sakaker-login-channel-click-access-v1">
+/* Keep only the direct-channel launcher interactive above the login overlay. */
+html body.locked #sakakerTopCenterActions{
+  visibility:visible!important;
+  pointer-events:auto!important;
+  z-index:2147483647!important;
+}
+html body.locked #sakakerTopCenterActions #liveFlasher,
+html body.locked #sakakerTopCenterActions #liveFlasher *{
+  visibility:visible!important;
+  pointer-events:auto!important;
+}
+html body.locked #sakakerTopCenterActions #liveFlasher{
+  cursor:pointer!important;
+  position:relative!important;
+}
+</style>
+\n<style id="sakaker-wildlife-quiz-newspaper-style">
+#sakCastleNewspaperDialog [data-tab="riddles"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#sakCastleNewspaperDialog .sak-wild-quiz{max-width:900px;margin:6px auto 18px;padding:14px;border:1px solid #c58b8b;border-radius:16px;background:linear-gradient(135deg,#ffe9e9,#e4f5e2);color:#111;box-sizing:border-box}
+#sakCastleNewspaperDialog .sak-wild-quiz *{box-sizing:border-box}
+#sakCastleNewspaperDialog .sak-wild-quiz h3{margin:0 0 8px;color:#142a22;font-size:20px}
+#sakCastleNewspaperDialog .sak-wild-quiz p{color:#172b24;line-height:1.7}
+#sakCastleNewspaperDialog .sak-wild-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+#sakCastleNewspaperDialog .sak-wild-levels span{padding:8px 5px;border:1px solid #ad8888;border-radius:10px;background:#fff9;text-align:center;font-size:12px;font-weight:900;color:#222}
+#sakCastleNewspaperDialog .sak-wild-levels span.active{background:#d1e9c9;border-color:#52845d}
+#sakCastleNewspaperDialog .sak-wild-meter{height:8px;background:#ffffff;border:1px solid #c8b0a8;border-radius:99px;overflow:hidden;margin:10px 0}
+#sakCastleNewspaperDialog .sak-wild-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2b9469,#d2a448);transition:width .2s}
+#sakCastleNewspaperDialog .sak-wild-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:900;color:#354d40}
+#sakCastleNewspaperDialog .sak-wild-question{margin:12px 0;padding:12px;border:1px solid #c4aaa0;border-radius:12px;background:#ffffffb8}
+#sakCastleNewspaperDialog .sak-wild-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#sakCastleNewspaperDialog .sak-wild-options button,#sakCastleNewspaperDialog .sak-wild-action{min-height:44px;padding:10px;border:1px solid #947d70;border-radius:10px;background:#fff;color:#182a20;font:700 14px/1.5 Tahoma,Arial,sans-serif;text-align:start;cursor:pointer}
+#sakCastleNewspaperDialog .sak-wild-options button:disabled{opacity:1;cursor:default}
+#sakCastleNewspaperDialog .sak-wild-options button.correct{background:#d0f0d8!important;border-color:#32834b!important;color:#12351d!important}
+#sakCastleNewspaperDialog .sak-wild-options button.wrong{background:#f9d8d8!important;border-color:#b74d4d!important;color:#5b1717!important}
+#sakCastleNewspaperDialog .sak-wild-feedback{min-height:28px;margin:10px 0;color:#172c21;font-weight:900;line-height:1.7}
+#sakCastleNewspaperDialog .sak-wild-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#sakCastleNewspaperDialog .sak-wild-action{background:linear-gradient(120deg,#f8d9d9,#d9eed5);font-weight:900;text-align:center}
+#sakCastleNewspaperDialog .sak-wild-action:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:560px){#sakCastleNewspaperDialog .sak-wild-quiz{padding:10px;border-radius:12px}#sakCastleNewspaperDialog .sak-wild-options{grid-template-columns:1fr}#sakCastleNewspaperDialog .sak-wild-levels span{font-size:10px;padding:7px 3px}}
+</style>
+<script id="sakaker-wildlife-quiz-newspaper-js">
+(()=>{'use strict';
+ const $=(sel,root=document)=>root.querySelector(sel);
+ const $$=(sel,root=document)=>Array.from(root.querySelectorAll(sel));
+ let state=null;
+ const bank=()=>Array.isArray(window.SAK_WILDLIFE_QUIZ_BANK)?window.SAK_WILDLIFE_QUIZ_BANK:[];
+ const paper=()=>document.getElementById('sakCastleNewspaperDialog');
+ const lang=()=>{const d=paper();return (d?.dir==='ltr'||d?.lang==='en')?'en':'ar'};
+ const words={ar:{title:'اختبر معلوماتك',intro:'50 سؤالًا في الجغرافيا والطقس والفلك، تبدأ من السهل وتتدرج إلى الصعب جدًا. عشرة أسئلة في كل مستوى.',levels:['سهل','متوسط','صعب','صعب جدًا','خبير'],areas:'الموضوعات: الجغرافيا • الطقس • الفلك',choose:'اختر الإجابة الصحيحة:',question:'السؤال',of:'من',score:'النتيجة',correct:'إجابة صحيحة. أحسنت!',wrong:'ليست صحيحة. الإجابة الصحيحة موضحة.',next:'السؤال التالي',levelDone:'انتهى المستوى',pass:'اجتزت هذا المستوى! حصلت على 7 إجابات صحيحة أو أكثر من 10.',retry:'تحتاج إلى 7 إجابات صحيحة من 10 للانتقال. أعد هذا المستوى.',continue:'ابدأ المستوى التالي',again:'أعد المستوى',finish:'اكتمل الاختبار',total:'النتيجة الإجمالية',restart:'إعادة الاختبار',close:'أغلق الصحيفة للعودة إلى الموقع',areas:'الموضوعات: الجغرافيا • الطقس • الفلك'},en:{title:'Test Your Knowledge',intro:'50 questions in geography, weather, and astronomy, progressing from easy to very difficult. Ten questions per level.',levels:['Easy','Intermediate','Difficult','Very Difficult','Expert'],areas:'Topics: Geography • Weather • Astronomy',choose:'Choose the correct answer:',question:'Question',of:'of',score:'Score',correct:'Correct answer. Well done!',wrong:'Not quite. The correct answer is highlighted.',next:'Next question',levelDone:'Level complete',pass:'You passed this level with at least 7 correct answers out of 10.',retry:'You need 7 correct answers out of 10 to advance. Try this level again.',continue:'Start the next level',again:'Retry this level',finish:'Quiz complete',total:'Overall score',restart:'Restart quiz',close:'Close the newspaper to return to the site',areas:'Topics: Geography • Weather • Astronomy'}};
+ const t=k=>words[lang()][k];
+ function makeState(){return {index:0,total:0,levelScore:0,locked:false,level:0,finished:false,view:'intro',lastChoice:null,lastCorrect:null}}
+ function panel(){return $('#sakCastleNewspaperDialog #cnPanel')}
+ function setTabActive(){const d=paper();if(d)$$('[data-tab]',d).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab==='quiz')))}
+ function renderIntro(host,reset=true){if(reset)state=makeState();state.view='intro';host.replaceChildren();const box=document.createElement('section');box.className='sak-wild-quiz';box.innerHTML='<h3></h3><p class="sak-wild-intro"></p><div class="sak-wild-levels"></div><p class="sak-wild-areas"></p><div class="sak-wild-actions"><button class="sak-wild-action" type="button"></button></div>';box.querySelector('h3').textContent='🌍 '+t('title');box.querySelector('.sak-wild-intro').textContent=t('intro');box.querySelector('.sak-wild-areas').textContent=t('areas');box.querySelector('.sak-wild-levels').innerHTML=t('levels').map((x,i)=>'<span class="'+(i===0?'active':'')+'">'+x+'</span>').join('');const b=box.querySelector('button');b.textContent=lang()==='en'?'Start easy level':'ابدأ المستوى السهل';b.addEventListener('click',()=>{state.view='question';state.locked=false;state.lastChoice=null;state.lastCorrect=null;renderQuestion(host)});host.appendChild(box)}
+ function renderQuestion(host){state.view='question';const data=bank(),item=data[state.level*10+state.index];if(!item){renderIntro(host);return}host.replaceChildren();const box=document.createElement('section');box.className='sak-wild-quiz';const labs=t('levels');const meta=document.createElement('div');meta.className='sak-wild-meta';meta.innerHTML='<span></span><span></span>';meta.children[0].textContent=t('question')+' '+(state.index+1)+' '+t('of')+' 10';meta.children[1].textContent=labs[state.level]+' · '+t('score')+': '+state.levelScore+'/10';const title=document.createElement('h3');title.textContent='🌍 '+t('title');const levelbar=document.createElement('div');levelbar.className='sak-wild-levels';levelbar.innerHTML=labs.map((x,i)=>'<span class="'+(i===state.level?'active':'')+'">'+x+'</span>').join('');const meter=document.createElement('div');meter.className='sak-wild-meter';meter.innerHTML='<i></i>';meter.firstElementChild.style.width=((state.level*10+state.index+1)/50*100)+'%';const question=document.createElement('div');question.className='sak-wild-question';const prompt=document.createElement('p');prompt.style.fontWeight='900';prompt.textContent=lang()==='en'?item.qEn:item.qAr;const choose=document.createElement('p');choose.textContent=t('choose');const options=document.createElement('div');options.className='sak-wild-options';(lang()==='en'?item.oEn:item.oAr).forEach((choice,i)=>{const b=document.createElement('button');b.type='button';b.textContent=choice;b.addEventListener('click',()=>answer(i,item.a,options,feedback,actions,host));options.appendChild(b)});question.append(prompt,choose,options);const feedback=document.createElement('div');feedback.className='sak-wild-feedback';feedback.setAttribute('aria-live','polite');const actions=document.createElement('div');actions.className='sak-wild-actions';const next=document.createElement('button');next.className='sak-wild-action';next.type='button';next.textContent=t('next');next.hidden=true;next.addEventListener('click',()=>advance(host));actions.appendChild(next);box.append(title,levelbar,meta,meter,question,feedback,actions);host.appendChild(box);if(state.locked){$$('button',options).forEach((b,i)=>{b.disabled=true;if(i===state.lastCorrect)b.classList.add('correct');if(i===state.lastChoice&&i!==state.lastCorrect)b.classList.add('wrong')});feedback.textContent=state.lastChoice===state.lastCorrect?'✓ '+t('correct'):'✕ '+t('wrong');next.hidden=false}}
+ function answer(choice,correct,options,feedback,actions,host){if(state.locked)return;state.locked=true;$$('button',options).forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add('correct');if(i===choice&&choice!==correct)b.classList.add('wrong')});state.lastChoice=choice;state.lastCorrect=correct;if(choice===correct){state.levelScore++;feedback.textContent='✓ '+t('correct')}else feedback.textContent='✕ '+t('wrong');actions.querySelector('button').hidden=false;}
+ function advance(host){if(state.index<9){state.index++;state.locked=false;state.lastChoice=null;state.lastCorrect=null;renderQuestion(host);return}state.view='level';renderLevelResult(host)}
+ function renderLevelResult(host){const passed=state.levelScore>=7;const box=document.createElement('section');box.className='sak-wild-quiz';if(passed&&!state.levelCounted){state.total+=state.levelScore;state.levelCounted=true}box.innerHTML='<h3></h3><p class="sak-wild-summary"></p><p class="sak-wild-summary-score"></p><div class="sak-wild-actions"><button class="sak-wild-action" type="button"></button></div>';box.querySelector('h3').textContent=(passed?'🏅 ':'📘 ')+t('levelDone');box.querySelector('.sak-wild-summary').textContent=passed?t('pass'):t('retry');box.querySelector('.sak-wild-summary-score').textContent=t('score')+': '+state.levelScore+'/10';const b=box.querySelector('button');if(passed&&state.level<4){b.textContent=t('continue');b.addEventListener('click',()=>{state.level++;state.index=0;state.levelScore=0;state.levelCounted=false;state.locked=false;state.view='question';renderQuestion(host)})}else if(passed){b.textContent=t('finish');b.addEventListener('click',()=>renderFinish(host))}else{b.textContent=t('again');b.addEventListener('click',()=>{state.index=0;state.levelScore=0;state.levelCounted=false;state.locked=false;state.lastChoice=null;state.lastCorrect=null;state.view='question';renderQuestion(host)})}host.replaceChildren(box)}
+ function renderFinish(host){state.view='finish';const pct=Math.round(state.total/50*100);const box=document.createElement('section');box.className='sak-wild-quiz';box.innerHTML='<h3></h3><p class="sak-wild-summary"></p><p class="sak-wild-summary-score"></p><div class="sak-wild-actions"><button class="sak-wild-action" type="button"></button></div>';box.querySelector('h3').textContent='🏆 '+t('finish');box.querySelector('.sak-wild-summary').textContent=t('total')+': '+state.total+'/50 ('+pct+'%)';box.querySelector('.sak-wild-summary-score').textContent=pct>=90?(lang()==='en'?'Outstanding knowledge!':'مستوى متميز جدًا!'):pct>=70?(lang()==='en'?'Very good work!':'أداء جيد جدًا!'):(lang()==='en'?'Keep learning and try again.':'واصل التعلم وأعد المحاولة.');const b=box.querySelector('button');b.textContent=t('restart');b.addEventListener('click',()=>renderIntro(host));host.replaceChildren(box)}
+ function rerenderCurrent(){const d=paper(),host=panel();if(!d?.open||!host||!d.querySelector('[data-tab="quiz"][aria-pressed="true"]'))return;if(!state){renderIntro(host);return}if(state.view==='intro')renderIntro(host,false);else if(state.view==='question'){renderQuestion(host);if(state.locked){const options=$$('.sak-wild-options button',host);options.forEach((b,i)=>{b.disabled=true;if(i===state.lastCorrect)b.classList.add('correct');if(i===state.lastChoice&&i!==state.lastCorrect)b.classList.add('wrong')});const fb=$('.sak-wild-feedback',host);if(fb)fb.textContent=state.lastChoice===state.lastCorrect?'✓ '+t('correct'):'✕ '+t('wrong');const next=$('.sak-wild-actions button',host);if(next)next.hidden=false}}else if(state.view==='level')renderLevelResult(host);else if(state.view==='finish')renderFinish(host)}
+ function render(host){if(!host)return;setTabActive();if(!state)renderIntro(host);else if(state.finished)renderFinish(host);else renderQuestion(host)}
+ function intercept(e){const tab=e.target?.closest?.('#sakCastleNewspaperDialog [data-tab="quiz"]');if(!tab)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const d=paper(),host=panel();if(!d||!host)return;state=null;setTabActive();renderIntro(host);d.dispatchEvent(new CustomEvent('sak:castle-tab-change',{detail:{tab:'quiz'}}));}
+ document.addEventListener('click',intercept,true);
+ function attachPaperHooks(){const d=paper();if(!d)return false;const riddleTab=$('[data-tab="riddles"]',d);if(riddleTab)riddleTab.remove();if(!d.dataset.sakWildQuizLangObserved){d.dataset.sakWildQuizLangObserved='1';langObserver.observe(d,{attributes:true,attributeFilter:['lang','dir']})}return true}
+ const langObserver=new MutationObserver(()=>rerenderCurrent());
+ const paperObserver=new MutationObserver(()=>{if(attachPaperHooks())paperObserver.disconnect()});paperObserver.observe(document.documentElement,{childList:true,subtree:true});attachPaperHooks();
+ function openQuiz(){const d=paper();if(d?.open){const tab=$('[data-tab="quiz"]',d);if(tab)tab.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));return}const launcher=document.getElementById('sakCastleNewspaperLauncher');if(launcher){launcher.click();let tries=0;const wait=()=>{const opened=paper(),tab=opened&&$('[data-tab="quiz"]',opened);if(opened?.open&&tab){tab.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));return}if(++tries<40)requestAnimationFrame(wait)};requestAnimationFrame(wait);}}
+ window.openCastleWildlifeQuiz=openQuiz;
+ window.startQuiz=openQuiz;
+ window.addEventListener('load',()=>{hideRiddles();window.startQuiz=openQuiz}, {once:true});
+})();
+</script>
+<style id="sakaker-news-ticker-final-repair">
+html body #sakakerNewsSlot.news-ticker{box-sizing:border-box!important;position:relative!important;inset:auto!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;isolation:isolate!important;z-index:4!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;height:42px!important;min-height:42px!important;max-height:42px!important;margin:7px 0!important;padding:0 10px!important;overflow:hidden!important;border:1px solid rgba(75,226,199,.55)!important;border-radius:13px!important;background:rgba(5,30,38,.28)!important;box-shadow:0 0 10px rgba(0,255,204,.10)!important;}
+html body #sakakerNewsSlot .sak-news-caption{flex:0 0 auto!important;color:#ffe08a!important;font:800 12px/1.4 Tahoma,Arial,sans-serif!important;margin-inline-end:10px!important}
+html body #sakakerNewsSlot .sak-news-window{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;white-space:nowrap!important}
+html body #sakakerNewsSlot .sak-news-track{display:inline-flex!important;align-items:center!important;gap:28px!important;width:max-content!important;white-space:nowrap!important;animation:sakNewsTickerMove 78s linear infinite!important}
+@keyframes sakNewsTickerMove{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+html body #sakakerNewsSlot .sak-news-item{display:inline-flex!important;align-items:center!important;gap:7px!important;color:#fff!important;text-decoration:none!important;font:700 12px/1.5 Tahoma,Arial,sans-serif!important}
+html body #sakakerNewsSlot .sak-news-item:before{content:"◆";color:#69e5c5!important;font-size:8px!important}
+html body #sakakerNewsSlot .sak-news-window a:hover{text-decoration:underline!important}
+@media(max-width:600px){html body #sakakerNewsSlot.news-ticker{height:40px!important;min-height:40px!important;max-height:40px!important;margin:5px 0!important;padding:0 7px!important}html body #sakakerNewsSlot .sak-news-caption{font-size:10px!important;margin-inline-end:6px!important}html body #sakakerNewsSlot .sak-news-item{font-size:11px!important}}
+@media(prefers-reduced-motion:reduce){html body #sakakerNewsSlot .sak-news-track{animation:none!important}}
+</style>
+<script id="sakaker-news-ticker-fresh-headlines">
+(()=>{'use strict';
+ const slot=()=>document.getElementById('sakakerNewsSlot');let loading=false;
+ const safeLink=value=>{try{const u=new URL(String(value||''),location.href);return u.protocol==='https:'?u.href:''}catch(_){return ''}};
+ async function json(url,timeout=8000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);try{const r=await fetch(url,{cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(timer)}}
+ async function load(){if(loading)return;const host=slot();if(!host)return;host.classList.add('news-ticker');host.setAttribute('role','region');host.setAttribute('aria-label',String(document.documentElement.lang||'ar').toLowerCase().startsWith('en')?'Latest news':'آخر الأخبار');loading=true;try{let data;try{data=await json('/data/news.json?fresh='+Date.now())}catch(_){data=await json('https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/data/news.json?fresh='+Date.now())}const now=Date.now(),items=(Array.isArray(data.items)?data.items:[]).map(x=>({...x,_time:Date.parse(x.date||'')})).filter(x=>x.title&&safeLink(x.link)&&Number.isFinite(x._time)&&x._time<=now+86400000&&x._time>=now-7*86400000).sort((a,b)=>b._time-a._time).slice(0,14);host.replaceChildren();const en=String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');const caption=document.createElement('strong');caption.className='sak-news-caption';caption.textContent=en?'LATEST NEWS':'آخر الأخبار';if(!items.length){const empty=document.createElement('span');empty.className='sak-news-item';empty.textContent=en?'No recent headlines yet.':'لا توجد عناوين حديثة حالياً.';host.append(caption,empty);host.dataset.newsTickerLoaded='1';return}const viewport=document.createElement('div');viewport.className='sak-news-window';const track=document.createElement('div');track.className='sak-news-track';for(let repeat=0;repeat<2;repeat++)for(const item of items){const a=document.createElement('a');a.className='sak-news-item';a.href=safeLink(item.link);a.target='_blank';a.rel='noopener noreferrer';a.textContent=String(item.title).trim();a.title=[item.source,item.date].filter(Boolean).join(' · ');track.appendChild(a)}viewport.appendChild(track);host.append(caption,viewport);host.dataset.newsTickerLoaded='1';host.classList.remove('visitor-slot-empty');}catch(err){console.warn('[Sakaker] Fresh ticker could not refresh; retaining available headlines.',err)}finally{loading=false}}
+ function init(){if(slot())load();else{const obs=new MutationObserver(()=>{if(slot()){obs.disconnect();load()}});obs.observe(document.documentElement,{childList:true,subtree:true})}}
+ if(document.readyState==='complete')setTimeout(init,1400);else window.addEventListener('load',()=>setTimeout(init,1400),{once:true});
+ setInterval(()=>{if(document.visibilityState!=='hidden')load()},30*60*1000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
+ new MutationObserver(()=>{const cap=slot()?.querySelector('.sak-news-caption');if(cap)cap.textContent=String(document.documentElement.lang||'ar').toLowerCase().startsWith('en')?'LATEST NEWS':'آخر الأخبار'}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
+</script>
+
+
+
+
+
 
 
 <!-- Sakaker bottom clock and holiday countdown placement -->
@@ -43427,7 +43612,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd{
  const dockId='sakakerAllIconsDock';
  const extraIds=[
   'sakakerBusinessAd','facebookVideoIcon','pongGame-btn','sakEmeraldChessIcon',
-  'emOpenBtn','sakakerMapIcon','liveFlasher','emeraldLibraryButton',
+  'emOpenBtn','sakakerMapIcon','emeraldLibraryButton',
   'sakNewsLaunch','sakShoppingIcon','sakCreativeIcon','sakChatIcon',
   'sakAgeCard','sakakerOfficialYoutubeCard',
   'visitorPostsCard','sakCastleTourBtn','castleStoriesIndexCard',
@@ -43579,8 +43764,9 @@ html body:not(.sakaker-dock-closed) :is(
     if(tile===dock||tile.contains(dock))return;
     if(!dock.contains(tile))dock.appendChild(tile);
    });
-   // Radio and channel circles are independent floating controls, not dock entries.
-   document.querySelectorAll('#liveFlasher,#sakSecondStreamCorner,.video-top-container-fixed').forEach(node=>{
+   // The live-channel button belongs to the dedicated top action bar.
+   // Moving it back to BODY fights the header mount script and creates endless DOM reparenting.
+   document.querySelectorAll('#sakSecondStreamCorner,.video-top-container-fixed').forEach(node=>{
     if(!node.closest('#loginOverlay,[role="dialog"],dialog')&&node.parentElement!==document.body)document.body.appendChild(node);
    });
   }finally{busy=false}
@@ -44431,20 +44617,200 @@ html body.locked #loginOverlay #sakLoginBackgroundVideo{
 
 <!-- SAKAKER LOGIN CHANNEL CIRCLE: directly below the countdowns on the right -->
 <style id="sakaker-login-channel-circle-under-countdown">
-html body.locked .video-top-container-fixed{
-  position:fixed!important;
-  left:auto!important;
-  right:max(10px,env(safe-area-inset-right))!important;
-  top:auto!important;
-  bottom:auto!important;
-  transform:none!important;
-  margin:0!important;
-  z-index:2147483648!important;
-  visibility:visible!important;
-  opacity:1!important;
+/* Modern, in-flow channel control inside the login card: no fixed-position overlap. */
+html body #loginOverlay #loginBox #sakLoginChannelWrap{
+  box-sizing:border-box!important;
+  position:relative!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:88px!important;
+  margin:10px auto 12px!important;
+  padding:9px 12px!important;
+  border:1px solid rgba(116,245,221,.48)!important;
+  border-radius:19px!important;
+  background:linear-gradient(125deg,rgba(4,60,58,.64),rgba(5,25,35,.70) 58%,rgba(102,79,28,.22))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 8px 24px rgba(0,0,0,.20),0 0 18px rgba(0,225,190,.10)!important;
+  isolation:isolate!important;
+  overflow:visible!important;
+  direction:rtl;
 }
-html body.locked .video-top-container-fixed .video-circle{
+html body #loginOverlay #loginBox #sakLoginChannelWrap .sak-login-channel-copy{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  min-width:0!important;
+  gap:5px!important;
+  text-align:start!important;
+  pointer-events:none!important;
+}
+html body #loginOverlay #loginBox #sakLoginChannelWrap .sak-login-channel-name{
+  display:block!important;
+  color:#e9fff9!important;
+  font:900 clamp(14px,3.5vw,17px)/1.35 Tahoma,Arial,sans-serif!important;
+  letter-spacing:.1px!important;
+  text-shadow:0 1px 8px rgba(0,0,0,.55)!important;
+}
+html body #loginOverlay #loginBox #sakLoginChannelWrap .sak-login-channel-hint{
+  display:block!important;
+  color:rgba(239,255,250,.78)!important;
+  font:600 clamp(10px,2.7vw,12px)/1.5 Tahoma,Arial,sans-serif!important;
+  overflow-wrap:anywhere!important;
+}
+html body #loginOverlay #loginBox #sakLoginChannelWrap .sak-login-channel-state{
+  display:flex!important;
+  flex:0 0 25px!important;
+  width:25px!important;
+  height:25px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border:1px solid rgba(255,221,125,.66)!important;
+  border-radius:50%!important;
+  color:#ffe19a!important;
+  background:rgba(0,0,0,.26)!important;
+  font:900 10px/1 Arial,sans-serif!important;
+  box-shadow:0 0 12px rgba(255,210,100,.15)!important;
+  pointer-events:none!important;
+}
+html body.locked #loginOverlay #loginBox #sakLoginChannelWrap .video-top-container-fixed,
+html body:not(.locked) #loginOverlay #loginBox #sakLoginChannelWrap .video-top-container-fixed{
+  position:relative!important;
+  inset:auto!important;
+  top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  transform:none!important;translate:none!important;
+  display:flex!important;
+  flex:0 0 82px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:82px!important;height:82px!important;
+  min-width:82px!important;min-height:82px!important;
+  max-width:82px!important;max-height:82px!important;
+  margin:0!important;padding:0!important;
+  z-index:2!important;
   pointer-events:auto!important;
+  overflow:visible!important;
+  background:transparent!important;
+}
+html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle{
+  position:relative!important;
+  display:block!important;
+  flex:0 0 76px!important;
+  width:76px!important;height:76px!important;
+  min-width:76px!important;min-height:76px!important;
+  max-width:76px!important;max-height:76px!important;
+  aspect-ratio:1/1!important;
+  margin:0!important;
+  border:2px solid rgba(186,255,242,.92)!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+  isolation:isolate!important;
+  transform:none!important;
+  cursor:pointer!important;
+  pointer-events:auto!important;
+  touch-action:manipulation!important;
+  background:linear-gradient(145deg,rgba(0,0,0,.08),rgba(0,0,0,.34)),url("https://i.ytimg.com/vi/n7eQejkXbnM/hqdefault.jpg") center/cover no-repeat!important;
+  box-shadow:0 0 0 3px rgba(0,255,204,.12),0 0 18px rgba(0,255,204,.28),0 0 28px rgba(255,215,0,.12),inset 0 0 16px rgba(0,0,0,.36)!important;
+  animation:sakLoginChannelBreath 3.8s ease-in-out infinite!important;
+}
+html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle::before{
+  content:""!important;
+  position:absolute!important;
+  inset:4px!important;
+  border:1px solid rgba(255,222,142,.92)!important;
+  border-radius:50%!important;
+  background:radial-gradient(circle,transparent 48%,rgba(0,255,205,.16) 100%)!important;
+  box-shadow:inset 0 0 12px rgba(0,255,204,.22)!important;
+  z-index:7!important;
+  pointer-events:none!important;
+  animation:sakLoginChannelRing 8s linear infinite!important;
+}
+html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle::after{
+  content:""!important;
+  position:absolute!important;
+  inset:9px!important;
+  border:1px solid rgba(255,255,255,.40)!important;
+  border-radius:50%!important;
+  z-index:6!important;
+  pointer-events:none!important;
+}
+html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle .circle-glow,
+html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle .circle-shine,
+html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle .circle-orbit{
+  pointer-events:none!important;
+}
+html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle .video-play-icon{
+  position:absolute!important;
+  left:50%!important;top:50%!important;
+  z-index:9!important;
+  width:31px!important;height:31px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  transform:translate(-50%,-50%)!important;
+  border:1px solid rgba(255,255,255,.88)!important;
+  border-radius:50%!important;
+  color:#fff!important;
+  background:rgba(0,22,27,.62)!important;
+  box-shadow:0 0 13px rgba(0,255,204,.34)!important;
+  font-size:12px!important;
+  pointer-events:none!important;
+}
+html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle:focus-visible{
+  outline:3px solid #ffe19a!important;
+  outline-offset:5px!important;
+}
+html body.locked #videoBoxFixed.sak-player-open{
+  z-index:2147483648!important;
+}
+@keyframes sakLoginChannelBreath{
+  0%,100%{box-shadow:0 0 0 3px rgba(0,255,204,.10),0 0 15px rgba(0,255,204,.22),inset 0 0 16px rgba(0,0,0,.36)}
+  50%{box-shadow:0 0 0 4px rgba(0,255,204,.18),0 0 23px rgba(0,255,204,.36),0 0 30px rgba(255,215,0,.15),inset 0 0 18px rgba(0,0,0,.32)}
+}
+@keyframes sakLoginChannelRing{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media(max-width:600px){
+  html body #loginOverlay #loginBox #sakLoginChannelWrap{
+    min-height:88px!important;
+    gap:8px!important;
+    margin:8px auto 10px!important;
+    padding:7px 9px!important;
+    border-radius:16px!important;
+  }
+  html body.locked #loginOverlay #loginBox #sakLoginChannelWrap .video-top-container-fixed,
+  html body:not(.locked) #loginOverlay #loginBox #sakLoginChannelWrap .video-top-container-fixed{
+    flex-basis:72px!important;width:72px!important;height:72px!important;
+    min-width:72px!important;min-height:72px!important;max-width:72px!important;max-height:72px!important;
+  }
+  html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle{
+    flex-basis:66px!important;width:66px!important;height:66px!important;
+    min-width:66px!important;min-height:66px!important;max-width:66px!important;max-height:66px!important;
+  }
+  html body #loginOverlay #loginBox #sakLoginChannelWrap .video-play-icon{
+    width:27px!important;height:27px!important;font-size:11px!important;
+  }
+}
+@media(max-width:360px){
+  html body #loginOverlay #loginBox #sakLoginChannelWrap{gap:6px!important;padding:6px 7px!important}
+  html body.locked #loginOverlay #loginBox #sakLoginChannelWrap .video-top-container-fixed,
+  html body:not(.locked) #loginOverlay #loginBox #sakLoginChannelWrap .video-top-container-fixed{
+    flex-basis:64px!important;width:64px!important;height:64px!important;
+    min-width:64px!important;min-height:64px!important;max-width:64px!important;max-height:64px!important;
+  }
+  html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle{
+    flex-basis:58px!important;width:58px!important;height:58px!important;
+    min-width:58px!important;min-height:58px!important;max-width:58px!important;max-height:58px!important;
+  }
+}
+@media(max-height:560px){
+  html body.locked #loginOverlay #loginBox #sakLoginChannelWrap{min-height:72px!important;margin-block:5px!important;padding-block:5px!important}
+  html body.locked #loginOverlay #loginBox #sakLoginChannelWrap .sak-login-channel-hint{font-size:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle,
+  html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle::before{animation:none!important}
 }
 </style>
 
@@ -44579,7 +44945,6 @@ html body #emeraldMusicHost.sak-music-portal #emPanel .emClose{
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',retire,{once:true});
   retire();
-  new MutationObserver(retire).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 
@@ -44600,3 +44965,243 @@ html body #sakakerTopCenterActions #liveFlasher span{display:block!important;max
 @media(max-width:600px){
  html body #sakakerTopCenterActions #liveFlasher{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important;flex-basis:42px!important}
 }
+</style>
+
+<!-- SAKAKER FINAL LOGIN LIVE BUTTON AUTHORITY: override older login hide rules -->
+<style id="sakaker-final-login-live-button-authority-v2">
+html body.locked #sakakerTopCenterActions{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:fixed!important;top:max(52px,calc(env(safe-area-inset-top) + 48px))!important;
+  left:50%!important;right:auto!important;bottom:auto!important;
+  transform:translateX(-50%)!important;translate:none!important;
+  width:max-content!important;height:auto!important;max-width:calc(100vw - 20px)!important;
+  z-index:2147483647!important;pointer-events:auto!important;
+}
+html body.locked #sakakerTopCenterActions #liveFlasher{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;inset:auto!important;transform:none!important;translate:none!important;
+  flex:0 0 48px!important;width:48px!important;height:48px!important;
+  min-width:48px!important;min-height:48px!important;max-width:48px!important;max-height:48px!important;
+  aspect-ratio:1/1!important;box-sizing:border-box!important;border-radius:50%!important;
+  margin:0!important;padding:2px!important;overflow:hidden!important;
+  cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation!important;
+}
+html body.locked #sakakerTopCenterActions #liveFlasher,
+html body.locked #sakakerTopCenterActions #liveFlasher *{visibility:visible!important;pointer-events:auto!important}
+@media(max-width:700px){
+ html body.locked #sakakerTopCenterActions{top:max(48px,calc(env(safe-area-inset-top) + 44px))!important;gap:10px!important}
+ html body.locked #sakakerTopCenterActions #liveFlasher{
+  flex-basis:42px!important;width:42px!important;height:42px!important;
+  min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important;
+ }
+}
+</style>
+
+<style id="sakaker-top-live-channel-final-authority-v2">
+html body #sakakerTopCenterActions{
+  position:fixed!important;top:max(52px,calc(env(safe-area-inset-top) + 48px))!important;
+  left:50%!important;right:auto!important;bottom:auto!important;
+  transform:translateX(-50%)!important;translate:none!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+  gap:14px!important;width:max-content!important;height:auto!important;
+  max-width:calc(100vw - 20px)!important;z-index:2147483647!important;
+  pointer-events:none!important;visibility:visible!important;opacity:1!important;
+}
+html body #sakakerTopCenterActions>*{pointer-events:auto!important}
+html body #sakakerTopCenterActions #liveFlasher{
+  position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  transform:none!important;translate:none!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 48px!important;width:48px!important;height:48px!important;
+  min-width:48px!important;min-height:48px!important;max-width:48px!important;max-height:48px!important;
+  margin:0!important;padding:2px!important;border-radius:50%!important;
+  pointer-events:auto!important;touch-action:manipulation!important;
+}
+html body #sakakerTopCenterActions #liveFlasher span{display:block!important;max-width:100%!important;white-space:normal!important}
+@media(max-width:600px){
+  html body #sakakerTopCenterActions{top:max(48px,calc(env(safe-area-inset-top) + 44px))!important;gap:10px!important}
+  html body #sakakerTopCenterActions #liveFlasher{
+    flex-basis:42px!important;width:42px!important;height:42px!important;
+    min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important;
+  }
+}
+</style>
+
+
+<style id="sakaker-login-channel-circle-final-dimensions-v2">
+/* Reserve room for the language control so it cannot collide with the login title. */
+html body.locked #loginOverlay #loginBox #loginLanguageButton{
+  top:10px!important;left:10px!important;z-index:8!important;
+}
+html body.locked #loginOverlay #loginBox #loginTitle{
+  margin:40px 0 10px!important;
+  line-height:1.28!important;
+}
+/* Flex-basis prevents any horizontal squeeze that could turn the channel circle into an oval. */
+html body.locked #loginOverlay #loginBox #sakLoginChannelWrap .video-top-container-fixed,
+html body:not(.locked) #loginOverlay #loginBox #sakLoginChannelWrap .video-top-container-fixed{
+  flex:0 0 82px!important;
+  width:82px!important;height:82px!important;
+  min-width:82px!important;min-height:82px!important;
+  max-width:82px!important;max-height:82px!important;
+}
+html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle{
+  flex:0 0 76px!important;
+  width:76px!important;height:76px!important;
+  min-width:76px!important;min-height:76px!important;
+  max-width:76px!important;max-height:76px!important;
+}
+@media(max-width:600px){
+  html body.locked #loginOverlay #loginBox #loginTitle{margin-top:36px!important}
+  html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle{
+    flex:0 0 66px!important;width:66px!important;height:66px!important;
+    min-width:66px!important;min-height:66px!important;max-width:66px!important;max-height:66px!important;
+  }
+  html body.locked #loginOverlay #loginBox #sakLoginChannelWrap .video-top-container-fixed,
+  html body:not(.locked) #loginOverlay #loginBox #sakLoginChannelWrap .video-top-container-fixed{
+    flex:0 0 72px!important;width:72px!important;height:72px!important;
+    min-width:72px!important;min-height:72px!important;max-width:72px!important;max-height:72px!important;
+  }
+}
+@media(max-width:360px){
+  html body.locked #loginOverlay #loginBox #loginTitle{margin-top:32px!important}
+  html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle{
+    flex:0 0 58px!important;width:58px!important;height:58px!important;
+    min-width:58px!important;min-height:58px!important;max-width:58px!important;max-height:58px!important;
+  }
+  html body.locked #loginOverlay #loginBox #sakLoginChannelWrap .video-top-container-fixed,
+  html body:not(.locked) #loginOverlay #loginBox #sakLoginChannelWrap .video-top-container-fixed{
+    flex:0 0 64px!important;width:64px!important;height:64px!important;
+    min-width:64px!important;min-height:64px!important;max-width:64px!important;max-height:64px!important;
+  }
+  html body #loginOverlay #loginBox #sakLoginChannelWrap .sak-login-channel-state{display:none!important}
+}
+</style>
+
+<style id="sakaker-login-channel-short-screen-fix">
+/* Short landscape screens: keep the login card scrollable from its first row. */
+@media(max-height:560px){
+  html body.locked #loginOverlay{
+    align-items:flex-start!important;
+    justify-content:center!important;
+    height:100vh!important;
+    height:100dvh!important;
+    min-height:100vh!important;
+    min-height:100dvh!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    padding-top:max(10px,env(safe-area-inset-top))!important;
+    padding-bottom:max(10px,env(safe-area-inset-bottom))!important;
+    overscroll-behavior:contain!important;
+  }
+  html body.locked #loginOverlay #loginBox{margin-block:auto!important}
+}
+</style>
+
+
+
+<!-- SAKAKER LOGIN LIVE CIRCLE: visible muted autoplay preview -->
+<style id="sakaker-login-circle-live-preview-v1">
+/* Show the existing YouTube preview only inside the login live-channel circle. */
+html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle{
+  border-radius:50%!important;
+  clip-path:circle(50% at 50% 50%)!important;
+  overflow:hidden!important;
+  background:#06151b!important;
+}
+html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle iframe.miniVideo{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:absolute!important;
+  inset:0!important;
+  left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;
+  width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;
+  max-width:none!important;max-height:none!important;
+  margin:0!important;padding:0!important;
+  transform:none!important;
+  border:0!important;border-radius:50%!important;
+  clip-path:circle(50% at 50% 50%)!important;
+  z-index:4!important;
+  pointer-events:none!important;
+  background:#06151b!important;
+}
+/* The video itself is the preview; remove the old central play overlay. */
+html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle .video-play-icon{
+  display:none!important;
+}
+</style>
+<script id="sakaker-login-circle-muted-autoplay-v1">
+(()=>{
+  'use strict';
+  const frame=document.querySelector('#sakLoginChannelWrap .video-top-container-fixed .video-circle iframe.miniVideo');
+  if(!frame)return;
+  const circle=frame.closest('.video-circle');
+  const videoId=(circle?.getAttribute('data-video')||'n7eQejkXbnM').trim();
+  const previewUrl='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(videoId)+'?autoplay=1&mute=1&loop=1&playlist='+encodeURIComponent(videoId)+'&controls=0&playsinline=1&rel=0&modestbranding=1';
+  frame.setAttribute('allow','autoplay; encrypted-media; picture-in-picture');
+  frame.setAttribute('loading','eager');
+  frame.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+  frame.title=document.documentElement.lang==='en'?'Muted live-channel preview':'معاينة صامتة للقناة';
+  const current=frame.getAttribute('src')||'';
+  if(!current.includes('/embed/'+videoId)||!/[?&]autoplay=1(?:&|$)/.test(current)||!/[?&]mute=1(?:&|$)/.test(current)){
+    frame.setAttribute('src',previewUrl);
+  }
+})();
+</script>
+
+
+<!-- SAKAKER: hide the radio launcher on the signed-in site only; preserve its login-screen placement. -->
+<style id="sakaker-hide-radio-launcher-inside-site-final">
+html body:not(.locked) #sakSecondStreamCorner{
+  display:none !important;
+  visibility:hidden !important;
+  opacity:0 !important;
+  pointer-events:none !important;
+}
+</style>
+
+<!-- SAKAKER: remove selected newspaper tabs and the bottom encyclopedia flasher only -->
+<style id="sakaker-newspaper-tab-cleanup-20261210">
+#sakCastleNewspaperDialog [data-tab="news"],
+#sakCastleNewspaperDialog [data-tab="riddles"],
+#sakCastleNewspaperDialog [data-tab="quiz"],
+#sakCastleNewspaperDialog [data-tab="puzzles"]{
+  display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
+</style>
+<script id="sakaker-newspaper-tab-and-bottom-flasher-cleanup-20261210">
+(()=>{'use strict';
+ const paper=()=>document.getElementById('sakCastleNewspaperDialog');
+ const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
+ const tabWords=/(?:الأخبار|اخبار|news|الألغاز|الغاز|riddles|اختبر معلوماتك|test your knowledge)/i;
+ function cleanPaper(){
+   const d=paper();if(!d)return;
+   d.querySelectorAll('[data-tab="news"],[data-tab="riddles"],[data-tab="quiz"],[data-tab="puzzles"]').forEach(el=>el.remove());
+   d.querySelectorAll('button,a,[role="tab"]').forEach(el=>{
+     const label=norm([el.textContent,el.getAttribute('aria-label'),el.title].filter(Boolean).join(' '));
+     if(tabWords.test(label))el.remove();
+   });
+ }
+ function cleanBottomFlasher(){
+   const candidates=document.querySelectorAll('[class*="flash" i],[id*="flash" i],[class*="ticker" i],[id*="ticker" i],[class*="marquee" i],[id*="marquee" i],marquee');
+   candidates.forEach(el=>{
+     const txt=norm(el.textContent);
+     if(!/الموسوعة\s+(?:العربية\s+)?العالمية|the\s+arab\s+world\s+encyclopedia/i.test(txt))return;
+     if(el.closest('#sakDirectBooksShell,#sakBooksAppLayer,#sakCastleNewspaperDialog'))return;
+     const r=el.getBoundingClientRect(),cs=getComputedStyle(el);
+     if(r.top>innerHeight*.55||cs.position==='fixed'&&r.bottom>innerHeight*.7)el.remove();
+   });
+ }
+ function run(){cleanPaper();cleanBottomFlasher()}
+ run();
+ const observer=new MutationObserver(run);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('DOMContentLoaded',run,{once:true});
+ window.addEventListener('load',run,{once:true});
+})();
+</script>
+
+</body>
+</html>
