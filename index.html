@@ -45228,7 +45228,8 @@ html body.sakaker-home-ui-active #sakakerTopCenterActions #emOpenBtn{display:fle
   const body=document.body;if(!body)return;
   const login=document.getElementById('loginOverlay');
   const loginShowing=login&&isVisible(login);
-  if(body.classList.contains('sakaker-home-ui-active')!==!!login&&!loginShowing)body.classList.toggle('sakaker-home-ui-active',!!login&&!loginShowing);
+  const homeActive=!!login&&!loginShowing;
+  if(body.classList.contains('sakaker-home-ui-active')!==homeActive)body.classList.toggle('sakaker-home-ui-active',homeActive);
   if(loginShowing)return;
   const dock=document.getElementById('sakakerTopCenterActions'),host=document.getElementById('emeraldMusicHost'),btn=document.getElementById('emOpenBtn');
   if(dock&&host&&btn){
