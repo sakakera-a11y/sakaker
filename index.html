@@ -45117,5 +45117,42 @@ html body #emeraldMusicHost #emPanel .emKeysWrap{background:transparent!importan
 })();
 </script>
 
+
+<!-- Remove only the stray standalone text token reported on the homepage. -->
+<script id="sakaker-remove-stray-home-token-v1">
+(()=> {
+  'use strict';
+  const bad = new Set(['n\\']);
+  function clean(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const remove = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent || parent.closest('script,style,textarea,input,pre,code,[contenteditable="true"]')) continue;
+      if (bad.has(node.nodeValue.trim())) remove.push(node);
+    }
+    remove.forEach(node => node.remove());
+  }
+  function start() {
+    if (!document.body) return;
+    clean(document.body);
+    const observer = new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'characterData' && record.target.parentElement) clean(record.target.parentElement);
+        for (const added of record.addedNodes) {
+          if (added.nodeType === Node.TEXT_NODE) {
+            if (bad.has(added.nodeValue.trim()) && added.parentElement && !added.parentElement.closest('script,style,textarea,input,pre,code,[contenteditable="true"]')) added.remove();
+          } else if (added.nodeType === Node.ELEMENT_NODE) clean(added);
+        }
+      }
+    });
+    observer.observe(document.body, {childList:true,subtree:true,characterData:true});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true});
+  else start();
+})();
+</script>
+
 </body>
 </html>
