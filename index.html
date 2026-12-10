@@ -45223,253 +45223,29 @@ html body.sakaker-home-ui-active #sakakerTopCenterActions #emOpenBtn{display:fle
 (()=> {
  'use strict';
  const isVisible=el=>{if(!el)return false;const cs=getComputedStyle(el);return cs.display!=='none'&&cs.visibility!=='hidden'&&Number(cs.opacity||1)>0&&el.getClientRects().length>0};
+ const set=(el,k,v)=>{if(el.style.getPropertyValue(k)!==v)el.style.setProperty(k,v,'important')};
  function sync(){
   const body=document.body;if(!body)return;
   const login=document.getElementById('loginOverlay');
   const loginShowing=login&&isVisible(login);
-  body.classList.toggle('sakaker-home-ui-active',!!login&&!loginShowing);
+  if(body.classList.contains('sakaker-home-ui-active')!==!!login&&!loginShowing)body.classList.toggle('sakaker-home-ui-active',!!login&&!loginShowing);
   if(loginShowing)return;
   const dock=document.getElementById('sakakerTopCenterActions'),host=document.getElementById('emeraldMusicHost'),btn=document.getElementById('emOpenBtn');
   if(dock&&host&&btn){
    const ai=document.getElementById('sakakerAIToolsLauncher'),download=dock.querySelector('.sakaker-top-download');
    const anchor=ai&&ai.parentElement===dock?ai:(download||null);
    if(host.parentElement!==dock||host.nextElementSibling!==anchor)dock.insertBefore(host,anchor);
-   host.style.setProperty('display','contents','important');
-   for(const [k,v] of Object.entries({display:'flex',visibility:'visible',opacity:'1','pointer-events':'auto'}))btn.style.setProperty(k,v,'important');
-   btn.setAttribute('aria-label',document.documentElement.lang==='en'?'Music Studio':'استديو الموسيقى');
-   btn.title=document.documentElement.lang==='en'?'Music Studio':'استديو الموسيقى';
+   set(host,'display','contents');
+   for(const [k,v] of Object.entries({display:'flex',visibility:'visible',opacity:'1','pointer-events':'auto'}))set(btn,k,v);
+   const label=document.documentElement.lang==='en'?'Music Studio':'استديو الموسيقى';
+   if(btn.getAttribute('aria-label')!==label)btn.setAttribute('aria-label',label);
+   if(btn.title!==label)btn.title=label;
   }
   const walker=document.createTreeWalker(body,NodeFilter.SHOW_TEXT),remove=[];let node;
   while((node=walker.nextNode())){const p=node.parentElement;if(p&&!p.closest('script,style,textarea,input,pre,code,[contenteditable="true"]')&&node.nodeValue.trim()==='n\\')remove.push(node)}
   remove.forEach(n=>n.remove());
  }
  function start(){sync();const observer=new MutationObserver(sync);observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','lang']});window.addEventListener('pageshow',sync)}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
-})();
-</script>
-
-</body>
-</html>
-
-
-<!-- SAKAKER FINAL MUSIC STUDIO SLOT RESTORE: after AI tools, before download -->
-<style id="sakaker-final-music-slot-order-20261210">
-html body #sakakerTopCenterActions{
-  display:flex!important;flex-direction:row!important;align-items:center!important;
-  justify-content:center!important;gap:12px!important;width:max-content!important;
-  height:auto!important;max-width:calc(100vw - 20px)!important;
-  pointer-events:none!important;visibility:visible!important;opacity:1!important;
-}
-html body #sakakerTopCenterActions>*{pointer-events:auto!important}
-html body #sakakerTopCenterActions #emeraldMusicHost{
-  display:contents!important;visibility:visible!important;opacity:1!important;
-  flex:0 0 auto!important;pointer-events:auto!important;
-}
-html body #sakakerTopCenterActions #emOpenBtn{
-  display:flex!important;visibility:visible!important;opacity:1!important;
-  position:relative!important;inset:auto!important;transform:none!important;translate:none!important;
-  flex:0 0 48px!important;width:48px!important;height:48px!important;
-  min-width:48px!important;min-height:48px!important;max-width:48px!important;max-height:48px!important;
-  margin:0!important;pointer-events:auto!important;z-index:2147483647!important;
-}
-@media(max-width:600px){
- html body #sakakerTopCenterActions{gap:9px!important}
- html body #sakakerTopCenterActions #emOpenBtn{
-  flex-basis:42px!important;width:42px!important;height:42px!important;
-  min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important;
- }
-}
-</style>
-<script id="sakaker-final-music-slot-order-20261210-js">
-(()=>{
- 'use strict';
- let scheduled=false;
- function restoreMusicSlot(){
-  scheduled=false;
-  const body=document.body;
-  if(!body)return;
-  let dock=document.getElementById('sakakerTopCenterActions');
-  if(!dock){
-   dock=document.createElement('div');
-   dock.id='sakakerTopCenterActions';
-   dock.setAttribute('aria-label','Quick actions');
-   body.appendChild(dock);
-  }
-  const live=document.getElementById('liveFlasher');
-  const ai=document.getElementById('sakakerAIToolsLauncher');
-  const host=document.getElementById('emeraldMusicHost');
-  const download=dock.querySelector('.sakaker-top-download');
-  if(live&&live.parentElement!==dock)dock.insertBefore(live,dock.firstChild);
-  if(ai&&ai.parentElement!==dock)dock.insertBefore(ai,download||null);
-  if(host){
-   const desiredNext=download||null;
-   if(host.parentElement!==dock||host.nextElementSibling!==desiredNext){
-    dock.insertBefore(host,desiredNext);
-   }
-   host.style.setProperty('display','contents','important');
-   const btn=document.getElementById('emOpenBtn');
-   if(btn){
-    for(const [key,value] of Object.entries({
-     display:'flex',visibility:'visible',opacity:'1','pointer-events':'auto',
-     position:'relative',left:'auto',right:'auto',top:'auto',bottom:'auto',
-     transform:'none','z-index':'2147483647'
-    }))btn.style.setProperty(key,value,'important');
-    const en=(document.documentElement.lang||'').toLowerCase().startsWith('en');
-    btn.setAttribute('aria-label',en?'Music Studio':'استديو الموسيقى');
-    btn.title=en?'Music Studio':'استديو الموسيقى';
-   }
-  }
- }
- function queueRestore(){
-  if(scheduled)return;
-  scheduled=true;
-  requestAnimationFrame(restoreMusicSlot);
- }
- function start(){
-  restoreMusicSlot();
-  if(!window.__sakakerFinalMusicSlotObserver){
-   window.__sakakerFinalMusicSlotObserver=new MutationObserver(queueRestore);
-   window.__sakakerFinalMusicSlotObserver.observe(document.body,{childList:true,subtree:true});
-  }
-  window.addEventListener('pageshow',queueRestore);
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
- else start();
-})();
-</script>
-
-
-<!-- SAKAKER PATCH 2026-12-10: force the music studio launcher into the top action row -->
-<style id="sakaker-music-studio-top-row-final-v2">
-html body #sakakerTopCenterActions{
-  display:flex!important;visibility:visible!important;opacity:1!important;
-  position:fixed!important;top:max(48px,calc(env(safe-area-inset-top) + 44px))!important;
-  left:50%!important;right:auto!important;bottom:auto!important;
-  transform:translateX(-50%)!important;translate:none!important;
-  flex-direction:row!important;align-items:center!important;justify-content:center!important;
-  gap:10px!important;width:max-content!important;height:auto!important;
-  max-width:calc(100vw - 16px)!important;z-index:2147483647!important;
-  pointer-events:none!important;
-}
-html body #sakakerTopCenterActions>*{pointer-events:auto!important}
-html body #sakakerTopCenterActions #emeraldMusicHost{
-  position:static!important;inset:auto!important;width:auto!important;height:auto!important;
-  display:contents!important;visibility:visible!important;opacity:1!important;
-  flex:0 0 auto!important;pointer-events:auto!important;z-index:2147483647!important;
-}
-html body #sakakerTopCenterActions #emOpenBtn{
-  position:relative!important;inset:auto!important;left:auto!important;right:auto!important;
-  top:auto!important;bottom:auto!important;transform:none!important;translate:none!important;
-  display:flex!important;visibility:visible!important;opacity:1!important;
-  pointer-events:auto!important;flex:0 0 44px!important;
-  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
-  max-width:44px!important;max-height:44px!important;margin:0!important;
-  z-index:2147483647!important;cursor:pointer!important;
-}
-@media(max-width:600px){
- html body #sakakerTopCenterActions{gap:8px!important;max-width:calc(100vw - 12px)!important}
- html body #sakakerTopCenterActions #emOpenBtn{
-  flex-basis:42px!important;width:42px!important;height:42px!important;
-  min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important;
- }
-}
-</style>
-<script id="sakaker-music-studio-top-row-final-v2-js">
-(()=> {
- 'use strict';
- function restoreStudioTopRow(){
-  const dock=document.getElementById('sakakerTopCenterActions');
-  const host=document.getElementById('emeraldMusicHost');
-  const btn=document.getElementById('emOpenBtn');
-  if(!dock||!host||!btn)return;
-  const ai=document.getElementById('sakakerAIToolsLauncher');
-  const download=dock.querySelector('.sakaker-top-download');
-  const anchor=ai&&ai.parentElement===dock?ai:(download||null);
-  if(host.parentElement!==dock||host.nextElementSibling!==anchor) dock.insertBefore(host,anchor);
-  host.style.setProperty('position','static','important');
-  host.style.setProperty('inset','auto','important');
-  host.style.setProperty('display','contents','important');
-  for(const [k,v] of Object.entries({
-   display:'flex',visibility:'visible',opacity:'1','pointer-events':'auto',
-   position:'relative',inset:'auto',left:'auto',right:'auto',top:'auto',bottom:'auto',
-   transform:'none',translate:'none','z-index':'2147483647',width:'44px',height:'44px',
-   'min-width':'44px','min-height':'44px','max-width':'44px','max-height':'44px'
-  })) btn.style.setProperty(k,v,'important');
-  const en=document.documentElement.lang==='en';
-  btn.setAttribute('aria-label',en?'Music Studio':'استديو الموسيقى');
-  btn.title=en?'Music Studio':'استديو الموسيقى';
- }
- function start(){
-  restoreStudioTopRow();
-  if(!window.__sakakerStudioTopRowV2){
-   window.__sakakerStudioTopRowV2=new MutationObserver(restoreStudioTopRow);
-   window.__sakakerStudioTopRowV2.observe(document.documentElement,{childList:true,subtree:true});
-  }
-  window.addEventListener('pageshow',restoreStudioTopRow);
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
- else start();
-})();
-</script>
-
-
-<!-- SAKAKER HOTFIX 2026-12-10: restore visible music launcher and remove stray center token -->
-<style id="sakaker-music-launcher-visibility-hotfix">
-html body #sakakerTopCenterActions #emeraldMusicHost{display:contents!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
-html body #sakakerTopCenterActions #emOpenBtn{
- display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
- position:relative!important;inset:auto!important;transform:none!important;translate:none!important;
- width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
- max-width:44px!important;max-height:44px!important;flex:0 0 44px!important;
- border-radius:50%!important;z-index:2147483647!important;
-}
-html body #sakakerTopCenterActions #emOpenBtn[hidden],
-html body #sakakerTopCenterActions #emeraldMusicHost[hidden]{display:flex!important}
-</style>
-<script id="sakaker-music-launcher-visibility-hotfix-js">
-(()=> {
- 'use strict';
- const BAD=new Set(['n\\\\','n\\','n/']);
- function clean(root){
-  if(!root||!document.createTreeWalker)return;
-  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-  const remove=[];let node;
-  while((node=walker.nextNode())){
-   const p=node.parentElement;
-   if(!p||p.closest('script,style,textarea,input,pre,code,[contenteditable="true"]'))continue;
-   if(BAD.has(node.nodeValue.trim()))remove.push(node);
-  }
-  remove.forEach(n=>n.remove());
- }
- function restore(){
-  const body=document.body;if(!body)return;
-  let dock=document.getElementById('sakakerTopCenterActions');
-  const host=document.getElementById('emeraldMusicHost');
-  const btn=document.getElementById('emOpenBtn');
-  if(host&&btn){
-   if(!dock){dock=document.createElement('div');dock.id='sakakerTopCenterActions';dock.setAttribute('aria-label','Quick actions');body.appendChild(dock);}
-   const ai=document.getElementById('sakakerAIToolsLauncher');
-   const download=dock.querySelector('.sakaker-top-download');
-   const anchor=ai&&ai.parentElement===dock?ai:(download||null);
-   if(host.parentElement!==dock||host.nextElementSibling!==anchor)dock.insertBefore(host,anchor);
-   host.hidden=false;host.removeAttribute('hidden');
-   host.style.setProperty('display','contents','important');
-   btn.hidden=false;btn.removeAttribute('hidden');
-   for(const [k,v] of Object.entries({display:'flex',visibility:'visible',opacity:'1','pointer-events':'auto',position:'relative',inset:'auto',transform:'none',translate:'none',width:'44px',height:'44px','min-width':'44px','min-height':'44px','max-width':'44px','max-height':'44px','flex':'0 0 44px','z-index':'2147483647'}))btn.style.setProperty(k,v,'important');
-   const en=(document.documentElement.lang||'').toLowerCase().startsWith('en');
-   btn.setAttribute('aria-label',en?'Music Studio':'استديو الموسيقى');btn.title=en?'Music Studio':'استديو الموسيقى';
-  }
-  clean(body);
- }
- function start(){
-  restore();
-  if(!window.__sakakerMusicVisibilityHotfix){
-   window.__sakakerMusicVisibilityHotfix=new MutationObserver(()=>restore());
-   window.__sakakerMusicVisibilityHotfix.observe(document.body,{childList:true,subtree:true,characterData:true});
-  }
-  window.addEventListener('pageshow',restore);
-  document.addEventListener('languagechange',restore);
- }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
