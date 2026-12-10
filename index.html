@@ -22681,42 +22681,11 @@ html body #sakGlobalStreamDetails{
             )
         : '';
 
-    meta.textContent =
-      isEn()
-        ? (
-          'Worldwide index: ' +
-          total.toLocaleString() +
-          ' channels' +
-          (online
-            ? ' · ' +
-              online.toLocaleString() +
-              ' online in the last scan'
-            : '') +
-          ' · matches: ' +
-          Number(matchCount || 0)
-            .toLocaleString() +
-          (freshness
-            ? ' · updated: ' +
-              freshness
-            : '')
-        )
-        : (
-          'الفهرس العالمي: ' +
-          total.toLocaleString('ar-SA') +
-          ' قناة' +
-          (online
-            ? ' · ' +
-              online.toLocaleString('ar-SA') +
-              ' تعمل في آخر فحص'
-            : '') +
-          ' · النتائج: ' +
-          Number(matchCount || 0)
-            .toLocaleString('ar-SA') +
-          (freshness
-            ? ' · تحديث: ' +
-              freshness
-            : '')
-        );
+    // Preserve the previously approved state: show the count only,
+    // without the flashing “Worldwide index / الفهرس العالمي” text.
+    meta.textContent = total.toLocaleString(
+      isEn() ? 'en-US' : 'ar-SA'
+    );
   }
 
   /* =======================================================
