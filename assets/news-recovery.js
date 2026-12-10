@@ -12,7 +12,7 @@
   if(!document.getElementById('sakakerNewsTickerLoader')){
     const ticker=document.createElement('script');
     ticker.id='sakakerNewsTickerLoader';
-    ticker.src='/assets/news-ticker.js?v=20261111-live-ticker1';
+    ticker.src='/assets/news-ticker.js?v=20261210-retry-ticker2';
     ticker.async=true;
     document.head.appendChild(ticker);
   }
