@@ -4282,20 +4282,29 @@ html body .sak-text-library-card .icon-svg{stroke:#132337!important}
     const card=document.querySelector('.cards .sak-text-library-card');
     if(!card) return;
 
-    card.setAttribute('onclick','window.sakakerOpenVisitorPostsWindow && window.sakakerOpenVisitorPostsWindow()');
+    card.setAttribute('onclick','window.openPuzzle && window.openPuzzle()');
     card.setAttribute('role','button');
     card.setAttribute('tabindex','0');
-    card.setAttribute('aria-label',label('مشاركات الزوار','Visitor Posts'));
-    card.setAttribute('data-aria-ar','مشاركات الزوار');
-    card.setAttribute('data-aria-en','Visitor Posts');
-    card.setAttribute('data-title-ar','مشاركات الزوار');
-    card.setAttribute('data-title-en','Visitor Posts');
-    card.title=label('مشاركات الزوار','Visitor Posts');
+    card.setAttribute('aria-label',label('الألغاز','Riddles'));
+    card.setAttribute('data-aria-ar','الألغاز');
+    card.setAttribute('data-aria-en','Riddles');
+    card.setAttribute('data-title-ar','الألغاز');
+    card.setAttribute('data-title-en','Riddles');
+    card.title=label('الألغاز','Riddles');
 
-    card.innerHTML=
-      '<div class="icon-svg" aria-hidden="true" style="font-size:30px">🕊️</div>' +
-      '<div class="icon-label" data-ar="مشاركات الزوار" data-en="Visitor Posts">'+label('مشاركات الزوار','Visitor Posts')+'</div>' +
-      '<div class="sub" data-ar="شارك محتواك مع زوار الموقع" data-en="Share with site visitors">'+label('شارك محتواك مع زوار الموقع','Share with site visitors')+'</div>';
+    // Preserve the existing icon artwork exactly; update only its text labels.
+    const iconLabel=card.querySelector('.icon-label');
+    if(iconLabel){
+      iconLabel.textContent=label('الألغاز','Riddles');
+      iconLabel.setAttribute('data-ar','الألغاز');
+      iconLabel.setAttribute('data-en','Riddles');
+    }
+    const iconSub=card.querySelector('.sub');
+    if(iconSub){
+      iconSub.textContent=label('50 لغزًا ممتعًا','50 fun riddles');
+      iconSub.setAttribute('data-ar','50 لغزًا ممتعًا');
+      iconSub.setAttribute('data-en','50 fun riddles');
+    }
 
     const legacySelectors=[
       '.cards .icon-card[onclick="openFolder(1)"]',
@@ -6815,7 +6824,7 @@ console.log(
    ألغاز طبيعة جديدة - 12 لغزًا
 ================================================== */
 
-const riddles=[{"q":["أعيش في الماء صغيرًا بخياشيم، ثم أكبر فأتنفس بالرئتين والجلد. من أنا؟","I begin in water breathing with gills, then grow to breathe with lungs and skin. What am I?"],"a":["الضفدع","A frog"]},{"q":["أحمل بيتي على ظهري، وأترك أثرًا لامعًا خلف خطواتي. من أنا؟","I carry my home on my back and leave a shiny trail behind. What am I?"],"a":["الحلزون","A snail"]},{"q":["أنا غيمة تلامس سطح الأرض وتقلل مدى الرؤية. ما اسمي؟","I am a cloud touching the ground that reduces visibility. What am I?"],"a":["الضباب","Fog"]},{"q":["أقيس سرعة الهواء، وتدور أجزائي كلما اشتدت الرياح. ما أنا؟","I measure how fast air moves, and my cups spin when wind strengthens. What am I?"],"a":["مقياس سرعة الرياح (الأنيمومتر)","Anemometer"]},{"q":["أرسم على خريطة الطقس خطوطًا تصل بين أماكن الضغط المتساوي. ماذا أسمى؟","On a weather map, I connect places with equal air pressure. What am I?"],"a":["خط تساوي الضغط (إيزوبار)","An isobar"]},{"q":["أبدأ جدولًا صغيرًا من الماء والرواسب، ثم أمتد عند مصب النهر إلى فروع متعددة. ما أنا؟","I form where a river deposits sediment and spreads into branches near its mouth. What am I?"],"a":["الدلتا","A delta"]},{"q":["أنا خط وهمي عند صفر درجة عرض، أقسم الأرض إلى نصفين شمالي وجنوبي. من أنا؟","I am an imaginary line at zero degrees latitude dividing Earth into north and south. What am I?"],"a":["خط الاستواء","The Equator"]},{"q":["أعيش على صخر جديد بلا تربة، وأساعد على بدء تكوّن التربة مع الزمن. من أكون غالبًا؟","I colonize bare new rock and help soil begin to form over time. What am I often?"],"a":["الأشنات","Lichens"]},{"q":["يسقط المطر على سفحي المواجه للرياح، بينما يكون الجانب الآخر أكثر جفافًا. ما الظاهرة؟","Rain falls on my windward slope while the opposite side is drier. What is this effect?"],"a":["ظل المطر","Rain shadow"]},{"q":["أعيد العناصر الغذائية إلى التربة عندما أحلل الأوراق وبقايا الكائنات. ما دوري؟","I return nutrients to soil by breaking down leaves and remains. What is my role?"],"a":["التحلل وإعادة تدوير المغذيات","Decomposition and nutrient recycling"]},{"q":["أنا حزام من رياح قوية في طبقات الجو العليا، وأؤثر في مسارات المنخفضات الجوية. ما أنا؟","I am a band of strong upper-level winds that influences storm tracks. What am I?"],"a":["التيار النفاث","The jet stream"]},{"q":["حين أكون دافئًا في وسط وشرق المحيط الهادئ الاستوائي تتغير أنماط الطقس عالميًا. ما اسمي؟","When I become unusually warm in the central and eastern equatorial Pacific, global weather patterns shift. What am I?"],"a":["ظاهرة النينيو","El Niño"]}];
+const riddles=[{"q":["أعيش في الماء صغيرًا بخياشيم، ثم أكبر فأتنفس بالرئتين والجلد. من أنا؟","I begin in water breathing with gills, then grow to breathe with lungs and skin. What am I?"],"a":["الضفدع","A frog"]},{"q":["أحمل بيتي على ظهري، وأترك أثرًا لامعًا خلف خطواتي. من أنا؟","I carry my home on my back and leave a shiny trail behind. What am I?"],"a":["الحلزون","A snail"]},{"q":["أنا غيمة تلامس سطح الأرض وتقلل مدى الرؤية. ما اسمي؟","I am a cloud touching the ground that reduces visibility. What am I?"],"a":["الضباب","Fog"]},{"q":["أقيس سرعة الهواء، وتدور أجزائي كلما اشتدت الرياح. ما أنا؟","I measure how fast air moves, and my cups spin when wind strengthens. What am I?"],"a":["مقياس سرعة الرياح (الأنيمومتر)","Anemometer"]},{"q":["أرسم على خريطة الطقس خطوطًا تصل بين أماكن الضغط المتساوي. ماذا أسمى؟","On a weather map, I connect places with equal air pressure. What am I?"],"a":["خط تساوي الضغط (إيزوبار)","An isobar"]},{"q":["أبدأ جدولًا صغيرًا من الماء والرواسب، ثم أمتد عند مصب النهر إلى فروع متعددة. ما أنا؟","I form where a river deposits sediment and spreads into branches near its mouth. What am I?"],"a":["الدلتا","A delta"]},{"q":["أنا خط وهمي عند صفر درجة عرض، أقسم الأرض إلى نصفين شمالي وجنوبي. من أنا؟","I am an imaginary line at zero degrees latitude dividing Earth into north and south. What am I?"],"a":["خط الاستواء","The Equator"]},{"q":["أعيش على صخر جديد بلا تربة، وأساعد على بدء تكوّن التربة مع الزمن. من أكون غالبًا؟","I colonize bare new rock and help soil begin to form over time. What am I often?"],"a":["الأشنات","Lichens"]},{"q":["يسقط المطر على سفحي المواجه للرياح، بينما يكون الجانب الآخر أكثر جفافًا. ما الظاهرة؟","Rain falls on my windward slope while the opposite side is drier. What is this effect?"],"a":["ظل المطر","Rain shadow"]},{"q":["أعيد العناصر الغذائية إلى التربة عندما أحلل الأوراق وبقايا الكائنات. ما دوري؟","I return nutrients to soil by breaking down leaves and remains. What is my role?"],"a":["التحلل وإعادة تدوير المغذيات","Decomposition and nutrient recycling"]},{"q":["أنا حزام من رياح قوية في طبقات الجو العليا، وأؤثر في مسارات المنخفضات الجوية. ما أنا؟","I am a band of strong upper-level winds that influences storm tracks. What am I?"],"a":["التيار النفاث","The jet stream"]},{"q":["حين أكون دافئًا في وسط وشرق المحيط الهادئ الاستوائي تتغير أنماط الطقس عالميًا. ما اسمي؟","When I become unusually warm in the central and eastern equatorial Pacific, global weather patterns shift. What am I?"],"a":["ظاهرة النينيو","El Niño"]},{"q":["أدور حول الأرض مرة كل شهر تقريبًا، وأضيء ليلك بضوء الشمس المنعكس. من أنا؟","I orbit Earth about once a month and brighten the night with reflected sunlight. What am I?"],"a":["القمر","The Moon"]},{"q":["أقرب نجم إلى الأرض، ويمدها بالضوء والحرارة. ما هو؟","I am the closest star to Earth and provide its light and heat. What am I?"],"a":["الشمس","The Sun"]},{"q":["أنا كوكب أحمر، وتظهر على سطحي آثار براكين وأودية قديمة. من أنا؟","I am the red planet, marked by ancient volcanoes and valleys. What am I?"],"a":["المريخ","Mars"]},{"q":["أحمي الأرض من كثير من الأشعة فوق البنفسجية الضارة. ما أنا؟","I protect Earth from much of the harmful ultraviolet radiation. What am I?"],"a":["طبقة الأوزون","The ozone layer"]},{"q":["أقيس مقدار ما في الهواء من بخار الماء. ما اسمي؟","I measure the amount of water vapor in the air. What am I?"],"a":["مقياس الرطوبة","Hygrometer"]},{"q":["أظهر بعد المطر عندما تنكسر أشعة الشمس وتتشتت في قطرات الماء. ما أنا؟","I appear after rain when sunlight is refracted and dispersed in water droplets. What am I?"],"a":["قوس قزح","A rainbow"]},{"q":["أكون كتلة هوائية تدور حول مركز منخفض الضغط، وترتبط غالبًا بالغيوم والأمطار. ما أنا؟","I am an air mass rotating around a low-pressure center, often bringing clouds and rain. What am I?"],"a":["منخفض جوي","A low-pressure system"]},{"q":["أكون منطقة ضغط مرتفع يهبط فيها الهواء غالبًا ويصبح الطقس أكثر استقرارًا. ما أنا؟","I am a high-pressure area where air often sinks and weather becomes more settled. What am I?"],"a":["مرتفع جوي","A high-pressure system"]},{"q":["أقيس درجة سخونة الهواء أو برودته. ما الأداة؟","I measure how hot or cold the air is. What instrument am I?"],"a":["مقياس الحرارة","Thermometer"]},{"q":["أحوّل بخار الماء إلى قطرات صغيرة تتجمع لتكوّن السحب. ما العملية؟","I turn water vapor into tiny droplets that gather to form clouds. What process am I?"],"a":["التكاثف","Condensation"]},{"q":["أحوّل الماء السائل إلى بخار بفعل الحرارة. ما العملية؟","I change liquid water into vapor through heat. What process am I?"],"a":["التبخر","Evaporation"]},{"q":["أنزل من السحب على هيئة ماء أو ثلج أو بَرَد. ماذا أسمى؟","I fall from clouds as rain, snow, or hail. What am I called?"],"a":["الهطول","Precipitation"]},{"q":["أنا صخور منصهرة تخرج من باطن الأرض عند ثوران البركان. ما أنا؟","I am molten rock that emerges from inside Earth during a volcanic eruption. What am I?"],"a":["الحمم البركانية","Lava"]},{"q":["أهز سطح الأرض عندما تتحرر الطاقة فجأة في باطنها. ما أنا؟","I shake Earth's surface when energy is suddenly released underground. What am I?"],"a":["الزلزال","An earthquake"]},{"q":["أنا الحد الفاصل الذي تلتقي عنده صفيحتان تكتونيتان. ماذا أسمى؟","I am the boundary where two tectonic plates meet. What am I called?"],"a":["حدود الصفائح التكتونية","A tectonic plate boundary"]},{"q":["أحمل مياه النهر من اليابسة نحو البحر أو البحيرة. ما أنا؟","I carry river water from the land toward a sea or lake. What am I?"],"a":["مصب النهر","A river mouth"]},{"q":["أنا مساحة واسعة منخفضة بين الجبال أو المرتفعات. ما اسمي؟","I am a broad low area between mountains or highlands. What am I?"],"a":["الوادي","A valley"]},{"q":["أرتفع عاليًا فوق سطح الأرض، ولدي قمة وسفوح. من أكون؟","I rise high above the surrounding land, with a summit and slopes. What am I?"],"a":["الجبل","A mountain"]},{"q":["أنا أرض مرتفعة واسعة ذات سطح شبه مستوٍ. ما أنا؟","I am a broad elevated area with a mostly level surface. What am I?"],"a":["الهضبة","A plateau"]},{"q":["أكون أرضًا منخفضة منبسطة غالبًا تصلح للزراعة. ما اسمي؟","I am usually a low, flat area that can be suitable for farming. What am I?"],"a":["السهل","A plain"]},{"q":["أفصل بين منطقتين مائيتين أو قارتين بممر مائي ضيق. ما أنا؟","I am a narrow water passage separating two bodies of water or land areas. What am I?"],"a":["المضيق","A strait"]},{"q":["أنا مساحة من اليابسة تحيط بها المياه من معظم الجهات. ما أنا؟","I am an area of land surrounded by water on most sides. What am I?"],"a":["شبه الجزيرة","A peninsula"]},{"q":["أنا يابسة تحيط بها المياه من جميع الجهات. ما أنا؟","I am land surrounded by water on every side. What am I?"],"a":["الجزيرة","An island"]},{"q":["أحدد موقع المكان شمال خط الاستواء أو جنوبه. ماذا أقيس؟","I describe how far north or south a place is from the Equator. What do I measure?"],"a":["خط العرض","Latitude"]},{"q":["أحدد موقع المكان شرق خط غرينتش أو غربه. ماذا أقيس؟","I describe how far east or west a place is from the Greenwich meridian. What do I measure?"],"a":["خط الطول","Longitude"]},{"q":["أدور حول محوري فتتعاقب على الأرض ساعات النهار والليل. ما الحركة؟","I spin on my axis, causing day and night on Earth. What movement am I?"],"a":["دوران الأرض حول محورها","Earth's rotation"]},{"q":["أستغرق نحو سنة لإتمام دورة الأرض حولي. من أكون؟","Earth takes about a year to complete one journey around me. What am I?"],"a":["الشمس","The Sun"]},{"q":["أميل بمحوري، ومع دوراني حول الشمس تتغير الفصول. من أكون؟","My tilted axis, together with my orbit around the Sun, gives rise to seasons. What am I?"],"a":["الأرض","Earth"]},{"q":["أنا اللحظة التي يكون فيها النهار أو الليل في أطول حالاته خلال السنة. ما المناسبة؟","I mark the time when daytime or nighttime reaches its yearly maximum length. What event am I?"],"a":["الانقلاب الشمسي","A solstice"]},{"q":["أنا اللحظة التي يتساوى فيها الليل والنهار تقريبًا. ما المناسبة؟","I occur when day and night are nearly equal in length. What event am I?"],"a":["الاعتدال","An equinox"]},{"q":["أبدو كخط مضيء عابر في السماء عندما يدخل جسم صغير الغلاف الجوي ويحترق. ما أنا؟","I appear as a streak of light when a small object enters the atmosphere and burns. What am I?"],"a":["الشهاب","A meteor"]},{"q":["إذا وصلت بقايا ذلك الجسم إلى سطح الأرض بعد عبور الغلاف الجوي، فماذا تسمى؟","If a fragment of that object reaches Earth's surface, what is it called?"],"a":["نيزك","A meteorite"]},{"q":["أنا صخرة فضائية تدور حول الشمس، وغالبًا أصغر من الكواكب. ما أنا؟","I am a space rock orbiting the Sun, generally smaller than a planet. What am I?"],"a":["كويكب","An asteroid"]},{"q":["أظهر ذيلًا لامعًا عندما أقترب من الشمس، وأدور حولها في مدار طويل. ما أنا؟","I show a bright tail near the Sun and travel around it in a long orbit. What am I?"],"a":["مذنب","A comet"]},{"q":["أنا مجرة تحتوي على نظامنا الشمسي، واسمي يشبه طريقًا لبنيًا. ما أنا؟","I am the galaxy that contains our solar system, and my name describes a milky path. What am I?"],"a":["درب التبانة","The Milky Way"]},{"q":["أنا مجموعة نجوم تبدو من الأرض على شكل نمط معروف. ماذا أسمى؟","I am a group of stars that appears from Earth as a recognizable pattern. What am I called?"],"a":["كوكبة نجمية","A constellation"]},{"q":["أبدو كالنجم القطبي قريبًا من اتجاه الشمال، ويستخدمه الناس للاستدلال على الاتجاه. ما اسمي؟","I appear near the north direction and have been used to help find the way. What am I?"],"a":["النجم القطبي","Polaris"]},{"q":["أنا قوة تجذب الأجسام نحو بعضها، وتحافظ على الكواكب في مداراتها. ما أنا؟","I am the force that attracts objects and helps keep planets in orbit. What am I?"],"a":["الجاذبية","Gravity"]}];
 
 let riddleIndex=0;
 function renderRiddle(){
@@ -9205,28 +9214,14 @@ body.sakaker-pong-open #pongGame-container{
 
 <div id="emeraldMusicHost">
 
-  <div id="emOpenBtn" aria-label="Emerald Music" title="Emerald Music">
-
-    <div class="emJewelOuter">
-
-      <div class="emJewelRing"></div>
-
-      <div class="emJewelCore">
-
-        <div class="emMusicNote">♪</div>
-
-        <div class="emMusicNoteSmall">♫</div>
-
-      </div>
-
-      <div class="emJewelShine"></div>
-
-      <div class="emJewelSpark spark1">✦</div>
-      <div class="emJewelSpark spark2">✧</div>
-      <div class="emJewelSpark spark3">✦</div>
-
-    </div>
-
+  <div id="emOpenBtn" aria-label="استديو الموسيقى" title="استديو الموسيقى">
+    <span class="emJewelOuter" aria-hidden="true">
+      <span class="emJewelRing"></span>
+      <span class="emJewelCore"></span>
+      <span class="emMusicNote">♪</span>
+      <span class="emMusicNoteSmall">♫</span>
+      <span class="emJewelShine"></span><span class="emJewelSpark"></span>
+    </span>
   </div>
 
 </div>
@@ -10812,67 +10807,13 @@ const emOpenBtn =
    ========================================================= */
 
 const base={
-
-  piano:
-  "https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@master/FluidR3_GM/acoustic_grand_piano-mp3/",
-
-  epiano:
-  "https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@master/FluidR3_GM/electric_piano_1-mp3/",
-
-  oud:
-  "https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@master/FluidR3_GM/acoustic_guitar_nylon-mp3/",
-
-  buzuq:
-  "https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@master/FluidR3_GM/acoustic_guitar_steel-mp3/",
-
-  guitar:
-  "https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@master/FluidR3_GM/electric_guitar_clean-mp3/",
-
-  bass:
-  "https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@master/FluidR3_GM/electric_bass_finger-mp3/",
-
-  qanun:
-  "https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@master/FluidR3_GM/dulcimer-mp3/",
-
-  violin:
-  "https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@master/FluidR3_GM/violin-mp3/",
-
-  strings:
-  "https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@master/FluidR3_GM/string_ensemble_1-mp3/",
-
-  sax:
-  "https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@master/FluidR3_GM/alto_sax-mp3/",
-
-  trumpet:
-  "https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@master/FluidR3_GM/trumpet-mp3/",
-
-  nay:
-  "https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@master/FluidR3_GM/flute-mp3/",
-
-  choir:
-  "https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@master/FluidR3_GM/choir_aahs-mp3/",
-
-  drums:
-  "https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@master/FluidR3_GM/standard_kit-mp3/"
+  piano:"https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@master/FluidR3_GM/acoustic_grand_piano-mp3/",
+  violin:"https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@master/FluidR3_GM/violin-mp3/"
 };
 
 const LABEL={
-
   piano:"🎹 Piano",
-  epiano:"🎹 E-Piano",
-  oud:"🪕 Oud",
-  qanun:"🎼 Qanun",
-  buzuq:"🪕 Buzuq",
-  guitar:"🎸 Guitar",
-  bass:"🎸 Bass",
-  violin:"🎻 Violin",
-  strings:"🎻 Strings",
-  sax:"🎷 Sax",
-  trumpet:"🎺 Trumpet",
-  nay:"🎵 Nay",
-  choir:"🎤 Choir",
-  drums:"🥁 Drums"
-
+  violin:"🎻 Violin"
 };
 
 /* =========================================================
@@ -40557,7 +40498,7 @@ function close(){
   window.sakSetMediaHeavy?.(false);
   document.documentElement.style.overflow=oldOverflow;
   const trigger=document.getElementById('emeraldLibraryButton');
-  if(trigger){trigger.setAttribute('aria-expanded','false');trigger.focus();}
+  if(trigger){trigger.setAttribute('aria-expanded','false');if(typeof trigger.focus==='function')trigger.focus();}
 }
 document.addEventListener('click',e=>{
   const btn=e.target.closest?.('#emeraldLibraryButton');
@@ -40910,9 +40851,9 @@ html body .sak-index-link span{font-size:22px!important}
    const en=document.documentElement.lang==='en';
    const label=card.querySelector('.icon-label');
    const sub=card.querySelector('.sub');
-   if(label)label.textContent=en?'Visitor Posts':'مشاركات الزوار';
-   if(sub)sub.textContent=en?'Share with site visitors':'شارك محتواك مع زوار الموقع';
-   const title=en?'Visitor Posts':'مشاركات الزوار';
+   if(label)label.textContent=en?'Riddles':'الألغاز';
+   if(sub)sub.textContent=en?'50 fun riddles':'50 لغزًا ممتعًا';
+   const title=en?'Riddles':'الألغاز';
    card.setAttribute('aria-label',title);
    card.setAttribute('title',title);
  }
@@ -41759,7 +41700,7 @@ html body.locked #sakSecondStreamCorner #sakSecondStreamCircleSecure{
   pointer-events:auto!important;cursor:pointer!important;
 }
 </style>
-<script id="sakaker-radio-circle-login-always-on-v2">
+<script id="sakaker-radio-circle-login-always-on-v2-js">
 (()=>{
  'use strict';
  function keepRadioOnLogin(){
@@ -42095,7 +42036,8 @@ html body.locked #sakakerTopCenterActions #liveFlasher{
  function render(host){if(!host)return;setTabActive();if(!state)renderIntro(host);else if(state.finished)renderFinish(host);else renderQuestion(host)}
  function intercept(e){const tab=e.target?.closest?.('#sakCastleNewspaperDialog [data-tab="quiz"]');if(!tab)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const d=paper(),host=panel();if(!d||!host)return;state=null;setTabActive();renderIntro(host);d.dispatchEvent(new CustomEvent('sak:castle-tab-change',{detail:{tab:'quiz'}}));}
  document.addEventListener('click',intercept,true);
- function attachPaperHooks(){const d=paper();if(!d)return false;const riddleTab=$('[data-tab="riddles"]',d);if(riddleTab)riddleTab.remove();if(!d.dataset.sakWildQuizLangObserved){d.dataset.sakWildQuizLangObserved='1';langObserver.observe(d,{attributes:true,attributeFilter:['lang','dir']})}return true}
+ function hideRiddles(){const d=paper();if(!d)return;const riddleTab=$('[data-tab="riddles"]',d);if(riddleTab)riddleTab.remove();}
+ function attachPaperHooks(){const d=paper();if(!d)return false;hideRiddles();if(!d.dataset.sakWildQuizLangObserved){d.dataset.sakWildQuizLangObserved='1';langObserver.observe(d,{attributes:true,attributeFilter:['lang','dir']})}return true}
  const langObserver=new MutationObserver(()=>rerenderCurrent());
  const paperObserver=new MutationObserver(()=>{if(attachPaperHooks())paperObserver.disconnect()});paperObserver.observe(document.documentElement,{childList:true,subtree:true});attachPaperHooks();
  function openQuiz(){const d=paper();if(d?.open){const tab=$('[data-tab="quiz"]',d);if(tab)tab.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));return}const launcher=document.getElementById('sakCastleNewspaperLauncher');if(launcher){launcher.click();let tries=0;const wait=()=>{const opened=paper(),tab=opened&&$('[data-tab="quiz"]',opened);if(opened?.open&&tab){tab.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));return}if(++tries<40)requestAnimationFrame(wait)};requestAnimationFrame(wait);}}
@@ -42349,26 +42291,6 @@ html body #emeraldMusicHost #emOpenBtn:active{
 }
 </style>
 
-<!-- Sakaker music icon permanently hidden; access remains in Castle Index -->
-<style id="sakaker-music-icon-permanently-hidden">
-html body #emeraldMusicHost #emOpenBtn,
-html body #sakakerAllIconsDock #emeraldMusicHost #emOpenBtn,
-html body #sakakerTopCenterActions #emeraldMusicHost #emOpenBtn{
-  display:none!important;
-  visibility:hidden!important;
-  opacity:0!important;
-  pointer-events:none!important;
-  position:absolute!important;
-  width:0!important;
-  height:0!important;
-  min-width:0!important;
-  min-height:0!important;
-  margin:0!important;
-  padding:0!important;
-  overflow:hidden!important;
-}
-</style>
-
 <style id="sakaker-map-star-exclusive">
 /* التصميم الوحيد المعتمد لأيقونة الخرائط */
 html body #sakakerAllIconsDock#sakakerAllIconsDock .launcher,
@@ -42498,13 +42420,13 @@ html body #sakakerAllIconsDock #sakUtilityRow .launcher::before{
     var dock=document.getElementById(dockId);if(!dock)return false;
     var close=dock.querySelector('#'+closeId);
     if(!close){
-      close=document.createElement('button');close.id=closeId;close.type='button';
+      close=document.createElement('button');close.id=closeId;close.type='button';close.setAttribute('data-sakaker-dock-control','close');
       close.textContent='×';close.setAttribute('aria-label','إغلاق قائمة الأيقونات');
       dock.insertBefore(close,dock.firstChild);
     }
     var reopen=document.getElementById(reopenId);
     if(!reopen){
-      reopen=document.createElement('button');reopen.id=reopenId;reopen.type='button';
+      reopen=document.createElement('button');reopen.id=reopenId;reopen.type='button';reopen.setAttribute('data-sakaker-dock-control','reopen');
       reopen.textContent='فتح الرصيف';
       document.body.appendChild(reopen);
       updateReopenLabel();
@@ -43491,7 +43413,7 @@ html body :is(.video-top-container-fixed,#sakSecondStreamCorner)
     visibility:hidden!important;pointer-events:none!important;
   }
 </style>
-<script id="sakaker-dock-fixed-icons-sync-v4">
+<script id="sakaker-dock-fixed-icons-sync-v4-js">
 (()=>{
  'use strict';
  const dockId='sakakerAllIconsDock';
@@ -43606,7 +43528,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd{
   width:58px!important;height:58px!important;margin:0!important;
 }
 </style>
-<script id="sakaker-dock-floating-items-v3">
+<script id="sakaker-dock-floating-items-v3-js">
 (()=>{
  'use strict';
  const dockId='sakakerAllIconsDock';
@@ -43805,7 +43727,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakBusinessGoldAnchor #
   max-width:58px!important;max-height:58px!important;margin:0!important;pointer-events:auto!important;
 }
 </style>
-<script id="sakaker-dock-normalize-fixed-wrappers-v1">
+<script id="sakaker-dock-normalize-fixed-wrappers-v1-js">
 (()=>{
  'use strict';
  const dockId='sakakerAllIconsDock';
@@ -44172,7 +44094,7 @@ html body.locked #loginOverlay{
   z-index:2147483000!important;
 }
 </style>
-<script id="sakaker-radio-circle-login-visible-v2">
+<script id="sakaker-radio-circle-login-visible-v2-js">
 (()=>{
  'use strict';
  function exposeRadioOnLogin(){
@@ -44315,7 +44237,7 @@ html body.locked #loginOverlay > #sakSecondStreamCorner #sakSecondStreamCircle{
   }
 }
 </style>
-<script id="sakaker-radio-on-login-overlay-v2">
+<script id="sakaker-radio-on-login-overlay-v2-js">
 (()=>{
  'use strict';
  const radioId='sakSecondStreamCorner';
@@ -44363,7 +44285,7 @@ html body.locked > #sakSecondStreamCorner #sakSecondStreamCircle{
   z-index:2147483647!important;
 }
 </style>
-<script id="sakaker-radio-login-final-v3">
+<script id="sakaker-radio-login-final-v3-js">
 (()=>{
  'use strict';
  const radioId='sakSecondStreamCorner';
@@ -44923,32 +44845,6 @@ html body #emeraldMusicHost.sak-music-portal #emPanel .emClose{
 </style>
 
 
-<!-- SAKAKER: Music Studio fully retired; preserve the independent Player & Converter. -->
-<style id="sakaker-retire-music-studio-v1">
-  html body #emeraldMusicHost,
-  html body #emOpenBtn,
-  html body #emPanel,
-  html body #sakEntertainmentStation [data-action="music"] {
-    display:none!important;visibility:hidden!important;pointer-events:none!important;
-  }
-</style>
-<script id="sakaker-retire-music-studio-v1-js">
-(()=>{
-  'use strict';
-  function retire(){
-    document.getElementById('emeraldMusicHost')?.remove();
-    document.getElementById('emOpenBtn')?.remove();
-    document.getElementById('emPanel')?.remove();
-    document.querySelectorAll('#sakEntertainmentStation [data-action="music"]').forEach(el=>el.remove());
-    document.body?.classList.remove('sak-music-studio-open');
-    if(document.body)document.body.style.removeProperty('overflow');
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',retire,{once:true});
-  retire();
-})();
-</script>
-
-
 <!-- SAKAKER: use the existing Live Channels launcher in the retired Music Studio top slot. -->
 <style id="sakaker-top-live-channels-slot-v1">
 html body #sakakerTopCenterActions #liveFlasher{
@@ -45200,6 +45096,112 @@ html body:not(.locked) #sakSecondStreamCorner{
  observer.observe(document.documentElement,{childList:true,subtree:true});
  document.addEventListener('DOMContentLoaded',run,{once:true});
  window.addEventListener('load',run,{once:true});
+})();
+</script>
+
+
+<!-- SAKAKER: repurpose the former Visitor Posts icon as the 50-riddle launcher -->
+<script id="sakaker-riddles-icon-50-fix-20261210">
+(()=>{'use strict';
+  function bindRiddlesIcon(){
+    const card=document.querySelector('.cards .sak-text-library-card');
+    if(!card)return;
+    card.setAttribute('aria-label',document.documentElement.lang==='en'?'Riddles':'الألغاز');
+    card.setAttribute('title',document.documentElement.lang==='en'?'Open 50 riddles':'افتح 50 لغزًا');
+    card.setAttribute('role','button');
+    card.setAttribute('tabindex','0');
+  }
+  document.addEventListener('click',function(event){
+    const card=event.target.closest&&event.target.closest('.cards .sak-text-library-card');
+    if(!card)return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(typeof window.openPuzzle==='function')window.openPuzzle();
+  },true);
+  document.addEventListener('keydown',function(event){
+    if(event.key!=='Enter'&&event.key!==' ')return;
+    const card=event.target.closest&&event.target.closest('.cards .sak-text-library-card');
+    if(!card)return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(typeof window.openPuzzle==='function')window.openPuzzle();
+  },true);
+  bindRiddlesIcon();
+  new MutationObserver(bindRiddlesIcon).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['lang']});
+})();
+</script>
+
+
+<style id="sakaker-music-studio-piano-violin-only">
+/* Minimal music studio: show the website background through the panel. */
+html body #emeraldMusicHost #emOpenBtn{
+  position:relative!important;right:auto!important;bottom:auto!important;left:auto!important;
+  width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;flex:0 0 48px!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+  outline:0!important;background:transparent!important;background-image:none!important;
+  box-shadow:none!important;filter:none!important;backdrop-filter:none!important;
+  animation:none!important;transition:transform .2s ease!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+}
+html body #emeraldMusicHost #emOpenBtn:hover{transform:scale(1.06)!important;box-shadow:none!important}
+html body #emeraldMusicHost #emOpenBtn .emJewelOuter{display:flex!important;width:44px!important;height:44px!important}
+html body #emeraldMusicHost #emOpenBtn .emJewelRing,
+html body #emeraldMusicHost #emOpenBtn .emJewelCore,
+html body #emeraldMusicHost #emOpenBtn .emMusicNote,
+html body #emeraldMusicHost #emOpenBtn .emMusicNoteSmall{display:block!important}
+html body #emeraldMusicHost #emOpenBtn .emJewelShine,
+html body #emeraldMusicHost #emOpenBtn .emJewelSpark{display:none!important}
+html body #emeraldMusicHost #emPanel > .emModal{
+  background:rgba(0,0,0,.24)!important;background-image:none!important;
+  backdrop-filter:none!important;border:0!important;box-shadow:none!important;
+}
+html body #emeraldMusicHost #emPanel .emBox{
+  background:transparent!important;background-image:none!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;
+}
+html body #emeraldMusicHost #emPanel .emBox::before,
+html body #emeraldMusicHost #emPanel .emBox::after,
+html body #emeraldMusicHost #emPanel .emModal::before,
+html body #emeraldMusicHost #emPanel .emModal::after{display:none!important;content:none!important}
+/* Hide recording, preset-song and instrument-mixing rows; keep only piano/violin selection and piano keyboard. */
+html body #emeraldMusicHost #emPanel .emTopbar,
+html body #emeraldMusicHost #emPanel .emRow:has(#emCamRec),
+html body #emeraldMusicHost #emPanel .emRow:has(#emBeet),
+html body #emeraldMusicHost #emPanel .emRow:has([data-em-m]),
+html body #emeraldMusicHost #emPanel .emCamBox{display:none!important}
+html body #emeraldMusicHost #emPanel .emRow:has([data-em-i]){display:flex!important;justify-content:center!important;gap:14px!important}
+html body #emeraldMusicHost #emPanel [data-em-i]{min-width:112px!important;min-height:48px!important;font-size:16px!important}
+html body #emeraldMusicHost #emPanel .emKeysWrap{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important}
+@media(max-width:720px){
+ html body #emeraldMusicHost #emOpenBtn{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+ html body #emeraldMusicHost #emPanel .emBox{background:transparent!important}
+}
+</style>
+<script id="sakaker-music-studio-language-title">
+(()=>{const b=document.getElementById('emOpenBtn');if(!b)return;const sync=()=>{const en=document.documentElement.lang==='en';b.setAttribute('aria-label',en?'Music Studio':'استديو الموسيقى');b.title=en?'Music Studio':'استديو الموسيقى'};sync();new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});})();
+</script>
+
+<script id="sakaker-music-studio-top-slot-restore-v1">
+(()=>{
+  'use strict';
+  function mount(){
+    const host=document.getElementById('emeraldMusicHost');
+    const btn=document.getElementById('emOpenBtn');
+    const dock=document.getElementById('sakakerTopCenterActions');
+    if(!host||!btn||!dock)return false;
+    if(host.parentElement!==dock)dock.insertBefore(host,dock.querySelector('.sakaker-top-download')||null);
+    host.style.setProperty('display','contents','important');
+    btn.style.setProperty('display','flex','important');
+    btn.style.setProperty('visibility','visible','important');
+    btn.style.setProperty('opacity','1','important');
+    btn.style.setProperty('pointer-events','auto','important');
+    const en=document.documentElement.lang==='en';
+    btn.setAttribute('aria-label',en?'Music Studio':'استديو الموسيقى');
+    btn.title=en?'Music Studio':'استديو الموسيقى';
+    return true;
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+  let n=0;const timer=setInterval(()=>{n++;if(mount()||n>=30)clearInterval(timer)},400);
 })();
 </script>
 
