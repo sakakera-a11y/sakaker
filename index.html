@@ -45154,5 +45154,61 @@ html body #emeraldMusicHost #emPanel .emKeysWrap{background:transparent!importan
 })();
 </script>
 
+
+<!-- SAKAKER FINAL HOME FIX: restore music studio launcher and remove stray token -->
+<style id="sakaker-home-music-launcher-final-v1">
+  html body #sakakerTopCenterActions #emeraldMusicHost{
+    display:contents!important;visibility:visible!important;opacity:1!important;
+    flex:0 0 auto!important;pointer-events:auto!important;
+  }
+  html body #sakakerTopCenterActions #emOpenBtn{
+    position:relative!important;inset:auto!important;left:auto!important;right:auto!important;
+    top:auto!important;bottom:auto!important;transform:none!important;translate:none!important;
+    display:flex!important;visibility:visible!important;opacity:1!important;
+    pointer-events:auto!important;flex:0 0 48px!important;
+    width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;
+    max-width:48px!important;max-height:48px!important;margin:0!important;
+    z-index:2147483647!important;
+  }
+  @media(max-width:600px){
+    html body #sakakerTopCenterActions #emOpenBtn{
+      flex-basis:42px!important;width:42px!important;height:42px!important;
+      min-width:42px!important;min-height:42px!important;
+      max-width:42px!important;max-height:42px!important;
+    }
+  }
+</style>
+<script id="sakaker-home-music-launcher-final-v1">
+(()=> {
+  'use strict';
+  function restore(){
+    const dock=document.getElementById('sakakerTopCenterActions');
+    const host=document.getElementById('emeraldMusicHost');
+    const btn=document.getElementById('emOpenBtn');
+    if(!dock||!host||!btn)return;
+    const ai=document.getElementById('sakakerAIToolsLauncher');
+    const download=dock.querySelector('.sakaker-top-download');
+    const anchor=ai&&ai.parentElement===dock?ai:(download||null);
+    if(host.parentElement!==dock || (anchor && host.nextElementSibling!==anchor)){
+      dock.insertBefore(host,anchor);
+    }
+    host.style.setProperty('display','contents','important');
+    for(const [k,v] of Object.entries({display:'flex',visibility:'visible',opacity:'1','pointer-events':'auto',position:'relative',left:'auto',right:'auto',top:'auto',bottom:'auto',transform:'none','z-index':'2147483647'})){
+      btn.style.setProperty(k,v,'important');
+    }
+    btn.setAttribute('aria-label',document.documentElement.lang==='en'?'Music Studio':'استديو الموسيقى');
+    btn.title=document.documentElement.lang==='en'?'Music Studio':'استديو الموسيقى';
+  }
+  function start(){
+    restore();
+    if(!window.__sakakerHomeMusicRestoreObserver){
+      window.__sakakerHomeMusicRestoreObserver=new MutationObserver(restore);
+      window.__sakakerHomeMusicRestoreObserver.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+    }
+    window.addEventListener('pageshow',restore);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
 </body>
 </html>
