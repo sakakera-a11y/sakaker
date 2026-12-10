@@ -22681,11 +22681,10 @@ html body #sakGlobalStreamDetails{
             )
         : '';
 
-    // Preserve the previously approved state: show the count only,
-    // without the flashing “Worldwide index / الفهرس العالمي” text.
-    meta.textContent = total.toLocaleString(
-      isEn() ? 'en-US' : 'ar-SA'
-    );
+    // Keep the flashing metadata strip empty: both the global-index label
+    // and its standalone count (including the stray 9) stay hidden.
+    meta.textContent = '';
+    meta.style.display = 'none';
   }
 
   /* =======================================================
