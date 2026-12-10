@@ -45210,6 +45210,44 @@ html body #emeraldMusicHost #emPanel .emKeysWrap{background:transparent!importan
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
+
+
+<!-- SAKAKER HOME RESTORE PATCH 2026-12-10: reveal studio when login overlay is closed; scrub stray token -->
+<style id="sakaker-home-studio-visibility-guard-v1">
+html body.sakaker-home-ui-active #sakakerTopCenterActions{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:none!important}
+html body.sakaker-home-ui-active #sakakerTopCenterActions #emeraldMusicHost{display:contents!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+html body.sakaker-home-ui-active #sakakerTopCenterActions #emOpenBtn{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:relative!important;inset:auto!important;transform:none!important;translate:none!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important;max-height:44px!important;z-index:2147483647!important;cursor:pointer!important}
+@media(max-width:600px){html body.sakaker-home-ui-active #sakakerTopCenterActions #emOpenBtn{flex-basis:42px!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important}}
+</style>
+<script id="sakaker-home-studio-visibility-guard-v1">
+(()=> {
+ 'use strict';
+ const isVisible=el=>{if(!el)return false;const cs=getComputedStyle(el);return cs.display!=='none'&&cs.visibility!=='hidden'&&Number(cs.opacity||1)>0&&el.getClientRects().length>0};
+ function sync(){
+  const body=document.body;if(!body)return;
+  const login=document.getElementById('loginOverlay');
+  const loginShowing=login&&isVisible(login);
+  body.classList.toggle('sakaker-home-ui-active',!!login&&!loginShowing);
+  if(loginShowing)return;
+  const dock=document.getElementById('sakakerTopCenterActions'),host=document.getElementById('emeraldMusicHost'),btn=document.getElementById('emOpenBtn');
+  if(dock&&host&&btn){
+   const ai=document.getElementById('sakakerAIToolsLauncher'),download=dock.querySelector('.sakaker-top-download');
+   const anchor=ai&&ai.parentElement===dock?ai:(download||null);
+   if(host.parentElement!==dock||host.nextElementSibling!==anchor)dock.insertBefore(host,anchor);
+   host.style.setProperty('display','contents','important');
+   for(const [k,v] of Object.entries({display:'flex',visibility:'visible',opacity:'1','pointer-events':'auto'}))btn.style.setProperty(k,v,'important');
+   btn.setAttribute('aria-label',document.documentElement.lang==='en'?'Music Studio':'استديو الموسيقى');
+   btn.title=document.documentElement.lang==='en'?'Music Studio':'استديو الموسيقى';
+  }
+  const walker=document.createTreeWalker(body,NodeFilter.SHOW_TEXT),remove=[];let node;
+  while((node=walker.nextNode())){const p=node.parentElement;if(p&&!p.closest('script,style,textarea,input,pre,code,[contenteditable="true"]')&&node.nodeValue.trim()==='n\\')remove.push(node)}
+  remove.forEach(n=>n.remove());
+ }
+ function start(){sync();const observer=new MutationObserver(sync);observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','lang']});window.addEventListener('pageshow',sync)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
+
 </body>
 </html>
 
