@@ -45299,3 +45299,77 @@ html body #sakakerTopCenterActions #emOpenBtn{
  else start();
 })();
 </script>
+
+
+<!-- SAKAKER PATCH 2026-12-10: force the music studio launcher into the top action row -->
+<style id="sakaker-music-studio-top-row-final-v2">
+html body #sakakerTopCenterActions{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:fixed!important;top:max(48px,calc(env(safe-area-inset-top) + 44px))!important;
+  left:50%!important;right:auto!important;bottom:auto!important;
+  transform:translateX(-50%)!important;translate:none!important;
+  flex-direction:row!important;align-items:center!important;justify-content:center!important;
+  gap:10px!important;width:max-content!important;height:auto!important;
+  max-width:calc(100vw - 16px)!important;z-index:2147483647!important;
+  pointer-events:none!important;
+}
+html body #sakakerTopCenterActions>*{pointer-events:auto!important}
+html body #sakakerTopCenterActions #emeraldMusicHost{
+  position:static!important;inset:auto!important;width:auto!important;height:auto!important;
+  display:contents!important;visibility:visible!important;opacity:1!important;
+  flex:0 0 auto!important;pointer-events:auto!important;z-index:2147483647!important;
+}
+html body #sakakerTopCenterActions #emOpenBtn{
+  position:relative!important;inset:auto!important;left:auto!important;right:auto!important;
+  top:auto!important;bottom:auto!important;transform:none!important;translate:none!important;
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  pointer-events:auto!important;flex:0 0 44px!important;
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  max-width:44px!important;max-height:44px!important;margin:0!important;
+  z-index:2147483647!important;cursor:pointer!important;
+}
+@media(max-width:600px){
+ html body #sakakerTopCenterActions{gap:8px!important;max-width:calc(100vw - 12px)!important}
+ html body #sakakerTopCenterActions #emOpenBtn{
+  flex-basis:42px!important;width:42px!important;height:42px!important;
+  min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important;
+ }
+}
+</style>
+<script id="sakaker-music-studio-top-row-final-v2-js">
+(()=> {
+ 'use strict';
+ function restoreStudioTopRow(){
+  const dock=document.getElementById('sakakerTopCenterActions');
+  const host=document.getElementById('emeraldMusicHost');
+  const btn=document.getElementById('emOpenBtn');
+  if(!dock||!host||!btn)return;
+  const ai=document.getElementById('sakakerAIToolsLauncher');
+  const download=dock.querySelector('.sakaker-top-download');
+  const anchor=ai&&ai.parentElement===dock?ai:(download||null);
+  if(host.parentElement!==dock||host.nextElementSibling!==anchor) dock.insertBefore(host,anchor);
+  host.style.setProperty('position','static','important');
+  host.style.setProperty('inset','auto','important');
+  host.style.setProperty('display','contents','important');
+  for(const [k,v] of Object.entries({
+   display:'flex',visibility:'visible',opacity:'1','pointer-events':'auto',
+   position:'relative',inset:'auto',left:'auto',right:'auto',top:'auto',bottom:'auto',
+   transform:'none',translate:'none','z-index':'2147483647',width:'44px',height:'44px',
+   'min-width':'44px','min-height':'44px','max-width':'44px','max-height':'44px'
+  })) btn.style.setProperty(k,v,'important');
+  const en=document.documentElement.lang==='en';
+  btn.setAttribute('aria-label',en?'Music Studio':'استديو الموسيقى');
+  btn.title=en?'Music Studio':'استديو الموسيقى';
+ }
+ function start(){
+  restoreStudioTopRow();
+  if(!window.__sakakerStudioTopRowV2){
+   window.__sakakerStudioTopRowV2=new MutationObserver(restoreStudioTopRow);
+   window.__sakakerStudioTopRowV2.observe(document.documentElement,{childList:true,subtree:true});
+  }
+  window.addEventListener('pageshow',restoreStudioTopRow);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+ else start();
+})();
+</script>
