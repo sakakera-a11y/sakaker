@@ -39954,8 +39954,20 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    finally{loadingChess=false}
  }
  function clickTarget(id,missingAr,missingEn){
-   const target=$(id);if(target){target.click();return true}
-   alert(en()?missingEn:missingAr);return false;
+   const target=$(id);
+   if(target){
+     /* Music Studio is retained as the original piano/audio workspace.
+        Invoke its existing open handler directly from the station action,
+        with a normal click fallback for environments that bind it later. */
+     if(id==='emOpenBtn' && typeof target.onclick==='function'){
+       target.onclick.call(target);
+       return true;
+     }
+     target.click();
+     return true;
+   }
+   alert(en()?missingEn:missingAr);
+   return false;
  }
  function launch(action){
    closePanel();
