@@ -137,8 +137,12 @@ function start(){
  new MutationObserver(()=>{
    const legacy=document.getElementById('visitorPostsCard');
    const current=document.getElementById('sakakerWorldRiddlesLauncher');
-   if(legacy && current && legacy!==current) legacy.remove();
-   if(legacy && !current || !launcher?.isConnected) ensure();
+   if(legacy && legacy!==current){
+     const oldTile=legacy.closest('.icon-card,.sakaker-utility-slot')||legacy;
+     if(oldTile!==current && !oldTile.contains(current)) oldTile.remove();
+     else legacy.remove();
+   }
+   if(!current || !current.isConnected || !launcher?.isConnected) ensure();
  }).observe(root,{childList:true,subtree:true});
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});new MutationObserver(()=>{if(launcher?.isConnected)launcher.querySelector('.swr-label').textContent=en()?'Tap here':'اضغط هنا';if(modal?.classList.contains('open'))render()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
