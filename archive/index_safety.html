@@ -5508,6 +5508,8 @@ birdBtn.addEventListener('click',async e=>{
           📤 مشاركة اللغز
         </button>
 
+        <button type="button" class="item-btn" onclick="startQuiz()" data-riddle-quiz="1">🧠 اختبر معلوماتك</button>
+
       </div>
 
     </div>
@@ -6363,6 +6365,8 @@ const translations = {
 
         facebook:"🔷 الدخول بواسطة Facebook",
 
+        liveChannels:"📺 القنوات المباشرة",
+
         logout:"خروج"
 
     },
@@ -6380,6 +6384,8 @@ const translations = {
         microsoft:"🪟 Sign in with Microsoft",
 
         facebook:"🔷 Sign in with Facebook",
+
+        liveChannels:"📺 Live Channels",
 
         logout:"Logout"
 
@@ -6416,6 +6422,7 @@ function updateLoginLanguage(lang){
     setText("googleButton", t.google);
     setText("microsoftButton", t.microsoft);
     setText("facebookLoginButton", t.facebook);
+    setText("loginLiveChannelsButton", t.liveChannels);
     setText("logoutText", t.logout);
 
     const logout = document.getElementById("logoutButton");
@@ -7332,6 +7339,38 @@ q:'ما اسم العملية التي تحول فيها النباتات الض
 o:['التنفس','البناء الضوئي','التخمّر','التبخر'],
 a:1
 }
+
+,
+{q:'ما الغاز الذي تمتصه النباتات في عملية البناء الضوئي؟',o:['الأكسجين','ثاني أكسيد الكربون','النيتروجين','الهيدروجين'],a:1},
+{q:'كم عدد أضلاع الشكل السداسي؟',o:['خمسة','ستة','سبعة','ثمانية'],a:1},
+{q:'ما عاصمة المملكة العربية السعودية؟',o:['جدة','مكة المكرمة','الرياض','الدمام'],a:2},
+{q:'ما العضو المسؤول عن ضخ الدم في جسم الإنسان؟',o:['الرئة','الكبد','القلب','الكلى'],a:2},
+{q:'ما أكبر حيوان معروف يعيش على الأرض؟',o:['الفيل الأفريقي','الزرافة','الحوت الأزرق','وحيد القرن'],a:2},
+{q:'ما الكوكب الأقرب إلى الشمس؟',o:['الزهرة','عطارد','الأرض','المريخ'],a:1},
+{q:'ما المعدن السائل في درجة حرارة الغرفة؟',o:['الحديد','النحاس','الزئبق','الألومنيوم'],a:2},
+{q:'في أي قارة تقع دولة البرازيل؟',o:['آسيا','أفريقيا','أمريكا الجنوبية','أوروبا'],a:2},
+{q:'ما ناتج 12 × 8؟',o:['86','92','96','108'],a:2},
+{q:'ما اسم الجهاز الذي يقيس الضغط الجوي؟',o:['البارومتر','الترمومتر','الأنيمومتر','الهيجرومتر'],a:0},
+{q:'أي المحيطات يقع بين أفريقيا وأستراليا؟',o:['الأطلسي','الهندي','الهادئ','المتجمد الشمالي'],a:1},
+{q:'ما اللغة الرسمية في البرازيل؟',o:['الإسبانية','البرتغالية','الفرنسية','الإنجليزية'],a:1},
+{q:'ما الجزء الذي يمتص الماء من التربة في النبات؟',o:['الأوراق','الساق','الجذور','الأزهار'],a:2},
+{q:'كم دقيقة في ساعتين ونصف؟',o:['120','130','150','180'],a:2},
+{q:'ما اسم أول عنصر في الجدول الدوري؟',o:['الأكسجين','الهيدروجين','الهيليوم','الكربون'],a:1},
+{q:'أي دولة تشتهر بالأهرامات في الجيزة؟',o:['العراق','مصر','السودان','المغرب'],a:1},
+{q:'ما الحيوان الذي يُلقب بسفينة الصحراء؟',o:['الحصان','الجمل','الغزال','اللاما'],a:1},
+{q:'ما أكبر عضو في جسم الإنسان؟',o:['الكبد','الجلد','الرئة','الأمعاء'],a:1},
+{q:'ما اسم تحول الماء من الحالة الصلبة إلى السائلة؟',o:['التجمد','التبخر','الانصهار','التكاثف'],a:2},
+{q:'كم عدد الكواكب في المجموعة الشمسية؟',o:['سبعة','ثمانية','تسعة','عشرة'],a:1},
+{q:'ما عاصمة إيطاليا؟',o:['ميلانو','البندقية','روما','فلورنسا'],a:2},
+{q:'أي حاسة ترتبط بالأذن؟',o:['البصر','السمع','الشم','التذوق'],a:1},
+{q:'ما وحدة قياس القوة في النظام الدولي؟',o:['الجول','النيوتن','الباسكال','الواط'],a:1},
+{q:'أي طائر لا يستطيع الطيران ويعيش في المناطق القطبية الجنوبية؟',o:['النسر','البطريق','الصقر','اللقلق'],a:1},
+{q:'ما اسم العلم الذي يدرس الكائنات الحية؟',o:['الجيولوجيا','الأحياء','الفلك','الكيمياء'],a:1},
+{q:'ما البحر الذي يقع غرب المملكة العربية السعودية؟',o:['بحر العرب','البحر الأحمر','الخليج العربي','البحر الأسود'],a:1},
+{q:'ما الشكل الهندسي الذي له ثلاثة أضلاع؟',o:['المربع','المثلث','المستطيل','الخماسي'],a:1},
+{q:'ما المصدر الرئيسي للطاقة على سطح الأرض؟',o:['القمر','الشمس','الرياح','البراكين'],a:1},
+{q:'ما اسم أصغر وحدة بنائية في الكائن الحي؟',o:['النسيج','العضو','الخلية','الجهاز'],a:2},
+{q:'في أي اتجاه تشرق الشمس؟',o:['الغرب','الشمال','الشرق','الجنوب'],a:2}
 
 ];
 
@@ -39662,7 +39701,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
 @media(max-width:700px){html body #sakakerAllIconsDock #sakEmeraldChessIcon{flex-basis:54px!important;width:54px!important;height:62px!important}#sakEmeraldChessIcon svg{width:49px;height:43px}#sakEmeraldChessIcon small{font-size:8px!important}#sakEntertainmentStation{padding:7px}#sakEntertainmentStation .sak-ent-panel{padding:13px;border-radius:18px}#sakEntertainmentGrid{grid-template-columns:1fr;gap:9px}#sakEntertainmentStation .sak-ent-item{min-height:72px;flex-direction:row;justify-content:flex-start;text-align:start}#sakEntertainmentStation .sak-ent-item[data-action="chess"]{grid-column:auto}#sakEntertainmentStation .sak-ent-item .sak-ent-symbol{font-size:28px}}
 @media(prefers-reduced-motion:reduce){#sakEmeraldChessIcon svg,#sakEmeraldChessIcon .sak-chess-wing,#sakEntertainmentStation .sak-ent-item{animation:none!important;transition:none!important}}
 </style>
-<style id="sakaker-music-icon-label-hide">#sakEntertainmentStation .sak-ent-item[data-action="music"] > span:last-child{display:none!important}</style>
+<style id="sakaker-music-icon-label-hide">#sakEntertainmentStation .sak-ent-item[data-action="music"] > span:last-child{display:inline!important;visibility:visible!important}</style>
 <script id="sakaker-chess-launcher-js">
 (function(){
  'use strict';
@@ -39682,7 +39721,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    if(modal)return modal;
    modal=document.createElement('dialog');
    modal.id='sakEntertainmentStation';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','sakEntertainmentTitle');
-   modal.innerHTML='<div class="sak-ent-panel"><div class="sak-ent-head"><h2 id="sakEntertainmentTitle"></h2><button id="sakEntertainmentClose" type="button" aria-label="Close">×</button></div><div id="sakEntertainmentGrid"><button class="sak-ent-item" type="button" data-action="creative"><span class="sak-ent-symbol">🎨</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="chat"><span class="sak-ent-symbol">💬</span><span></span></button><button class="sak-ent-item" type="button" data-action="chess"><span class="sak-ent-symbol">♞</span><span></span></button><button class="sak-ent-item" type="button" data-action="checkers"><span class="sak-ent-symbol">⚫</span><span></span></button><button class="sak-ent-item" type="button" data-action="snake"><span class="sak-ent-symbol">🐍</span><span></span></button></div></div>';
+   modal.innerHTML='<div class="sak-ent-panel"><div class="sak-ent-head"><h2 id="sakEntertainmentTitle"></h2><button id="sakEntertainmentClose" type="button" aria-label="Close">×</button></div><div id="sakEntertainmentGrid"><button class="sak-ent-item" type="button" data-action="creative"><span class="sak-ent-symbol">🎨</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="chat"><span class="sak-ent-symbol">💬</span><span></span></button><button class="sak-ent-item" type="button" data-action="chess"><span class="sak-ent-symbol">♞</span><span></span></button><button class="sak-ent-item" type="button" data-action="checkers"><span class="sak-ent-symbol">⚫</span><span></span></button><button class="sak-ent-item" type="button" data-action="snake"><span class="sak-ent-symbol">🐍</span><span></span></button><button class="sak-ent-item" type="button" data-action="music"><span class="sak-ent-symbol">🎼</span><span></span></button></div></div>';
    document.body.appendChild(modal);
    $('sakEntertainmentClose').addEventListener('click',closePanel);
    modal.addEventListener('click',e=>{if(e.target===modal)closePanel()});modal.addEventListener('cancel',e=>{e.preventDefault();closePanel()});
@@ -39695,7 +39734,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    modal.dir=en()?'ltr':'rtl';
    const title=$('sakEntertainmentTitle');if(title)title.textContent=en()?'Entertainment Station':'المحطة الترفيهية';
    const close=$('sakEntertainmentClose');if(close){close.title=en()?'Close':'إغلاق';close.setAttribute('aria-label',close.title)}
-   const names={creative:en()?'Creative Studio':'الاستديو الإبداعي',pong:en()?'Pong Game':'لعبة البونج',chat:en()?'Chat':'الشات',chess:en()?'Chess Game':'لعبة الشطرنج',checkers:en()?'Checkers':'لعبة الداما',snake:en()?'Snake':'لعبة الثعبان'};
+   const names={creative:en()?'Creative Studio':'الاستديو الإبداعي',pong:en()?'Pong Game':'لعبة البونج',chat:en()?'Chat':'الشات',chess:en()?'Chess Game':'لعبة الشطرنج',checkers:en()?'Checkers':'لعبة الداما',snake:en()?'Snake':'لعبة الثعبان',music:en()?'Music Studio':'استديو الموسيقى'};
    modal.querySelectorAll('.sak-ent-item').forEach(item=>{const span=item.querySelector('span:last-child');if(span)span.textContent=names[item.dataset.action]||item.dataset.action;item.title=names[item.dataset.action]||'';item.setAttribute('aria-label',item.title)});
  }
  let previousOverflow='';
@@ -39726,6 +39765,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    if(action==='creative'){clickTarget(targets.creative,'الاستديو الإبداعي لم يكتمل تحميله بعد. أعد المحاولة بعد لحظة.','Creative Studio is still loading. Try again in a moment.');return}
    if(action==='pong'){clickTarget(targets.pong,'لعبة البونج لم تكتمل بعد. أعد المحاولة بعد لحظة.','Pong is still loading. Try again in a moment.');return}
    if(action==='chat'){clickTarget(targets.chat,'الشات لم يكتمل تحميله بعد. أعد المحاولة بعد لحظة.','Chat is still loading. Try again in a moment.');return}
+   if(action==='music'){const launcher=$('emOpenBtn');if(launcher){launcher.click();return}alert(en()?'Music Studio is still loading. Try again in a moment.':'استديو الموسيقى لم يكتمل تحميله بعد. أعد المحاولة بعد لحظة.');return}
  }
  function groupLaunchers(){
    Object.values(targets).forEach(id=>{
@@ -42073,8 +42113,7 @@ html body.locked #sakakerTopCenterActions #liveFlasher{
  const paperObserver=new MutationObserver(()=>{if(attachPaperHooks())paperObserver.disconnect()});paperObserver.observe(document.documentElement,{childList:true,subtree:true});attachPaperHooks();
  function openQuiz(){const d=paper();if(d?.open){const tab=$('[data-tab="quiz"]',d);if(tab)tab.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));return}const launcher=document.getElementById('sakCastleNewspaperLauncher');if(launcher){launcher.click();let tries=0;const wait=()=>{const opened=paper(),tab=opened&&$('[data-tab="quiz"]',opened);if(opened?.open&&tab){tab.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));return}if(++tries<40)requestAnimationFrame(wait)};requestAnimationFrame(wait);}}
  window.openCastleWildlifeQuiz=openQuiz;
- window.startQuiz=openQuiz;
- window.addEventListener('load',()=>{hideRiddles();window.startQuiz=openQuiz}, {once:true});
+ window.addEventListener('load',()=>{hideRiddles()}, {once:true});
 })();
 </script>
 <style id="sakaker-news-ticker-final-repair">
@@ -44896,32 +44935,7 @@ html body #emeraldMusicHost.sak-music-portal #emPanel .emClose{
 </style>
 
 
-<!-- SAKAKER: Music Studio fully retired; preserve the independent Player & Converter. -->
-<style id="sakaker-retire-music-studio-v1">
-  html body #emeraldMusicHost,
-  html body #emOpenBtn,
-  html body #emPanel,
-  html body #sakEntertainmentStation [data-action="music"] {
-    display:none!important;visibility:hidden!important;pointer-events:none!important;
-  }
-</style>
-<script id="sakaker-retire-music-studio-v1-js">
-(()=>{
-  'use strict';
-  function retire(){
-    document.getElementById('emeraldMusicHost')?.remove();
-    document.getElementById('emOpenBtn')?.remove();
-    document.getElementById('emPanel')?.remove();
-    document.querySelectorAll('#sakEntertainmentStation [data-action="music"]').forEach(el=>el.remove());
-    document.body?.classList.remove('sak-music-studio-open');
-    if(document.body)document.body.style.removeProperty('overflow');
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',retire,{once:true});
-  retire();
-})();
-</script>
-
-
+<!-- Music Studio restoration: retain the existing studio implementation and launcher. -->
 <!-- SAKAKER: use the existing Live Channels launcher in the retired Music Studio top slot. -->
 <style id="sakaker-top-live-channels-slot-v1">
 html body #sakakerTopCenterActions #liveFlasher{
@@ -45265,3 +45279,34 @@ html body #emeraldMusicHost #emPanel .emKeysWrap{background:transparent!importan
 
 </body>
 </html>
+
+
+<!-- SAKAKER requested change: remove the homepage news ticker only. -->
+<style id="sakaker-remove-home-news-ticker-v1">
+html body #sakakerNewsSlot,
+html body .news-ticker,
+html body .ticker-wrapper,
+html body #newsContent,
+html body #newsContentClone,
+html body .cn-news-ticker{
+  display:none!important;visibility:hidden!important;opacity:0!important;
+  pointer-events:none!important;height:0!important;min-height:0!important;
+  max-height:0!important;margin:0!important;padding:0!important;border:0!important;
+}
+</style>
+<script id="sakaker-remove-home-news-ticker-v1-js">
+(()=>{'use strict';
+ function removeTicker(){
+  document.querySelectorAll('#sakakerNewsSlot,.news-ticker,.ticker-wrapper,#newsContent,#newsContentClone,.cn-news-ticker').forEach(el=>{
+   if(el && !el.closest('#sakakerInfoPanel')) el.remove();
+  });
+ }
+ removeTicker();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',removeTicker,{once:true});
+ new MutationObserver(removeTicker).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
+<script id="sakaker-riddle-quiz-language-v1">
+(()=>{const sync=()=>{const b=document.querySelector('[data-riddle-quiz="1"]');if(b)b.textContent=document.documentElement.lang==='en'?'🧠 Test Your Knowledge':'🧠 اختبر معلوماتك'};sync();new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});})();
+</script>
