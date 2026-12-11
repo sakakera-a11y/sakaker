@@ -16799,8 +16799,10 @@ body.locked #sakakerUtilityDock{
 
       if(!item) return;
 
+      /* Reuse the original slot even if the unified dock collector moved it
+         out of sakakerUtilityDock. Recreating it here detaches live launchers. */
       let slot =
-        dock.querySelector(
+        document.querySelector(
           '[data-sakaker-util="' +
           info.key +
           '"]'
@@ -16819,6 +16821,11 @@ body.locked #sakakerUtilityDock{
           info.label
         );
 
+        dock.appendChild(slot);
+      }else if(
+        !dock.contains(slot) &&
+        !slot.closest('#sakakerAllIconsDock')
+      ){
         dock.appendChild(slot);
       }
 
