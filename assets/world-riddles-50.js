@@ -84,37 +84,46 @@ function ensure(){
  launcher.onclick=open;
  launcher.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};
  launcher.querySelector('.swr-label').textContent=en()?'50 Riddles':'ألغاز 50 سؤالاً';launcher.title=T().title;
- if(!document.getElementById('swrStyle')) {
-   const st=document.createElement('style'); st.id='swrStyle';
+ if(!document.getElementById('swrStyle')){
+   let st=document.createElement('style');st.id='swrStyle';
    st.textContent=`
-   #sakakerWorldRiddlesLauncher{position:relative!important;inset:auto!important;flex:0 0 58px!important;width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;max-width:58px!important;max-height:58px!important;margin:0!important;padding:2px!important;border:0!important;background:transparent!important;color:#baf6df!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;box-shadow:none!important;font:700 9px/1.2 Tajawal,Tahoma,Arial,sans-serif!important;cursor:pointer!important}
-   #sakakerWorldRiddlesLauncher .swr-icon{font-size:31px;line-height:1.05;filter:drop-shadow(0 0 7px #00e0a0)}
-   #sakakerWorldRiddlesLauncher .swr-label{white-space:nowrap;text-shadow:0 0 7px #00d9a0}
-   #swrModal{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:10px;background:rgba(0,7,12,.86);backdrop-filter:blur(7px);font-family:Tajawal,Cairo,Tahoma,Arial,sans-serif}
+   html body #sakakerAllIconsDock #sakakerWorldRiddlesLauncher{
+     position:relative!important;inset:auto!important;flex:0 0 58px!important;
+     width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;
+     max-width:58px!important;max-height:58px!important;margin:0!important;padding:2px!important;
+     border:0!important;background:transparent!important;color:#baf6df!important;
+     display:flex!important;flex-direction:column!important;align-items:center!important;
+     justify-content:center!important;gap:0!important;box-shadow:none!important;
+     font:700 9px/1.2 Tajawal,Tahoma,Arial,sans-serif!important;cursor:pointer!important;
+   }
+   #swrModal{display:none;position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.82);
+     align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
    #swrModal.open{display:flex}
-   #swrModal .panel{width:min(660px,96vw);height:min(84dvh,900px);min-height:500px;overflow:auto;box-sizing:border-box;padding:20px;border:1.5px solid rgba(35,220,181,.78);border-radius:26px;background:linear-gradient(150deg,#042a2f,#0c192a);color:#f2fffc;box-shadow:0 0 24px #00c99a25}
-   #swrModal .head,#swrModal .meta,#swrModal .controls,#swrModal .bottom{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
-   #swrModal h2{margin:0;font-size:clamp(20px,4vw,27px)}
-   #swrModal button{font-family:inherit;cursor:pointer;touch-action:manipulation;border:1px solid #23dcb5;border-radius:14px;background:#00786630;color:#effffb;padding:12px 14px;font-size:15px;box-shadow:0 0 12px #00ffb52e}
-   #swrModal .close{width:44px;height:44px;padding:0;font-size:24px}
-   #swrModal .meta{margin:15px 0;color:#81e8ce}
-   #swrModal .progress{height:7px;background:#ffffff20;border-radius:20px;overflow:hidden}
-   #swrModal .progress span{display:block;height:100%;background:linear-gradient(90deg,#19c9a4,#e9c66b)}
-   #swrModal .question{min-height:140px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(19px,4vw,27px);font-weight:800;line-height:1.9;margin:15px 0}
+   #swrModal .panel{width:min(520px,100%);max-height:90dvh;overflow:auto;box-sizing:border-box;
+     padding:20px;border:1px solid rgba(80,220,180,.55);border-radius:20px;
+     color:#effff9;background:linear-gradient(145deg,#071b19,#101b2a);
+     box-shadow:0 0 32px rgba(0,220,170,.25);font-family:Tajawal,Tahoma,Arial,sans-serif}
+   #swrModal .head,#swrModal .meta,#swrModal .controls,#swrModal .bottom{
+     display:flex;align-items:center;justify-content:space-between;gap:10px}
+   #swrModal .head h2{margin:0;font-size:21px;color:#a8f5d8}
+   #swrModal button{font:inherit;cursor:pointer;border:1px solid rgba(120,230,190,.35);
+     border-radius:10px;padding:9px 12px;color:#effff9;background:rgba(30,100,85,.35)}
+   #swrModal .close{font-size:24px;padding:2px 11px}
+   #swrModal .meta{margin:18px 0 8px;color:#c9e9df;font-size:13px}
+   #swrModal .progress{height:6px;border-radius:8px;background:#263c3a;overflow:hidden}
+   #swrModal .progress span{display:block;height:100%;background:#36d6a2;transition:width .2s}
+   #swrModal .question{font-size:20px;line-height:1.7;margin:22px 0}
    #swrModal .entry{display:flex;gap:8px}
-   #swrModal input{min-width:0;flex:1;padding:13px;border:1px solid #5acdbf80;border-radius:14px;background:#ffffff0e;color:white;font-size:17px;text-align:right}
-   #swrModal .feedback{min-height:28px;margin:12px 0;color:#9bead5}
-   #swrModal .answer{display:none;margin:10px 0;padding:12px;border:1px solid #23dcb555;border-radius:12px;color:#9cebd5;background:#00aa8414}
-   #swrModal .answer.show{display:block}
-   #swrModal .controls{margin-top:14px}
-   #swrModal .controls button{flex:1;min-width:105px}
-   #swrModal .bottom{margin-top:35px;color:#b7c9c8}
-   #swrModal .score{color:#f0d77e}
-   @media(max-width:520px){#swrModal{padding:7px}#swrModal .panel{width:100%;height:88dvh;min-height:0;padding:15px 12px;border-radius:21px}#swrModal .question{min-height:145px;margin:10px 0}#swrModal .controls button{min-width:calc(50% - 8px)}}
+   #swrModal input{min-width:0;flex:1;padding:12px;border-radius:10px;border:1px solid #52766b;
+     background:#081512;color:white;font:inherit}
+   #swrModal .feedback,#swrModal .answer{margin-top:12px;line-height:1.6}
+   #swrModal .answer{display:none;color:#a8f5d8}#swrModal .answer.show{display:block}
+   #swrModal .controls{flex-wrap:wrap;margin-top:18px}
+   #swrModal .bottom{margin-top:18px;color:#a8c9bd;font-size:12px}
+   @media(max-width:480px){#swrModal .panel{padding:15px}#swrModal .question{font-size:18px}}
    `;
    document.head.appendChild(st);
  }
- if(!modal){modal=document.createElement('div');modal.id='swrModal';modal.innerHTML='<section class="panel" role="dialog" aria-modal="true"><div class="head"><h2></h2><button class="close" type="button">×</button></div><div class="meta"><span class="count"></span><span class="level"></span></div><div class="progress"><span></span></div><div class="question"></div><div class="entry"><input type="text" autocomplete="off"><button class="check"></button></div><div class="feedback" aria-live="polite"></div><div class="answer"></div><div class="controls"><button class="hint"></button><button class="show"></button><button class="prev"></button><button class="next"></button></div><div class="bottom"><span class="score"></span><span>SAKAKER</span></div></section>';document.body.appendChild(modal);inp=modal.querySelector('input');fb=modal.querySelector('.feedback');ans=modal.querySelector('.answer');modal.querySelector('.close').onclick=close;modal.addEventListener('click',e=>{if(e.target===modal)close()});modal.querySelector('.check').onclick=check;modal.querySelector('.show').onclick=show;modal.querySelector('.hint').onclick=hint;modal.querySelector('.prev').onclick=()=>go(i-1);modal.querySelector('.next').onclick=()=>go(i===49?0:i+1);inp.onkeydown=e=>{if(e.key==='Enter')check()};}
  render();
 }
 function render(){if(!modal)return;let t=T(),q=Q[i];modal.dir=en()?'ltr':'rtl';modal.querySelector('h2').textContent=t.title;modal.querySelector('.count').textContent=t.q+' '+(i+1)+' '+t.of+' 50';modal.querySelector('.level').textContent=(en()?['Easy','Medium','Hard'][['سهل','متوسط','صعب'].indexOf(q[0])]:q[0]);modal.querySelector('.progress span').style.width=((i+1)/50*100)+'%';modal.querySelector('.question').textContent=q[1];inp.placeholder=t.placeholder;inp.value='';fb.textContent='';ans.classList.remove('show');ans.textContent='';modal.querySelector('.check').textContent=t.check;modal.querySelector('.show').textContent=t.show;modal.querySelector('.hint').textContent=t.hint;modal.querySelector('.prev').textContent=t.prev;modal.querySelector('.next').textContent=i===49?(en()?'Restart':'إعادة من البداية'):t.next;modal.querySelector('.prev').disabled=i===0;modal.querySelector('.prev').style.opacity=i===0?'.4':'1';modal.querySelector('.score').textContent=t.score+': '+score+' / 50';}
