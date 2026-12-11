@@ -31798,7 +31798,9 @@ html body .cards > .sak-text-library-card{
       !card.classList.contains(
         'icon-card'
       ) ||
-      isTextLibrary(card)
+      isTextLibrary(card) ||
+      card.id === 'sakakerWorldRiddlesLauncher' ||
+      !!card.querySelector('#sakakerWorldRiddlesLauncher')
     ){
       return false;
     }
@@ -44263,7 +44265,7 @@ html body #emeraldMusicHost #emPanel .emKeysWrap{background:transparent!importan
 </script>
 
 
-<script defer src="/assets/world-riddles-50.js?v=20261211-r5"></script>
+<script defer src="/assets/world-riddles-50.js?v=20261211-r6"></script>
 
 <!-- The existing riddles tile is converted into the 50-question launcher by world-riddles-50.js. -->
 <!-- SAKAKER: remove only the legacy Visitor Posts tile; keep the separate 50-question riddles launcher. -->
@@ -44283,8 +44285,11 @@ html body #emeraldMusicHost #emPanel .emKeysWrap{background:transparent!importan
   'use strict';
   function removeOnlyLegacyCard(){
     const old=document.getElementById('visitorPostsCard');
-    if(old) old.remove();
-    /* The section may now contain the converted 50-question tile; never remove it. */
+    const current=document.getElementById('sakakerWorldRiddlesLauncher');
+    if(old && old!==current && !(current && old.contains(current))){
+      const oldTile=old.closest('.icon-card,.sakaker-utility-slot') || old;
+      if(oldTile!==current && !(current && oldTile.contains(current))) oldTile.remove();
+    }
   }
   removeOnlyLegacyCard();
   const observer=new MutationObserver(removeOnlyLegacyCard);
