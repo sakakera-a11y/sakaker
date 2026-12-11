@@ -40623,6 +40623,10 @@ document.addEventListener('click',e=>{
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();open();
 },true);
 document.addEventListener('keydown',e=>{
+  const trigger=e.target.closest?.('#emeraldLibraryButton');
+  if(trigger&&(e.key==='Enter'||e.key===' ')){
+    e.preventDefault();e.stopPropagation();open();return;
+  }
   if(e.key==='Escape'&&document.getElementById('sakVideoLibraryPageOverlay')?.classList.contains('open')){e.preventDefault();close();}
 },true);
 })();
