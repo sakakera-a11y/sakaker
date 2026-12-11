@@ -59,12 +59,19 @@ const en=()=>String(document.documentElement.lang||'ar').toLowerCase().startsWit
 const T=()=>en()?{title:'World Riddles',close:'Close',q:'Question',of:'of',check:'Check',show:'Show answer',next:'Next →',prev:'← Previous',hint:'Hint',placeholder:'Type your answer',score:'Score',right:'Correct! Well done.',wrong:'Not quite. Try again.',answer:'Correct answer:'}:{title:'ألغاز من حول العالم',close:'إغلاق',q:'السؤال',of:'من',check:'تحقق',show:'إظهار الإجابة',next:'التالي ←',prev:'→ السابق',hint:'تلميح',placeholder:'اكتب إجابتك هنا',score:'النتيجة',right:'إجابة صحيحة! أحسنت.',wrong:'ليست الإجابة الصحيحة. حاول مرة أخرى.',answer:'الإجابة الصحيحة:'};
 function ensure(){
  const d=document.getElementById('sakakerAllIconsDock');if(!d)return;
-// Promote the existing card container itself to the new 50-question launcher.
+// Create a standalone 50-question launcher; do not reuse the legacy card.
  const legacy=document.getElementById('visitorPostsCard');
- const legacyTile=legacy ? (legacy.closest('.icon-card,.sakaker-utility-slot')||legacy) : null;
- launcher=document.getElementById('sakakerWorldRiddlesLauncher')||legacyTile;
- if(!launcher){launcher=document.createElement('button');d.appendChild(launcher);}
- if(legacy && legacy!==launcher) legacy.remove();
+ launcher=document.getElementById('sakakerWorldRiddlesLauncher');
+ if(!launcher){
+   launcher=document.createElement('button');
+   launcher.id='sakakerWorldRiddlesLauncher';
+   d.appendChild(launcher);
+ }
+ // Remove the obsolete card wrapper entirely, without touching the new launcher.
+ if(legacy && legacy!==launcher){
+   const legacyTile=legacy.closest('.icon-card,.sakaker-utility-slot')||legacy;
+   if(legacyTile!==launcher && !legacyTile.contains(launcher)) legacyTile.remove();
+ }
  launcher.id='sakakerWorldRiddlesLauncher';
  launcher.classList.remove('sakaker-utility-slot');
  launcher.classList.add('sakaker-world-riddles-launcher');
