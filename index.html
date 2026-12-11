@@ -5672,7 +5672,7 @@ pongBtn.addEventListener('mouseleave', () => {
       p2={x:cvs.width-35,y:cvs.height/2-50,w:15,h:100,color:document.getElementById('pongGame-p2Color').value,score:0};
       b={x:cvs.width/2,y:cvs.height/2,r:10,speed:6,dx:6,dy:6,color:document.getElementById('pongGame-ballColor').value};
     },
-    start(m){mode=m;menu.style.display='none';this.init();this.loop();},
+    start(m){if(anim)cancelAnimationFrame(anim);anim=null;mode=m;playing=true;play.textContent='⏸';menu.style.display='none';this.init();this.loop();},
     loop(){if(mode==='online'&&onlineRole==='p2'&&onlineRemoteState){if(up)p2.y=Math.max(0,p2.y-7);if(down)p2.y=Math.min(cvs.height-p2.h,p2.y+7);onlineSendPaddle(p2.y);p1.y=Math.max(0,Math.min(cvs.height-p1.h,Number(onlineRemoteState.p1y)||p1.y));b.x=Number(onlineRemoteState.bx)||b.x;b.y=Number(onlineRemoteState.by)||b.y;p1.score=Number(onlineRemoteState.p1score)||0;p2.score=Number(onlineRemoteState.p2score)||0;this.draw();}else{this.move();this.draw();if(mode==='online'&&onlineRole==='p1')onlineSendState({p1y:p1.y,bx:b.x,by:b.y,p1score:p1.score,p2score:p2.score});}anim=requestAnimationFrame(()=>this.loop());},
     move(){
       if(mode==='online'){
@@ -22416,19 +22416,36 @@ html body #sakGlobalStreamDetails{
           Hls &&
           Hls.isSupported()
         ){
+          let networkRecoveries = 0;
+          let mediaRecoveries = 0;
+
           currentHls =
             new Hls({
               enableWorker:true,
-              lowLatencyMode:true,
-              backBufferLength:60
+              lowLatencyMode:false,
+              startLevel:-1,
+              capLevelToPlayerSize:true,
+              backBufferLength:30,
+              maxBufferLength:30,
+              maxMaxBufferLength:60,
+              maxBufferHole:0.5,
+              liveSyncDurationCount:3,
+              liveMaxLatencyDurationCount:8,
+              fragLoadingMaxRetry:6,
+              fragLoadingRetryDelay:1000,
+              manifestLoadingMaxRetry:4,
+              levelLoadingMaxRetry:4
             });
 
-          currentHls.loadSource(url);
-          currentHls.attachMedia(video);
+          const activeHls = currentHls;
+          video.preload = 'auto';
+          activeHls.loadSource(url);
+          activeHls.attachMedia(video);
 
-          currentHls.on(
+          activeHls.on(
             Hls.Events.MANIFEST_PARSED,
             function(){
+              if(currentHls !== activeHls) return;
               message.style.display =
                 'none';
 
@@ -22438,21 +22455,36 @@ html body #sakGlobalStreamDetails{
             }
           );
 
-          currentHls.on(
+          activeHls.on(
             Hls.Events.ERROR,
             function(event,data){
-              if(
-                data &&
-                data.fatal
-              ){
-                message.style.display =
-                  'flex';
+              if(currentHls !== activeHls || !data || !data.fatal) return;
 
-                message.textContent =
-                  isEn()
-                    ? 'The stream is indexed, but it could not be played in this browser. It may be geo-restricted, temporarily down, or block browser playback. Try “Open stream” or an external player.'
-                    : 'البث موجود في الفهرس، لكن تعذر تشغيله داخل هذا المتصفح. قد يكون مقيدًا جغرافيًا أو متوقفًا مؤقتًا أو يمنع التشغيل عبر المتصفح. جرّب «فتح رابط البث» أو مشغلًا خارجيًا.';
+              if(
+                data.type === Hls.ErrorTypes.NETWORK_ERROR &&
+                networkRecoveries < 3
+              ){
+                networkRecoveries++;
+                activeHls.startLoad();
+                return;
               }
+
+              if(
+                data.type === Hls.ErrorTypes.MEDIA_ERROR &&
+                mediaRecoveries < 2
+              ){
+                mediaRecoveries++;
+                activeHls.recoverMediaError();
+                return;
+              }
+
+              message.style.display =
+                'flex';
+
+              message.textContent =
+                isEn()
+                  ? 'The stream stopped responding after automatic recovery attempts. Check the connection or try “Open stream”.'
+                  : 'توقف البث عن الاستجابة بعد محاولات الاستعادة التلقائية. تحقق من الاتصال أو جرّب «فتح رابط البث».';
             }
           );
 
