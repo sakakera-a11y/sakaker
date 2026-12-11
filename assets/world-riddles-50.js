@@ -59,13 +59,16 @@ const en=()=>String(document.documentElement.lang||'ar').toLowerCase().startsWit
 const T=()=>en()?{title:'World Riddles',close:'Close',q:'Question',of:'of',check:'Check',show:'Show answer',next:'Next →',prev:'← Previous',hint:'Hint',placeholder:'Type your answer',score:'Score',right:'Correct! Well done.',wrong:'Not quite. Try again.',answer:'Correct answer:'}:{title:'ألغاز من حول العالم',close:'إغلاق',q:'السؤال',of:'من',check:'تحقق',show:'إظهار الإجابة',next:'التالي ←',prev:'→ السابق',hint:'تلميح',placeholder:'اكتب إجابتك هنا',score:'النتيجة',right:'إجابة صحيحة! أحسنت.',wrong:'ليست الإجابة الصحيحة. حاول مرة أخرى.',answer:'الإجابة الصحيحة:'};
 function ensure(){
  const d=document.getElementById('sakakerAllIconsDock');if(!d)return;
-// Remove the old Visitor Posts tile before mounting the 50-question launcher.
+// Reuse the existing legacy tile in place: never delete its parent card.
  const legacy=document.getElementById('visitorPostsCard');
- if(legacy){const tile=legacy.closest('.icon-card,.sakaker-utility-slot')||legacy;tile.remove();}
- launcher=document.getElementById('sakakerWorldRiddlesLauncher')||document.getElementById('visitorPostsCard');
- if(!launcher){launcher=document.createElement('button');d.appendChild(launcher);}
- /* Reuse the former riddles tile instead of creating a second icon. */
+ launcher=document.getElementById('sakakerWorldRiddlesLauncher')||legacy;
+ if(!launcher){
+   launcher=document.createElement('button');
+   d.appendChild(launcher);
+ }
+ /* Convert the old card itself into the single 50-question launcher. */
  launcher.id='sakakerWorldRiddlesLauncher';
+ launcher.classList.remove('icon-card','sakaker-utility-slot');
  launcher.removeAttribute('onclick');
  launcher.setAttribute('role','button');
  launcher.setAttribute('aria-haspopup','dialog');
