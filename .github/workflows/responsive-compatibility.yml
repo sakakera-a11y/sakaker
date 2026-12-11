@@ -205,6 +205,11 @@ jobs:
                 originalCount: original.length,
                 currentCount: now.length,
                 allOriginalNodesPreserved: original.every(node => node instanceof Node && el.contains(node)),
+                missingOriginal: original.filter(node => !(node instanceof Node) || !el.contains(node)).map(node => ({
+                  id: node?.id || '',
+                  label: node?.getAttribute?.('aria-label') || node?.title || node?.textContent?.trim()?.slice(0,60) || '',
+                  parent: node?.parentElement?.id || node?.parentElement?.className || node?.parentElement?.tagName || null
+                })),
                 ids: now.map((node, index) => node.id || node.getAttribute('aria-label') || node.className || String(index))
               };
             });
