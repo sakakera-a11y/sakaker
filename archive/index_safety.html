@@ -44293,3 +44293,42 @@ html body #emeraldMusicHost #emPanel .emKeysWrap{background:transparent!importan
 </script>
 </body>
 </html>
+
+
+<!-- SAKAKER: keep the current World Riddles launcher in the former legacy icon slot; remove duplicate legacy copies only. -->
+<style id="sakaker-world-riddles-single-launcher-final-20261211">
+html body #sakakerAllIconsDock #sakakerWorldRiddlesLauncher{
+  position:absolute!important;
+  top:43px!important;
+  right:8px!important;
+  left:auto!important;
+  z-index:2147483646!important;
+}
+</style>
+<script id="sakaker-world-riddles-single-launcher-final-20261211">
+(()=>{
+ 'use strict';
+ const clean=()=>{
+  const dock=document.getElementById('sakakerAllIconsDock');
+  const keep=document.getElementById('sakakerWorldRiddlesLauncher');
+  if(!dock||!keep)return;
+  const norm=v=>String(v||'').replace(/\\s+/g,' ').trim().toLowerCase();
+  dock.querySelectorAll('button,a,[role="button"],.icon-card,.dock-item').forEach(el=>{
+   if(el===keep||el.contains(keep)||keep.contains(el))return;
+   const label=norm([el.textContent,el.getAttribute('aria-label'),el.title].filter(Boolean).join(' '));
+   const id=norm(el.id), cls=norm(el.className);
+   const isLegacy=el.id==='visitorPostsCard' ||
+    (/ألغاز|الغاز|riddles|اضغط هنا|tap here/.test(label) &&
+     !/استديو|موسيقى|قناة|راديو/.test(label)) ||
+    /visitorposts.*(card|button)|riddle.*(card|button)|quiz.*(card|button)/.test(id+' '+cls);
+   if(isLegacy)el.remove();
+  });
+ };
+ const run=()=>{clean();};
+ run();
+ const mo=new MutationObserver(run);
+ mo.observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('DOMContentLoaded',run,{once:true});
+ window.addEventListener('load',run,{once:true});
+})();
+</script>
