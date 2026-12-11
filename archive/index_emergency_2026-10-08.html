@@ -28531,6 +28531,140 @@ html body #emeraldMusicHost .emCredit{
     grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
 }
 
+
+/* Responsive compatibility patch — all viewports */
+html,body{max-width:100%;overflow-x:hidden}
+html body #emeraldMusicHost #emPanel,
+html body #emeraldMusicHost #emPanel>.emModal,
+html body #emeraldMusicHost .emModal{
+  width:100% !important;
+  max-width:100% !important;
+  height:100vh !important;
+  height:100svh !important;
+  height:100dvh !important;
+  min-height:0 !important;
+  box-sizing:border-box !important;
+}
+html body #emeraldMusicHost #emPanel>.emModal,
+html body #emeraldMusicHost .emModal{
+  inset:0 !important;
+  padding: max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)) !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  overflow:auto !important;
+  overscroll-behavior:contain !important;
+  -webkit-overflow-scrolling:touch !important;
+}
+html body #emeraldMusicHost .emBox{
+  width:min(1120px,100%) !important;
+  max-width:100% !important;
+  height:auto !important;
+  min-height:0 !important;
+  max-height:100% !important;
+  flex:0 1 auto !important;
+  margin:auto !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  overscroll-behavior:contain !important;
+  -webkit-overflow-scrolling:touch !important;
+  box-sizing:border-box !important;
+}
+html body #emeraldMusicHost .emBox *,
+html body #emeraldMusicHost .emModal *{min-width:0;box-sizing:border-box}
+html body #emeraldMusicHost .emTopbar{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)) !important;
+}
+html body #emeraldMusicHost .emRow{
+  flex-wrap:wrap !important;
+  justify-content:flex-start !important;
+}
+html body #emeraldMusicHost .emSoundControls{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)) !important;
+}
+html body #emeraldMusicHost .emCameraControls{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr)) !important;
+}
+html body #emeraldMusicHost .emKeysWrap{max-width:100% !important}
+html body #emeraldMusicHost .emKeysRow{
+  max-width:100% !important;
+  overflow-x:auto !important;
+  overscroll-behavior-inline:contain !important;
+  touch-action:pan-x pan-y !important;
+}
+html body #emeraldMusicHost .emBtn,
+html body #emeraldMusicHost button,
+html body #emeraldMusicHost select,
+html body #emeraldMusicHost input{max-width:100% !important;touch-action:manipulation}
+html body #sakMusicStudioHeader{
+  position:sticky !important;
+  top:0 !important;
+  flex-wrap:wrap !important;
+  min-width:0 !important;
+}
+@media (max-width:720px){
+  html body #emeraldMusicHost #emPanel>.emModal,
+  html body #emeraldMusicHost .emModal{
+    align-items:stretch !important;
+    padding:env(safe-area-inset-top,6px) env(safe-area-inset-right,6px) env(safe-area-inset-bottom,6px) env(safe-area-inset-left,6px) !important;
+  }
+  html body #emeraldMusicHost .emBox{
+    width:100% !important;
+    max-width:100% !important;
+    max-height:100% !important;
+    height:auto !important;
+    margin:0 auto !important;
+    padding:clamp(6px,2vw,10px) !important;
+    gap:clamp(6px,1.8vw,10px) !important;
+    border-radius:12px !important;
+  }
+  html body #emeraldMusicHost .emTopbar{
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+  html body #emeraldMusicHost .emCamBox{grid-column:1/-1 !important}
+  html body #emeraldMusicHost .emSoundControls,
+  html body #emeraldMusicHost .emCameraControls{
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+  html body #emeraldMusicHost .emBtn{
+    min-height:40px !important;
+    padding:7px 9px !important;
+    font-size:clamp(10px,2.5vw,13px) !important;
+    white-space:normal !important;
+  }
+  html body #emeraldMusicHost .emKey{
+    flex-basis:clamp(32px,8vw,42px) !important;
+    width:clamp(32px,8vw,42px) !important;
+    min-width:clamp(32px,8vw,42px) !important;
+    max-width:clamp(32px,8vw,42px) !important;
+    height:clamp(76px,21vw,94px) !important;
+    min-height:clamp(76px,21vw,94px) !important;
+    max-height:clamp(76px,21vw,94px) !important;
+  }
+  html body #sakMusicStudioHeader{
+    margin:0 0 4px !important;
+    padding:8px !important;
+  }
+  html[dir="rtl"] body #sakMusicStudioHeader{padding:8px !important}
+}
+@media (max-width:420px){
+  html body #emeraldMusicHost .emTopbar{grid-template-columns:minmax(0,1fr) !important}
+  html body #emeraldMusicHost .emCamBox{grid-column:auto !important}
+  html body #emeraldMusicHost .emSoundControls,
+  html body #emeraldMusicHost .emCameraControls{grid-template-columns:minmax(0,1fr) !important}
+  html body #emeraldMusicHost .emBox{padding:6px !important}
+}
+@media (max-height:520px) and (orientation:landscape){
+  html body #emeraldMusicHost #emPanel>.emModal,
+  html body #emeraldMusicHost .emModal{align-items:flex-start !important}
+  html body #emeraldMusicHost .emBox{
+    max-height:calc(100dvh - 8px) !important;
+    height:auto !important;
+    margin:0 auto !important;
+  }
+  html body #emeraldMusicHost .emTopbar{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+}
+
 </style>
 
 <script id="sakaker-music-studio-clean-final-js">
