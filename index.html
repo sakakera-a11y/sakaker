@@ -44267,5 +44267,29 @@ html body #emeraldMusicHost #emPanel .emKeysWrap{background:transparent!importan
 
 
 
+
+
+
+<!-- SAKAKER: remove only the legacy visitor-posts riddles button; preserve the new dock launcher -->
+<style id="sakaker-remove-only-legacy-riddles-button-20261211">
+  /* The new launcher is #sakakerWorldRiddlesLauncher. Hide only the old visitor-posts button. */
+  html body #sakakerAllIconsDock #visitorPostsCard,
+  html body #visitorPostsSection #visitorPostsCard {
+    display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;
+  }
+</style>
+<script id="sakaker-remove-only-legacy-riddles-button-js-20261211">
+(()=>{
+  const removeLegacy=()=>{
+    const old=document.getElementById('visitorPostsCard');
+    if(old) old.remove();
+  };
+  removeLegacy();
+  const observer=new MutationObserver(removeLegacy);
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('DOMContentLoaded',removeLegacy,{once:true});
+  window.addEventListener('load',removeLegacy,{once:true});
+})();
+</script>
 </body>
 </html>
