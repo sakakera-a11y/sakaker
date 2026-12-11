@@ -59,16 +59,16 @@ const en=()=>String(document.documentElement.lang||'ar').toLowerCase().startsWit
 const T=()=>en()?{title:'World Riddles',close:'Close',q:'Question',of:'of',check:'Check',show:'Show answer',next:'Next →',prev:'← Previous',hint:'Hint',placeholder:'Type your answer',score:'Score',right:'Correct! Well done.',wrong:'Not quite. Try again.',answer:'Correct answer:'}:{title:'ألغاز من حول العالم',close:'إغلاق',q:'السؤال',of:'من',check:'تحقق',show:'إظهار الإجابة',next:'التالي ←',prev:'→ السابق',hint:'تلميح',placeholder:'اكتب إجابتك هنا',score:'النتيجة',right:'إجابة صحيحة! أحسنت.',wrong:'ليست الإجابة الصحيحة. حاول مرة أخرى.',answer:'الإجابة الصحيحة:'};
 function ensure(){
  const d=document.getElementById('sakakerAllIconsDock');if(!d)return;
-// Reuse the existing legacy tile in place: never delete its parent card.
+// Promote the existing card container itself to the new 50-question launcher.
  const legacy=document.getElementById('visitorPostsCard');
- const current=document.getElementById('sakakerWorldRiddlesLauncher');
- /* Keep the 50-question launcher as the only tile; remove the retired duplicate. */
- if(current && legacy && legacy!==current) legacy.remove();
- launcher=current||legacy;
- if(!launcher) launcher=document.createElement('button');
- if(!d.contains(launcher)) d.appendChild(launcher);
- /* Convert the surviving tile into the single 50-question launcher. */
+ const legacyTile=legacy ? (legacy.closest('.icon-card,.sakaker-utility-slot')||legacy) : null;
+ launcher=document.getElementById('sakakerWorldRiddlesLauncher')||legacyTile;
+ if(!launcher){launcher=document.createElement('button');d.appendChild(launcher);}
+ if(legacy && legacy!==launcher) legacy.remove();
  launcher.id='sakakerWorldRiddlesLauncher';
+ launcher.classList.remove('sakaker-utility-slot');
+ launcher.classList.add('sakaker-world-riddles-launcher');
+ launcher.innerHTML='<span class="swr-icon">🧩</span><span class="swr-label"></span>';
  launcher.removeAttribute('onclick');
  launcher.setAttribute('role','button');
  launcher.setAttribute('aria-haspopup','dialog');
