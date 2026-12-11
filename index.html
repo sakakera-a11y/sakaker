@@ -4658,9 +4658,10 @@ birdBtn.addEventListener('click',async e=>{
         </button>
 
 <button class="loginAction" id="loginLiveChannelsButton" type="button"
-        aria-haspopup="dialog" aria-controls="livePopup"
-        aria-label="القنوات المباشرة" onclick="toggleLivePopup(event)">
-            📺 <span data-ar="القنوات المباشرة" data-en="Live Channels">القنوات المباشرة</span>
+        aria-haspopup="dialog" aria-controls="livePopup" aria-expanded="false"
+        data-ar="📺 القنوات المباشرة" data-en="📺 Live Channels"
+        onclick="toggleLivePopup(event)">
+            📺 القنوات المباشرة
         </button>
 
 <div id="loginError"></div>
@@ -6363,8 +6364,6 @@ const translations = {
 
         facebook:"🔷 الدخول بواسطة Facebook",
 
-        liveChannels:"القنوات المباشرة",
-
         logout:"خروج"
 
     },
@@ -6382,8 +6381,6 @@ const translations = {
         microsoft:"🪟 Sign in with Microsoft",
 
         facebook:"🔷 Sign in with Facebook",
-
-        liveChannels:"Live Channels",
 
         logout:"Logout"
 
@@ -6423,11 +6420,13 @@ function updateLoginLanguage(lang){
     setText("logoutText", t.logout);
 
     const liveChannelsButton = document.getElementById("loginLiveChannelsButton");
-    const liveChannelsLabel = liveChannelsButton?.querySelector("[data-ar][data-en]");
-    if(liveChannelsLabel) liveChannelsLabel.textContent = t.liveChannels;
     if(liveChannelsButton){
-        liveChannelsButton.setAttribute("aria-label", t.liveChannels);
-        liveChannelsButton.title = t.liveChannels;
+        const label = lang === "en" ? liveChannelsButton.dataset.en : liveChannelsButton.dataset.ar;
+        if(label) liveChannelsButton.textContent = label;
+        const accessibleLabel = lang === "en" ? "Live Channels" : "القنوات المباشرة";
+        liveChannelsButton.setAttribute("aria-label", accessibleLabel);
+        liveChannelsButton.title = accessibleLabel;
+        liveChannelsButton.dir = t.direction;
     }
 
     const logout = document.getElementById("logoutButton");
@@ -39674,7 +39673,6 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
 @media(max-width:700px){html body #sakakerAllIconsDock #sakEmeraldChessIcon{flex-basis:54px!important;width:54px!important;height:62px!important}#sakEmeraldChessIcon svg{width:49px;height:43px}#sakEmeraldChessIcon small{font-size:8px!important}#sakEntertainmentStation{padding:7px}#sakEntertainmentStation .sak-ent-panel{padding:13px;border-radius:18px}#sakEntertainmentGrid{grid-template-columns:1fr;gap:9px}#sakEntertainmentStation .sak-ent-item{min-height:72px;flex-direction:row;justify-content:flex-start;text-align:start}#sakEntertainmentStation .sak-ent-item[data-action="chess"]{grid-column:auto}#sakEntertainmentStation .sak-ent-item .sak-ent-symbol{font-size:28px}}
 @media(prefers-reduced-motion:reduce){#sakEmeraldChessIcon svg,#sakEmeraldChessIcon .sak-chess-wing,#sakEntertainmentStation .sak-ent-item{animation:none!important;transition:none!important}}
 </style>
-<style id="sakaker-music-icon-location">#emeraldMusicHost #emOpenBtn{display:none!important}</style>
 <script id="sakaker-chess-launcher-js">
 (function(){
  'use strict';
@@ -39694,7 +39692,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    if(modal)return modal;
    modal=document.createElement('dialog');
    modal.id='sakEntertainmentStation';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','sakEntertainmentTitle');
-   modal.innerHTML='<div class="sak-ent-panel"><div class="sak-ent-head"><h2 id="sakEntertainmentTitle"></h2><button id="sakEntertainmentClose" type="button" aria-label="Close">×</button></div><div id="sakEntertainmentGrid"><button class="sak-ent-item" type="button" data-action="creative"><span class="sak-ent-symbol">🎨</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="chat"><span class="sak-ent-symbol">💬</span><span></span></button><button class="sak-ent-item" type="button" data-action="music"><span class="sak-ent-symbol">🎹</span><span></span></button><button class="sak-ent-item" type="button" data-action="chess"><span class="sak-ent-symbol">♞</span><span></span></button><button class="sak-ent-item" type="button" data-action="checkers"><span class="sak-ent-symbol">⚫</span><span></span></button><button class="sak-ent-item" type="button" data-action="snake"><span class="sak-ent-symbol">🐍</span><span></span></button></div></div>';
+   modal.innerHTML='<div class="sak-ent-panel"><div class="sak-ent-head"><h2 id="sakEntertainmentTitle"></h2><button id="sakEntertainmentClose" type="button" aria-label="Close">×</button></div><div id="sakEntertainmentGrid"><button class="sak-ent-item" type="button" data-action="live"><span class="sak-ent-symbol">📺</span><span></span></button><button class="sak-ent-item" type="button" data-action="music"><span class="sak-ent-symbol">🎼</span><span></span></button><button class="sak-ent-item" type="button" data-action="creative"><span class="sak-ent-symbol">🎨</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="chat"><span class="sak-ent-symbol">💬</span><span></span></button><button class="sak-ent-item" type="button" data-action="chess"><span class="sak-ent-symbol">♞</span><span></span></button><button class="sak-ent-item" type="button" data-action="checkers"><span class="sak-ent-symbol">⚫</span><span></span></button><button class="sak-ent-item" type="button" data-action="snake"><span class="sak-ent-symbol">🐍</span><span></span></button></div></div>';
    document.body.appendChild(modal);
    $('sakEntertainmentClose').addEventListener('click',closePanel);
    modal.addEventListener('click',e=>{if(e.target===modal)closePanel()});modal.addEventListener('cancel',e=>{e.preventDefault();closePanel()});
@@ -39707,7 +39705,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    modal.dir=en()?'ltr':'rtl';
    const title=$('sakEntertainmentTitle');if(title)title.textContent=en()?'Entertainment Station':'المحطة الترفيهية';
    const close=$('sakEntertainmentClose');if(close){close.title=en()?'Close':'إغلاق';close.setAttribute('aria-label',close.title)}
-   const names={creative:en()?'Creative Studio':'الاستديو الإبداعي',pong:en()?'Pong Game':'لعبة البونج',chat:en()?'Chat':'الشات',music:en()?'Music Studio':'استديو الموسيقى',chess:en()?'Chess Game':'لعبة الشطرنج',checkers:en()?'Checkers':'لعبة الداما',snake:en()?'Snake':'لعبة الثعبان'};
+   const names={live:en()?'Live Channels':'القنوات المباشرة',music:en()?'Music Studio':'استديو الموسيقى',creative:en()?'Creative Studio':'الاستديو الإبداعي',pong:en()?'Pong Game':'لعبة البونج',chat:en()?'Chat':'الشات',chess:en()?'Chess Game':'لعبة الشطرنج',checkers:en()?'Checkers':'لعبة الداما',snake:en()?'Snake':'لعبة الثعبان'};
    modal.querySelectorAll('.sak-ent-item').forEach(item=>{const span=item.querySelector('span:last-child');if(span)span.textContent=names[item.dataset.action]||item.dataset.action;item.title=names[item.dataset.action]||'';item.setAttribute('aria-label',item.title)});
  }
  let previousOverflow='';
@@ -39732,13 +39730,14 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
  }
  function launch(action){
    closePanel();
+   if(action==='live'){clickTarget('liveFlasher','القنوات المباشرة لم تكتمل جاهزيتها بعد. أعد المحاولة.','Live Channels are still loading. Please try again.');return}
+   if(action==='music'){clickTarget('emOpenBtn','استديو الموسيقى غير جاهز حاليًا. أعد تحميل الصفحة ثم حاول مرة أخرى.','Music Studio is not ready yet. Reload the page and try again.');return}
    if(action==='chess'){openChess();return}
    if(action==='checkers'){openCastleGame('openCheckers');return}
    if(action==='snake'){openCastleGame('openSnake');return}
    if(action==='creative'){clickTarget(targets.creative,'الاستديو الإبداعي لم يكتمل تحميله بعد. أعد المحاولة بعد لحظة.','Creative Studio is still loading. Try again in a moment.');return}
    if(action==='pong'){clickTarget(targets.pong,'لعبة البونج لم تكتمل بعد. أعد المحاولة بعد لحظة.','Pong is still loading. Try again in a moment.');return}
    if(action==='chat'){clickTarget(targets.chat,'الشات لم يكتمل تحميله بعد. أعد المحاولة بعد لحظة.','Chat is still loading. Try again in a moment.');return}
-   if(action==='music'){clickTarget('emOpenBtn','استديو الموسيقى لم يكتمل تحميله بعد. أعد المحاولة بعد لحظة.','Music Studio is still loading. Try again in a moment.');return}
  }
  function groupLaunchers(){
    Object.values(targets).forEach(id=>{
@@ -44909,6 +44908,10 @@ html body #emeraldMusicHost.sak-music-portal #emPanel .emClose{
 </style>
 
 
+<!-- SAKAKER MUSIC STUDIO RESTORED: keep the original launcher, panel markup and full studio scripts active. -->
+
+
+
 <!-- SAKAKER: use the existing Live Channels launcher in the retired Music Studio top slot. -->
 <style id="sakaker-top-live-channels-slot-v1">
 html body #sakakerTopCenterActions #liveFlasher{
@@ -45148,7 +45151,7 @@ html body:not(.locked) #sakSecondStreamCorner{
    const candidates=document.querySelectorAll('[class*="flash" i],[id*="flash" i],[class*="ticker" i],[id*="ticker" i],[class*="marquee" i],[id*="marquee" i],marquee');
    candidates.forEach(el=>{
      const txt=norm(el.textContent);
-     if(!/(?:الموسوعة\s+(?:العربية\s+)?العالمية|الفهرس\s+العالمي|the\s+arab\s+world\s+encyclopedia|global\s+index)/i.test(txt))return;
+     if(!/الموسوعة\s+(?:العربية\s+)?العالمية|the\s+arab\s+world\s+encyclopedia/i.test(txt))return;
      if(el.closest('#sakDirectBooksShell,#sakBooksAppLayer,#sakCastleNewspaperDialog'))return;
      const r=el.getBoundingClientRect(),cs=getComputedStyle(el);
      if(r.top>innerHeight*.55||cs.position==='fixed'&&r.bottom>innerHeight*.7)el.remove();
@@ -45251,14 +45254,5 @@ html body #emeraldMusicHost #emPanel .emKeysWrap{background:transparent!importan
 </script>
 
 
-<!-- SAKAKER requested cleanup 2026-12-11 -->
-<style id="sakaker-requested-hide-news-strip-20261211">
-html body #sakakerNewsSlot{
- display:none!important;visibility:hidden!important;opacity:0!important;
- height:0!important;min-height:0!important;max-height:0!important;
- margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;
- pointer-events:none!important;
-}
-</style>
 </body>
 </html>
