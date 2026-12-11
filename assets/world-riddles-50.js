@@ -68,7 +68,6 @@ function ensure(){
  }
  /* Convert the old card itself into the single 50-question launcher. */
  launcher.id='sakakerWorldRiddlesLauncher';
- launcher.classList.remove('icon-card','sakaker-utility-slot');
  launcher.removeAttribute('onclick');
  launcher.setAttribute('role','button');
  launcher.setAttribute('aria-haspopup','dialog');
