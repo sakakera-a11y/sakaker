@@ -149,6 +149,12 @@ try {
         const button = document.getElementById("emeraldLibraryButton");
         return !!dock && !!button && dock.contains(button);
       });
+      // Closing the shopping dialog with Escape may also collapse the dock; reopen it before keyboard-testing a dock icon.
+      if (!(await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count())) {
+        await reopen.waitFor({ state: "visible" });
+        await reopen.click({ timeout: 5000, force: true });
+        await page.waitForFunction(() => document.getElementById("sakakerAllIconsDock")?.classList.contains("sakaker-main-menu-open"));
+      }
       const libraryButton = page.locator("#emeraldLibraryButton");
       if (await libraryButton.count()) {
         await libraryButton.focus();
