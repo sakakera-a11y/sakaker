@@ -42639,7 +42639,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd{
   'emOpenBtn','sakakerMapIcon','emeraldLibraryButton',
 'sakShoppingIcon','sakCreativeIcon','sakChatIcon',
   'sakAgeCard','sakakerOfficialYoutubeCard',
-  'visitorPostsCard','sakCastleTourBtn','castleStoriesIndexCard',
+  'sakakerWorldRiddlesLauncher','sakCastleTourBtn','castleStoriesIndexCard',
   'sakCastleForumIcon','sakCastleStoriesBtn'
  ];
  let queued=false;
@@ -42699,7 +42699,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakMapLauncher{
   'sakMapLauncher','sakakerMapIcon','emeraldLibraryButton',
   'shipIcon_new','pongGame-btn','sakakerBusinessAd','sakShoppingIcon',
   'sakEmeraldChessIcon','sakChatIcon','sakCreativeIcon','facebookVideoIcon',
-'sakAgeCard','sakakerOfficialYoutubeCard','visitorPostsCard',
+'sakAgeCard','sakakerOfficialYoutubeCard','sakakerWorldRiddlesLauncher',
   'sakCastleTourBtn','castleStoriesIndexCard','sakCastleForumIcon',
   'sakCastleStoriesBtn','emOpenBtn'
  ];
@@ -42765,7 +42765,7 @@ html body:not(.sakaker-dock-closed) :is(
   'sakakerBusinessAd','facebookVideoIcon','pongGame-btn','sakEmeraldChessIcon',
   'emeraldLibraryButton','shipIcon_new','sakakerMapIcon',
   'sakMapLauncher','sakShoppingIcon','sakCreativeIcon','sakChatIcon',
-'sakAgeCard','sakakerOfficialYoutubeCard','visitorPostsCard',
+'sakAgeCard','sakakerOfficialYoutubeCard','sakakerWorldRiddlesLauncher',
   'sakCastleTourBtn','castleStoriesIndexCard','sakCastleForumIcon',
   'sakCastleStoriesBtn','sakakerMapPaymentDock'
  ];
@@ -44263,72 +44263,38 @@ html body #emeraldMusicHost #emPanel .emKeysWrap{background:transparent!importan
 </script>
 
 
-<script defer src="/assets/world-riddles-50.js?v=20261211-r1"></script>
+<script defer src="/assets/world-riddles-50.js?v=20261211-r4"></script>
 
-
-
-
-
-
-<!-- SAKAKER: remove only the legacy visitor-posts riddles button; preserve the new dock launcher -->
-<style id="sakaker-remove-only-legacy-riddles-button-20261211">
-  /* The new launcher is #sakakerWorldRiddlesLauncher. Hide only the old visitor-posts button. */
-  html body #sakakerAllIconsDock #visitorPostsCard,
-  html body #visitorPostsSection #visitorPostsCard {
-    display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;
+<!-- The existing riddles tile is converted into the 50-question launcher by world-riddles-50.js. -->
+<!-- SAKAKER: remove only the legacy Visitor Posts tile; keep the separate 50-question riddles launcher. -->
+<style id="sakaker-remove-exact-old-riddles-card">
+  html body #visitorPostsCard {
+    display:none!important; visibility:hidden!important; opacity:0!important; pointer-events:none!important;
+  }
+  html body #sakakerAllIconsDock #sakakerWorldRiddlesLauncher {
+    display:flex!important; visibility:visible!important; opacity:1!important; pointer-events:auto!important;
+    position:relative!important; inset:auto!important; flex:0 0 58px!important;
+    width:58px!important; height:58px!important; min-width:58px!important; min-height:58px!important;
+    margin:0!important; z-index:2147483646!important;
   }
 </style>
-<script id="sakaker-remove-only-legacy-riddles-button-js-20261211">
+<script id="sakaker-remove-exact-old-riddles-card-js">
 (()=>{
-  const removeLegacy=()=>{
+  'use strict';
+  function removeOnlyLegacyCard(){
     const old=document.getElementById('visitorPostsCard');
     if(old) old.remove();
-  };
-  removeLegacy();
-  const observer=new MutationObserver(removeLegacy);
+    /* The section may now contain the converted 50-question tile; never remove it. */
+  }
+  removeOnlyLegacyCard();
+  const observer=new MutationObserver(removeOnlyLegacyCard);
   observer.observe(document.documentElement,{childList:true,subtree:true});
-  document.addEventListener('DOMContentLoaded',removeLegacy,{once:true});
-  window.addEventListener('load',removeLegacy,{once:true});
+  document.addEventListener('DOMContentLoaded',removeOnlyLegacyCard,{once:true});
+  window.addEventListener('load',removeOnlyLegacyCard,{once:true});
 })();
 </script>
+
 </body>
 </html>
 
 
-<!-- SAKAKER: keep the current World Riddles launcher in the former legacy icon slot; remove duplicate legacy copies only. -->
-<style id="sakaker-world-riddles-single-launcher-final-20261211">
-html body #sakakerAllIconsDock #sakakerWorldRiddlesLauncher{
-  position:absolute!important;
-  top:43px!important;
-  right:8px!important;
-  left:auto!important;
-  z-index:2147483646!important;
-}
-</style>
-<script id="sakaker-world-riddles-single-launcher-final-20261211">
-(()=>{
- 'use strict';
- const clean=()=>{
-  const dock=document.getElementById('sakakerAllIconsDock');
-  const keep=document.getElementById('sakakerWorldRiddlesLauncher');
-  if(!dock||!keep)return;
-  const norm=v=>String(v||'').replace(/\\s+/g,' ').trim().toLowerCase();
-  dock.querySelectorAll('button,a,[role="button"],.icon-card,.dock-item').forEach(el=>{
-   if(el===keep||el.contains(keep)||keep.contains(el))return;
-   const label=norm([el.textContent,el.getAttribute('aria-label'),el.title].filter(Boolean).join(' '));
-   const id=norm(el.id), cls=norm(el.className);
-   const isLegacy=el.id==='visitorPostsCard' ||
-    (/ألغاز|الغاز|riddles|اضغط هنا|tap here/.test(label) &&
-     !/استديو|موسيقى|قناة|راديو/.test(label)) ||
-    /visitorposts.*(card|button)|riddle.*(card|button)|quiz.*(card|button)/.test(id+' '+cls);
-   if(isLegacy)el.remove();
-  });
- };
- const run=()=>{clean();};
- run();
- const mo=new MutationObserver(run);
- mo.observe(document.documentElement,{childList:true,subtree:true});
- document.addEventListener('DOMContentLoaded',run,{once:true});
- window.addEventListener('load',run,{once:true});
-})();
-</script>
