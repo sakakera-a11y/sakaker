@@ -40623,6 +40623,10 @@ document.addEventListener('click',e=>{
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();open();
 },true);
 document.addEventListener('keydown',e=>{
+  const trigger=e.target.closest?.('#emeraldLibraryButton');
+  if(trigger&&(e.key==='Enter'||e.key===' ')){
+    e.preventDefault();e.stopPropagation();open();return;
+  }
   if(e.key==='Escape'&&document.getElementById('sakVideoLibraryPageOverlay')?.classList.contains('open')){e.preventDefault();close();}
 },true);
 })();
@@ -42487,7 +42491,11 @@ html body #sakakerAllIconsDock #sakUtilityRow .launcher::before{
     var close=dock.querySelector('#'+closeId),reopen=document.getElementById(reopenId);
     if(close)close.hidden=!open;
     if(reopen){
-      reopen.style.display=open?'none':'block';
+      /* Force the sole reopen control to remain reachable when the dock is collapsed. */
+      reopen.style.setProperty('display',open?'none':'block','important');
+      reopen.style.setProperty('visibility',open?'hidden':'visible','important');
+      reopen.style.setProperty('opacity',open?'0':'1','important');
+      reopen.style.setProperty('pointer-events',open?'none':'auto','important');
       reopen.setAttribute('aria-expanded',open?'true':'false');
       updateReopenLabel();
     }
