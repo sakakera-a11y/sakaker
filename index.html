@@ -42488,6 +42488,8 @@ html body #sakakerAllIconsDock #sakUtilityRow .launcher::before{
   function setState(dock,open){
     dock.classList.toggle('sakaker-main-menu-open',open);
     dock.classList.toggle('sakaker-main-menu-collapsed',!open);
+    /* Update launcher visibility in the same turn; do not wait for the observer frame. */
+    if(document.body)document.body.classList.toggle('sakaker-dock-closed',!open);
     var close=dock.querySelector('#'+closeId),reopen=document.getElementById(reopenId);
     if(close)close.hidden=!open;
     if(reopen){
