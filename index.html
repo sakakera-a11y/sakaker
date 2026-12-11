@@ -997,7 +997,6 @@ body:not(.locked) #loginLiveChannelsButton{
   max-width:100%;
 
   height:493px;
-
   max-height:65vh;
 
   border:none;
@@ -1998,7 +1997,6 @@ footer strong{
 @media(max-width:520px){
 
   .hero{
-
     padding-top:18px;
 
     padding-bottom:3px;
@@ -2997,8 +2995,7 @@ body{
 @keyframes rotateColors {
 
     0% {
-        filter: hue-rotate(0deg);
-    }
+        filter: hue-rotate(0deg);    }
 
     100% {
         filter: hue-rotate(360deg);
@@ -3997,8 +3994,7 @@ body:not(.locked) #bird-sound-btn{display:none !important;}
   right:auto !important;
   bottom:auto !important;
   transform:translateY(-50%) !important;
-  z-index:2147483601 !important;
-  display:flex !important;
+  z-index:2147483601 !important;  display:flex !important;
   flex-direction:column !important;
   align-items:center !important;
   justify-content:center !important;
@@ -4997,8 +4993,7 @@ birdBtn.addEventListener('click',async e=>{
 
   @keyframes sakakerTitleShine {
 
-    0% {
-      background-position: 250% center;
+    0% {      background-position: 250% center;
     }
 
     100% {
@@ -5672,7 +5667,7 @@ pongBtn.addEventListener('mouseleave', () => {
       p2={x:cvs.width-35,y:cvs.height/2-50,w:15,h:100,color:document.getElementById('pongGame-p2Color').value,score:0};
       b={x:cvs.width/2,y:cvs.height/2,r:10,speed:6,dx:6,dy:6,color:document.getElementById('pongGame-ballColor').value};
     },
-    start(m){if(anim)cancelAnimationFrame(anim);anim=null;mode=m;playing=true;play.textContent='⏸';menu.style.display='none';this.init();this.loop();},
+    start(m){mode=m;menu.style.display='none';this.init();this.loop();},
     loop(){if(mode==='online'&&onlineRole==='p2'&&onlineRemoteState){if(up)p2.y=Math.max(0,p2.y-7);if(down)p2.y=Math.min(cvs.height-p2.h,p2.y+7);onlineSendPaddle(p2.y);p1.y=Math.max(0,Math.min(cvs.height-p1.h,Number(onlineRemoteState.p1y)||p1.y));b.x=Number(onlineRemoteState.bx)||b.x;b.y=Number(onlineRemoteState.by)||b.y;p1.score=Number(onlineRemoteState.p1score)||0;p2.score=Number(onlineRemoteState.p2score)||0;this.draw();}else{this.move();this.draw();if(mode==='online'&&onlineRole==='p1')onlineSendState({p1y:p1.y,bx:b.x,by:b.y,p1score:p1.score,p2score:p2.score});}anim=requestAnimationFrame(()=>this.loop());},
     move(){
       if(mode==='online'){
@@ -5997,8 +5992,7 @@ import {
     writeBatch,
     increment,
     runTransaction,
-    onSnapshot,
-    serverTimestamp
+    onSnapshot,    serverTimestamp
 }
 from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
@@ -6997,8 +6991,7 @@ let siteLang = localStorage.getItem("sakakerLang") || "ar";
 
 
 /* =================== النصوص =================== */
-const i18n = {
-  ar: {
+const i18n = {  ar: {
     noNews: "تعذّر تحميل الأخبار حالياً.",
     geoFail: "تعذّر تحديد الموقع",
     unknown: "📍 غير معروف",
@@ -7997,7 +7990,6 @@ window.addEventListener('orientationchange', adjustLayoutOnOrientation);
       #c9a227 80%,
       #fff
     );
-
   box-shadow:
     0 0 10px rgba(255,255,255,.7),
     0 0 25px rgba(255,215,0,.6);
@@ -8998,7 +8990,6 @@ body.sakaker-pong-open #pongGame-container{
 
   animation:
     emShineMove 3.5s ease-in-out infinite;
-
 }
 
 /* النجوم */
@@ -9997,8 +9988,7 @@ body.sakaker-pong-open #pongGame-container{
   background:
     linear-gradient(
       #eaffff,
-      #00ffd5
-    );
+      #00ffd5    );
 
   box-shadow:
     0 0 24px
@@ -10997,8 +10987,7 @@ emOpenBtn.onclick=()=>{
 
           <button
             class="emBtn emWarn"
-            id="emMicToggle"
-            style="display:none"
+            id="emMicToggle"            style="display:none"
           >
             🎙 Mic: ON
           </button>
@@ -11997,8 +11986,7 @@ window.addEventListener(
   "keyup",
   e=>{
 
-    const idx=
-      KI[e.code];
+    const idx=      KI[e.code];
 
     if(
       idx===undefined
@@ -12997,8 +12985,7 @@ window.sakWisdomLibrary = [
   #pongGame-btn{bottom:96px !important;width:64px !important;height:64px !important;}
   #sakakerVisitorCounter .svc-label{font-size:7px !important;}
   #sakakerVisitorCounter strong{font-size:10px !important;}
-}
-</style>
+}</style>
 
 <style id="sakaker-final-polish">
 /* زر تبديل اللغة — الجهة المقابلة */
@@ -13997,8 +13984,7 @@ html body #sakakerPongDock {
   height:68px !important;
   display:flex !important;
   align-items:center !important;
-  justify-content:center !important;
-  z-index:2147483004 !important;
+  justify-content:center !important;  z-index:2147483004 !important;
   pointer-events:none !important;}
 
 html body #sakakerPongDock #pongGame-btn,
@@ -14998,7 +14984,6 @@ html body.locked #loginOverlay{}
   html body #loginOverlay,
   html body.locked #loginOverlay{}
 }
-
 </style>
 
 <style id="sakaker-responsive-master-final">
@@ -15998,7 +15983,6 @@ html body .modal .panel{
       (var(--sak-grid-gap) * 3) +
       12px
     ) !important;}
-
   html body #sakakerWisdomBox{
     bottom:calc(
       (var(--sak-main-cell) * 4) +
@@ -16998,7 +16982,6 @@ html body .modal .panel-body{
     --sak-bottom-icon:38px;
     --sak-bottom-gap:3px;
   }
-
   html body #sakakerTopDateTime{
     top:4px !important;
     padding:2px 8px !important;}
@@ -17998,7 +17981,6 @@ html body .video-top-container-fixed .video-circle::after{
   from{transform:rotate(0deg)}
   to{transform:rotate(360deg)}
 }
-
 html body .video-top-container-fixed .video-circle > *{
   position:relative !important;
   z-index:1 !important;
@@ -18997,8 +18979,7 @@ html body #videoOverlay #closeVideo{
   window.toggleLivePopup = function(event){
     if(event){event.preventDefault();event.stopPropagation();}
     if(!livePopup) return;
-    const isOpen=getComputedStyle(livePopup).display !== 'none';
-    if(isOpen){window.closeLivePopup();return;}
+    const isOpen=getComputedStyle(livePopup).display !== 'none';    if(isOpen){window.closeLivePopup();return;}
     clearPopupClasses();
     /* The live-channel dialog and the global radio player are mutually exclusive layers. */
     const globalPlayer=document.getElementById('sakGlobalPlayerOverlay');
@@ -19997,8 +19978,7 @@ html body #sakGlobalLiveFilters{
 
   margin-top:6px !important;}
 
-html body .sak-global-filter{
-  min-height:30px !important;
+html body .sak-global-filter{  min-height:30px !important;
 
   padding:0 9px !important;
 
@@ -20998,7 +20978,6 @@ html body #sakGlobalStreamDetails{
 
     overlay.id =
       'sakGlobalPlayerOverlay';
-
     const box =
       document.createElement('div');
 
@@ -21998,7 +21977,6 @@ html body #sakGlobalStreamDetails{
       document.getElementById(
         'sakGlobalPlayerTitle'
       );
-
     const info =
       document.getElementById(
         'sakGlobalPlayerInfo'
@@ -22416,36 +22394,19 @@ html body #sakGlobalStreamDetails{
           Hls &&
           Hls.isSupported()
         ){
-          let networkRecoveries = 0;
-          let mediaRecoveries = 0;
-
           currentHls =
             new Hls({
               enableWorker:true,
-              lowLatencyMode:false,
-              startLevel:-1,
-              capLevelToPlayerSize:true,
-              backBufferLength:30,
-              maxBufferLength:30,
-              maxMaxBufferLength:60,
-              maxBufferHole:0.5,
-              liveSyncDurationCount:3,
-              liveMaxLatencyDurationCount:8,
-              fragLoadingMaxRetry:6,
-              fragLoadingRetryDelay:1000,
-              manifestLoadingMaxRetry:4,
-              levelLoadingMaxRetry:4
+              lowLatencyMode:true,
+              backBufferLength:60
             });
 
-          const activeHls = currentHls;
-          video.preload = 'auto';
-          activeHls.loadSource(url);
-          activeHls.attachMedia(video);
+          currentHls.loadSource(url);
+          currentHls.attachMedia(video);
 
-          activeHls.on(
+          currentHls.on(
             Hls.Events.MANIFEST_PARSED,
             function(){
-              if(currentHls !== activeHls) return;
               message.style.display =
                 'none';
 
@@ -22455,36 +22416,21 @@ html body #sakGlobalStreamDetails{
             }
           );
 
-          activeHls.on(
+          currentHls.on(
             Hls.Events.ERROR,
             function(event,data){
-              if(currentHls !== activeHls || !data || !data.fatal) return;
-
               if(
-                data.type === Hls.ErrorTypes.NETWORK_ERROR &&
-                networkRecoveries < 3
+                data &&
+                data.fatal
               ){
-                networkRecoveries++;
-                activeHls.startLoad();
-                return;
+                message.style.display =
+                  'flex';
+
+                message.textContent =
+                  isEn()
+                    ? 'The stream is indexed, but it could not be played in this browser. It may be geo-restricted, temporarily down, or block browser playback. Try “Open stream” or an external player.'
+                    : 'البث موجود في الفهرس، لكن تعذر تشغيله داخل هذا المتصفح. قد يكون مقيدًا جغرافيًا أو متوقفًا مؤقتًا أو يمنع التشغيل عبر المتصفح. جرّب «فتح رابط البث» أو مشغلًا خارجيًا.';
               }
-
-              if(
-                data.type === Hls.ErrorTypes.MEDIA_ERROR &&
-                mediaRecoveries < 2
-              ){
-                mediaRecoveries++;
-                activeHls.recoverMediaError();
-                return;
-              }
-
-              message.style.display =
-                'flex';
-
-              message.textContent =
-                isEn()
-                  ? 'The stream stopped responding after automatic recovery attempts. Check the connection or try “Open stream”.'
-                  : 'توقف البث عن الاستجابة بعد محاولات الاستعادة التلقائية. تحقق من الاتصال أو جرّب «فتح رابط البث».';
             }
           );
 
@@ -23030,7 +22976,6 @@ html body #emeraldLibraryContent .sak-lib-head-en{
 
 html body #emeraldLibraryContent .sak-lib-head-count{
   min-width:42px !important;
-
   padding:3px 6px !important;
 
   border:1px solid rgba(255,255,255,.16) !important;
@@ -24029,8 +23974,7 @@ html body #emeraldModal iframe{
         ){
           general.style.display =
             'none';
-        }
-      }
+        }      }
     );
   }
 
@@ -25029,7 +24973,6 @@ html body #emeraldLibraryContent .sak-smart-loader{
         return items;
       }
     }catch(e){}
-
     try{
       const proxy =
         'https://api.allorigins.win/raw?url=' +
@@ -26029,8 +25972,7 @@ html body #sakKitchenNote{
       const ar =
         document.createElement('div');
 
-      ar.className =
-        'sak-kitchen-video-ar';
+      ar.className =        'sak-kitchen-video-ar';
 
       ar.textContent =
         video.ar;
@@ -27029,7 +26971,6 @@ html body #emeraldMusicHost #emOpenBtn{
       #dce2e8 76%,
       #262c33 100%
     ) !important;
-
   background-size:180% 180% !important;
 
   box-shadow:
@@ -28029,7 +27970,6 @@ html body #emeraldMusicHost .emCredit{
         );
       }
     }
-
     musicPortalMarker = null;
     musicPortalParent = null;
     musicPortalNext = null;
@@ -29030,7 +28970,6 @@ html body #emeraldMusicHost.sak-music-portal #emPanel{
 html body #emeraldMusicHost.sak-music-portal #emPanel > .emModal{
   position:fixed !important;
   inset:0 !important;
-
   top:0 !important;
   left:0 !important;
 
@@ -30029,7 +29968,6 @@ body.sakaker-live-popup-open.sak-global-player-open > #livePopup{
 
     return card;
   }
-
   function playRadio(s){
     const audio = document.getElementById('sakRadioAudio');
     const nowName = document.getElementById('sakRadioNowName');
@@ -31029,7 +30967,6 @@ html body #sakakerBusinessCenterHost{
 
   margin:0 !important;
   padding:0 !important;
-
   display:flex !important;
   align-items:center !important;
   justify-content:center !important;
@@ -31798,9 +31735,7 @@ html body .cards > .sak-text-library-card{
       !card.classList.contains(
         'icon-card'
       ) ||
-      isTextLibrary(card) ||
-      card.id === 'sakakerWorldRiddlesLauncher' ||
-      !!card.querySelector('#sakakerWorldRiddlesLauncher')
+      isTextLibrary(card)
     ){
       return false;
     }
@@ -32031,8 +31966,7 @@ body.sak-fixed-video-open #sakSecondStreamCorner{
 }
 
 body.sak-fixed-video-open .video-top-container-fixed::before,
-body.sak-fixed-video-open .video-top-container-fixed::after,
-body.sak-fixed-video-open #sakSecondStreamCorner::before,
+body.sak-fixed-video-open .video-top-container-fixed::after,body.sak-fixed-video-open #sakSecondStreamCorner::before,
 body.sak-fixed-video-open #sakSecondStreamCorner::after{
   animation-play-state:paused !important;
 }
@@ -33031,8 +32965,7 @@ html body #videoBoxFixed video{
 
   window.addEventListener(
     'orientationchange',
-    function(){
-      setTimeout(
+    function(){      setTimeout(
         centerDock,
         120
       );
@@ -34031,8 +33964,7 @@ const video =
 
   /* =======================================================
      حالة الدخول / الرؤية
-  ======================================================= */
-  function syncLogin(){
+  ======================================================= */  function syncLogin(){
     if(loggedIn()){
       playBackground();
     }else{
@@ -35031,8 +34963,7 @@ html body #sakChatPanel{
       </div>
       <div class="sak-chat-head-actions">
         <button id="sakChatPrivacyToggle" type="button" aria-pressed="false"></button>
-        <button id="sakChatLang" type="button">English</button>
-        <button id="sakChatClose" type="button" aria-label="إغلاق">✕</button>
+        <button id="sakChatLang" type="button">English</button>        <button id="sakChatClose" type="button" aria-label="إغلاق">✕</button>
       </div>
     </header>
 
@@ -36031,7 +35962,6 @@ html body #signupButton{
   --sakaker-site-bg:none;
   --sakaker-login-bg:none;
 }
-
 /* لا توجد أي صورة خلفية قديمة */
 html,
 html body{
@@ -37031,8 +36961,7 @@ html body #emeraldMusicHost #emPanel :is(.emTopbar,.emPayBox,.emCamBox,.emRow,.e
 html body #emeraldMusicHost #emPanel #sakMusicStudioHeader{order:-2!important;text-align:center!important}
 html body #emeraldMusicHost #emPanel #sakMusicStudioStatus{display:none!important}
 html body #emeraldMusicHost #emPanel .emTopbar{order:-1!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;direction:ltr!important;gap:20px!important;width:100%!important;min-width:0!important;padding:0!important;align-items:start!important}
-html body #emeraldMusicHost #emPanel .emPayBox{grid-column:1!important;grid-row:1!important;width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;padding:8px!important;box-sizing:border-box!important}
-html body #emeraldMusicHost #emPanel .emCamBox{grid-column:2!important;grid-row:1!important;width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;height:auto!important;aspect-ratio:4/3!important;padding:0!important;overflow:hidden!important}
+html body #emeraldMusicHost #emPanel .emPayBox{grid-column:1!important;grid-row:1!important;width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;padding:8px!important;box-sizing:border-box!important}html body #emeraldMusicHost #emPanel .emCamBox{grid-column:2!important;grid-row:1!important;width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;height:auto!important;aspect-ratio:4/3!important;padding:0!important;overflow:hidden!important}
 html body #emeraldMusicHost #emPanel #emCam{width:100%!important;height:100%!important;object-fit:contain!important;background:transparent!important}
 html body #emeraldMusicHost #emPanel .emRow:has(#emCamRec){order:0!important;justify-content:flex-end!important}
 html body #emeraldMusicHost #emPanel .emKeysWrap{order:1!important;display:block!important;flex:none!important;width:100%!important;min-width:0!important;max-width:100%!important;padding:10px 0!important;overflow-x:auto!important;overflow-y:hidden!important;direction:ltr!important;scrollbar-width:auto!important;scrollbar-color:#67e4cd #243a45!important;scroll-behavior:auto!important;overscroll-behavior-x:contain!important;overflow-anchor:none!important;transform:none!important}
@@ -37983,7 +37912,7 @@ html body :is(.video-top-container-fixed,#sakSecondStreamCorner) :is(.video-circ
 })();
 </script>
 <!-- 400 إضافات يوتيوب؛ لا تشمل القسم الديني ولا تعدّل روابطه. -->
-<script type="application/json" id="sak-youtube-catalog-data">{"musicSection":[{"id":"TeuwL8E_gxs","title":"#معكم_منى_الشاذلى | الموسيقار عمر خيرت يعزف مقطوعة \" البخيل وأنا \""},{"id":"CLd0-IDDAzU","title":"Yanni - \"Nostalgia\"…Live At The Acropolis, 25th Anniversary!...1080p Digitally Remastered & Restored"},{"id":"0Bibakst1H0","title":"Yanni - \"Santorini”…Live At The Acropolis, 25th Anniversary!...1080p Digitally Remastered & Restored"},{"id":"4Z3xwcw89c4","title":"أم كلثوم.. \"سيرة الحب\".. كوكب الشرق تتألق في واحدة من أروع أغانيها"},{"id":"LINoSlgrkHA","title":"أم كلثوم ( سيرة الحب ) - مسرح سينما قصر النيل 21 /1 / 1965م"},{"id":"-RHgvrG69iU","title":"Abdel Halim Hafez - Gana El Hawa | عبد الحليم حافظ - جانا الهوا"},{"id":"OULRjOOYrik","title":"محمد عبده - الأماكن - جلسة روتانا مع أحلام 2006 - HD"},{"id":"w_cYTlhInxM","title":"Mohammed Abdo - Al Amaken | محمد عبده - الاماكن"},{"id":"-0BI9-CdrMk","title":"كان عندنا طاحون (سهر الليالي) - فيروز | Kan Endena Tahoun (Sahar El Laialy) - Fairuz"},{"id":"J5CIlkrpVRI","title":"كان عندنا طاحون   - فيروز"},{"id":"7maJOI3QMu0","title":"Yiruma, (이루마) - River Flows in You"},{"id":"wDk59eIT6zI","title":"Yiruma - May Be + Kiss The Rain + River Flows In You | kiwa LIVE session"},{"id":"Mfl0eNzh2Kc","title":"أجمل أغاني طلال مداح على العود زمان الصمت . مقادير . أحبك لو تكون حاضر"},{"id":"wXBAILVPPkg","title":"زمان الصمت - طلال مداح"},{"id":"COBLDA89rAE","title":"كاظم الساهر - زيديني عشقاً"},{"id":"4csDpJtsBLw","title":"Majida El Roumi - Kalimat / ماجدة الرومي - كلمات"},{"id":"O6IPcVxKJLk","title":"فيروز - نسم علينا الهوا - جودة عالية - HD"},{"id":"zZB5i7EbD9U","title":"عمر خيرت - قضية عم احمد 1 - روعة"},{"id":"se_Swf7-68M","title":"Mozart - Eine Kleine Nachtmusik (ORCHESTRA SHORT VERSION)"},{"id":"2v9QfFuISJg","title":"Yanni - \"Within Attraction\"…Live At The Acropolis, 25th Anniversary!...1080p Remastered & Restored"},{"id":"EvNsPyp5O2I","title":"Lang Lang - Chopin: Nocturne No. 2 in E-Flat Major, Op. 9 No. 2"},{"id":"oiKj0Z_Xnjc","title":"Stromae - papaoutai (Official Video)"},{"id":"fzyO3fLV5O0","title":"Ludwig van Beethoven: Symphony No 9 'Ode to Joy' // Sir Antonio Pappano & London Symphony Orchestra"},{"id":"P0rj83u06lk","title":"Oum Kalthoum - Alf Leila we Leila | أم كلثوم - ألف ليلة وليلة"},{"id":"iqOgM-2bUn4","title":"Ludovico Einaudi - Einaudi: Experience (Official Live Session)"},{"id":"ygpf6mxTUeY","title":"Antonio Vivaldi - The Four Seasons"},{"id":"jRV6Nwt7et0","title":"وردة الجزائرية  - في يوم وليلة"},{"id":"Od6LJhVvNOI","title":"Abdel Halim Hafez - Ahwak | عبد الحليم حافظ - أهواك"},{"id":"-0KvBnIvTFs","title":"Edith Piaf - La vie en rose (Audio officiel)"},{"id":"Dp9oSi9IpZ8","title":"Juanes - La Camisa Negra (En Vivo)"},{"id":"FpOEN93LX-E","title":"Laura Pausini - La Solitudine (Official Video)"},{"id":"BV2FdDmGiW0","title":"BTS (방탄소년단) 'Dynamite' Official MV (B-side)"},{"id":"TdWEhMOrRpQ","title":"Andrea Bocelli - Con Te Partirò / Time To Say Goodbye (Live From Piazza Dei Cavalieri, Italy / 1997)"},{"id":"ZpsLsmGo6II","title":"Luis Fonsi - Despacito (Live From Conan 2017)"},{"id":"IzJ_ioBHrPU","title":"Idol"},{"id":"Ye2OMov9dQs","title":"Shakira - Waka Waka (This Time for Africa) | 2010 FIFA World Cup Performance"},{"id":"JLOwA3o6Zr0","title":"BLACKPINK - 'How You Like That' 0705 SBS Inkigayo"},{"id":"0TFNGRYMz1U","title":"ZAZ - Je veux (Clip officiel)"},{"id":"qgfLk8Uksxo","title":"Sezen Aksu - Gülümse (Official Video)"},{"id":"c1a1imMYO6g","title":"Antônio Carlos Jobim - Wave (Visualizer)"},{"id":"o1sUaVJUeB0","title":"宇多田ヒカル - First Love"},{"id":"UXwLBS3yUkA","title":"Buena Vista Social Club - 'Chan Chan' at Carnegie Hall (Official HD Video)"},{"id":"ku_WZoTtT8Q","title":"Cesária Evora - Sodade (Official Video)"},{"id":"fsiPzT50ZiM","title":"Tum Hi Ho"},{"id":"pNtMTsdLZJ8","title":"Jai Ho! (You Are My Destiny)"},{"id":"lNeP3hrm__k","title":"Miriam Makeba - Pata Pata (Live on The Ed Sullivan Show 1967)"},{"id":"cpp69ghR1IM","title":"TARKAN - Şımarık (Official Music Video)"},{"id":"sHD_z90ZKV0","title":"周杰倫 Jay Chou【稻香 Rice Field】-Official Music Video"},{"id":"vAx3JUsu6O8","title":"كاظم الساهر- زيديني عشقاً (مع الكلمات)"},{"id":"roU52ZXt9mQ","title":"Magida El Roumi-De'e Bwabon / ماجدة الرومي- دق بوابن"}],"docSection":[{"id":"8kfAdgCTF9k","title":"How humans are exploiting the oceans | DW Documentary"},{"id":"u-dEnJpCGAQ","title":"Wildlife - The Fascinating World of Wild Animals | Full Series | Free Documentary Nature"},{"id":"xGL3WUgcQ1g","title":"Deep-sea mysteries - A 5-week research mission in the Atlantic | DW Documentary"},{"id":"If_xEHYBEkM","title":"إقلاع أوّل رائد فضاء إماراتي | ناشونال جيوغرافيك أبوظبي"},{"id":"AgpWX18dby4","title":"Open Ocean: 10 Hours of Relaxing Oceanscapes | BBC Earth"},{"id":"EF8C4v7JIbA","title":"Travel to the Depths of Our Mysterious Oceans | 4K UHD | Blue Planet II | BBC Earth"},{"id":"kmyuhVh4bNQ","title":"قطار الحياة.. شريان الحياة في قلب الصحراء الموريتانية"},{"id":"lXmlQqMn4Vs","title":"وثائقي | الحضارة المصرية القديمة ( التاريخ الكامل )"},{"id":"FQbN1tRvGhM","title":"حضارات غارقة | الجزيرة الوثائقية"},{"id":"oueOjclF4p8","title":"Explore Antarctica With A Top Expedition Leader #OurBluePlanet – BBC Earth"},{"id":"ApDy4DE9TM8","title":"وثائقي مملكة الاسود| ناشونال جيوغرافيك ابو ظبي الحياة البرية في أفريقيا 🦬"},{"id":"HQkAWzspD-A","title":"A Relaxing Journey To The Rainforests of South America | The Wild Place | BBC Earth"},{"id":"P8OntYzS5Ps","title":"الفيل الصحراوي | أسرار الفيلة | ناشونال جيوغرافيك أبوظبي"},{"id":"J8aoOhp6hIM","title":"Wild Madagascar - Fantastic Creatures | Free Documentary Nature"},{"id":"b_D4Uey9toM","title":"Abysses, la face cachée des océans | Documentaire | ARTE"},{"id":"-lMJS1b0esQ","title":"وثائقي | متمردو البيئة في جبال الهيمالايا | وثائقية دي دبليو"},{"id":"dsnBY5uoc6s","title":"وثائقي | الصين – طريق الحرير الجديد (1) | وثائقية دي دبليو"},{"id":"Le122vas9aM","title":"AI supremacy: The artificial intelligence battle between China, USA and Europe | DW Documentary"},{"id":"6G0qk-I53E8","title":"Wild Australia | Wild Ones | Episode 6 | Free Documentary Nature"},{"id":"GYIknUm9JXo","title":"وثائقي | الأمازون في خطر ـ كفاح الشعوب الأصلية للحفاظ على الغابات المطيرة | وثائقية دي دبليو"},{"id":"eyE5cO-v5p0","title":"Greenland -  Between Denmark and Trump | DW Documentary"},{"id":"pm4Nc8eWiN0","title":"Au coeur des volcans - Requiem pour Katia et Maurice Krafft | Documentaire | ARTE"},{"id":"6_OFXBK37gs","title":"Rumbo al corazón de la Patagonia | DW Documental"},{"id":"tDd6CIype1I","title":"Recorriendo el Amazonas peruano | DW Documental"},{"id":"q-9yWjaA3f8","title":"День на Байкале. Документальный фильм (1983)"},{"id":"JlrosXjPfYQ","title":"Le Japon : un archipel en crise | Une leçon de géopolitique | ARTE"},{"id":"PWklc5SKhSE","title":"Coral Reefs - Magic of the Indo-Pacific | Free Documentary Nature"},{"id":"fgSw2gMrsFA","title":"¿Podemos reinventar nuestras ciudades para vivir mejor? | DW Documental"},{"id":"frsPLB3vgBw","title":"Stories of Nature: The Hidden Owners of the Desert Part 1 | Wildlife Documentary [4K]"},{"id":"3Fa8F2thIeg","title":"Terra X - Ägypten: Geburt des Pharaonenreichs - Teil 1"},{"id":"hF-7eKtzAHM","title":"Ultimate Space Telescope | Full Documentary | NOVA | PBS"},{"id":"Vkr_X0Yg9Ys","title":"La furia della natura - Documentario in italiano sulla Scienza | DOC ITA - DOC ITA"},{"id":"qFkBOhEPNVE","title":"Leben im All: unmögliche Suche? [Ganze Doku] | Harald Lesch | Terra X: Die großen Fragen"},{"id":"cTQ3Ko9ZKg8","title":"Our Planet | Frozen Worlds | FULL EPISODE | Netflix"},{"id":"r9PeYPHdpNo","title":"Our Planet | Coastal Seas | FULL EPISODE | Netflix"},{"id":"q6oI0F2hQZM","title":"ملكة الأسود | المملكة المتوحّشة | ناشونال جيوغرافيك أبوظبي"},{"id":"3xN7bPTz7gw","title":"Rainforest Animals and Plant Life in the Amazon Jungle  | BBC Studios"},{"id":"Mk4_jgzwQes","title":"الفيل الآسيوي | أسرار الفيلة | ناشونال جيوغرافيك أبوظبي"},{"id":"QcbIzcSZa3g","title":"Amazing Quest: Stories from Madagascar | Somewhere on Earth: Madagascar | Free Documentary"},{"id":"hDqlHbLUHuM","title":"Paul Watson - Une vie pour les océans | ARTE"},{"id":"s_TIdZrMQ88","title":"وثائقي | هوكي الجليد في جبال الهيمالايا ـ لاعبة في عصر أزمة المناخ | وثائقية دي دبليو"},{"id":"4m93E07KFG4","title":"طريق الحرير | الرحلة التي صنعت آلة الحرب العالمية"},{"id":"3lnp6mdIf_o","title":"Artificial intelligence: our salvation or our curse? | Us and Them | DW Documentary"},{"id":"G4nGSftEa3o","title":"Wild Australia: Continent of Extremes | Free Documentary Nature"},{"id":"qkIzP7plr5A","title":"وثائقي | حرائق الأمازون: لماذا تحتضر رئة الأرض الخضراء؟ | وثائقية دي دبليو"},{"id":"sdB0_oVInuk","title":"Tour of the Arctic (2/2) – from Greenland to Alaska | DW Documentary"},{"id":"loHh3q7quxg","title":"Volcans sacrés | Vivre avec les volcans | ARTE Évasion"},{"id":"d8d-wOBqy_0","title":"The Underwater Wonderland of Australia | Free Documentary Nature"},{"id":"UKgbSPsvrFI","title":"Ciudades sobre el océano - ¿Nuestro futuro está en el agua? | DW Documental"},{"id":"UXKvwL8Ox6k","title":"Das Alte Ägypten: Hochkultur am Nil"}],"cartoonSection":[{"id":"WnLcZFHlC80","title":"Pink Panther | Bad Boi | Episode Compilation"},{"id":"eqfRflZdXeg","title":"كرتون النمر الوردي حلقة كاملة جديد|the pink panter"},{"id":"bNEydq6EoRs","title":"Looney Tunes | Was That Bugs Bunny? | Classic Cartoon Compilation | WB Kids"},{"id":"jtdqR8CjXGI","title":"Scooby-Doo! | Classic Traps Compilation | WB Kids"},{"id":"OSkgXSPHf8w","title":"Looney Tunes | What a Mood: Daffy Duck | WB Kids"},{"id":"ypjBpZRWAEA","title":"ماشا والدب - خطوط وشوارب 🐯👧(ماشا والنمر)"},{"id":"0XEfjEzTSW8","title":"Holiday For Teddy! | Mr Bean Animated Season 2 | Full Episodes | Mr Bean Official"},{"id":"GxhI61TVqEI","title":"Pink Panther | On The Case | Episode Compilation"},{"id":"ze3cICcTM_E","title":"| Mr Bean Animated Season 1 | Full Episodes | Mr Bean Official"},{"id":"PJairX_l8PI","title":"Simba Lion King | سيمبا كينغ ليون | الحلقة 1 | حلقة كاملة | الرسوم المتحركة للأطفال | اللغة العربية"},{"id":"t0Q2otsqC4I","title":"Tom & Jerry | Tom & Jerry in Full Screen | Classic Cartoon Compilation | WB Kids"},{"id":"Sgee0VKF4XU","title":"توم وجيري حلقات كاملة 2018 | طفل توم | توم وجيري بالعربي"},{"id":"aT9OMl1uH2c","title":"الرحلة الطويلة! • السنافر • حلقة كاملة"},{"id":"cqyziA30whE","title":"Tom & Jerry | Best Buddies 🐭🐱🐶 | Classic Cartoon Compilation | WB Kids"},{"id":"pm_AMRWdk_g","title":"ماشا والدب - الطبخ مع ماشا! 🥧🍜"},{"id":"QJmKw33k0mA","title":"Tom & Jerry | Food Adventures 🧀 | WB Kids"},{"id":"XGYaHYlcx6s","title":"The Home Cinema! 🎥 | Peppa Pig Full Episodes"},{"id":"fEpBx3KYp-Y","title":"Peppa Pig Français | Les marionnettes de Peppa"},{"id":"twNOS2QkKms","title":"Pocoyo Temporada 1, 4 EPISODIOS COMPLETOS en español 30 minutos CAPITULO 9"},{"id":"WwGYDA8RYZc","title":"Shaun the Sheep! Complete Full Episodes Compilation | Shaun the Sheep"},{"id":"XBRYTgmLZww","title":"Shaun the Sheep 🐑 Is That The Real Farmer? & MORE 👨‍🌾 Full Episodes Compilation"},{"id":"nCQx7olmjFk","title":"Niloya - 20 dakika çizgi film…"},{"id":"h14VSRx9890","title":"Peppa Pig en Español | Familia | Pepa la cerdita"},{"id":"GSPxmsODAP0","title":"La Schtroumpfette • Les Schtroumpfs"},{"id":"pYCZ6XJ_7RA","title":"🔑 POCOYO in ENGLISH - The Key to it All 🔑 | Full Episodes | VIDEOS and CARTOONS FOR KIDS"},{"id":"RxkOOmsV34U","title":"Маша и Медведь 💥НОВАЯ СЕРИЯ 2025💥 Мохнатые качели 🎢👣🧌 (Серия 161) Masha and the Bear"},{"id":"oZJVqt4wQsw","title":"Lemmings at school 🏫 | Grizzy & the lemmings | 🐻🐹 Cartoon for Kids"},{"id":"T2F5tHqMyC4","title":"Pocoyo - Episódios completos em Português (Temporada 1 - Ep.1-4)"},{"id":"iFccTN8ZmVM","title":"Rafadan Tayfa - Tüm Bölümler Canlı Yayın ‪@trtcocuk‬"},{"id":"p2bfp5dt1Yg","title":"[Pororo Full Version] Pororo Becomes a Baby | Pororo Season 9 | Pororo and Friends Have Turned in..."},{"id":"ljA5CvEfuEU","title":"Masha and the Bear 💥🎬 NEW EPISODE! 🎬💥 Best cartoon collection 🔧 What's inside?"},{"id":"zDYDm3rP6J4","title":"Маша и Медведь - Самые смешные серии! 😂  Большой сборник мультфильмов! 😜   1 час"},{"id":"7Jv1J9gxjbY","title":"Die traurigsten Schlümpfe-Folgen 🥺🥺🥺 • komplette Episoden • Die Schlümpfe"},{"id":"clkPZY9CPX0","title":"हिंदी Oggy and the Cockroaches 🔥🌪 TIME TO RELAX 🔥🌪 Hindi Cartoons for Kids"},{"id":"_Di3cdfvUA8","title":"Oggy et les Cafards - 3 pièces / cuisine (S03EP32) | Episode complet en HD"},{"id":"AMppfY8aF6M","title":"Bluey Seasons 1, 2, and 3 FULL EPISODES 💙 | Unicorse, Faceytalk, Pass the Parcel, and More! | Bluey"},{"id":"uZxfsOOl91A","title":"MOLANG and the PUPPY - MOLANG COMPILATION - Cartoon for Kids"},{"id":"hFxQ3ifsYGE","title":"Pink Panther is a Soccer Champion! | 56 Min Compilation | Pink Panther and Pals"},{"id":"YRgPj5Xnvrs","title":"النمر الوردي الحلقة 1  الاميرة"},{"id":"WgYMOpBLslQ","title":"Looney Tunes | Bugs in the Wild | WB Kids"},{"id":"Edr6_-L3bi4","title":"Scooby-Doo! | Scaredy Cats Scooby & Shaggy | Classic Cartoon Compilation | WB Kids"},{"id":"2AfETSvaSbs","title":"Looney Tunes | Wacky Daffy Duck | Classic Cartoon Compilation | WB Kids"},{"id":"33zJg42QJlQ","title":"ماشا والدب  🚀🌙 تلألئي أيتها النجوم  👱‍♀️🐻 مجموعة 13 ⏱ 30 دقيقة"},{"id":"wfn9UeGwGEY","title":"Holiday Bean | Mr Bean Full Episodes | Mr Bean Official"},{"id":"oFqsKcPuhtA","title":"The Detective of Oz | The Pink Panther (1993)"},{"id":"ZlqX7zvHzic","title":"Army BEAN | Mr Bean Full Episodes | Mr Bean Official"},{"id":"u1yoAQoqCFg","title":"Simba - The King Lion | سيمبا - الأسد الملك | حلقة كاملة 23 | رسوم متحركة للأطفال باللغة العربية"},{"id":"_xiAzMCvHvU","title":"Tom & Jerry | Animal Kingdom | Classic Cartoon Compilation | WB Kids"},{"id":"gD-NhiobNds","title":"تم القبض على السنافر! 😲😲😲 | حلقات كاملة | The Smurfs"},{"id":"X8g1HeKmTtQ","title":"Tom & Jerry | From Enemies to Friends ❤️ | Classic Cartoon Compilation | ‪@wbkids‬​"}],"moviesSection":[{"id":"MICfZ8x5faY","title":"فيلم \"  ليالي الحب \"  كامل | عبدالحليم حافظ  و آمال فريد  و عبدالسلام النابلسي"},{"id":"2rINnJat-5k","title":"The Cranes are Flying | DRAMA | FULL MOVIE"},{"id":"01cTF_FETho","title":"فيلم سلامة فى خير   نجيب الريحانى"},{"id":"ms5Ga6kNvHM","title":"The Irony of Fate, Part One | ROMANTIC COMEDY | FULL MOVIE"},{"id":"NTWA_7-ld_U","title":"Moscow does not believe in tears | AWARD WINNING | FULL MOVIE"},{"id":"MkHiu9fD820","title":"The Diamond Arm | DETECTIVE COMEDY | FULL MOVIE"},{"id":"mru8ZWyfpHM","title":"🎬 فيلم إسماعيل يس فى الجيش 👮🏻‍♂️ كامل | إسماعيل يس ، سميرة أحمد ، عبدالسلام النابلسي"},{"id":"Eaitn26Q4yQ","title":"فيلم التلميذة  شادية - حسن يوسف - امال فريد |Movie Arabic - Eltelmithah  انتاج 1961  ‪@shahrazadch‬"},{"id":"qWhvxUeOunE","title":"الفيلم النادر فليم \"اليتيمتين\" كامل بجودة عالية | بطولة فاتن حمامة وثريا حلمي"},{"id":"TxrtUnWBCeI","title":"Carnival Night | COMEDY | FULL MOVIE"},{"id":"mi4gQMDgB_g","title":"Office Romance | ROMANTIC COMEDY | FULL MOVIE"},{"id":"4rAnNKCxlnc","title":"Hababam Sınıfı Uyanıyor | FULL HD"},{"id":"J3sxIuC_XTc","title":"Buster Keaton's THE GENERAL Full Comedy Movie | Hollywood Silent Comedy Movies |BUSTER KEATON comedy"},{"id":"XBIiB2EkQP8","title":"The Love Marriage (Ja-yugyeolhon)(1958)"},{"id":"to2p8IrcEfg","title":"The Housemaid (1960) Korean Classic"},{"id":"TmxYlA26Jr4","title":"Phir Hera Pheri | Full Hindi Comedy Movie | Paresh Rawal -Akshay Kumar - Sunil Shetty - Rajpal Yadav"},{"id":"5PhOIs6BqZ8","title":"Full Movie of Buster Keaton Sherlock Jr. (1924)"},{"id":"2KlWZOWcTBU","title":"ISTRUZIONI NON INCLUSE | COMMEDIA COMPLETO IN ITALIANO | ESCLUSIVA V PRIMAFILA ITALIA"},{"id":"fC1F1umQO_g","title":"💥 Um filme de aventura que você vai assistir até o último segundo | FILME COMPLETO EM PORTUGUÊS"},{"id":"GgFLr2bjUNM","title":"Mimino | COMEDY | FULL MOVIE"},{"id":"MnORs_b5NZg","title":"سهرة خامس يوم رمضان | فيلم أشاعة جوجل | بطولة محمد رجب وعمر الشريف"},{"id":"Q3hBLv-HLEc","title":"Stalker | FULL MOVIE | Directed by Andrey Tarkovsky"},{"id":"YPwVktn3DFs","title":"Steamboat Bill, Jr  (Buster Keaton) - 1928 - 720p - full movie in HD"},{"id":"WVmOrT4YsoE","title":"ابن حميدو اكل الحشيش من الباز افندي وكان فاكرها شيكولاتة | فيلم ابن حميدو"},{"id":"gQl40McwAGE","title":"فيلم الزوجة الثانية كامل HD | سعاد حسني وشكري سرحان | Al Zawga Al Thanya 1967"},{"id":"luHarTc90QA","title":"The Irony of Fate, Part Two | ROMANTIC COMEDY | FULL MOVIE"},{"id":"B-JMkYBQsuY","title":"The East is a delicate matter. White Sun of the Desert"},{"id":"vVKV0R1dXfE","title":"فيلم عيلة زيزي كامل"},{"id":"qYPVTBIgF7Q","title":"Love and Pigeons (1984) — Vladimir Menshov | Comedy Classic | Mosfilm 4K"},{"id":"XukcyHljlCE","title":"Gentlemen of Fortune | COMEDY | FULL MOVIE"},{"id":"8KYUSLtXJyo","title":"Kidnapping, Caucasian Style | COMEDY | FULL MOVIE"},{"id":"m3n4LptYWNo","title":"Operation \"Y\" and Shurik's Other Adventures | COMEDY | FULL MOVIE"},{"id":"5-MhvFuele4","title":"Ghazal Al Banat Movie | فيلم غزل البنات"},{"id":"r_fOakbPjyQ","title":"Solaris | SCIENCE FICTION | FULL MOVIE | with Spanish subtitles"},{"id":"igq2SoLYpxg","title":"Charlie Chaplin - The Gold Rush (Original Motion Picture Soundtrack)"},{"id":"WseqU-piqQw","title":"فيلم مراتي مدير عام كامل 😂 | شادية وصلاح ذو الفقار في واحدة من أعظم الكوميديات المصرية | HD"},{"id":"l7eIIIPBNUc","title":"Ivan Vasylievich changes Occupation | COMEDY | FULL MOVIE"},{"id":"2OccZQmxKac","title":"Cranes are Flying"},{"id":"MXtJWq5ZEeg","title":"Moscow does not believe in tears | AWARD WINNING | FULL MOVIE | Spanish subtitles"},{"id":"M9cGHdVbNXI","title":"The Diamond Arm (4K, comedy, dir. Leonid Gaidai, 1968)"},{"id":"P9qViVUruGI","title":"فيلم إسماعيل يس في الجيش - كامل وبجودة HD 🎥 بطولة إسماعيل يس وسميرة أحمد"},{"id":"cFsRyX2LXQ8","title":"فريد شوقي - شادية - محمود المليجي فيلم ألف ليلة وليلة /Movie Arabic - Alf Leila we Leila /انتاج 1964"},{"id":"fEntSqfPC0g","title":"Carnival Night (comedy, directed by Eldar Ryazanov, 1956)"},{"id":"hR-1QGMK75c","title":"Office romance Part 1 (Comedy, directed by Eldar Ryazanov, 1977)"},{"id":"3Y8nUzSbTrE","title":"Hababam Sınıfı Tatilde | Full HD"},{"id":"VCU3zYLdtSw","title":"THE GENERAL | Buster Keaton | Full Length FREE Action Movie | English"},{"id":"lXrBPbgBOiQ","title":"Sherlock Jr. (1924) by Buster Keaton High Quality Full Movie"},{"id":"myVmDq-LgcA","title":"🤩 Dos melhores FILMES DE AVENTURA para familia! Não perca! Filme completo em português"},{"id":"w-bRI7ZnT1o","title":"The Agony of Love 1961- فيلم إشاعة حب"},{"id":"UPerb922QGM","title":"Stalker (4K, 1979) | dir. Andrei Tarkovsky | Full Movie | Mosfilm"}],"sportsSection":[{"id":"0rtw9uCevMg","title":"France 4-2 Croatia | Extended Highlights | 2018 FIFA World Cup Final"},{"id":"EPWrVyyd3U4","title":"Japan vs. Spain Highlights | 2022 FIFA World Cup"},{"id":"SETklkU1G8Y","title":"Spain vs. England Highlights | 2023 FIFA Women's World Cup Final"},{"id":"xZRdegSdrBI","title":"Brazil 4-1 Italy | Extended Highlights | 1970 FIFA World Cup Final"},{"id":"UoBADL-mHxM","title":"USA v Netherlands | FIFA Women’s World Cup France 2019 FINAL | Full Match Highlights"},{"id":"IGfvDVDbv3M","title":"BEST Champions League Goals From 2025"},{"id":"spLV1gF0fkI","title":"HUGE upset by sensational Saudis | Argentina v Saudi Arabia highlights | FIFA World Cup Qatar 2022"},{"id":"zhEWqfP6V_w","title":"THE GREATEST FINAL EVER?! | Argentina v France | FIFA World Cup Qatar 2022 Highlights"},{"id":"a7IMPsyQg6k","title":"Brazil v Germany | 2014 FIFA World Cup | Match Highlights"},{"id":"ue1NT3QhuVU","title":"Top 10 Dunks of The Decade"},{"id":"M766FGsv5do","title":"History for the Atlas Lions | Morocco v Portugal | FIFA World Cup Qatar 2022"},{"id":"xjPi6IcSH_Q","title":"The BEST Plays of the 2019 NBA Finals | Presented by YouTubeTV"},{"id":"f8YEiCAPAbg","title":"Roger Federer v Rafael Nadal: Wimbledon Final 2008 (Extended Highlights)"},{"id":"xoZyDeGWD2U","title":"The Way of the Water | Michael Phelps"},{"id":"ipOT9ruRobc","title":"Race Highlights | 2026 Monaco Grand Prix"},{"id":"lacjJVxC5d0","title":"Usain Bolt Olympics 100m Final & Interview | Event Highlights - London 2012 Olympics"},{"id":"4Nk_whncZ20","title":"Novak Djokovic v Rafael Nadal Extended Highlights | Australian Open 2012 Final"},{"id":"HCPCwstmObY","title":"Simone Biles REGAINS women’s gymnastics individual all-around gold medal | Paris Olympics"},{"id":"3hHSUpx5IaY","title":"Top 10 WNBA plays of all-time | SportsCenter"},{"id":"oAtYfF0_4-I","title":"Race Highlights | 2026 Japanese Grand Prix"},{"id":"0ErDRrg9tM8","title":"Women's Volleyball Full Final 🏐 | Paris Replays"},{"id":"Om6xI0JOzw4","title":"Tour de France 2026 - Stage 1 Extended Highlights"},{"id":"38nn1_cc1QQ","title":"The greatest became even greater 🇪🇸 Nadal vs Ruud extended highlights | Roland-Garros 2022"},{"id":"i2QAAr0dMh8","title":"ملخص مباراة الهلال 3 - 1 الاتحاد | ضمن الجولة 22 من دوري روشن السعودي موسم 2023 - 2024"},{"id":"RoK_Rlp1-jQ","title":"ملخص مباراة النصر 3 - 2 الأهلي | دوري روشن السعودي 24/25 | الجولة 20 AlNassr Vs AlAhli Highlights"},{"id":"4En13frBu20","title":"FC BARCELONA 4 - 2 VALENCIA CF | RESUMEN LALIGA EA SPORTS"},{"id":"9Sb6Z2ddMrc","title":"Résumé : Le Paris FC VALIDE SA MONTÉE en Ligue 1 !"},{"id":"90MQ0IBVq4k","title":"VICTOR China Open 2019 | Finals MD Highlights | BWF 2019"},{"id":"CRoUgLN00os","title":"Full Men's Long Jump Final | World Athletics Championships Tokyo 25"},{"id":"qK-r8xideiQ","title":"Germany 🇩🇪 vs Serbia 🇷🇸 | Full Game Highlights | FIBA Basketball World Cup 2023"},{"id":"GrsEAvRerTg","title":"2018 WORLD CUP FINAL: France 4-2 Croatia"},{"id":"91eoGiLSCgY","title":"Another famous comeback win | Japan v Spain | FIFA World Cup Qatar 2022"},{"id":"v0WOf5AzXi0","title":"Defeat in Mallorca | HIGHLIGHTS | Spain 4-0 England | Women | FIFA World Cup European Qualifier"},{"id":"_6VeZAZdff0","title":"USA v Netherlands | FIFA Women’s World Cup France 2019 | THE FINAL"},{"id":"taD7yT6Bmi0","title":"FULL MATCH: Argentina v Saudi Arabia | 2022 FIFA World Cup"},{"id":"IipmpVcISXE","title":"Argentina v France: 2022 #FIFAWorldCup Final Highlights"},{"id":"jW5jobEpkk4","title":"Brazil v Germany | 2014 FIFA World Cup | Full Match"},{"id":"7xtB9hcl1R4","title":"The Top 10 NBA Dunks Of All Time"},{"id":"5GVitElttLY","title":"En-Nesyri Leaps Into History! |  Morocco vs Portugal |  2022 FIFA World Cup"},{"id":"NDs9pofms8Q","title":"Some of the BEST Plays In NBA Finals History! #NBA75"},{"id":"mHsg2M25PzY","title":"Roger Federer vs Rafael Nadal | Wimbledon 2008 | The Final in full"},{"id":"ajzQj7bjSWE","title":"Race Highlights | 2025 Monaco Grand Prix"},{"id":"2O7K-8G2nwU","title":"Usain Bolt Wins Olympic 100m Gold | London 2012 Olympic Games"},{"id":"EnRV5BRXs28","title":"Rafael Nadal v Novak Djokovic Extended Highlights | Australian Open 2019 Final"},{"id":"jOLXIl1heqM","title":"Simone Biles SHOWS OUT in spite of calf pain during gymnastics qualification | Paris Olympics"},{"id":"or9ooNWaqKU","title":"Race Highlights | 2025 Japanese Grand Prix"},{"id":"DTNrpzIbgG0","title":"Women's Volleyball Final 🏐 | Paris Champions"},{"id":"LF-6-TfEOu0","title":"Nadal vs Zverev Round 1 Highlights | Roland-Garros 2024"},{"id":"J9HImSc4BSg","title":"ملخص مباراة الهلال 3 - 1 الاتحاد | | الجولة ( 4 ) من دوري روشن السعودي للمحترفين 2024-2025"},{"id":"u6KyY6sIiuo","title":"ملخص مباراة النصر 1 - 1 الاهلي | دوري روشن السعودي 24/25 | الجولة 3 AlNassr Vs Al-Ahli highlight"}],"educationSection":[{"id":"ruM4Xxhx32U","title":"How the heart actually pumps blood - Edmond Hui"},{"id":"7LxA9qXUY5k","title":"Learn HTML In Arabic 2021 - #02 - Elements And Browser"},{"id":"-nH4MRvO-10","title":"How Your Brain Works"},{"id":"rfscVS0vtbw","title":"Learn Python - Full Course for Beginners [Tutorial]"},{"id":"ay8838UZ4nM","title":"Calculus: Derivatives 2 | Taking derivatives | Differential Calculus | Khan Academy"},{"id":"Z3Wvw6BivVI","title":"Ancient Egypt: Crash Course World History #4"},{"id":"p4VHMsIuPmk","title":"How do airplanes actually fly? - Raymond Adkins"},{"id":"jsDxw63QqK0","title":"A Tour of the Cell: Crash Course Biology #23"},{"id":"uIojjqSm0m4","title":"Introduction to physics | One-dimensional motion | Physics | Khan Academy"},{"id":"_LDR1_Prveo","title":"Origins of algebra | Introduction to algebra | Algebra I | Khan Academy"},{"id":"thnDxFdkzZs","title":"The History of Atomic Chemistry: Crash Course Chemistry #37"},{"id":"dX8396ZmSPk","title":"Web Development with HTML & CSS – Full Course for Beginners"},{"id":"rb7TVW77ZCs","title":"How do vaccines work? - Kelwalin Dhanasarnsombut"},{"id":"eKuNnpWhm7c","title":"Learn JavaScript In Arabic #01 - Introduction & What's JavaScript"},{"id":"2W85Dwxx218","title":"Why do we dream? - Amy Adkins"},{"id":"TNFfWZ1RUUI","title":"【みんなの日本語 X 日本語の森】JLPT N5 & N4 基礎コース🌱はじまります！"},{"id":"RxCR3g6aYJ0","title":"Learn French in 1 hour (Beginner course from scratch!)"},{"id":"ajkuJMuff30","title":"الدحيح | كيف بدأ العد؟"},{"id":"fdRmGvmeY1U","title":"👄 Improve your pronunciation with BBC Learning English - Introduction"},{"id":"QA9JdDpq62s","title":"Learn Spanish - Butterfly Spanish - A channel for learning Spanish"},{"id":"fljUi554Qo4","title":"تعليم الفرنسية للمبتدئين #1 الأبجدية الفرنسية | L’alphabet français | فرنشاوي"},{"id":"S6a1_yHfkak","title":"Learn German With Easy German!"},{"id":"sx0yyQqkpqo","title":"Billy Go’s Beginner Korean Course | #1: Course Introduction"},{"id":"2szSyXx8cZQ","title":"Intro to Drawing Basics"},{"id":"qKaYSDICRI0","title":"Learn Chinese in 90 Minutes - ALL the Chinese for Beginners"},{"id":"JqumdJdv8yI","title":"Daha iyi öğrenmek için SODTİ tekniği"},{"id":"FFrrShS7LZw","title":"Python Tutorial für Anfänger: Lerne Python in 60 Minuten (deutsch)"},{"id":"g_R_Asf6Co0","title":"Curso Básico de Python - Aula 1 - Introdução ao Python"},{"id":"IPGfB8UgmZo","title":"Обучающее видео и наука для детей. Просто ФИЗИКА. Коэффициент трения. Блондинка против науки"},{"id":"ZdhgJLaMPP4","title":"١- علم الفيزياء تحصيلي ناصر عبدالكريم 2026"},{"id":"Rdx-3ELV-3I","title":"Italiano per stranieri -Milano (con sottotitoli)"},{"id":"MBfXf4oBq7o","title":"[1] تعلم برنامج مايكروسوفت اكسل Microsoft Excel من الصفر حتى الاحتراف: ما هو الاكسل؟"},{"id":"4_eILRjpYZs","title":"إشراق/ نصير شمّه  المقطع  الأول: من  مقام كرد (لا) : درس العود للمتوسط"},{"id":"FYFgkNZrGf8","title":"How Does Your Brain Work?"},{"id":"8124kv-632k","title":"Python Tutorial for Beginners"},{"id":"N2PpRnFqnqY","title":"Derivative as a concept | Derivatives introduction | AP Calculus AB | Khan Academy"},{"id":"yBvy0gOWe6w","title":"Ancient Egypt  Crash Course World History #4 001"},{"id":"F077WDnB8P8","title":"How do Airplanes fly?"},{"id":"tZE_fQFK8EY","title":"Introduction to Biology: Crash Course Biology #1"},{"id":"FOkQszg1-j8","title":"Acceleration | One-dimensional motion | Physics | Khan Academy"},{"id":"kpCJyQ2usJ4","title":"The beauty of algebra | Introduction to algebra | Algebra I | Khan Academy"},{"id":"a_iQb1lnAEQ","title":"Learn HTML & CSS – Full Course for Beginners"},{"id":"GuYsVg20fwM","title":"Decoded: How do vaccines actually work?"},{"id":"gIGGhFlGgLI","title":"[Arabic] Learn JavaScript In One Video - Part One"},{"id":"ouLJJfl1-vY","title":"Why Do We Dream?"},{"id":"MHRzdXWsowQ","title":"GRAMMAR || N1文法"},{"id":"gOxx-5-4Obk","title":"BEGINNER FRENCH: Everything you need to know (tout en français)"},{"id":"QxQUapA-2w4","title":"BOX SET: The complete guide to English Pronunciation 👄 Learn ALL 44 sounds of English in 75 minutes!"},{"id":"ylKWkYVNzuk","title":"Learn ALL the Basics in Spanish: Spanish Level 1"},{"id":"-4vHAHHjsTM","title":"1 تعلم الفرنسية - الكلمات الشفافة - اولى اعدادي مع فرنشاوي"}],"generalInfoSection":[{"id":"0t31zWMX8KI","title":"Why is the sky blue?"},{"id":"6akmv1bsz1M","title":"Something Strange Happens When You Follow Einstein's Math"},{"id":"pjoQdz0nxf4","title":"How The Dinosaurs Actually Died"},{"id":"WdEWzqsfeHM","title":"Helicopter Physics Series Intro - #1 Smarter Every Day 45"},{"id":"KJDEsAy9RyM","title":"The WALKING WATER Mystery (in SPACE and SLOW MOTION!) - Smarter Every Day 160"},{"id":"FIgksa3x11w","title":"What Causes Earthquakes"},{"id":"p4pWafuvdrY","title":"How do ocean currents work? - Jennifer Verduin"},{"id":"NNEhETUAPQQ","title":"الدحيح | خمر الصالحين"},{"id":"V4m9SefyRjg","title":"The secret language of trees - Camille Defrenne and Suzanne Simard"},{"id":"ibjUpk9Iagk","title":"The history of chocolate - Deanna Pucciarelli"},{"id":"lXfEK8G8CUI","title":"How The Immune System ACTUALLY Works – IMMUNE"},{"id":"sI8NsYIyQ2A","title":"Why do cats act so weird? - Tony Buffington"},{"id":"e-P5IFTqB98","title":"Black Holes Explained – From Birth to Death"},{"id":"bHIhgxav9LY","title":"The Biggest Misconception About Electricity"},{"id":"lEXBxijQREo","title":"How sugar affects the brain - Nicole Avena"},{"id":"LaLvVc1sS20","title":"The history of tea - Shunan Teng"},{"id":"-fFAlo3ZzpY","title":"حلقة كاملة | إضاءة المحيط | ناشونال جيوغرافيك أبوظبي"},{"id":"92rP7KbuovQ","title":"أول حوت في العالم | الدحيح"},{"id":"j02OZRjf2d8","title":"Chat GPT | الدحيح"},{"id":"H5pTxwNoYb8","title":"الدحيح - لازم تنام"},{"id":"c01q1U6kH_k","title":"وثائقي الحياة البرية الكامل | صراع من أجل البقاء – حلقة مذهلة من قلب البرية Wildlife Full Doc"},{"id":"UOusAbYrRL8","title":"¿Cómo funciona el cerebro? (Animación)"},{"id":"t63Z6OFisKs","title":"Какого цвета Солнце, небо и тучи? - Научпок"},{"id":"fPEdhUvXTqM","title":"Des hommes et des volcans - Emission #9 - L'Esprit Sorcier"},{"id":"I7cajVnzm8k","title":"C'est pas sorcier -Le système solaire"},{"id":"SVQlcxiQlzI","title":"How Much Sleep Do You Actually Need?"},{"id":"c2hAcRA20H4","title":"Isso é tudo que NÃO sabemos sobre o UNIVERSO"},{"id":"TxMdMTzf2YU","title":"Growing Plants Without Soil! | Squeaks Grows a Garden! | SciShow Kids"},{"id":"aVTrUPX7J6A","title":"【宇宙解説】完全理解「宇宙の仕組み」６３選"},{"id":"9e5lcQycf2M","title":"Why Do We Get Hiccups? | Body Science for Kids"},{"id":"crPgbKyrAos","title":"Por qué esta Fusión de Agujeros Negros podría Comenzar a Cambiar la Astrofísica"},{"id":"Gj0LqmNsrCc","title":"Why The Ocean Needs Salt"},{"id":"fD69KtLjjfQ","title":"Estrellas de neutrones: los astros más extremos que no son agujeros negros"},{"id":"UX6RbDCCGDE","title":"Why is the sky blue?"},{"id":"xaQJbozY_Is","title":"What Dinosaurs ACTUALLY Looked Like?"},{"id":"AArne-wh_Uc","title":"What Causes Earthquakes?"},{"id":"_9NiZWRrM7Y","title":"الدحيح - زوبعة فنجان"},{"id":"7kHZ0a_6TxY","title":"How Trees Secretly Talk to Each Other in the Forest | Decoder"},{"id":"zQGOcOUBi6s","title":"The Immune System Explained I – Bacteria Infection"},{"id":"7_zKkBKu1fs","title":"How (And Why) Do Cats Purr?"},{"id":"vFV46tUKOHg","title":"¿Cómo Funciona Realmente la Electricidad?"},{"id":"xyQY8a-ng6g","title":"How the food you eat affects your brain - Mia Nacamulli"},{"id":"uU2ONlKfyKs","title":"[ShadowingBook] The history of tea | TED-Ed"},{"id":"Hh7lDUGAq4E","title":"المحيط الهادئ المميت | استنزاف المحيط | ناشونال جيوغرافيك أبوظبي"},{"id":"2Fe7zm68kD4","title":"الدحيح | الفئران"},{"id":"ujf9RNuBdCU","title":"الدحيح - صناعة الذكاء"},{"id":"uDbVS-OM3G4","title":"الدحيح - زمام الأحلام"},{"id":"2qSZ4AbOJ-E","title":"AU COEUR DES VOLCANS - Dossier #9 - L'Esprit Sorcier"},{"id":"-Ro6ptyxI3U","title":"Comment s’est formé le système solaire ? - C'est pas sorcier"},{"id":"EiYm20F9WXU","title":"How To Fall Asleep In 2 Minutes"}],"kitchen":[{"id":"HMMy0PCTXII","title":"موسوعة المحشي بكل تفاصيله و اسرارة وازاي تعلميه💯💯و تعلمي ولادك كل أسراره وتكاته ❤️👌"},{"id":"bJeUb8ToRIw","title":"How to Cook Roast Chicken | Jamie Oliver"},{"id":"cVUaevjYRj4","title":"المقلوبة الفلسطينية على أصولها | شرح مفصل | أبسط وأطيب وصفة على الإطلاق"},{"id":"HMo6dRSrk9I","title":"لو عندك شويه سكر من بتاع التموين ونص كوباية زيت يبقي لازم تجربي الكيكة دي اقتصادية وب 2بيضة بس👌😉"},{"id":"A6cqoSYAE10","title":"شيف عمر | الشاورما السورية وسر النكهة الخرافية مع كريم التوم  😍 Best Shawarma Ever"},{"id":"K32XDmE778k","title":"Gordon Ramsay Cooks Up a Simple and Easy Pasta Dish in Just 10 Minutes!"},{"id":"gn4kwaTmhN0","title":"Carbonara Megamix | Jamie Oliver"},{"id":"eLkgILAkqVI","title":"Gordon Ramsay Demonstrates How To Make The Perfect Scrambled Eggs | Season 8 Ep. 5 | MASTERCHEF"},{"id":"O2mq_QyReFQ","title":"كنافة عش البلبل - منال العالم"},{"id":"ifjhX8px408","title":"Homemade Pizza & Pizza Dough From Scratch | Jamie Oliver's 30 Minute Meals Full Episode"},{"id":"800E8_NXYvM","title":"بيتزا ايطالي من سناب ناديه السيد"},{"id":"soZjh-YuJNY","title":"Chef Ramsay Teaches Amateur Butchers How to Cook A Perfect Steak | Gordon Ramsay"},{"id":"UDsfO267B70","title":"منسف الفريكة الحلبي Syrian Mansaf 🔥😍"},{"id":"geEHbCErkHM","title":"المقلوبة الايرانية - منال العالم"},{"id":"koBswuIwrF0","title":"كبسة الدجاج السريعة فى حلة واحدة وباسرار نجاح الأرز بدون مايعجن معاكي #مطبخ_منال_العالم"},{"id":"l6Q2QMbEgZk","title":"Chef John's White Bread - Food Wishes"},{"id":"BFrkRFgHLVk","title":"How to Make Beef & Cheese Lasagna | Food Wishes"},{"id":"6KCWzRfFyr4","title":"Bibimbap"},{"id":"0sX_wDCbeuU","title":"How to make Easy Kimchi (막김치)"},{"id":"1ZP2wpQOtUw","title":"Receta de paella de marisco - Karlos Arguiñano"},{"id":"5ga1eqAhP6o","title":"Philippe Etchebest: \"The omelet is the most complicated dish to make.\""},{"id":"1WhSDMVttq4","title":"Butter Chicken | Sanjeev Kapoor Khazana"},{"id":"oDXuJO4jAMM","title":"Baklava Hamuru Nasıl Yapılır? | Nefis Yemek Tarifleri"},{"id":"EbEAC2q-K3Y","title":"Refika ile lezzeti katla:  Mercimek Çorbası | Knorr Baharatlı Sebzeli Çeşni"},{"id":"9yp7a24kdkU","title":"12 recettes et astuces Chefclub !"},{"id":"_T6jkRvhlkk","title":"ITALIAN CARBONARA: TRADITIONAL ITALIAN RECIPE"},{"id":"9YCaRsHE8g4","title":"CLASSIC TIRAMISU – Authentic Italian dessert recipe! ❤️😍😋"},{"id":"o3k55z-tv9I","title":"Restaurant Style Dal Makhni Recipe in Hindi | Winter Special दाल मखनी रेस्टौरंट जैसी | Kunal Kapur"},{"id":"qnZ360evVME","title":"BOLO DE CHOCOLATE COM CASQUINHA O O MELHOR BOLO DE CHOCOLATE DO MUNDO I Receitas de Pai"},{"id":"vs98GFHlXVg","title":"【国宴大师•红烧肉】最正宗的红烧肉Chinese Braised pork，酱香软糯，香而不腻，这样做简单又好吃 |老饭骨"},{"id":"1Q-5eIBfBDQ","title":"Chef Wang teaches you: authentic Chinese \"Fried Rice with Soy sauce\", less is more, so delicious!"},{"id":"9o4YU1m1KTs","title":"Arroz branco soltinho | Receita Panelinha | Rita Lobo"},{"id":"iT4YJV2tx1w","title":"dosa recipe | dosa batter in mixie recipe | crispy dosa batter recipe"},{"id":"A3JW0TvDS-U","title":"So haben Sie Kartoffeln noch nie gegessen! Nur wenige Leute kochen Mittagessen so!"},{"id":"pAGRGk9EbiU","title":"Discover what the RICHEST AND HEALTHIEST TORTILLA IN THE WORLD has"},{"id":"AeF87q3qY08","title":"أحلي وألذ محشي ورق عنب بيدوب 😋 بمكون سري جديد 👌 وإزاي تنقيه وتلفيه بكل سهولة 😍 | فاطمة أبو حاتي"},{"id":"0A_EfVEstUY","title":"5 Roast Chicken Recipes By Jamie Oliver"},{"id":"MH0Wc7_nmMg","title":"أطيب مقلوبة على طريقة أهل القدس ومقابل المسجد الأقصى"},{"id":"-VvK5c7P0Gg","title":"كيكة شوكولاتة سهلة سريعة غرقانه بصوص رهيب بسيطه وبحجم عائلي❤️ #ناديه_السيد #shorts #صوص_الشوكولاتة"},{"id":"ooglcqEui2Q","title":"شاورما اللحمة أشهر وصفة بالعالم 😍 Best Shawrma Ever 🔥😍"},{"id":"6oIQLbTlmy8","title":"Gordon Ramsay's Got the Beet...Pasta Recipe"},{"id":"D_2DBLAt57c","title":"How to Make Classic Carbonara | Jamie Oliver"},{"id":"uq1uP-b7KxY","title":"Gordon Ramsay Makes Scrambled Eggs"},{"id":"kVs_yO5mtjM","title":"كنافة ناعمة بالجبنة - منال العالم"},{"id":"1-SJGQ2HLp8","title":"How to Make Perfect Pizza | Gennaro Contaldo"},{"id":"YIjWwZwlHQg","title":"Gordon Ramsay's Top 10 Tips for Cooking the Perfect Steak"},{"id":"E8J5rzZA-JA","title":"شيف ابو عمر - منسف مشكل لاحلى شباب من فلسطين"},{"id":"Lhi7JBx2ZGM","title":"مقلوبة دجاج وخضروات بالفرن - مطبخ منال العالم"},{"id":"PctO6N5N1Eo","title":"كبسة بالدجاج - وصفة كاملة - منال العالم"},{"id":"6QQ67F8y2b8","title":"Bibimbap (비빔밥) & Dolsot-bibimbap (돌솥비빔밥)"}]}</script>
+<script type="application/json" id="sak-youtube-catalog-data">{"musicSection":[{"id":"TeuwL8E_gxs","title":"#معكم_منى_الشاذلى | الموسيقار عمر خيرت يعزف مقطوعة \" البخيل وأنا \""},{"id":"CLd0-IDDAzU","title":"Yanni - \"Nostalgia\"…Live At The Acropolis, 25th Anniversary!...1080p Digitally Remastered & Restored"},{"id":"0Bibakst1H0","title":"Yanni - \"Santorini”…Live At The Acropolis, 25th Anniversary!...1080p Digitally Remastered & Restored"},{"id":"4Z3xwcw89c4","title":"أم كلثوم.. \"سيرة الحب\".. كوكب الشرق تتألق في واحدة من أروع أغانيها"},{"id":"LINoSlgrkHA","title":"أم كلثوم ( سيرة الحب ) - مسرح سينما قصر النيل 21 /1 / 1965م"},{"id":"-RHgvrG69iU","title":"Abdel Halim Hafez - Gana El Hawa | عبد الحليم حافظ - جانا الهوا"},{"id":"OULRjOOYrik","title":"محمد عبده - الأماكن - جلسة روتانا مع أحلام 2006 - HD"},{"id":"w_cYTlhInxM","title":"Mohammed Abdo - Al Amaken | محمد عبده - الاماكن"},{"id":"-0BI9-CdrMk","title":"كان عندنا طاحون (سهر الليالي) - فيروز | Kan Endena Tahoun (Sahar El Laialy) - Fairuz"},{"id":"J5CIlkrpVRI","title":"كان عندنا طاحون   - فيروز"},{"id":"7maJOI3QMu0","title":"Yiruma, (이루마) - River Flows in You"},{"id":"wDk59eIT6zI","title":"Yiruma - May Be + Kiss The Rain + River Flows In You | kiwa LIVE session"},{"id":"Mfl0eNzh2Kc","title":"أجمل أغاني طلال مداح على العود زمان الصمت . مقادير . أحبك لو تكون حاضر"},{"id":"wXBAILVPPkg","title":"زمان الصمت - طلال مداح"},{"id":"COBLDA89rAE","title":"كاظم الساهر - زيديني عشقاً"},{"id":"4csDpJtsBLw","title":"Majida El Roumi - Kalimat / ماجدة الرومي - كلمات"},{"id":"O6IPcVxKJLk","title":"فيروز - نسم علينا الهوا - جودة عالية - HD"},{"id":"zZB5i7EbD9U","title":"عمر خيرت - قضية عم احمد 1 - روعة"},{"id":"se_Swf7-68M","title":"Mozart - Eine Kleine Nachtmusik (ORCHESTRA SHORT VERSION)"},{"id":"2v9QfFuISJg","title":"Yanni - \"Within Attraction\"…Live At The Acropolis, 25th Anniversary!...1080p Remastered & Restored"},{"id":"EvNsPyp5O2I","title":"Lang Lang - Chopin: Nocturne No. 2 in E-Flat Major, Op. 9 No. 2"},{"id":"oiKj0Z_Xnjc","title":"Stromae - papaoutai (Official Video)"},{"id":"fzyO3fLV5O0","title":"Ludwig van Beethoven: Symphony No 9 'Ode to Joy' // Sir Antonio Pappano & London Symphony Orchestra"},{"id":"P0rj83u06lk","title":"Oum Kalthoum - Alf Leila we Leila | أم كلثوم - ألف ليلة وليلة"},{"id":"iqOgM-2bUn4","title":"Ludovico Einaudi - Einaudi: Experience (Official Live Session)"},{"id":"ygpf6mxTUeY","title":"Antonio Vivaldi - The Four Seasons"},{"id":"jRV6Nwt7et0","title":"وردة الجزائرية  - في يوم وليلة"},{"id":"Od6LJhVvNOI","title":"Abdel Halim Hafez - Ahwak | عبد الحليم حافظ - أهواك"},{"id":"-0KvBnIvTFs","title":"Edith Piaf - La vie en rose (Audio officiel)"},{"id":"Dp9oSi9IpZ8","title":"Juanes - La Camisa Negra (En Vivo)"},{"id":"FpOEN93LX-E","title":"Laura Pausini - La Solitudine (Official Video)"},{"id":"BV2FdDmGiW0","title":"BTS (방탄소년단) 'Dynamite' Official MV (B-side)"},{"id":"TdWEhMOrRpQ","title":"Andrea Bocelli - Con Te Partirò / Time To Say Goodbye (Live From Piazza Dei Cavalieri, Italy / 1997)"},{"id":"ZpsLsmGo6II","title":"Luis Fonsi - Despacito (Live From Conan 2017)"},{"id":"IzJ_ioBHrPU","title":"Idol"},{"id":"Ye2OMov9dQs","title":"Shakira - Waka Waka (This Time for Africa) | 2010 FIFA World Cup Performance"},{"id":"JLOwA3o6Zr0","title":"BLACKPINK - 'How You Like That' 0705 SBS Inkigayo"},{"id":"0TFNGRYMz1U","title":"ZAZ - Je veux (Clip officiel)"},{"id":"qgfLk8Uksxo","title":"Sezen Aksu - Gülümse (Official Video)"},{"id":"c1a1imMYO6g","title":"Antônio Carlos Jobim - Wave (Visualizer)"},{"id":"o1sUaVJUeB0","title":"宇多田ヒカル - First Love"},{"id":"UXwLBS3yUkA","title":"Buena Vista Social Club - 'Chan Chan' at Carnegie Hall (Official HD Video)"},{"id":"ku_WZoTtT8Q","title":"Cesária Evora - Sodade (Official Video)"},{"id":"fsiPzT50ZiM","title":"Tum Hi Ho"},{"id":"pNtMTsdLZJ8","title":"Jai Ho! (You Are My Destiny)"},{"id":"lNeP3hrm__k","title":"Miriam Makeba - Pata Pata (Live on The Ed Sullivan Show 1967)"},{"id":"cpp69ghR1IM","title":"TARKAN - Şımarık (Official Music Video)"},{"id":"sHD_z90ZKV0","title":"周杰倫 Jay Chou【稻香 Rice Field】-Official Music Video"},{"id":"vAx3JUsu6O8","title":"كاظم الساهر- زيديني عشقاً (مع الكلمات)"},{"id":"roU52ZXt9mQ","title":"Magida El Roumi-De'e Bwabon / ماجدة الرومي- دق بوابن"}],"docSection":[{"id":"8kfAdgCTF9k","title":"How humans are exploiting the oceans | DW Documentary"},{"id":"u-dEnJpCGAQ","title":"Wildlife - The Fascinating World of Wild Animals | Full Series | Free Documentary Nature"},{"id":"xGL3WUgcQ1g","title":"Deep-sea mysteries - A 5-week research mission in the Atlantic | DW Documentary"},{"id":"If_xEHYBEkM","title":"إقلاع أوّل رائد فضاء إماراتي | ناشونال جيوغرافيك أبوظبي"},{"id":"AgpWX18dby4","title":"Open Ocean: 10 Hours of Relaxing Oceanscapes | BBC Earth"},{"id":"EF8C4v7JIbA","title":"Travel to the Depths of Our Mysterious Oceans | 4K UHD | Blue Planet II | BBC Earth"},{"id":"kmyuhVh4bNQ","title":"قطار الحياة.. شريان الحياة في قلب الصحراء الموريتانية"},{"id":"lXmlQqMn4Vs","title":"وثائقي | الحضارة المصرية القديمة ( التاريخ الكامل )"},{"id":"FQbN1tRvGhM","title":"حضارات غارقة | الجزيرة الوثائقية"},{"id":"oueOjclF4p8","title":"Explore Antarctica With A Top Expedition Leader #OurBluePlanet – BBC Earth"},{"id":"ApDy4DE9TM8","title":"وثائقي مملكة الاسود| ناشونال جيوغرافيك ابو ظبي الحياة البرية في أفريقيا 🦬"},{"id":"HQkAWzspD-A","title":"A Relaxing Journey To The Rainforests of South America | The Wild Place | BBC Earth"},{"id":"P8OntYzS5Ps","title":"الفيل الصحراوي | أسرار الفيلة | ناشونال جيوغرافيك أبوظبي"},{"id":"J8aoOhp6hIM","title":"Wild Madagascar - Fantastic Creatures | Free Documentary Nature"},{"id":"b_D4Uey9toM","title":"Abysses, la face cachée des océans | Documentaire | ARTE"},{"id":"-lMJS1b0esQ","title":"وثائقي | متمردو البيئة في جبال الهيمالايا | وثائقية دي دبليو"},{"id":"dsnBY5uoc6s","title":"وثائقي | الصين – طريق الحرير الجديد (1) | وثائقية دي دبليو"},{"id":"Le122vas9aM","title":"AI supremacy: The artificial intelligence battle between China, USA and Europe | DW Documentary"},{"id":"6G0qk-I53E8","title":"Wild Australia | Wild Ones | Episode 6 | Free Documentary Nature"},{"id":"GYIknUm9JXo","title":"وثائقي | الأمازون في خطر ـ كفاح الشعوب الأصلية للحفاظ على الغابات المطيرة | وثائقية دي دبليو"},{"id":"eyE5cO-v5p0","title":"Greenland -  Between Denmark and Trump | DW Documentary"},{"id":"pm4Nc8eWiN0","title":"Au coeur des volcans - Requiem pour Katia et Maurice Krafft | Documentaire | ARTE"},{"id":"6_OFXBK37gs","title":"Rumbo al corazón de la Patagonia | DW Documental"},{"id":"tDd6CIype1I","title":"Recorriendo el Amazonas peruano | DW Documental"},{"id":"q-9yWjaA3f8","title":"День на Байкале. Документальный фильм (1983)"},{"id":"JlrosXjPfYQ","title":"Le Japon : un archipel en crise | Une leçon de géopolitique | ARTE"},{"id":"PWklc5SKhSE","title":"Coral Reefs - Magic of the Indo-Pacific | Free Documentary Nature"},{"id":"fgSw2gMrsFA","title":"¿Podemos reinventar nuestras ciudades para vivir mejor? | DW Documental"},{"id":"frsPLB3vgBw","title":"Stories of Nature: The Hidden Owners of the Desert Part 1 | Wildlife Documentary [4K]"},{"id":"3Fa8F2thIeg","title":"Terra X - Ägypten: Geburt des Pharaonenreichs - Teil 1"},{"id":"hF-7eKtzAHM","title":"Ultimate Space Telescope | Full Documentary | NOVA | PBS"},{"id":"Vkr_X0Yg9Ys","title":"La furia della natura - Documentario in italiano sulla Scienza | DOC ITA - DOC ITA"},{"id":"qFkBOhEPNVE","title":"Leben im All: unmögliche Suche? [Ganze Doku] | Harald Lesch | Terra X: Die großen Fragen"},{"id":"cTQ3Ko9ZKg8","title":"Our Planet | Frozen Worlds | FULL EPISODE | Netflix"},{"id":"r9PeYPHdpNo","title":"Our Planet | Coastal Seas | FULL EPISODE | Netflix"},{"id":"q6oI0F2hQZM","title":"ملكة الأسود | المملكة المتوحّشة | ناشونال جيوغرافيك أبوظبي"},{"id":"3xN7bPTz7gw","title":"Rainforest Animals and Plant Life in the Amazon Jungle  | BBC Studios"},{"id":"Mk4_jgzwQes","title":"الفيل الآسيوي | أسرار الفيلة | ناشونال جيوغرافيك أبوظبي"},{"id":"QcbIzcSZa3g","title":"Amazing Quest: Stories from Madagascar | Somewhere on Earth: Madagascar | Free Documentary"},{"id":"hDqlHbLUHuM","title":"Paul Watson - Une vie pour les océans | ARTE"},{"id":"s_TIdZrMQ88","title":"وثائقي | هوكي الجليد في جبال الهيمالايا ـ لاعبة في عصر أزمة المناخ | وثائقية دي دبليو"},{"id":"4m93E07KFG4","title":"طريق الحرير | الرحلة التي صنعت آلة الحرب العالمية"},{"id":"3lnp6mdIf_o","title":"Artificial intelligence: our salvation or our curse? | Us and Them | DW Documentary"},{"id":"G4nGSftEa3o","title":"Wild Australia: Continent of Extremes | Free Documentary Nature"},{"id":"qkIzP7plr5A","title":"وثائقي | حرائق الأمازون: لماذا تحتضر رئة الأرض الخضراء؟ | وثائقية دي دبليو"},{"id":"sdB0_oVInuk","title":"Tour of the Arctic (2/2) – from Greenland to Alaska | DW Documentary"},{"id":"loHh3q7quxg","title":"Volcans sacrés | Vivre avec les volcans | ARTE Évasion"},{"id":"d8d-wOBqy_0","title":"The Underwater Wonderland of Australia | Free Documentary Nature"},{"id":"UKgbSPsvrFI","title":"Ciudades sobre el océano - ¿Nuestro futuro está en el agua? | DW Documental"},{"id":"UXKvwL8Ox6k","title":"Das Alte Ägypten: Hochkultur am Nil"}],"cartoonSection":[{"id":"WnLcZFHlC80","title":"Pink Panther | Bad Boi | Episode Compilation"},{"id":"eqfRflZdXeg","title":"كرتون النمر الوردي حلقة كاملة جديد|the pink panter"},{"id":"bNEydq6EoRs","title":"Looney Tunes | Was That Bugs Bunny? | Classic Cartoon Compilation | WB Kids"
 <style id="sak-youtube-catalog-style">
 #emeraldLibraryContent .sak-catalog{flex:0 0 100%;width:100%;min-width:0;box-sizing:border-box;padding:14px 6px;margin-top:16px;border-top:1px solid #8fffe255;direction:inherit}
 #emeraldLibraryContent .sak-catalog-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
@@ -38031,8 +37960,7 @@ html body :is(.video-top-container-fixed,#sakSecondStreamCorner) :is(.video-circ
     matches.slice(0,limit).forEach(video=>{
      const button=document.createElement('button');button.type='button';button.className='sak-catalog-video';button.dataset.youtubeId=video.id;button.title=video.title;
      const img=document.createElement('img');img.src='https://i.ytimg.com/vi/'+video.id+'/mqdefault.jpg';img.alt='';img.loading='lazy';img.decoding='async';img.width=320;img.height=180;
-     const text=document.createElement('span');text.dir='auto';text.textContent=video.title;button.append(img,text);
-     button.addEventListener('click',()=>{
+     const text=document.createElement('span');text.dir='auto';text.textContent=video.title;button.append(img,text);     button.addEventListener('click',()=>{
       if(typeof window.openEmeraldVideo==='function')window.openEmeraldVideo('https://www.youtube.com/embed/'+video.id+'?playsinline=1&rel=0');
      });
      grid.append(button);
@@ -39031,8 +38959,7 @@ html body #sakakerAllIconsDock :is(#sakEmeraldChessIcon,#sakShoppingIcon,#sakAud
 
   /* فيديو خلفية صفحة الدخول */
   #sakakerLoginBirdsVideo{
-    position:absolute !important;
-    inset:0 !important;
+    position:absolute !important;    inset:0 !important;
     width:100% !important;
     height:100% !important;
     min-width:100% !important;
@@ -39302,37 +39229,6 @@ document.addEventListener('keydown',e=>{
 },true);
 
 const stories=[
-  {
-    "ar": {
-      "title": "🌙 حكاية أبو القمر زمرد: من ذكريات 2003 إلى براري 2026",
-      "lead": "حكاية شعرية عن ذكريات عام 2003 وتحولات الأيام حتى ديسمبر 2026، يرويها أبو القمر زمرد بلسان البراري.",
-      "paragraphs": [
-        "في غروب يومٍ صحراوي، جلس أبو القمر زمرد يتأمل الأفق، وقد امتزجت في عينيه ذكريات الماضي بحكايات الحاضر. كان ينظر إلى الشمس وهي تغيب خلف الجبال، وكأنها تعيد إليه شريط سنواتٍ طويلة، وتوقظ في داخله ذكرى عام 2003؛ ذلك العام الذي ترك في نفسه أثرًا لا يُنسى.",
-        "تذكّر أيامًا كان فيها يشعر كأنه تائه في وادٍ واسع، لا يعرف إلى أين تقوده دروبه، ولا يجد من يرشده أو يواسيه. كانت الحياة يومها مليئة بالحيرة والتقلب، وكان حاله يشبه من فقد الطريق في صحراء لا نهاية لها.",
-        "وعبّر عن تلك المرحلة بأبياته:\nذكرتي في عام 2003\nحظي كما مجنون في وسط وادي\nلا عارف دربه ولا رب يناجي\nولا كما نسر في الجو عالي\nلا عرف وكره ولا هو سالي",
-        "ثم عاد بنظره إلى الحاضر، إلى شهر ديسمبر من عام 2026. تغيّرت الأيام، وتبدلت الأحوال، لكنه ما زال ابن البراري، يعرف دروبها ويأنس بسكونها. لم يعد يرى نفسه كما كان في الماضي؛ بل أصبح يشبّه حاله بسلوقي القنص، يجوب الفلاة ويلاحق أثر الحياة، بعيدًا عن زينة المظاهر وبريق الأثمان.",
-        "وقال واصفًا حاله اليوم:\nواليوم في 12/2026\nواليوم حظي جن وبالبر غادي\nمثل سلوقي القنص وسط البراري\nلا هو مثل الصقر له سعر غالي\nراحو رباعه وهو وسط الفلا بياري",
-        "وهكذا تمضي حكاية أبي القمر زمرد بين عامين؛ عامٍ كان فيه تائهًا يبحث عن دربه، وعامٍ صار فيه يختار البراري رفيقًا، ويجد في الصحراء متسعًا لذكرياته وتأملاته.",
-        "فليست الحكاية حكاية صقرٍ أو سلوقي فحسب، بل حكاية رجلٍ يروي تحولات عمره بلسان الشعر، ويترك للأبيات أن تحكي ما عجزت الكلمات العادية عن وصفه.",
-        "بقلم: أبو القمر زمرد 🌙"
-      ]
-    },
-    "en": {
-      "title": "🌙 Abwalqmrzmrd: From the Memories of 2003 to the Wilderness of 2026",
-      "lead": "A poetic tale of memories from 2003 and the passage of time into December 2026, told by Abwalqmrzmrd in the language of the open wilderness.",
-      "paragraphs": [
-        "At sunset in the desert, Abwalqmrzmrd sat gazing at the horizon, where memories of the past mingled with the stories of the present. He watched the sun sink behind the mountains, as though it were replaying the years and awakening within him the memory of 2003—a year that left an unforgettable mark on his heart.",
-        "He remembered days when he felt like a wanderer lost in a vast valley, unsure where the paths would lead and finding no one to guide or comfort him. Life then was full of uncertainty and change, and his condition resembled that of a traveler who had lost his way in an endless desert.",
-        "He expressed that chapter of his life in verse:\nI remember the year 2003\nMy fortune, like a madman in the middle of a valley\nKnowing neither his road nor whom to pray to\nNot like an eagle soaring high in the sky\nNot knowing its nest, nor finding rest",
-        "Then his gaze returned to the present—to December 2026. The days had changed and circumstances had turned, yet he remained a son of the wilderness, familiar with its paths and comforted by its stillness. He no longer saw himself as he once had; instead, he compared his state to a hunting greyhound roaming the open plains, following the traces of life, far from outward glamour and the shine of costly things.",
-        "And this is how he described his life today:\nAnd today, in 12/2026\nToday my luck has turned, and I roam the wild\nLike a hunting greyhound across the open plains\nNot like a falcon with a lofty price\nIts companions have gone, while it remains alone in the open land",
-        "So the tale of Abwalqmrzmrd moves between two years: one in which he was lost and searching for his way, and another in which he chose the wilderness as his companion, finding in the desert room for memories and reflection.",
-        "This is not merely a tale of a falcon or a greyhound. It is the story of a man recounting the turns of his life through poetry, allowing his verses to express what ordinary words cannot.",
-        "Written by: Abwalqmrzmrd 🌙"
-      ]
-    }
-  },
-
   {
     "ar": {
       "title": "🌙 أبوالقمرزمرد والتنين الفضي: سرّ الصحراء والقمر المفقود",
@@ -40062,8 +39958,7 @@ html body .sak-index-link span{font-size:22px!important}
   background:rgba(67,255,209,.10)!important;color:#7fffe0!important;font-size:11px!important;font-weight:900!important
 }
 #sakThoughtsStories .sak-story-card h2{
-  margin:4px 0 7px!important;color:#ffe799!important;font-size:clamp(19px,3.4vw,27px)!important;line-height:1.5!important
-}
+  margin:4px 0 7px!important;color:#ffe799!important;font-size:clamp(19px,3.4vw,27px)!important;line-height:1.5!important}
 #sakThoughtsStories .sak-story-note{
   margin:0 0 14px!important;padding-bottom:12px!important;border-bottom:1px solid rgba(255,255,255,.10)!important;
   color:#9debdc!important;font-weight:800!important;font-size:13px!important
@@ -40130,7 +40025,6 @@ html body .cards #castleStoriesIndexCard:focus-visible{
 
 <!-- Restore only the three requested launchers: shopping, castle forum, and visitor posts. -->
 <script type="module" src="/assets/visitor-posts.js?v=20261204-dock15"></script>
-<script defer src="/assets/riddles-50.js?v=20261211-unified50b"></script>
 <script defer src="/assets/castle-forum-launcher.js?v=20261204-map-after-forum-1"></script>
 <script type="module" id="sak-shopping-click-recovery">
 (()=>{
@@ -41063,8 +40957,7 @@ html body.locked #videoBoxFixed{
   host.classList.add('sak-login-channel-inline');
 
   /* Remove legacy inline 130px sizing so the responsive login-card CSS can size it. */
-  ['width','height','min-width','min-height','max-width','max-height','transform','scale','zoom','margin','padding'].forEach(k=>host.style.removeProperty(k));
-  host.querySelectorAll('.sak-preview-toggle').forEach(button=>button.remove());
+  ['width','height','min-width','min-height','max-width','max-height','transform','scale','zoom','margin','padding'].forEach(k=>host.style.removeProperty(k));  host.querySelectorAll('.sak-preview-toggle').forEach(button=>button.remove());
 
   const circle=host.querySelector('.video-circle');
   if(circle){
@@ -41148,7 +41041,45 @@ html body.locked #sakakerTopCenterActions #liveFlasher{
   position:relative!important;
 }
 </style>
+\n
+<script id="sakaker-wildlife-quiz-bank-v1">
+/* بنك الأسئلة الثنائي اللغة: 50 سؤالًا موزعة على خمسة مستويات. */
+window.SAK_WILDLIFE_QUIZ_BANK = [{"qAr":"ما أكبر قارات العالم مساحة؟","qEn":"What is the largest continent by area?","oAr":["آسيا","أفريقيا","أوروبا","أمريكا الجنوبية"],"oEn":["Asia","Africa","Europe","South America"],"a":0},{"qAr":"ما عاصمة المملكة العربية السعودية؟","qEn":"What is the capital of Saudi Arabia?","oAr":["جدة","الرياض","مكة المكرمة","الدمام"],"oEn":["Jeddah","Riyadh","Makkah","Dammam"],"a":1},{"qAr":"أي كوكب يُعرف بالكوكب الأحمر؟","qEn":"Which planet is known as the Red Planet?","oAr":["الزهرة","المريخ","المشتري","عطارد"],"oEn":["Venus","Mars","Jupiter","Mercury"],"a":1},{"qAr":"ما النجم الأقرب إلى الأرض؟","qEn":"Which star is closest to Earth?","oAr":["الشمس","الشعرى اليمانية","النجم القطبي","منكب الجوزاء"],"oEn":["The Sun","Sirius","Polaris","Betelgeuse"],"a":0},{"qAr":"ما أكبر محيط في العالم؟","qEn":"What is the largest ocean in the world?","oAr":["الأطلسي","الهندي","الهادئ","المتجمد الشمالي"],"oEn":["Atlantic","Indian","Pacific","Arctic"],"a":2},{"qAr":"ما الأداة المستخدمة لقياس درجة الحرارة؟","qEn":"Which instrument measures temperature?","oAr":["البارومتر","الترمومتر","الأنيمومتر","مقياس المطر"],"oEn":["Barometer","Thermometer","Anemometer","Rain gauge"],"a":1},{"qAr":"كم عدد كواكب المجموعة الشمسية؟","qEn":"How many planets are in the Solar System?","oAr":["7","8","9","10"],"oEn":["7","8","9","10"],"a":1},{"qAr":"في أي جهة تشرق الشمس؟","qEn":"In which direction does the Sun rise?","oAr":["الغرب","الشمال","الشرق","الجنوب"],"oEn":["West","North","East","South"],"a":2},{"qAr":"ما اسم القمر الطبيعي للأرض؟","qEn":"What is the name of Earth's natural satellite?","oAr":["فوبوس","القمر","أوروبا","تيتان"],"oEn":["Phobos","The Moon","Europa","Titan"],"a":1},{"qAr":"أي طبقة من الغلاف الجوي تحدث فيها معظم الظواهر الجوية؟","qEn":"In which atmospheric layer does most weather occur?","oAr":["الستراتوسفير","التروبوسفير","الميزوسفير","الثرموسفير"],"oEn":["Stratosphere","Troposphere","Mesosphere","Thermosphere"],"a":1},{"qAr":"ما عاصمة أستراليا؟","qEn":"What is the capital of Australia?","oAr":["سيدني","ملبورن","كانبيرا","بيرث"],"oEn":["Sydney","Melbourne","Canberra","Perth"],"a":2},{"qAr":"ما الخط الوهمي الذي يقسم الأرض إلى نصفين شمالي وجنوبي؟","qEn":"Which imaginary line divides Earth into the Northern and Southern Hemispheres?","oAr":["خط غرينتش","مدار السرطان","خط الاستواء","مدار الجدي"],"oEn":["Prime Meridian","Tropic of Cancer","Equator","Tropic of Capricorn"],"a":2},{"qAr":"ما الغاز الأكثر وفرة في الغلاف الجوي للأرض؟","qEn":"Which gas is most abundant in Earth's atmosphere?","oAr":["الأكسجين","النيتروجين","ثاني أكسيد الكربون","الأرجون"],"oEn":["Oxygen","Nitrogen","Carbon dioxide","Argon"],"a":1},{"qAr":"ما اسم المجرة التي تقع فيها مجموعتنا الشمسية؟","qEn":"What is the name of the galaxy containing our Solar System?","oAr":["المرأة المسلسلة","درب التبانة","المثلث","سحابة ماجلان الكبرى"],"oEn":["Andromeda","Milky Way","Triangulum","Large Magellanic Cloud"],"a":1},{"qAr":"ما وحدة قياس الضغط الجوي الشائعة في الأرصاد؟","qEn":"Which unit is commonly used for atmospheric pressure in meteorology?","oAr":["الهكتوباسكال","الكلفن","الجول","الواط"],"oEn":["Hectopascal","Kelvin","Joule","Watt"],"a":0},{"qAr":"أي كوكب يشتهر بحلقاته الواضحة؟","qEn":"Which planet is famous for its prominent rings?","oAr":["المريخ","زحل","عطارد","الأرض"],"oEn":["Mars","Saturn","Mercury","Earth"],"a":1},{"qAr":"ما الظاهرة التي تنتج عن انكسار الضوء في قطرات الماء؟","qEn":"What phenomenon is produced by light refracting in water droplets?","oAr":["الشفق القطبي","قوس قزح","الخسوف","المد والجزر"],"oEn":["Aurora","Rainbow","Eclipse","Tides"],"a":1},{"qAr":"ما أكبر صحراء حارة في العالم؟","qEn":"What is the world's largest hot desert?","oAr":["غوبي","الصحراء الكبرى","الربع الخالي","كالاهاري"],"oEn":["Gobi","Sahara","Rub' al Khali","Kalahari"],"a":1},{"qAr":"ما اسم المسار الظاهري للشمس بين النجوم خلال السنة؟","qEn":"What is the apparent annual path of the Sun against the stars called?","oAr":["خط الاستواء السماوي","دائرة البروج","خط الزوال","الأفق"],"oEn":["Celestial equator","Ecliptic","Meridian","Horizon"],"a":1},{"qAr":"ما المقياس المستخدم لتقدير سرعة الرياح؟","qEn":"Which scale is used to estimate wind force?","oAr":["ريختر","بوفورت","سلسيوس","موهو"],"oEn":["Richter","Beaufort","Celsius","Mohs"],"a":1},{"qAr":"أي مضيق يصل البحر الأحمر بخليج عدن؟","qEn":"Which strait connects the Red Sea to the Gulf of Aden?","oAr":["هرمز","باب المندب","جبل طارق","ملقا"],"oEn":["Hormuz","Bab el-Mandeb","Gibraltar","Malacca"],"a":1},{"qAr":"ما اسم النقطة في مدار الأرض التي تكون فيها أقرب إلى الشمس؟","qEn":"What is the point in Earth's orbit when it is closest to the Sun called?","oAr":["الأوج","الحضيض","الاعتدال","الانقلاب"],"oEn":["Aphelion","Perihelion","Equinox","Solstice"],"a":1},{"qAr":"ما نوع السحب المرتبطة غالبًا بالعواصف الرعدية؟","qEn":"Which cloud type is commonly associated with thunderstorms?","oAr":["سمحاقية","ركامية مزنية","طبقية","سمحاقية طبقية"],"oEn":["Cirrus","Cumulonimbus","Stratus","Cirrostratus"],"a":1},{"qAr":"ما اسم الحد الفاصل بين الجزء المضاء والمظلم من القمر؟","qEn":"What is the boundary between the illuminated and dark parts of the Moon called?","oAr":["خط الاستواء","الفاصل الضوئي","خط الزوال","الأفق القمري"],"oEn":["Equator","Terminator","Meridian","Lunar horizon"],"a":1},{"qAr":"أي محيط يقع بين أفريقيا وأستراليا؟","qEn":"Which ocean lies between Africa and Australia?","oAr":["الأطلسي","الهادئ","الهندي","المتجمد الجنوبي"],"oEn":["Atlantic","Pacific","Indian","Southern"],"a":2},{"qAr":"ما المصطلح الذي يصف انخفاض حرارة الهواء مع الارتفاع في طبقة التروبوسفير؟","qEn":"What term describes air temperature generally decreasing with altitude in the troposphere?","oAr":["الانقلاب الحراري","المعدل الحراري الرأسي","التسامي","التكاثف"],"oEn":["Temperature inversion","Lapse rate","Sublimation","Condensation"],"a":1},{"qAr":"ما الكوكب الذي يمتلك أكبر عدد معروف من الأقمار بين هذه الخيارات؟","qEn":"Which planet has the most known moons among these choices?","oAr":["الأرض","المريخ","زحل","عطارد"],"oEn":["Earth","Mars","Saturn","Mercury"],"a":2},{"qAr":"ما اسم الظاهرة التي يتساوى فيها طول الليل والنهار تقريبًا؟","qEn":"What is the event when day and night are approximately equal in length?","oAr":["الانقلاب","الاعتدال","الحضيض","الكسوف"],"oEn":["Solstice","Equinox","Perihelion","Eclipse"],"a":1},{"qAr":"ما اسم التيار المحيطي الدافئ المؤثر في مناخ غرب أوروبا؟","qEn":"Which warm ocean current influences the climate of Western Europe?","oAr":["تيار همبولت","تيار الخليج","تيار لابرادور","تيار بنغيلا"],"oEn":["Humboldt Current","Gulf Stream","Labrador Current","Benguela Current"],"a":1},{"qAr":"ما الوحدة الفلكية تساوي تقريبًا متوسط المسافة بين الأرض والشمس؟","qEn":"One astronomical unit is approximately the average distance between which bodies?","oAr":["الأرض والقمر","الأرض والشمس","الشمس والمشتري","الشمس ونبتون"],"oEn":["Earth and Moon","Earth and Sun","Sun and Jupiter","Sun and Neptune"],"a":1},{"qAr":"ما اسم الطبقة الجوية التي توجد فيها طبقة الأوزون بتركيزها الأكبر؟","qEn":"In which atmospheric layer is the ozone layer most concentrated?","oAr":["التروبوسفير","الستراتوسفير","الميزوسفير","الإكسوسفير"],"oEn":["Troposphere","Stratosphere","Mesosphere","Exosphere"],"a":1},{"qAr":"ما الظاهرة التي تسبب تباطؤ دوران الأرض تدريجيًا بفعل تأثيرات المد والجزر؟","qEn":"Which phenomenon gradually slows Earth's rotation through tidal interactions?","oAr":["الانحراف المغناطيسي","الاحتكاك المدّي","الترنح","الانبعاث الشمسي"],"oEn":["Magnetic declination","Tidal friction","Precession","Solar emission"],"a":1},{"qAr":"ما اسم النقطة التي يبدو أن النيازك في زخة واحدة تنطلق منها في السماء؟","qEn":"What is the apparent point from which meteors in a shower seem to originate called?","oAr":["الحضيض","المشع","الأوج","القطب السماوي"],"oEn":["Perihelion","Radiant","Aphelion","Celestial pole"],"a":1},{"qAr":"أي مقياس يُستخدم لتصنيف شدة الأعاصير المدارية في حوض الأطلسي؟","qEn":"Which scale classifies tropical cyclone intensity in the Atlantic basin?","oAr":["سافير-سمبسون","بوفورت","ريختر","فوجيتا"],"oEn":["Saffir–Simpson","Beaufort","Richter","Fujita"],"a":0},{"qAr":"ما اسم المنطقة التي تلتقي فيها الرياح التجارية الشمالية والجنوبية؟","qEn":"What is the zone where the Northern and Southern Trade Winds converge called?","oAr":["المنطقة القطبية","منطقة التقارب بين المدارين","التيار النفاث","الجبهة القطبية"],"oEn":["Polar zone","Intertropical Convergence Zone","Jet stream","Polar front"],"a":1},{"qAr":"أي قمر لكوكب المشتري يُعرف بوجود محيط مائي تحت سطحه الجليدي؟","qEn":"Which moon of Jupiter is known for a subsurface ocean beneath its icy crust?","oAr":["آيو","غانيميد","أوروبا","كاليستو"],"oEn":["Io","Ganymede","Europa","Callisto"],"a":2},{"qAr":"ما اسم الحد الذي لا يستطيع الضوء بعده الإفلات من جاذبية الثقب الأسود؟","qEn":"What is the boundary beyond which light cannot escape a black hole called?","oAr":["الغلاف الضوئي","أفق الحدث","القرص المجري","نقطة لاغرانج"],"oEn":["Photosphere","Event horizon","Galactic disk","Lagrange point"],"a":1},{"qAr":"ما الظاهرة المسؤولة عن انحراف الرياح بسبب دوران الأرض؟","qEn":"What phenomenon causes winds to deflect due to Earth's rotation?","oAr":["تأثير كوريوليس","تأثير دوبلر","تأثير تندال","تأثير الاحتباس"],"oEn":["Coriolis effect","Doppler effect","Tyndall effect","Greenhouse effect"],"a":0},{"qAr":"ما اسم الدورة طويلة الأمد لتغير اتجاه محور الأرض؟","qEn":"What is the long-term cycle in the direction of Earth's rotational axis called?","oAr":["المدار","المبادرة المحورية","الكسوف","الانكسار"],"oEn":["Orbit","Axial precession","Eclipse","Refraction"],"a":1},{"qAr":"أي نوع من الحدود الصفائحية تتكون عنده عادة سلاسل جبال كبرى نتيجة التصادم القاري؟","qEn":"Which plate boundary commonly forms major mountain ranges through continental collision?","oAr":["متباعدة","تحويلية","تقاربية","انزلاقية محيطية"],"oEn":["Divergent","Transform","Convergent","Oceanic sliding"],"a":2},{"qAr":"ما اسم مقياس السطوع الظاهري للأجرام السماوية الذي تكون قيمه الأصغر أكثر سطوعًا؟","qEn":"Which scale measures apparent brightness of celestial objects, with smaller values indicating brighter objects?","oAr":["القدر الظاهري","اللمعان المطلق","الانزياح الأحمر","البارالاكس"],"oEn":["Apparent magnitude","Absolute luminosity","Redshift","Parallax"],"a":0},{"qAr":"ما الحد المعروف باسم خط كارمان ويُستخدم اصطلاحًا لبداية الفضاء؟","qEn":"What is the boundary known as the Kármán line, conventionally marking the beginning of space?","oAr":["50 كم","80 كم","100 كم","200 كم"],"oEn":["50 km","80 km","100 km","200 km"],"a":2},{"qAr":"ما اسم التذبذب الدوري في ضغط وحرارة المحيط الهادئ الاستوائي المعروف بتأثيره المناخي العالمي؟","qEn":"What is the periodic oscillation in equatorial Pacific pressure and temperature with global climate impacts called?","oAr":["النينيو-التذبذب الجنوبي","الدوامة القطبية","التذبذب الأطلسي","مونسون الهند"],"oEn":["El Niño–Southern Oscillation","Polar vortex","Atlantic Oscillation","Indian monsoon"],"a":0},{"qAr":"أي نقطة لاغرانج تقع بين الأرض والشمس وتُستخدم لمراقبة الشمس؟","qEn":"Which Lagrange point lies between Earth and the Sun and is used for solar monitoring?","oAr":["L1","L2","L4","L5"],"oEn":["L1","L2","L4","L5"],"a":0},{"qAr":"ما اسم العملية التي تتحول فيها المادة مباشرة من الحالة الصلبة إلى الغازية؟","qEn":"What is the process in which a substance changes directly from solid to gas?","oAr":["التكاثف","التسامي","التجمد","الترسيب"],"oEn":["Condensation","Sublimation","Freezing","Deposition"],"a":1},{"qAr":"أي ظاهرة فلكية تقيس تغير موقع النجم ظاهريًا عند رصده من موضعين مختلفين في مدار الأرض؟","qEn":"Which astronomical phenomenon measures a star's apparent positional shift from two points in Earth's orbit?","oAr":["الانزياح الأحمر","اختلاف المنظر النجمي","الحيود","الاستقطاب"],"oEn":["Redshift","Stellar parallax","Diffraction","Polarization"],"a":1},{"qAr":"ما اسم الموجات الجوية التي تنقل الطاقة أفقيًا في الغلاف الجوي وتؤثر في الطقس واسع النطاق؟","qEn":"What atmospheric waves transport energy horizontally and influence large-scale weather?","oAr":["موجات روسبي","موجات صوتية","موجات المد","موجات زلزالية"],"oEn":["Rossby waves","Sound waves","Tidal waves","Seismic waves"],"a":0},{"qAr":"ما المكوّن الأساسي الذي يميز النجوم النيوترونية من حيث الكثافة؟","qEn":"What fundamental feature characterizes neutron stars in terms of density?","oAr":["غاز هيدروجين منخفض الكثافة","مادة نووية فائقة الكثافة","جليد مائي","غبار سيليكاتي"],"oEn":["Low-density hydrogen gas","Ultra-dense nuclear matter","Water ice","Silicate dust"],"a":1},{"qAr":"ما المصطلح الذي يصف درجة حرارة يبدأ عندها بخار الماء بالتكاثف عند ضغط معين؟","qEn":"What term describes the temperature at which water vapor begins to condense at a given pressure?","oAr":["درجة التجمد","نقطة الندى","درجة الغليان","الحرارة النوعية"],"oEn":["Freezing point","Dew point","Boiling point","Specific heat"],"a":1},{"qAr":"ما اسم الحد الفاصل الذي تتوقف عنده الرياح الشمسية وتلتقي بالوسط بين النجمي؟","qEn":"What is the boundary where the solar wind meets the interstellar medium called?","oAr":["الغلاف الشمسي","الحاجز الشمسي","الصدمة النهائية","الغلاف المغناطيسي"],"oEn":["Heliosphere","Solar barrier","Termination shock","Magnetosphere"],"a":0}];
+if (window.SAK_WILDLIFE_QUIZ_BANK.length !== 50) { console.error("SAKAKER quiz bank must contain exactly 50 questions."); }
+</script>
 
+<script id="sakaker-wildlife-quiz-newspaper-js">
+(()=>{'use strict';
+ const $=(sel,root=document)=>root.querySelector(sel);
+ const $$=(sel,root=document)=>Array.from(root.querySelectorAll(sel));
+ let state=null;
+ const bank=()=>Array.isArray(window.SAK_WILDLIFE_QUIZ_BANK)?window.SAK_WILDLIFE_QUIZ_BANK:[];
+ const paper=()=>document.getElementById('sakCastleNewspaperDialog');
+ const lang=()=>{const d=paper();return (d?.dir==='ltr'||d?.lang==='en')?'en':'ar'};
+ const words={ar:{title:'اختبر معلوماتك',intro:'50 سؤالًا في الجغرافيا والطقس والفلك، تبدأ من السهل وتتدرج إلى الصعب جدًا. عشرة أسئلة في كل مستوى.',levels:['سهل','متوسط','صعب','صعب جدًا','خبير'],areas:'الموضوعات: الجغرافيا • الطقس • الفلك',choose:'اختر الإجابة الصحيحة:',question:'السؤال',of:'من',score:'النتيجة',correct:'إجابة صحيحة. أحسنت!',wrong:'ليست صحيحة. الإجابة الصحيحة موضحة.',next:'السؤال التالي',levelDone:'انتهى المستوى',pass:'اجتزت هذا المستوى! حصلت على 7 إجابات صحيحة أو أكثر من 10.',retry:'تحتاج إلى 7 إجابات صحيحة من 10 للانتقال. أعد هذا المستوى.',continue:'ابدأ المستوى التالي',again:'أعد المستوى',finish:'اكتمل الاختبار',total:'النتيجة الإجمالية',restart:'إعادة الاختبار',close:'أغلق الصحيفة للعودة إلى الموقع',areas:'الموضوعات: الجغرافيا • الطقس • الفلك'},en:{title:'Test Your Knowledge',intro:'50 questions in geography, weather, and astronomy, progressing from easy to very difficult. Ten questions per level.',levels:['Easy','Intermediate','Difficult','Very Difficult','Expert'],areas:'Topics: Geography • Weather • Astronomy',choose:'Choose the correct answer:',question:'Question',of:'of',score:'Score',correct:'Correct answer. Well done!',wrong:'Not quite. The correct answer is highlighted.',next:'Next question',levelDone:'Level complete',pass:'You passed this level with at least 7 correct answers out of 10.',retry:'You need 7 correct answers out of 10 to advance. Try this level again.',continue:'Start the next level',again:'Retry this level',finish:'Quiz complete',total:'Overall score',restart:'Restart quiz',close:'Close the newspaper to return to the site',areas:'Topics: Geography • Weather • Astronomy'}};
+ const t=k=>words[lang()][k];
+ function makeState(){return {index:0,total:0,levelScore:0,locked:false,level:0,finished:false,view:'intro',lastChoice:null,lastCorrect:null}}
+ function panel(){return $('#sakCastleNewspaperDialog #cnPanel')}
+ function setTabActive(){const d=paper();if(d)$$('[data-tab]',d).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab==='quiz')))}
+ function renderIntro(host,reset=true){if(reset)state=makeState();state.view='intro';host.replaceChildren();const box=document.createElement('section');box.className='sak-wild-quiz';box.innerHTML='<h3></h3><p class="sak-wild-intro"></p><div class="sak-wild-levels"></div><p class="sak-wild-areas"></p><div class="sak-wild-actions"><button class="sak-wild-action" type="button"></button></div>';box.querySelector('h3').textContent='🌍 '+t('title');box.querySelector('.sak-wild-intro').textContent=t('intro');box.querySelector('.sak-wild-areas').textContent=t('areas');box.querySelector('.sak-wild-levels').innerHTML=t('levels').map((x,i)=>'<span class="'+(i===0?'active':'')+'">'+x+'</span>').join('');const b=box.querySelector('button');b.textContent=lang()==='en'?'Start easy level':'ابدأ المستوى السهل';b.addEventListener('click',()=>{state.view='question';state.locked=false;state.lastChoice=null;state.lastCorrect=null;renderQuestion(host)});host.appendChild(box)}
+ function renderQuestion(host){state.view='question';const data=bank(),item=data[state.level*10+state.index];if(!item){renderIntro(host);return}host.replaceChildren();const box=document.createElement('section');box.className='sak-wild-quiz';const labs=t('levels');const meta=document.createElement('div');meta.className='sak-wild-meta';meta.innerHTML='<span></span><span></span>';meta.children[0].textContent=t('question')+' '+(state.index+1)+' '+t('of')+' 10';meta.children[1].textContent=labs[state.level]+' · '+t('score')+': '+state.levelScore+'/10';const title=document.createElement('h3');title.textContent='🌍 '+t('title');const levelbar=document.createElement('div');levelbar.className='sak-wild-levels';levelbar.innerHTML=labs.map((x,i)=>'<span class="'+(i===state.level?'active':'')+'">'+x+'</span>').join('');const meter=document.createElement('div');meter.className='sak-wild-meter';meter.innerHTML='<i></i>';meter.firstElementChild.style.width=((state.level*10+state.index+1)/50*100)+'%';const question=document.createElement('div');question.className='sak-wild-question';const prompt=document.createElement('p');prompt.style.fontWeight='900';prompt.textContent=lang()==='en'?item.qEn:item.qAr;const choose=document.createElement('p');choose.textContent=t('choose');const options=document.createElement('div');options.className='sak-wild-options';(lang()==='en'?item.oEn:item.oAr).forEach((choice,i)=>{const b=document.createElement('button');b.type='button';b.textContent=choice;b.addEventListener('click',()=>answer(i,item.a,options,feedback,actions,host));options.appendChild(b)});question.append(prompt,choose,options);const feedback=document.createElement('div');feedback.className='sak-wild-feedback';feedback.setAttribute('aria-live','polite');const actions=document.createElement('div');actions.className='sak-wild-actions';const next=document.createElement('button');next.className='sak-wild-action';next.type='button';next.textContent=t('next');next.hidden=true;next.addEventListener('click',()=>advance(host));actions.appendChild(next);box.append(title,levelbar,meta,meter,question,feedback,actions);host.appendChild(box);if(state.locked){$$('button',options).forEach((b,i)=>{b.disabled=true;if(i===state.lastCorrect)b.classList.add('correct');if(i===state.lastChoice&&i!==state.lastCorrect)b.classList.add('wrong')});feedback.textContent=state.lastChoice===state.lastCorrect?'✓ '+t('correct'):'✕ '+t('wrong');next.hidden=false}}
+ function answer(choice,correct,options,feedback,actions,host){if(state.locked)return;state.locked=true;$$('button',options).forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add('correct');if(i===choice&&choice!==correct)b.classList.add('wrong')});state.lastChoice=choice;state.lastCorrect=correct;if(choice===correct){state.levelScore++;feedback.textContent='✓ '+t('correct')}else feedback.textContent='✕ '+t('wrong');actions.querySelector('button').hidden=false;}
+ function advance(host){if(state.index<9){state.index++;state.locked=false;state.lastChoice=null;state.lastCorrect=null;renderQuestion(host);return}state.view='level';renderLevelResult(host)}
+ function renderLevelResult(host){const passed=state.levelScore>=7;const box=document.createElement('section');box.className='sak-wild-quiz';if(passed&&!state.levelCounted){state.total+=state.levelScore;state.levelCounted=true}box.innerHTML='<h3></h3><p class="sak-wild-summary"></p><p class="sak-wild-summary-score"></p><div class="sak-wild-actions"><button class="sak-wild-action" type="button"></button></div>';box.querySelector('h3').textContent=(passed?'🏅 ':'📘 ')+t('levelDone');box.querySelector('.sak-wild-summary').textContent=passed?t('pass'):t('retry');box.querySelector('.sak-wild-summary-score').textContent=t('score')+': '+state.levelScore+'/10';const b=box.querySelector('button');if(passed&&state.level<4){b.textContent=t('continue');b.addEventListener('click',()=>{state.level++;state.index=0;state.levelScore=0;state.levelCounted=false;state.locked=false;state.view='question';renderQuestion(host)})}else if(passed){b.textContent=t('finish');b.addEventListener('click',()=>renderFinish(host))}else{b.textContent=t('again');b.addEventListener('click',()=>{state.index=0;state.levelScore=0;state.levelCounted=false;state.locked=false;state.lastChoice=null;state.lastCorrect=null;state.view='question';renderQuestion(host)})}host.replaceChildren(box)}
+ function renderFinish(host){state.view='finish';const pct=Math.round(state.total/50*100);const box=document.createElement('section');box.className='sak-wild-quiz';box.innerHTML='<h3></h3><p class="sak-wild-summary"></p><p class="sak-wild-summary-score"></p><div class="sak-wild-actions"><button class="sak-wild-action" type="button"></button></div>';box.querySelector('h3').textContent='🏆 '+t('finish');box.querySelector('.sak-wild-summary').textContent=t('total')+': '+state.total+'/50 ('+pct+'%)';box.querySelector('.sak-wild-summary-score').textContent=pct>=90?(lang()==='en'?'Outstanding knowledge!':'مستوى متميز جدًا!'):pct>=70?(lang()==='en'?'Very good work!':'أداء جيد جدًا!'):(lang()==='en'?'Keep learning and try again.':'واصل التعلم وأعد المحاولة.');const b=box.querySelector('button');b.textContent=t('restart');b.addEventListener('click',()=>renderIntro(host));host.replaceChildren(box)}
+ function rerenderCurrent(){const d=paper(),host=panel();if(!d?.open||!host||!d.querySelector('[data-tab="quiz"][aria-pressed="true"]'))return;if(!state){renderIntro(host);return}if(state.view==='intro')renderIntro(host,false);else if(state.view==='question'){renderQuestion(host);if(state.locked){const options=$$('.sak-wild-options button',host);options.forEach((b,i)=>{b.disabled=true;if(i===state.lastCorrect)b.classList.add('correct');if(i===state.lastChoice&&i!==state.lastCorrect)b.classList.add('wrong')});const fb=$('.sak-wild-feedback',host);if(fb)fb.textContent=state.lastChoice===state.lastCorrect?'✓ '+t('correct'):'✕ '+t('wrong');const next=$('.sak-wild-actions button',host);if(next)next.hidden=false}}else if(state.view==='level')renderLevelResult(host);else if(state.view==='finish')renderFinish(host)}
+ function render(host){if(!host)return;setTabActive();if(!state)renderIntro(host);else if(state.finished)renderFinish(host);else renderQuestion(host)}
+ function intercept(e){const tab=e.target?.closest?.('#sakCastleNewspaperDialog [data-tab="quiz"]');if(!tab)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const d=paper(),host=panel();if(!d||!host)return;state=null;setTabActive();renderIntro(host);d.dispatchEvent(new CustomEvent('sak:castle-tab-change',{detail:{tab:'quiz'}}));}
+ document.addEventListener('click',intercept,true);
+ function attachPaperHooks(){const d=paper();if(!d)return false;const riddleTab=$('[data-tab="riddles"]',d);if(riddleTab)riddleTab.remove();if(!d.dataset.sakWildQuizLangObserved){d.dataset.sakWildQuizLangObserved='1';langObserver.observe(d,{attributes:true,attributeFilter:['lang','dir']})}return true}
+ const langObserver=new MutationObserver(()=>rerenderCurrent());
+ const paperObserver=new MutationObserver(()=>{if(attachPaperHooks())paperObserver.disconnect()});paperObserver.observe(document.documentElement,{childList:true,subtree:true});attachPaperHooks();
+ function openQuiz(){const d=paper();if(d?.open){const tab=$('[data-tab="quiz"]',d);if(tab)tab.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));return}const launcher=document.getElementById('sakCastleNewspaperLauncher');if(launcher){launcher.click();let tries=0;const wait=()=>{const opened=paper(),tab=opened&&$('[data-tab="quiz"]',opened);if(opened?.open&&tab){tab.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));return}if(++tries<40)requestAnimationFrame(wait)};requestAnimationFrame(wait);}}
+ window.openCastleWildlifeQuiz=openQuiz;
+ window.startQuiz=openQuiz;
+ window.addEventListener('load',()=>{window.startQuiz=openQuiz}, {once:true});
+})();
+</script>
 
 
 
@@ -42025,8 +41956,7 @@ html body.locked #loginOverlay #loginPianoKeyboardHint{
 @media(max-height:620px){
   html body.locked #loginOverlay{justify-content:flex-start!important}
 }
-</style>
-<script id="sakaker-login-clock-above-panel-countdowns-below-v1-script">
+</style><script id="sakaker-login-clock-above-panel-countdowns-below-v1-script">
 (()=> {
   'use strict';
   const overlayId='loginOverlay',clockId='sakakerWatermarkClock',boxId='loginBox',cardsId='sakBottomHolidayCountdowns';
@@ -42641,7 +42571,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd{
   'emOpenBtn','sakakerMapIcon','emeraldLibraryButton',
 'sakShoppingIcon','sakCreativeIcon','sakChatIcon',
   'sakAgeCard','sakakerOfficialYoutubeCard',
-  'sakakerWorldRiddlesLauncher','sakCastleTourBtn','castleStoriesIndexCard',
+  'visitorPostsCard','sakCastleTourBtn','castleStoriesIndexCard',
   'sakCastleForumIcon','sakCastleStoriesBtn'
  ];
  let queued=false;
@@ -42701,7 +42631,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakMapLauncher{
   'sakMapLauncher','sakakerMapIcon','emeraldLibraryButton',
   'shipIcon_new','pongGame-btn','sakakerBusinessAd','sakShoppingIcon',
   'sakEmeraldChessIcon','sakChatIcon','sakCreativeIcon','facebookVideoIcon',
-'sakAgeCard','sakakerOfficialYoutubeCard','sakakerWorldRiddlesLauncher',
+'sakAgeCard','sakakerOfficialYoutubeCard','visitorPostsCard',
   'sakCastleTourBtn','castleStoriesIndexCard','sakCastleForumIcon',
   'sakCastleStoriesBtn','emOpenBtn'
  ];
@@ -42767,7 +42697,7 @@ html body:not(.sakaker-dock-closed) :is(
   'sakakerBusinessAd','facebookVideoIcon','pongGame-btn','sakEmeraldChessIcon',
   'emeraldLibraryButton','shipIcon_new','sakakerMapIcon',
   'sakMapLauncher','sakShoppingIcon','sakCreativeIcon','sakChatIcon',
-'sakAgeCard','sakakerOfficialYoutubeCard','sakakerWorldRiddlesLauncher',
+'sakAgeCard','sakakerOfficialYoutubeCard','visitorPostsCard',
   'sakCastleTourBtn','castleStoriesIndexCard','sakCastleForumIcon',
   'sakCastleStoriesBtn','sakakerMapPaymentDock'
  ];
@@ -43025,8 +42955,7 @@ html body #sakSecondStreamCorner #sakSecondStreamCircle{
   html body .video-top-container-fixed{
     top:50%!important;
     right:max(8px,env(safe-area-inset-right))!important;
-    left:auto!important;
-    width:70px!important;
+    left:auto!important;    width:70px!important;
     height:70px!important;
   }
   html body .video-top-container-fixed .video-circle{
@@ -44025,8 +43954,7 @@ html body #sakakerTopCenterActions #liveFlasher span{display:block!important;max
   html body #sakakerTopCenterActions #liveFlasher{
     flex-basis:42px!important;width:42px!important;height:42px!important;
     min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important;
-  }
-}
+  }}
 </style>
 
 
@@ -44265,41 +44193,5 @@ html body #emeraldMusicHost #emPanel .emKeysWrap{background:transparent!importan
 </script>
 
 
-<script defer src="/assets/world-riddles-50.js?v=20261211-r6"></script>
-
-<!-- The existing riddles tile is converted into the 50-question launcher by world-riddles-50.js. -->
-<!-- SAKAKER: remove only the legacy Visitor Posts tile; keep the separate 50-question riddles launcher. -->
-<style id="sakaker-remove-exact-old-riddles-card">
-  html body #visitorPostsCard {
-    display:none!important; visibility:hidden!important; opacity:0!important; pointer-events:none!important;
-  }
-  html body #sakakerAllIconsDock #sakakerWorldRiddlesLauncher {
-    display:flex!important; visibility:visible!important; opacity:1!important; pointer-events:auto!important;
-    position:relative!important; inset:auto!important; flex:0 0 58px!important;
-    width:58px!important; height:58px!important; min-width:58px!important; min-height:58px!important;
-    margin:0!important; z-index:2147483646!important;
-  }
-</style>
-<script id="sakaker-remove-exact-old-riddles-card-js">
-(()=>{
-  'use strict';
-  function removeOnlyLegacyCard(){
-    const old=document.getElementById('visitorPostsCard');
-    const current=document.getElementById('sakakerWorldRiddlesLauncher');
-    if(old && old!==current && !(current && old.contains(current))){
-      const oldTile=old.closest('.icon-card,.sakaker-utility-slot') || old;
-      if(oldTile!==current && !(current && oldTile.contains(current))) oldTile.remove();
-    }
-  }
-  removeOnlyLegacyCard();
-  const observer=new MutationObserver(removeOnlyLegacyCard);
-  observer.observe(document.documentElement,{childList:true,subtree:true});
-  document.addEventListener('DOMContentLoaded',removeOnlyLegacyCard,{once:true});
-  window.addEventListener('load',removeOnlyLegacyCard,{once:true});
-})();
-</script>
-
 </body>
 </html>
-
-
