@@ -326,7 +326,7 @@ def main():
     # Record the time of the latest fully successful daily check, even when
     # every selected video is unchanged and there is no new content to publish.
     checked_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-    date_pattern = r'(<p id="libraryUpdateDate" data-updated-at=")[^"]*(")'
+    date_pattern = r'(<p\\b[^>]*\\bid="libraryUpdateDate"[^>]*\\bdata-updated-at=")[^"]*(")'
     new_html, date_count = re.subn(date_pattern, lambda m: m.group(1) + checked_at + m.group(2), new_html, count=1)
     if date_count != 1:
         raise RuntimeError("Could not locate the video-library successful-refresh date marker")
