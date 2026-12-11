@@ -4659,8 +4659,8 @@ birdBtn.addEventListener('click',async e=>{
 
 <button class="loginAction" id="loginLiveChannelsButton" type="button"
         aria-haspopup="dialog" aria-controls="livePopup"
-        onclick="toggleLivePopup(event)">
-            📺 القنوات المباشرة
+        aria-label="القنوات المباشرة" onclick="toggleLivePopup(event)">
+            📺 <span data-ar="القنوات المباشرة" data-en="Live Channels">القنوات المباشرة</span>
         </button>
 
 <div id="loginError"></div>
@@ -45161,7 +45161,7 @@ html body:not(.locked) #sakSecondStreamCorner{
    const candidates=document.querySelectorAll('[class*="flash" i],[id*="flash" i],[class*="ticker" i],[id*="ticker" i],[class*="marquee" i],[id*="marquee" i],marquee');
    candidates.forEach(el=>{
      const txt=norm(el.textContent);
-     if(!/الموسوعة\s+(?:العربية\s+)?العالمية|the\s+arab\s+world\s+encyclopedia/i.test(txt))return;
+     if(!/(?:الموسوعة\s+(?:العربية\s+)?العالمية|الفهرس\s+العالمي|the\s+arab\s+world\s+encyclopedia|global\s+index)/i.test(txt))return;
      if(el.closest('#sakDirectBooksShell,#sakBooksAppLayer,#sakCastleNewspaperDialog'))return;
      const r=el.getBoundingClientRect(),cs=getComputedStyle(el);
      if(r.top>innerHeight*.55||cs.position==='fixed'&&r.bottom>innerHeight*.7)el.remove();
@@ -45261,6 +45261,30 @@ html body #emeraldMusicHost #emPanel .emKeysWrap{background:transparent!importan
 </style>
 <script id="sakaker-music-studio-language-title">
 (()=>{const b=document.getElementById('emOpenBtn');if(!b)return;const sync=()=>{const en=document.documentElement.lang==='en';b.setAttribute('aria-label',en?'Music Studio':'استديو الموسيقى');b.title=en?'Music Studio':'استديو الموسيقى'};sync();new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});})();
+</script>
+
+
+<!-- SAKAKER requested cleanup 2026-12-11 -->
+<style id="sakaker-requested-hide-news-strip-20261211">
+html body #sakakerNewsSlot{
+ display:none!important;visibility:hidden!important;opacity:0!important;
+ height:0!important;min-height:0!important;max-height:0!important;
+ margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;
+ pointer-events:none!important;
+}
+</style>
+<script id="sakaker-requested-bilingual-login-channel-label-20261211">
+(()=>{'use strict';
+ const button=document.getElementById('loginLiveChannelsButton');if(!button)return;
+ const label=button.querySelector('[data-ar][data-en]');
+ const sync=()=>{
+  const en=String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
+  if(label)label.textContent=en?label.dataset.en:label.dataset.ar;
+  button.setAttribute('aria-label',en?'Live Channels':'القنوات المباشرة');
+  button.title=en?'Live Channels':'القنوات المباشرة';
+ };
+ sync();new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
 </script>
 
 </body>
