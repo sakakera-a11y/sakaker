@@ -59,6 +59,9 @@ const en=()=>String(document.documentElement.lang||'ar').toLowerCase().startsWit
 const T=()=>en()?{title:'World Riddles',close:'Close',q:'Question',of:'of',check:'Check',show:'Show answer',next:'Next →',prev:'← Previous',hint:'Hint',placeholder:'Type your answer',score:'Score',right:'Correct! Well done.',wrong:'Not quite. Try again.',answer:'Correct answer:'}:{title:'ألغاز من حول العالم',close:'إغلاق',q:'السؤال',of:'من',check:'تحقق',show:'إظهار الإجابة',next:'التالي ←',prev:'→ السابق',hint:'تلميح',placeholder:'اكتب إجابتك هنا',score:'النتيجة',right:'إجابة صحيحة! أحسنت.',wrong:'ليست الإجابة الصحيحة. حاول مرة أخرى.',answer:'الإجابة الصحيحة:'};
 function ensure(){
  const d=document.getElementById('sakakerAllIconsDock');if(!d)return;
+// Remove the old Visitor Posts tile before mounting the 50-question launcher.
+ const legacy=document.getElementById('visitorPostsCard');
+ if(legacy){const tile=legacy.closest('.icon-card,.sakaker-utility-slot')||legacy;tile.remove();}
  launcher=document.getElementById('sakakerWorldRiddlesLauncher');
  if(!launcher){launcher=document.createElement('button');launcher.id='sakakerWorldRiddlesLauncher';launcher.type='button';launcher.setAttribute('aria-haspopup','dialog');launcher.innerHTML='<span class="swr-icon">🧩</span><span class="swr-label"></span>';launcher.onclick=open;d.appendChild(launcher);}
  launcher.querySelector('.swr-label').textContent=en()?'Tap here':'اضغط هنا';launcher.title=T().title;
