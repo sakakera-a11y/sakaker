@@ -4667,6 +4667,7 @@ birdBtn.addEventListener('click',async e=>{
 <div id="loginError"></div>
 
 </div>
+<p id="loginPianoKeyboardHint"></p>
 </div>
 
 <div id="loginCopyright" aria-label="هوية الموقع">
@@ -6364,6 +6365,8 @@ const translations = {
 
         facebook:"🔷 الدخول بواسطة Facebook",
 
+        pianoKeyboardHint:"يمكنك الآن العزف على البيانو باستخدام لوحة المفاتيح.",
+
         logout:"خروج"
 
     },
@@ -6381,6 +6384,8 @@ const translations = {
         microsoft:"🪟 Sign in with Microsoft",
 
         facebook:"🔷 Sign in with Facebook",
+
+        pianoKeyboardHint:"You can now play the piano using your keyboard.",
 
         logout:"Logout"
 
@@ -6417,6 +6422,7 @@ function updateLoginLanguage(lang){
     setText("googleButton", t.google);
     setText("microsoftButton", t.microsoft);
     setText("facebookLoginButton", t.facebook);
+    setText("loginPianoKeyboardHint", t.pianoKeyboardHint);
     setText("logoutText", t.logout);
 
     const liveChannelsButton = document.getElementById("loginLiveChannelsButton");
@@ -42972,6 +42978,12 @@ html body.locked #loginOverlay #sakBottomHolidayCountdowns .sak-festival{
 }
 html body.locked #loginOverlay #sakBottomHolidayCountdowns .sak-festival-title{font-size:10px!important;white-space:normal!important}
 html body.locked #loginOverlay #sakBottomHolidayCountdowns .sak-festival-unit b{font-size:13px!important}
+html body.locked #loginOverlay #loginPianoKeyboardHint{
+  order:3!important;flex:0 0 auto!important;width:min(390px,94vw)!important;max-width:94vw!important;
+  margin:0!important;padding:4px 8px!important;box-sizing:border-box!important;text-align:center!important;
+  color:#f4ffff!important;font:600 12px/1.6 Tahoma,Arial,sans-serif!important;
+  text-shadow:0 1px 4px rgba(0,0,0,.85),0 0 10px rgba(100,240,255,.42)!important;
+}
 @media(max-width:600px){
   html body.locked #loginOverlay{gap:7px!important;justify-content:flex-start!important}
   html body.locked #loginOverlay #sakakerWatermarkClock{width:min(420px,94vw)!important;max-width:94vw!important;font-size:10px!important;padding:6px 8px!important}
