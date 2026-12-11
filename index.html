@@ -22416,19 +22416,36 @@ html body #sakGlobalStreamDetails{
           Hls &&
           Hls.isSupported()
         ){
+          let networkRecoveries = 0;
+          let mediaRecoveries = 0;
+
           currentHls =
             new Hls({
               enableWorker:true,
-              lowLatencyMode:true,
-              backBufferLength:60
+              lowLatencyMode:false,
+              startLevel:-1,
+              capLevelToPlayerSize:true,
+              backBufferLength:30,
+              maxBufferLength:30,
+              maxMaxBufferLength:60,
+              maxBufferHole:0.5,
+              liveSyncDurationCount:3,
+              liveMaxLatencyDurationCount:8,
+              fragLoadingMaxRetry:6,
+              fragLoadingRetryDelay:1000,
+              manifestLoadingMaxRetry:4,
+              levelLoadingMaxRetry:4
             });
 
-          currentHls.loadSource(url);
-          currentHls.attachMedia(video);
+          const activeHls = currentHls;
+          video.preload = 'auto';
+          activeHls.loadSource(url);
+          activeHls.attachMedia(video);
 
-          currentHls.on(
+          activeHls.on(
             Hls.Events.MANIFEST_PARSED,
             function(){
+              if(currentHls !== activeHls) return;
               message.style.display =
                 'none';
 
@@ -22438,21 +22455,36 @@ html body #sakGlobalStreamDetails{
             }
           );
 
-          currentHls.on(
+          activeHls.on(
             Hls.Events.ERROR,
             function(event,data){
-              if(
-                data &&
-                data.fatal
-              ){
-                message.style.display =
-                  'flex';
+              if(currentHls !== activeHls || !data || !data.fatal) return;
 
-                message.textContent =
-                  isEn()
-                    ? 'The stream is indexed, but it could not be played in this browser. It may be geo-restricted, temporarily down, or block browser playback. Try “Open stream” or an external player.'
-                    : 'البث موجود في الفهرس، لكن تعذر تشغيله داخل هذا المتصفح. قد يكون مقيدًا جغرافيًا أو متوقفًا مؤقتًا أو يمنع التشغيل عبر المتصفح. جرّب «فتح رابط البث» أو مشغلًا خارجيًا.';
+              if(
+                data.type === Hls.ErrorTypes.NETWORK_ERROR &&
+                networkRecoveries < 3
+              ){
+                networkRecoveries++;
+                activeHls.startLoad();
+                return;
               }
+
+              if(
+                data.type === Hls.ErrorTypes.MEDIA_ERROR &&
+                mediaRecoveries < 2
+              ){
+                mediaRecoveries++;
+                activeHls.recoverMediaError();
+                return;
+              }
+
+              message.style.display =
+                'flex';
+
+              message.textContent =
+                isEn()
+                  ? 'The stream stopped responding after automatic recovery attempts. Check the connection or try “Open stream”.'
+                  : 'توقف البث عن الاستجابة بعد محاولات الاستعادة التلقائية. تحقق من الاتصال أو جرّب «فتح رابط البث».';
             }
           );
 
