@@ -113,6 +113,12 @@ try {
       } else {
         row.shoppingDialogOpened = false;
       }
+      // The live-channel launcher is intentionally hidden while the unified dock is closed.
+      if (!(await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count())) {
+        await reopen.waitFor({ state: "visible" });
+        await reopen.click({ timeout: 5000, force: true });
+        await page.waitForFunction(() => document.getElementById("sakakerAllIconsDock")?.classList.contains("sakaker-main-menu-open"));
+      }
       const liveButton = page.locator("#liveFlasher");
       row.liveChannelsButtonIndependent = await page.evaluate(() => {
         const dock = document.getElementById("sakakerAllIconsDock");
