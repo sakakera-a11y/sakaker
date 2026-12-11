@@ -44266,6 +44266,35 @@ html body #emeraldMusicHost #emPanel .emKeysWrap{background:transparent!importan
 <script defer src="/assets/world-riddles-50.js?v=20261211-r3"></script>
 
 <!-- The existing riddles tile is converted into the 50-question launcher by world-riddles-50.js. -->
+<!-- SAKAKER: remove only the legacy Visitor Posts tile; keep the separate 50-question riddles launcher. -->
+<style id="sakaker-remove-exact-old-riddles-card">
+  html body #visitorPostsSection,
+  html body #visitorPostsCard {
+    display:none!important; visibility:hidden!important; opacity:0!important; pointer-events:none!important;
+  }
+  html body #sakakerAllIconsDock #sakakerWorldRiddlesLauncher {
+    display:flex!important; visibility:visible!important; opacity:1!important; pointer-events:auto!important;
+    position:absolute!important; top:43px!important; right:8px!important; left:auto!important;
+    z-index:2147483646!important;
+  }
+</style>
+<script id="sakaker-remove-exact-old-riddles-card-js">
+(()=>{
+  'use strict';
+  function removeOnlyLegacyCard(){
+    const old=document.getElementById('visitorPostsCard');
+    if(old) old.remove();
+    const section=document.getElementById('visitorPostsSection');
+    if(section && !section.querySelector('#sakakerWorldRiddlesLauncher')) section.remove();
+  }
+  removeOnlyLegacyCard();
+  const observer=new MutationObserver(removeOnlyLegacyCard);
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('DOMContentLoaded',removeOnlyLegacyCard,{once:true});
+  window.addEventListener('load',removeOnlyLegacyCard,{once:true});
+})();
+</script>
+
 </body>
 </html>
 
