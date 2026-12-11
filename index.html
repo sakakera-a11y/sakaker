@@ -5672,7 +5672,7 @@ pongBtn.addEventListener('mouseleave', () => {
       p2={x:cvs.width-35,y:cvs.height/2-50,w:15,h:100,color:document.getElementById('pongGame-p2Color').value,score:0};
       b={x:cvs.width/2,y:cvs.height/2,r:10,speed:6,dx:6,dy:6,color:document.getElementById('pongGame-ballColor').value};
     },
-    start(m){mode=m;menu.style.display='none';this.init();this.loop();},
+    start(m){if(anim)cancelAnimationFrame(anim);anim=null;mode=m;playing=true;play.textContent='⏸';menu.style.display='none';this.init();this.loop();},
     loop(){if(mode==='online'&&onlineRole==='p2'&&onlineRemoteState){if(up)p2.y=Math.max(0,p2.y-7);if(down)p2.y=Math.min(cvs.height-p2.h,p2.y+7);onlineSendPaddle(p2.y);p1.y=Math.max(0,Math.min(cvs.height-p1.h,Number(onlineRemoteState.p1y)||p1.y));b.x=Number(onlineRemoteState.bx)||b.x;b.y=Number(onlineRemoteState.by)||b.y;p1.score=Number(onlineRemoteState.p1score)||0;p2.score=Number(onlineRemoteState.p2score)||0;this.draw();}else{this.move();this.draw();if(mode==='online'&&onlineRole==='p1')onlineSendState({p1y:p1.y,bx:b.x,by:b.y,p1score:p1.score,p2score:p2.score});}anim=requestAnimationFrame(()=>this.loop());},
     move(){
       if(mode==='online'){
