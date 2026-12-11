@@ -67,8 +67,8 @@ function ensure(){
    launcher.id='sakakerWorldRiddlesLauncher';
    d.appendChild(launcher);
  }
- // Remove the obsolete card wrapper entirely, without touching the new launcher.
- if(legacy && legacy!==launcher){
+ // Remove only the legacy Visitor Posts tile wrapper. Never target the 50-question launcher.
+ if(legacy && legacy!==launcher && !legacy.contains(launcher)){
    const legacyTile=legacy.closest('.icon-card,.sakaker-utility-slot')||legacy;
    if(legacyTile!==launcher && !legacyTile.contains(launcher)) legacyTile.remove();
  }
