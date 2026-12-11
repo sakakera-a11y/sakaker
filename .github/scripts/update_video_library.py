@@ -304,9 +304,6 @@ def main():
     # Ensure only the six requested seed arrays changed in the DATA structure.
     rebuilt = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     new_html = html[:match.start(1)] + rebuilt + html[match.end(1):]
-    if new_html == html:
-        print("No library changes required.")
-        return
 
     # Re-parse and validate the final DATA block before writing anything.
     _, verified = load_data(new_html)
@@ -326,7 +323,16 @@ def main():
             raise RuntimeError(f"Protected category changed unexpectedly: {key}")
 
     history["used_ids"] = sorted(used)
-    history["updated_at"] = datetime.now(timezone.utc).isoformat()
+    # Record the time of the latest fully successful daily check, even when
+    # every selected video is unchanged and there is no new content to publish.
+    checked_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    date_pattern = r'(<p id="libraryUpdateDate" data-updated-at=")[^"]*(")'
+    new_html, date_count = re.subn(date_pattern, lambda m: m.group(1) + checked_at + m.group(2), new_html, count=1)
+    if date_count != 1:
+        raise RuntimeError("Could not locate the video-library successful-refresh date marker")
+
+    history["used_ids"] = sorted(used)
+    history["updated_at"] = checked_at
     HTML_PATH.write_text(new_html, encoding="utf-8")
     history_path.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Updated videos.html with {len(newly_selected)} unique video IDs.")
