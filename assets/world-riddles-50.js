@@ -61,12 +61,13 @@ function ensure(){
  const d=document.getElementById('sakakerAllIconsDock');if(!d)return;
 // Reuse the existing legacy tile in place: never delete its parent card.
  const legacy=document.getElementById('visitorPostsCard');
- launcher=document.getElementById('sakakerWorldRiddlesLauncher')||legacy;
- if(!launcher){
-   launcher=document.createElement('button');
-   d.appendChild(launcher);
- }
- /* Convert the old card itself into the single 50-question launcher. */
+ const current=document.getElementById('sakakerWorldRiddlesLauncher');
+ /* Keep the 50-question launcher as the only tile; remove the retired duplicate. */
+ if(current && legacy && legacy!==current) legacy.remove();
+ launcher=current||legacy;
+ if(!launcher) launcher=document.createElement('button');
+ if(!d.contains(launcher)) d.appendChild(launcher);
+ /* Convert the surviving tile into the single 50-question launcher. */
  launcher.id='sakakerWorldRiddlesLauncher';
  launcher.removeAttribute('onclick');
  launcher.setAttribute('role','button');
@@ -85,7 +86,16 @@ function open(){ensure();modal.classList.add('open');render()}function close(){m
 function check(){let v=norm(inp.value);if(!v){fb.textContent=en()?'Enter an answer first.':'اكتب إجابتك أولاً.';return;}let q=Q[i],ok=[q[3],...q[4].split('|')].map(norm);let yes=ok.some(a=>a===v||(a.length>=4&&v.length>=4&&(a.includes(v)||v.includes(a))));if(yes){if(!done.has(i)){done.add(i);score++;}fb.textContent=T().right+' ✓';ans.textContent=T().answer+' '+q[3];ans.classList.add('show');modal.querySelector('.score').textContent=T().score+': '+score+' / 50';}else fb.textContent=T().wrong;}
 function hint(){fb.textContent=(en()?'Hint: ':'تلميح: ')+Q[i][2]}function show(){ans.textContent=T().answer+' '+Q[i][3];ans.classList.add('show')}
 function go(n){if(n===50||i===49&&n===0){i=0;score=0;done.clear()}else i=Math.max(0,Math.min(49,n));render()}
-function start(){ensure();let d=document.getElementById('sakakerAllIconsDock');if(d)new MutationObserver(()=>{if(!launcher?.isConnected)ensure()}).observe(d,{childList:true});}
+function start(){
+ ensure();
+ const root=document.documentElement;
+ new MutationObserver(()=>{
+   const legacy=document.getElementById('visitorPostsCard');
+   const current=document.getElementById('sakakerWorldRiddlesLauncher');
+   if(legacy && current && legacy!==current) legacy.remove();
+   if(legacy && !current || !launcher?.isConnected) ensure();
+ }).observe(root,{childList:true,subtree:true});
+}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});new MutationObserver(()=>{if(launcher?.isConnected)launcher.querySelector('.swr-label').textContent=en()?'Tap here':'اضغط هنا';if(modal?.classList.contains('open'))render()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
