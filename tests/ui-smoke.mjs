@@ -26,7 +26,7 @@ try {
         viewportWidth: innerWidth,
         documentWidth: document.documentElement.scrollWidth,
         documentHeight: document.documentElement.scrollHeight,
-        menuButton: !!document.getElementById("sakakerMainUnifiedMenuButton"),
+        menuButton: !!document.getElementById("sakakerDockReopenButton"),
         dock: !!document.getElementById("sakakerAllIconsDock"),
         businessIcon: (() => {
           const e = document.getElementById("sakakerBusinessIcon");
@@ -68,6 +68,12 @@ try {
         row.menuClosedByEscape = false;
         row.dockReopenButtonVisible = false;
       }
+      // Reopen the dock before inspecting or interacting with its icons.
+      if (await reopen.count() && !(await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count())) {
+        await reopen.click({ timeout: 5000, force: true });
+        await page.waitForTimeout(200);
+      }
+      row.dockOpenForTargetTests = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() > 0;
       row.dockTargets = await page.evaluate(() => {
         const dock = document.getElementById("sakakerAllIconsDock");
         if (!dock) return { count: 0, blocked: [] };
@@ -111,8 +117,8 @@ try {
       row.liveChannelsButtonIndependent = await page.evaluate(() => {
         const dock = document.getElementById("sakakerAllIconsDock");
         const button = document.getElementById("liveFlasher");
-        // The live-channel launcher is deliberately a floating control outside the dock.
-        return !!button && (!dock || !dock.contains(button)) && button.parentElement === document.body;
+        // Live channels is a separate quick-action in the top-center action bar.
+        return !!button && (!dock || !dock.contains(button)) && button.parentElement?.id === "sakakerTopCenterActions";
       });
       if (await liveButton.count()) {
         await liveButton.click({ timeout: 5000, force: true });
@@ -171,7 +177,7 @@ try {
       });
       if (width <= 430) await page.screenshot({ path: "artifacts/sakaker-"+width+"x"+height+".png", fullPage: true });
       if (row.layout.documentWidth > width + 1) row.failure = "horizontal overflow";
-      if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape || !row.dockCloseButtonVisible || !row.dockClosedByButton || !row.dockReopenButtonVisible || !row.dockReopenedByButton || !row.menuButtonExpandedAfterDockReopen || !row.menuButtonLabelAfterDockReopen) row.failure = (row.failure ? row.failure+"; " : "") + "main menu close/reopen interaction failed (" + JSON.stringify({closeVisible:row.dockCloseButtonVisible,closed:row.dockClosedByButton,reopenVisible:row.dockReopenButtonVisible,reopened:row.dockReopenedByButton,expanded:row.menuButtonExpandedAfterDockReopen,label:row.menuButtonLabelAfterDockReopen}) + ")";
+      if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape || !row.dockCloseButtonVisible || !row.dockClosedByButton || !row.dockReopenButtonVisible || !row.dockReopenedByButton || !row.dockOpenForTargetTests) row.failure = (row.failure ? row.failure+"; " : "") + "main dock close/reopen interaction failed";
       if (!row.layout.paymentButtonHidden) row.failure = (row.failure ? row.failure+"; " : "") + "payment launcher is visible";
       if (!row.liveChannelsButtonIndependent || !row.liveChannelsOpened || !row.liveChannelsClosed || !row.liveCloseButtonVisible) row.failure = (row.failure ? row.failure+"; " : "") + "live channels launcher open/close interaction failed";
       if (!row.videoLibraryButtonInDock) row.failure = (row.failure ? row.failure+"; " : "") + "video library launcher is outside the unified dock";
