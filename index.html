@@ -44263,7 +44263,7 @@ html body #emeraldMusicHost #emPanel .emKeysWrap{background:transparent!importan
 </script>
 
 
-<script defer src="/assets/world-riddles-50.js?v=20261211-r1"></script>
+<script defer src="/assets/world-riddles-50.js?v=20261211-r2"></script>
 
 
 
@@ -44291,44 +44291,52 @@ html body #emeraldMusicHost #emPanel .emKeysWrap{background:transparent!importan
   window.addEventListener('load',removeLegacy,{once:true});
 })();
 </script>
+
+<!-- SAKAKER: preserve the dedicated 50-question launcher; suppress only the legacy visitor-posts riddles card. -->
+<style id="sakaker-world-riddles-preserve-50-final-20261211">
+  html body #sakakerAllIconsDock #sakakerWorldRiddlesLauncher {
+    display:flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+    position:absolute!important;
+    top:43px!important;
+    right:8px!important;
+    left:auto!important;
+    z-index:2147483646!important;
+  }
+  html body #sakakerAllIconsDock #visitorPostsCard,
+  html body #visitorPostsSection #visitorPostsCard {
+    display:none!important;
+    visibility:hidden!important;
+    opacity:0!important;
+    pointer-events:none!important;
+  }
+</style>
+<script id="sakaker-world-riddles-preserve-50-js-20261211">
+(()=>{
+  'use strict';
+  const removeOld=()=>{
+    const old=document.getElementById('visitorPostsCard');
+    if(old) old.remove();
+  };
+  const keepNew=()=>{
+    const fresh=document.getElementById('sakakerWorldRiddlesLauncher');
+    if(!fresh) return;
+    fresh.style.setProperty('display','flex','important');
+    fresh.style.setProperty('visibility','visible','important');
+    fresh.style.setProperty('opacity','1','important');
+    fresh.style.setProperty('pointer-events','auto','important');
+  };
+  const run=()=>{removeOld();keepNew();};
+  run();
+  const observer=new MutationObserver(run);
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('DOMContentLoaded',run,{once:true});
+  window.addEventListener('load',run,{once:true});
+})();
+</script>
 </body>
 </html>
 
 
-<!-- SAKAKER: keep the current World Riddles launcher in the former legacy icon slot; remove duplicate legacy copies only. -->
-<style id="sakaker-world-riddles-single-launcher-final-20261211">
-html body #sakakerAllIconsDock #sakakerWorldRiddlesLauncher{
-  position:absolute!important;
-  top:43px!important;
-  right:8px!important;
-  left:auto!important;
-  z-index:2147483646!important;
-}
-</style>
-<script id="sakaker-world-riddles-single-launcher-final-20261211">
-(()=>{
- 'use strict';
- const clean=()=>{
-  const dock=document.getElementById('sakakerAllIconsDock');
-  const keep=document.getElementById('sakakerWorldRiddlesLauncher');
-  if(!dock||!keep)return;
-  const norm=v=>String(v||'').replace(/\\s+/g,' ').trim().toLowerCase();
-  dock.querySelectorAll('button,a,[role="button"],.icon-card,.dock-item').forEach(el=>{
-   if(el===keep||el.contains(keep)||keep.contains(el))return;
-   const label=norm([el.textContent,el.getAttribute('aria-label'),el.title].filter(Boolean).join(' '));
-   const id=norm(el.id), cls=norm(el.className);
-   const isLegacy=el.id==='visitorPostsCard' ||
-    (/ألغاز|الغاز|riddles|اضغط هنا|tap here/.test(label) &&
-     !/استديو|موسيقى|قناة|راديو/.test(label)) ||
-    /visitorposts.*(card|button)|riddle.*(card|button)|quiz.*(card|button)/.test(id+' '+cls);
-   if(isLegacy)el.remove();
-  });
- };
- const run=()=>{clean();};
- run();
- const mo=new MutationObserver(run);
- mo.observe(document.documentElement,{childList:true,subtree:true});
- document.addEventListener('DOMContentLoaded',run,{once:true});
- window.addEventListener('load',run,{once:true});
-})();
-</script>
