@@ -4266,7 +4266,6 @@ html body .sak-text-library-card .icon-svg{stroke:#132337!important}
     {icon:'🌍', ar:'ثقافة عامة', en:'General Culture', run:function(){window.openFolder(4);}},
     {icon:'💡', ar:'معلومة اليوم', en:'Fact of the Day', run:function(){window.openTodayFact();}},
     {icon:'ℹ️', ar:'تعريف بالموقع', en:'About the Site', run:function(){window.openFolder(5);}},
-    {icon:'📰', ar:'أخبار الموقع', en:'Site News', run:function(){window.openSiteNewsModal();}},
     {icon:'📜', ar:'حكم وأمثال', en:'Wisdom & Proverbs', run:function(){window.openWisdomLibrary();}}
   ];
   const isEnglish = function(){return (localStorage.getItem('sakakerLanguage') || (document.documentElement.lang==='en'?'en':'ar')) === 'en';};
@@ -4303,38 +4302,35 @@ html body .sak-text-library-card .icon-svg{stroke:#132337!important}
     const card=document.querySelector('.cards .sak-text-library-card');
     if(!card) return;
 
-    card.setAttribute('onclick','window.openPuzzle && window.openPuzzle()');
+    card.setAttribute('onclick','window.openSakakerTextLibrary && window.openSakakerTextLibrary()');
     card.setAttribute('role','button');
     card.setAttribute('tabindex','0');
-    card.setAttribute('aria-label',label('الألغاز','Riddles'));
-    card.setAttribute('data-aria-ar','الألغاز');
-    card.setAttribute('data-aria-en','Riddles');
-    card.setAttribute('data-title-ar','الألغاز');
-    card.setAttribute('data-title-en','Riddles');
-    card.title=label('الألغاز','Riddles');
+    card.setAttribute('aria-label',label('المكتبة النصية','Text Library'));
+    card.setAttribute('data-aria-ar','المكتبة النصية');
+    card.setAttribute('data-aria-en','Text Library');
+    card.setAttribute('data-title-ar','المكتبة النصية');
+    card.setAttribute('data-title-en','Text Library');
+    card.title=label('المكتبة النصية','Text Library');
 
     // Preserve the existing icon artwork exactly; update only its text labels.
     const iconLabel=card.querySelector('.icon-label');
     if(iconLabel){
-      iconLabel.textContent=label('الألغاز','Riddles');
-      iconLabel.setAttribute('data-ar','الألغاز');
-      iconLabel.setAttribute('data-en','Riddles');
+      iconLabel.textContent=label('المكتبة النصية','Text Library');
+      iconLabel.setAttribute('data-ar','المكتبة النصية');
+      iconLabel.setAttribute('data-en','Text Library');
     }
     const iconSub=card.querySelector('.sub');
     if(iconSub){
-      iconSub.textContent=label('50 لغزًا ممتعًا','50 fun riddles');
-      iconSub.setAttribute('data-ar','50 لغزًا ممتعًا');
-      iconSub.setAttribute('data-en','50 fun riddles');
+      iconSub.textContent=label('محتوى متنوع','Text library');
+      iconSub.setAttribute('data-ar','محتوى متنوع');
+      iconSub.setAttribute('data-en','Text library');
     }
 
     const legacySelectors=[
       '.cards .icon-card[onclick="openFolder(1)"]',
-      '.cards .icon-card[onclick="startQuiz()"]',
       '.cards .icon-card[onclick="openFolder(4)"]',
       '.cards .icon-card[onclick="openTodayFact()"]',
-      '.cards .icon-card[onclick="openPuzzle()"]',
       '.cards .icon-card[onclick="openFolder(5)"]',
-      '.cards .sakaker-site-news-card'
     ];
 
     document.querySelectorAll(legacySelectors.join(',')).forEach(function(oldCard){
@@ -4427,7 +4423,7 @@ html body .sak-text-library-card .icon-svg{stroke:#132337!important}
 <style id="sakaker-independent-newspaper-news">
 /* إزالة شريط الأخبار القديم من واجهة الصفحة الرئيسية */
 html body #sakakerWorldNews,
-html body .news-ticker:not(#sakakerNewsSlot){display:none!important;visibility:hidden!important;pointer-events:none!important}
+html body .news-ticker{display:none!important;visibility:hidden!important;pointer-events:none!important}
 /* شريط الأخبار الوحيد يبقى داخل صحيفة القلعة، مستقلاً وشفافاً */
 html body .cn-news-ticker{
   display:flex!important;align-items:center;gap:10px;min-width:0;
@@ -4658,14 +4654,16 @@ birdBtn.addEventListener('click',async e=>{
         </button>
 
 <button class="loginAction" id="loginLiveChannelsButton" type="button"
-        aria-haspopup="dialog" aria-controls="livePopup"
-        aria-label="القنوات المباشرة" onclick="toggleLivePopup(event)">
-            📺 <span data-ar="القنوات المباشرة" data-en="Live Channels">القنوات المباشرة</span>
+        aria-haspopup="dialog" aria-controls="livePopup" aria-expanded="false"
+        data-ar="📺 القنوات المباشرة" data-en="📺 Live Channels"
+        onclick="toggleLivePopup(event)">
+            📺 القنوات المباشرة
         </button>
 
 <div id="loginError"></div>
 
 </div>
+<p id="loginPianoKeyboardHint"></p>
 </div>
 
 <div id="loginCopyright" aria-label="هوية الموقع">
@@ -4755,7 +4753,7 @@ birdBtn.addEventListener('click',async e=>{
 </div>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
-<meta content="موقع أبو القمر زمرد - خواطر، قصص، ثقافة عامة، معلومات، ألغاز، اختبر معلوماتك ومنوعات." name="description"/>
+<meta content="موقع أبو القمر زمرد - خواطر، قصص، ثقافة عامة، معلومات ومنوعات." name="description"/>
 
 <title>abwalqmrzmrd castle</title>
 
@@ -5282,7 +5280,7 @@ birdBtn.addEventListener('click',async e=>{
       onclick="openSakakerTextLibrary()"
       role="button"
       tabindex="0"
-      aria-label="الألغاز"
+      aria-label="المكتبة النصية"
     >
       <svg
         class="icon-svg"
@@ -5301,11 +5299,11 @@ birdBtn.addEventListener('click',async e=>{
       </svg>
 
       <div class="icon-label">
-        الألغاز
+        المكتبة النصية
       </div>
 
       <div class="sub">
-        ألغاز وتحديات
+        محتوى متنوع
       </div>
     </div>
 
@@ -5408,271 +5406,30 @@ birdBtn.addEventListener('click',async e=>{
 
 </div>
 
-<div
-  class="modal"
-  id="quizModal"
-  onclick="if(event.target===this)closeQuiz()"
->
 
-  <div
-    aria-modal="true"
-    class="panel"
-    role="dialog"
-  >
 
-    <div class="panel-head">
 
-      <div class="panel-title">
-        اختبر معلوماتك
-      </div>
-
-    </div>
-
-    <div
-      class="panel-body"
-      id="quizBody"
-    ></div>
-
-    <button type="button"
-      aria-label="إغلاق"
-      class="close"
-      onclick="closeQuiz()"
-    >
-      ×
-    </button>
-
-  </div>
-
-</div>
-
-<div
-  class="modal"
-  id="puzzleModal"
-  onclick="if(event.target===this)closePuzzle()"
->
-
-  <div
-    aria-modal="true"
-    class="panel"
-    role="dialog"
-  >
-
-    <div class="panel-head">
-
-      <div class="panel-title">
-        ألغاز ومسابقات
-      </div>
-
-    </div>
-
-    <div class="panel-body">
-
-      <div id="riddleNumber"></div>
-
-      <h3>
-        🔍 حاول التفكير قبل كشف الحل
-      </h3>
-
-      <p id="puzzleQuestion"></p>
-
-      
-
-      <div
-        class="answer-box"
-        id="puzzleAnswer"
-        style="display:none"
-      ></div>
-
-      <div class="action-row">
-
-        
-
-        <button type="button"
-          class="item-btn"
-          onclick="revealAnswer()"
-        >
-          ✅ كشف الحل
-        </button>
-
-        <button type="button"
-          class="item-btn"
-          onclick="nextRiddle()"
-        >
-          🔁 لغز آخر
-        </button>
-
-        <button type="button"
-          class="item-btn"
-          onclick="shareRiddle()"
-        >
-          📤 مشاركة اللغز
-        </button>
-
-      </div>
-
-    </div>
-
-    <button type="button"
-      aria-label="إغلاق"
-      class="close"
-      onclick="closePuzzle()"
-    >
-      ×
-    </button>
-
-  </div>
-
-</div>
 
 <script>
-
-(function () {
-
-  /* =========================================================
-     إضافة وإزالة حالة النافذة
-  ========================================================= */
-
-  function updateModalState() {
-
-    const anyOpen =
-      document.querySelector(
-        '.modal.show, .modal.active, .modal[style*="display: flex"], .modal[style*="display:flex"]'
-      );
-
-    document.body.classList.toggle(
-      'modal-open',
-      !!anyOpen
-    );
-
+(function(){
+  function updateModalState(){
+    const anyOpen=document.querySelector('.modal.show,.modal.active,.modal[style*="display: flex"],.modal[style*="display:flex"]');
+    document.body.classList.toggle('modal-open',!!anyOpen);
   }
-
-  /* =========================================================
-     مراقبة النوافذ
-  ========================================================= */
-
-  const observer = new MutationObserver(function () {
-
-    updateModalState();
-
-  });
-
-  document.querySelectorAll('.modal').forEach(function (modal) {
-
-    observer.observe(
-      modal,
-      {
-        attributes: true,
-        attributeFilter: ['style', 'class']
-      }
-    );
-
-  });
-
-  /* =========================================================
-     عند تحميل الصفحة
-  ========================================================= */
-
+  const observer=new MutationObserver(updateModalState);
+  document.querySelectorAll('.modal').forEach(modal=>observer.observe(modal,{attributes:true,attributeFilter:['style','class']}));
   updateModalState();
-
-  /* =========================================================
-     زر ESC لإغلاق النافذة المفتوحة
-  ========================================================= */
-
-  document.addEventListener(
-    'keydown',
-    function (event) {
-
-      if (event.key !== 'Escape') {
-        return;
-      }
-
-      const folder =
-        document.getElementById('folderModal');
-
-      const quiz =
-        document.getElementById('quizModal');
-
-      const puzzle =
-        document.getElementById('puzzleModal');
-
-      if (
-        folder &&
-        (
-          folder.classList.contains('show') ||
-          folder.classList.contains('active') ||
-          folder.style.display === 'flex'
-        )
-      ) {
-
-        if (typeof closeFolder === 'function') {
-          closeFolder();
-        }
-
-        return;
-      }
-
-      if (
-        quiz &&
-        (
-          quiz.classList.contains('show') ||
-          quiz.classList.contains('active') ||
-          quiz.style.display === 'flex'
-        )
-      ) {
-
-        if (typeof closeQuiz === 'function') {
-          closeQuiz();
-        }
-
-        return;
-      }
-
-      if (
-        puzzle &&
-        (
-          puzzle.classList.contains('show') ||
-          puzzle.classList.contains('active') ||
-          puzzle.style.display === 'flex'
-        )
-      ) {
-
-        if (typeof closePuzzle === 'function') {
-          closePuzzle();
-        }
-
-      }
-
+  document.addEventListener('keydown',function(event){
+    if(event.key!=='Escape')return;
+    const folder=document.getElementById('folderModal');
+    if(folder&&(folder.classList.contains('show')||folder.classList.contains('active')||folder.style.display==='flex'||folder.style.display==='block')){
+      if(typeof closeFolder==='function')closeFolder();
     }
-  );
-
-  /* =========================================================
-     تشغيل الأيقونات بلوحة المفاتيح
-  ========================================================= */
-
-  document.querySelectorAll('.icon-card').forEach(function (card) {
-
-    card.addEventListener(
-      'keydown',
-      function (event) {
-
-        if (
-          event.key === 'Enter' ||
-          event.key === ' '
-        ) {
-
-          event.preventDefault();
-
-          card.click();
-
-        }
-
-      }
-    );
-
   });
-
+  document.querySelectorAll('.icon-card').forEach(card=>card.addEventListener('keydown',function(event){
+    if(event.key==='Enter'||event.key===' '){event.preventDefault();card.click();}
+  }));
 })();
-
 </script>
 
 <div id="sakakerVisitorCounter" aria-label="عداد زوار موقع ساككر">
@@ -5915,7 +5672,7 @@ pongBtn.addEventListener('mouseleave', () => {
       p2={x:cvs.width-35,y:cvs.height/2-50,w:15,h:100,color:document.getElementById('pongGame-p2Color').value,score:0};
       b={x:cvs.width/2,y:cvs.height/2,r:10,speed:6,dx:6,dy:6,color:document.getElementById('pongGame-ballColor').value};
     },
-    start(m){mode=m;menu.style.display='none';this.init();this.loop();},
+    start(m){if(anim)cancelAnimationFrame(anim);anim=null;mode=m;playing=true;play.textContent='⏸';menu.style.display='none';this.init();this.loop();},
     loop(){if(mode==='online'&&onlineRole==='p2'&&onlineRemoteState){if(up)p2.y=Math.max(0,p2.y-7);if(down)p2.y=Math.min(cvs.height-p2.h,p2.y+7);onlineSendPaddle(p2.y);p1.y=Math.max(0,Math.min(cvs.height-p1.h,Number(onlineRemoteState.p1y)||p1.y));b.x=Number(onlineRemoteState.bx)||b.x;b.y=Number(onlineRemoteState.by)||b.y;p1.score=Number(onlineRemoteState.p1score)||0;p2.score=Number(onlineRemoteState.p2score)||0;this.draw();}else{this.move();this.draw();if(mode==='online'&&onlineRole==='p1')onlineSendState({p1y:p1.y,bx:b.x,by:b.y,p1score:p1.score,p2score:p2.score});}anim=requestAnimationFrame(()=>this.loop());},
     move(){
       if(mode==='online'){
@@ -6363,6 +6120,8 @@ const translations = {
 
         facebook:"🔷 الدخول بواسطة Facebook",
 
+        pianoKeyboardHint:"يمكنك الآن العزف على البيانو باستخدام لوحة المفاتيح.",
+
         logout:"خروج"
 
     },
@@ -6380,6 +6139,8 @@ const translations = {
         microsoft:"🪟 Sign in with Microsoft",
 
         facebook:"🔷 Sign in with Facebook",
+
+        pianoKeyboardHint:"You can now play the piano using your keyboard.",
 
         logout:"Logout"
 
@@ -6416,7 +6177,18 @@ function updateLoginLanguage(lang){
     setText("googleButton", t.google);
     setText("microsoftButton", t.microsoft);
     setText("facebookLoginButton", t.facebook);
+    setText("loginPianoKeyboardHint", t.pianoKeyboardHint);
     setText("logoutText", t.logout);
+
+    const liveChannelsButton = document.getElementById("loginLiveChannelsButton");
+    if(liveChannelsButton){
+        const label = lang === "en" ? liveChannelsButton.dataset.en : liveChannelsButton.dataset.ar;
+        if(label) liveChannelsButton.textContent = label;
+        const accessibleLabel = lang === "en" ? "Live Channels" : "القنوات المباشرة";
+        liveChannelsButton.setAttribute("aria-label", accessibleLabel);
+        liveChannelsButton.title = accessibleLabel;
+        liveChannelsButton.dir = t.direction;
+    }
 
     const logout = document.getElementById("logoutButton");
     if(logout) logout.title = t.logout;
@@ -6847,26 +6619,6 @@ console.log(
 })();
 </script>
 <script>
-/* ==================================================
-   ألغاز طبيعة جديدة - 12 لغزًا
-================================================== */
-
-const riddles=[{"q":["أعيش في الماء صغيرًا بخياشيم، ثم أكبر فأتنفس بالرئتين والجلد. من أنا؟","I begin in water breathing with gills, then grow to breathe with lungs and skin. What am I?"],"a":["الضفدع","A frog"]},{"q":["أحمل بيتي على ظهري، وأترك أثرًا لامعًا خلف خطواتي. من أنا؟","I carry my home on my back and leave a shiny trail behind. What am I?"],"a":["الحلزون","A snail"]},{"q":["أنا غيمة تلامس سطح الأرض وتقلل مدى الرؤية. ما اسمي؟","I am a cloud touching the ground that reduces visibility. What am I?"],"a":["الضباب","Fog"]},{"q":["أقيس سرعة الهواء، وتدور أجزائي كلما اشتدت الرياح. ما أنا؟","I measure how fast air moves, and my cups spin when wind strengthens. What am I?"],"a":["مقياس سرعة الرياح (الأنيمومتر)","Anemometer"]},{"q":["أرسم على خريطة الطقس خطوطًا تصل بين أماكن الضغط المتساوي. ماذا أسمى؟","On a weather map, I connect places with equal air pressure. What am I?"],"a":["خط تساوي الضغط (إيزوبار)","An isobar"]},{"q":["أبدأ جدولًا صغيرًا من الماء والرواسب، ثم أمتد عند مصب النهر إلى فروع متعددة. ما أنا؟","I form where a river deposits sediment and spreads into branches near its mouth. What am I?"],"a":["الدلتا","A delta"]},{"q":["أنا خط وهمي عند صفر درجة عرض، أقسم الأرض إلى نصفين شمالي وجنوبي. من أنا؟","I am an imaginary line at zero degrees latitude dividing Earth into north and south. What am I?"],"a":["خط الاستواء","The Equator"]},{"q":["أعيش على صخر جديد بلا تربة، وأساعد على بدء تكوّن التربة مع الزمن. من أكون غالبًا؟","I colonize bare new rock and help soil begin to form over time. What am I often?"],"a":["الأشنات","Lichens"]},{"q":["يسقط المطر على سفحي المواجه للرياح، بينما يكون الجانب الآخر أكثر جفافًا. ما الظاهرة؟","Rain falls on my windward slope while the opposite side is drier. What is this effect?"],"a":["ظل المطر","Rain shadow"]},{"q":["أعيد العناصر الغذائية إلى التربة عندما أحلل الأوراق وبقايا الكائنات. ما دوري؟","I return nutrients to soil by breaking down leaves and remains. What is my role?"],"a":["التحلل وإعادة تدوير المغذيات","Decomposition and nutrient recycling"]},{"q":["أنا حزام من رياح قوية في طبقات الجو العليا، وأؤثر في مسارات المنخفضات الجوية. ما أنا؟","I am a band of strong upper-level winds that influences storm tracks. What am I?"],"a":["التيار النفاث","The jet stream"]},{"q":["حين أكون دافئًا في وسط وشرق المحيط الهادئ الاستوائي تتغير أنماط الطقس عالميًا. ما اسمي؟","When I become unusually warm in the central and eastern equatorial Pacific, global weather patterns shift. What am I?"],"a":["ظاهرة النينيو","El Niño"]},{"q":["أدور حول الأرض مرة كل شهر تقريبًا، وأضيء ليلك بضوء الشمس المنعكس. من أنا؟","I orbit Earth about once a month and brighten the night with reflected sunlight. What am I?"],"a":["القمر","The Moon"]},{"q":["أقرب نجم إلى الأرض، ويمدها بالضوء والحرارة. ما هو؟","I am the closest star to Earth and provide its light and heat. What am I?"],"a":["الشمس","The Sun"]},{"q":["أنا كوكب أحمر، وتظهر على سطحي آثار براكين وأودية قديمة. من أنا؟","I am the red planet, marked by ancient volcanoes and valleys. What am I?"],"a":["المريخ","Mars"]},{"q":["أحمي الأرض من كثير من الأشعة فوق البنفسجية الضارة. ما أنا؟","I protect Earth from much of the harmful ultraviolet radiation. What am I?"],"a":["طبقة الأوزون","The ozone layer"]},{"q":["أقيس مقدار ما في الهواء من بخار الماء. ما اسمي؟","I measure the amount of water vapor in the air. What am I?"],"a":["مقياس الرطوبة","Hygrometer"]},{"q":["أظهر بعد المطر عندما تنكسر أشعة الشمس وتتشتت في قطرات الماء. ما أنا؟","I appear after rain when sunlight is refracted and dispersed in water droplets. What am I?"],"a":["قوس قزح","A rainbow"]},{"q":["أكون كتلة هوائية تدور حول مركز منخفض الضغط، وترتبط غالبًا بالغيوم والأمطار. ما أنا؟","I am an air mass rotating around a low-pressure center, often bringing clouds and rain. What am I?"],"a":["منخفض جوي","A low-pressure system"]},{"q":["أكون منطقة ضغط مرتفع يهبط فيها الهواء غالبًا ويصبح الطقس أكثر استقرارًا. ما أنا؟","I am a high-pressure area where air often sinks and weather becomes more settled. What am I?"],"a":["مرتفع جوي","A high-pressure system"]},{"q":["أقيس درجة سخونة الهواء أو برودته. ما الأداة؟","I measure how hot or cold the air is. What instrument am I?"],"a":["مقياس الحرارة","Thermometer"]},{"q":["أحوّل بخار الماء إلى قطرات صغيرة تتجمع لتكوّن السحب. ما العملية؟","I turn water vapor into tiny droplets that gather to form clouds. What process am I?"],"a":["التكاثف","Condensation"]},{"q":["أحوّل الماء السائل إلى بخار بفعل الحرارة. ما العملية؟","I change liquid water into vapor through heat. What process am I?"],"a":["التبخر","Evaporation"]},{"q":["أنزل من السحب على هيئة ماء أو ثلج أو بَرَد. ماذا أسمى؟","I fall from clouds as rain, snow, or hail. What am I called?"],"a":["الهطول","Precipitation"]},{"q":["أنا صخور منصهرة تخرج من باطن الأرض عند ثوران البركان. ما أنا؟","I am molten rock that emerges from inside Earth during a volcanic eruption. What am I?"],"a":["الحمم البركانية","Lava"]},{"q":["أهز سطح الأرض عندما تتحرر الطاقة فجأة في باطنها. ما أنا؟","I shake Earth's surface when energy is suddenly released underground. What am I?"],"a":["الزلزال","An earthquake"]},{"q":["أنا الحد الفاصل الذي تلتقي عنده صفيحتان تكتونيتان. ماذا أسمى؟","I am the boundary where two tectonic plates meet. What am I called?"],"a":["حدود الصفائح التكتونية","A tectonic plate boundary"]},{"q":["أحمل مياه النهر من اليابسة نحو البحر أو البحيرة. ما أنا؟","I carry river water from the land toward a sea or lake. What am I?"],"a":["مصب النهر","A river mouth"]},{"q":["أنا مساحة واسعة منخفضة بين الجبال أو المرتفعات. ما اسمي؟","I am a broad low area between mountains or highlands. What am I?"],"a":["الوادي","A valley"]},{"q":["أرتفع عاليًا فوق سطح الأرض، ولدي قمة وسفوح. من أكون؟","I rise high above the surrounding land, with a summit and slopes. What am I?"],"a":["الجبل","A mountain"]},{"q":["أنا أرض مرتفعة واسعة ذات سطح شبه مستوٍ. ما أنا؟","I am a broad elevated area with a mostly level surface. What am I?"],"a":["الهضبة","A plateau"]},{"q":["أكون أرضًا منخفضة منبسطة غالبًا تصلح للزراعة. ما اسمي؟","I am usually a low, flat area that can be suitable for farming. What am I?"],"a":["السهل","A plain"]},{"q":["أفصل بين منطقتين مائيتين أو قارتين بممر مائي ضيق. ما أنا؟","I am a narrow water passage separating two bodies of water or land areas. What am I?"],"a":["المضيق","A strait"]},{"q":["أنا مساحة من اليابسة تحيط بها المياه من معظم الجهات. ما أنا؟","I am an area of land surrounded by water on most sides. What am I?"],"a":["شبه الجزيرة","A peninsula"]},{"q":["أنا يابسة تحيط بها المياه من جميع الجهات. ما أنا؟","I am land surrounded by water on every side. What am I?"],"a":["الجزيرة","An island"]},{"q":["أحدد موقع المكان شمال خط الاستواء أو جنوبه. ماذا أقيس؟","I describe how far north or south a place is from the Equator. What do I measure?"],"a":["خط العرض","Latitude"]},{"q":["أحدد موقع المكان شرق خط غرينتش أو غربه. ماذا أقيس؟","I describe how far east or west a place is from the Greenwich meridian. What do I measure?"],"a":["خط الطول","Longitude"]},{"q":["أدور حول محوري فتتعاقب على الأرض ساعات النهار والليل. ما الحركة؟","I spin on my axis, causing day and night on Earth. What movement am I?"],"a":["دوران الأرض حول محورها","Earth's rotation"]},{"q":["أستغرق نحو سنة لإتمام دورة الأرض حولي. من أكون؟","Earth takes about a year to complete one journey around me. What am I?"],"a":["الشمس","The Sun"]},{"q":["أميل بمحوري، ومع دوراني حول الشمس تتغير الفصول. من أكون؟","My tilted axis, together with my orbit around the Sun, gives rise to seasons. What am I?"],"a":["الأرض","Earth"]},{"q":["أنا اللحظة التي يكون فيها النهار أو الليل في أطول حالاته خلال السنة. ما المناسبة؟","I mark the time when daytime or nighttime reaches its yearly maximum length. What event am I?"],"a":["الانقلاب الشمسي","A solstice"]},{"q":["أنا اللحظة التي يتساوى فيها الليل والنهار تقريبًا. ما المناسبة؟","I occur when day and night are nearly equal in length. What event am I?"],"a":["الاعتدال","An equinox"]},{"q":["أبدو كخط مضيء عابر في السماء عندما يدخل جسم صغير الغلاف الجوي ويحترق. ما أنا؟","I appear as a streak of light when a small object enters the atmosphere and burns. What am I?"],"a":["الشهاب","A meteor"]},{"q":["إذا وصلت بقايا ذلك الجسم إلى سطح الأرض بعد عبور الغلاف الجوي، فماذا تسمى؟","If a fragment of that object reaches Earth's surface, what is it called?"],"a":["نيزك","A meteorite"]},{"q":["أنا صخرة فضائية تدور حول الشمس، وغالبًا أصغر من الكواكب. ما أنا؟","I am a space rock orbiting the Sun, generally smaller than a planet. What am I?"],"a":["كويكب","An asteroid"]},{"q":["أظهر ذيلًا لامعًا عندما أقترب من الشمس، وأدور حولها في مدار طويل. ما أنا؟","I show a bright tail near the Sun and travel around it in a long orbit. What am I?"],"a":["مذنب","A comet"]},{"q":["أنا مجرة تحتوي على نظامنا الشمسي، واسمي يشبه طريقًا لبنيًا. ما أنا؟","I am the galaxy that contains our solar system, and my name describes a milky path. What am I?"],"a":["درب التبانة","The Milky Way"]},{"q":["أنا مجموعة نجوم تبدو من الأرض على شكل نمط معروف. ماذا أسمى؟","I am a group of stars that appears from Earth as a recognizable pattern. What am I called?"],"a":["كوكبة نجمية","A constellation"]},{"q":["أبدو كالنجم القطبي قريبًا من اتجاه الشمال، ويستخدمه الناس للاستدلال على الاتجاه. ما اسمي؟","I appear near the north direction and have been used to help find the way. What am I?"],"a":["النجم القطبي","Polaris"]},{"q":["أنا قوة تجذب الأجسام نحو بعضها، وتحافظ على الكواكب في مداراتها. ما أنا؟","I am the force that attracts objects and helps keep planets in orbit. What am I?"],"a":["الجاذبية","Gravity"]}];
-
-let riddleIndex=0;
-function renderRiddle(){
-const en=document.documentElement.lang==='en',i=en?1:0,r=riddles[riddleIndex],m=document.getElementById('puzzleModal');
-m.dir=en?'ltr':'rtl';m.querySelector('.panel-title').textContent=en?(riddles.length+' Nature Riddles'):(riddles.length+' ألغاز عن الطبيعة');m.querySelector('h3').textContent=en?'Think before revealing the solution':'فكّر قبل كشف الحل';
-document.getElementById('riddleNumber').textContent=(riddleIndex+1)+' / '+riddles.length;document.getElementById('puzzleQuestion').textContent=r.q[i];
-document.getElementById('puzzleAnswer').textContent=r.a[i];document.getElementById('puzzleAnswer').style.display='none';
-const labels=en?['Reveal solution','Next riddle','Share riddle']:['كشف الحل','اللغز التالي','مشاركة اللغز'];m.querySelectorAll('.action-row button').forEach((x,j)=>x.textContent=labels[j]);m.querySelector('.close').ariaLabel=en?'Close':'إغلاق';
-}
-function openPuzzle(){document.getElementById('puzzleModal').style.display='flex';renderRiddle();}
-function closePuzzle(){document.getElementById('puzzleModal').style.display='none';}
-function revealAnswer(){document.getElementById('puzzleAnswer').style.display='block';}
-function nextRiddle(){riddleIndex=(riddleIndex+1)%riddles.length;renderRiddle();}
-function shareRiddle(){const text=document.getElementById('puzzleQuestion').textContent;window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(text+'\n'+location.href),'_blank','noopener');}
-new MutationObserver(()=>{if(document.getElementById('puzzleModal').style.display==='flex')renderRiddle();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 /* Daily facts are stored in sak-text-refresh-data below. */
 
 function openTodayFact(){
@@ -7208,306 +6960,6 @@ function showAbout(el){
 }
 
 /* ==================================================
-   اختبار المعلومات - 20 سؤالًا
-================================================== */
-
-const quizQuestions=[
-
-{
-q:'ما عاصمة أستراليا؟',
-o:['سيدني','ملبورن','كانبيرا','بيرث'],
-a:2
-},
-
-{
-q:'ما أكبر محيط على سطح الأرض؟',
-o:['الأطلسي','الهندي','الهادئ','المتجمد الشمالي'],
-a:2
-},
-
-{
-q:'أي كوكب يُعرف بالكوكب الأحمر؟',
-o:['الزهرة','المريخ','زحل','عطارد'],
-a:1
-},
-
-{
-q:'ما العنصر الكيميائي الذي رمزه Au؟',
-o:['الفضة','الذهب','النحاس','الألومنيوم'],
-a:1
-},
-
-{
-q:'من مؤلف كتاب "المقدمة"؟',
-o:['ابن خلدون','الجاحظ','الطبري','المسعودي'],
-a:0
-},
-
-{
-q:'في أي عام هبط الإنسان على القمر لأول مرة؟',
-o:['1965','1967','1969','1971'],
-a:2
-},
-
-{
-q:'ما اللغة الأكثر انتشارًا من حيث عدد المتحدثين الأصليين؟',
-o:['الإنجليزية','الإسبانية','الصينية المندرينية','العربية'],
-a:2
-},
-
-{
-q:'ما أصغر دولة في العالم من حيث المساحة؟',
-o:['موناكو','الفاتيكان','سان مارينو','مالطا'],
-a:1
-},
-
-{
-q:'ما الوحدة الأساسية لقياس شدة التيار الكهربائي؟',
-o:['الفولت','الواط','الأمبير','الأوم'],
-a:2
-},
-
-{
-q:'من رسم لوحة الموناليزا؟',
-o:['ليوناردو دافنشي','بيكاسو','فان غوخ','رامبرانت'],
-a:0
-},
-
-{
-q:'ما أكبر قارة من حيث المساحة؟',
-o:['أفريقيا','آسيا','أوروبا','أمريكا الشمالية'],
-a:1
-},
-
-{
-q:'أي غاز يشكل النسبة الأكبر من الغلاف الجوي للأرض؟',
-o:['الأكسجين','ثاني أكسيد الكربون','النيتروجين','الهيدروجين'],
-a:2
-},
-
-{
-q:'ما عاصمة كندا؟',
-o:['تورنتو','فانكوفر','أوتاوا','مونتريال'],
-a:2
-},
-
-{
-q:'كم عدد عظام جسم الإنسان البالغ تقريبًا؟',
-o:['106','206','306','406'],
-a:1
-},
-
-{
-q:'أي بحر يفصل بين شبه الجزيرة العربية وشمال شرق أفريقيا؟',
-o:['البحر الأحمر','بحر العرب','البحر المتوسط','بحر قزوين'],
-a:0
-},
-
-{
-q:'من العالم الذي ارتبط اسمه بقوانين الحركة والجاذبية الكلاسيكية؟',
-o:['نيوتن','داروين','باستور','فاراداي'],
-a:0
-},
-
-{
-q:'ما الكوكب الأكبر في النظام الشمسي؟',
-o:['زحل','المشتري','نبتون','الأرض'],
-a:1
-},
-
-{
-q:'أي حضارة بنت مدينة ماتشو بيتشو؟',
-o:['الرومان','الإنكا','الفراعنة','الإغريق'],
-a:1
-},
-
-{
-q:'ما عاصمة اليابان؟',
-o:['كيوتو','أوساكا','طوكيو','هيروشيما'],
-a:2
-},
-
-{
-q:'ما اسم العملية التي تحول فيها النباتات الضوء إلى طاقة كيميائية؟',
-o:['التنفس','البناء الضوئي','التخمّر','التبخر'],
-a:1
-}
-
-];
-
-let quizIndex=0;
-
-let quizScore=0;
-
-function startQuiz(){
-
-quizIndex=0;
-
-quizScore=0;
-
-document.getElementById('quizModal').style.display='block';
-
-showQuizQuestion();
-
-}
-
-function showQuizQuestion(){
-
-const q=
-quizQuestions[quizIndex];
-
-const progress=
-((quizIndex)/
-quizQuestions.length)*100;
-
-document.getElementById('quizBody').innerHTML=
-
-'<div class="progress">'+
-
-'<div class="progress-bar" '+
-'style="width:'+progress+'%">'+
-'</div>'+
-
-'</div>'+
-
-'<h3>'+
-'🧠 سؤال '+
-(quizIndex+1)+
-' من '+
-quizQuestions.length+
-'</h3>'+
-
-'<p style="font-size:1.12rem;font-weight:700">'+
-q.q+
-'</p>'+
-
-q.o.map(
-(x,i)=>
-'<button class="item-btn quiz-answer-btn" '+
-'onclick="checkQuizAnswer('+i+', this)">'+
-x+
-'</button>'
-).join('');
-
-}
-
-function checkQuizAnswer(i, button){
-
-const correctIndex = quizQuestions[quizIndex].a;
-const isCorrect = i === correctIndex;
-
-/* إظهار النتيجة بوضوح قبل الانتقال للسؤال التالي */
-if(isCorrect){
-  quizScore++;
-  button.classList.add('quiz-answer-correct');
-  button.innerHTML = '✅ ' + button.textContent;
-}else{
-  button.classList.add('quiz-answer-wrong');
-  button.innerHTML = '❌ ' + button.textContent;
-
-  const buttons = document.querySelectorAll('.quiz-answer-btn');
-  if(buttons[correctIndex]){
-    buttons[correctIndex].classList.add('quiz-answer-correct');
-    buttons[correctIndex].innerHTML = '✅ ' + buttons[correctIndex].textContent;
-  }
-}
-
-document.querySelectorAll('.quiz-answer-btn').forEach(btn => {
-  btn.disabled = true;
-});
-
-setTimeout(function(){
-  quizIndex++;
-
-  if(
-    quizIndex<
-    quizQuestions.length
-  ){
-
-    showQuizQuestion();
-
-  }else{
-
-    showQuizResult();
-
-  }
-}, 750);
-
-}
-
-function showQuizResult(){
-
-let message='';
-
-if(quizScore>=18){
-
-message=
-'🏆 ممتاز جدًا! مستوى معلوماتك رائع.';
-
-}else if(quizScore>=15){
-
-message=
-'🥇 رائع! لديك معرفة قوية.';
-
-}else if(quizScore>=11){
-
-message=
-'👏 جيد جدًا، ويمكنك الوصول إلى نتيجة أعلى.';
-
-}else if(quizScore>=7){
-
-message=
-'👍 بداية جيدة، جرّب الاختبار مرة أخرى.';
-
-}else{
-
-message=
-'💡 لا بأس، التحدي فرصة للتعلم وزيادة المعرفة.';
-
-}
-
-document.getElementById('quizBody').innerHTML=
-
-'<div class="result">'+
-
-'<div style="font-size:2rem">🎉</div>'+
-
-'<strong>'+
-'انتهى الاختبار'+
-'</strong>'+
-
-'<br><br>'+
-
-'نتيجتك: '+
-
-'<strong>'+
-quizScore+
-' من '+
-quizQuestions.length+
-'</strong>'+
-
-'<br><br>'+
-
-message+
-
-'</div>'+
-
-'<button class="item-btn" '+
-'onclick="startQuiz()">'+
-
-'🔁 إعادة الاختبار'+
-
-'</button>';
-
-}
-
-function closeQuiz(){
-
-document.getElementById('quizModal').style.display='none';
-
-}
-
-/* ==================================================
    السنة
 ================================================== */
 
@@ -7526,9 +6978,7 @@ if(e.key==='Escape'){
 
 closeFolder();
 
-closeQuiz();
 
-closePuzzle();
 
 }
 
@@ -7960,8 +7410,7 @@ window.addEventListener('orientationchange', adjustLayoutOnOrientation);
 
 <div id="sakakerSequentialTop">
   <div class="sakaker-news-clock">
-    <div id="sakakerNewsSlot"></div>
-    <div id="sakakerClockSlot"></div>
+<div id="sakakerClockSlot"></div>
   </div>
   <div class="sakaker-video-row" id="sakakerVideoSlot"></div>
   <div class="sakaker-icons-row" id="sakakerIconsSlot"></div>
@@ -15295,140 +14744,14 @@ html body #logoutText{
 
 <script id="sakaker-pearl-bottom-dock-js">
 (function(){
-  'use strict';
-
-  /* إزالة أي بقايا ديناميكية لمربع المعلومات أو الأخبار */
-  function removeOldInfo(){
-    const langBtn = document.getElementById('siteLangToggle');
-
-    if(langBtn && langBtn.parentElement !== document.body){
-      document.body.appendChild(langBtn);
-    }
-
-    document.querySelectorAll(
-      '#sakakerInfoPanel,.news-ticker:not(#sakakerNewsSlot),.ticker-wrapper,#clock,#date,#weather,#locationName,#newsContent,#newsContentClone'
-    ).forEach(function(el){
-      if(el !== langBtn) el.remove();
-    });
-  }
-
-  /* إنشاء نافذة أخبار الموقع */
-  function ensureSiteNewsModal(){
-    let modal = document.getElementById('sakakerSiteNewsModal');
-
-    if(!modal){
-      modal = document.createElement('div');
-      modal.id = 'sakakerSiteNewsModal';
-      modal.innerHTML = `
-        <div class="sakaker-site-news-box" role="dialog" aria-modal="true">
-          <button id="sakakerSiteNewsClose" type="button" aria-label="إغلاق">×</button>
-          <h2 id="sakakerSiteNewsTitle">أخبار الموقع</h2>
-          <div id="sakakerSiteNewsText">آخر تحديث: 30 نوفمبر 2026. شكرًا لكل زائر يشاركنا هذه المساحة، ونقدّر وقتكم وثقتكم ودعمكم. نواصل تطوير الموقع وتحسين محتواه وتجربة التصفح ليكون أكثر تنوعًا وسهولة وفائدة. نتمنى لكم تصفحًا ممتعًا، ولكم منا كل الشكر والتقدير — أبوالقمرزمرد.</div>
-        </div>
-      `;
-      document.body.appendChild(modal);
-    }
-
-    return modal;
-  }
-
-  function isEnglish(){
-    return document.documentElement.lang === 'en';
-  }
-
-  function syncSiteNewsLanguage(){
-    const title = document.getElementById('sakakerSiteNewsTitle');
-    const text = document.getElementById('sakakerSiteNewsText');
-    const close = document.getElementById('sakakerSiteNewsClose');
-    const label = document.querySelector('[data-site-news-label]');
-    const sub = document.querySelector('[data-site-news-sub]');
-    const card = document.querySelector('.sakaker-site-news-card');
-
-    const en = isEnglish();
-
-    if(title) title.textContent = en ? 'Site News' : 'أخبار الموقع';
-    if(text){
-      if(window.sakRenderSiteNews)window.sakRenderSiteNews(text);
-      else text.textContent=en?'Latest update: 30 November 2026. Thank you to every visitor who shares this space with us; we truly appreciate your time, trust, and support. We continue improving the site, its content, and the browsing experience to make it more diverse, useful, and easy to explore. We hope you enjoy your visit, with our sincere thanks and appreciation — Abwalqmrzmrd.':'آخر تحديث: 30 نوفمبر 2026. شكرًا لكل زائر يشاركنا هذه المساحة، ونقدّر وقتكم وثقتكم ودعمكم. نواصل تطوير الموقع وتحسين محتواه وتجربة التصفح ليكون أكثر تنوعًا وسهولة وفائدة. نتمنى لكم تصفحًا ممتعًا، ولكم منا كل الشكر والتقدير — أبوالقمرزمرد.';
-    }
-
-    if(close) close.setAttribute('aria-label', en ? 'Close' : 'إغلاق');
-
-    if(label) label.textContent = en ? 'Site News' : 'أخبار الموقع';
-    if(sub) sub.textContent = en ? 'Latest updates' : 'آخر التحديثات';
-
-    if(card){
-      card.setAttribute('aria-label', en ? 'Site News' : 'أخبار الموقع');
-    }
-  }
-
-  window.openSiteNewsModal = function(){
-    const modal = ensureSiteNewsModal();
-    syncSiteNewsLanguage();
-    modal.classList.add('active');
-    document.body.style.overflow = 'hidden';
-  };
-
-  window.closeSiteNewsModal = function(){
-    const modal = document.getElementById('sakakerSiteNewsModal');
-    if(modal) modal.classList.remove('active');
-    document.body.style.overflow = '';
-  };
-
-  function init(){
-    removeOldInfo();
-    ensureSiteNewsModal();
-    syncSiteNewsLanguage();
-
-    const close = document.getElementById('sakakerSiteNewsClose');
-    if(close && !close.dataset.bound){
-      close.dataset.bound = '1';
-      close.addEventListener('click', window.closeSiteNewsModal);
-    }
-
-    const modal = document.getElementById('sakakerSiteNewsModal');
-    if(modal && !modal.dataset.bound){
-      modal.dataset.bound = '1';
-      modal.addEventListener('click', function(e){
-        if(e.target === modal) window.closeSiteNewsModal();
-      });
-    }
-
-    document.querySelectorAll('.icon-card').forEach(function(card){
-      card.addEventListener('keydown', function(e){
-        if((e.key === 'Enter' || e.key === ' ') && card.classList.contains('sakaker-site-news-card')){
-          e.preventDefault();
-          window.openSiteNewsModal();
-        }
-      });
-    });
-  }
-
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape'){
-      const modal = document.getElementById('sakakerSiteNewsModal');
-      if(modal && modal.classList.contains('active')){
-        window.closeSiteNewsModal();
-      }
-    }
-  });
-
-  new MutationObserver(function(){
-    syncSiteNewsLanguage();
-  }).observe(
-    document.documentElement,
-    {attributes:true,attributeFilter:['lang','dir']}
-  );
-
-  init();
-
-  if(document.readyState === 'loading'){
-    document.addEventListener('DOMContentLoaded', init);
-  }
-
-  /* منع أي كود قديم متأخر من إعادة المربع */
-  setTimeout(removeOldInfo,400);
-  setTimeout(removeOldInfo,1600);
+ 'use strict';
+ function removeOldInfo(){
+  const langBtn=document.getElementById('siteLangToggle');
+  if(langBtn&&langBtn.parentElement!==document.body)document.body.appendChild(langBtn);
+  document.querySelectorAll('#sakakerInfoPanel,.news-ticker,.ticker-wrapper,#clock,#date,#weather,#locationName,#newsContent,#newsContentClone').forEach(el=>{if(el!==langBtn)el.remove()});
+ }
+ removeOldInfo();
+ document.addEventListener('DOMContentLoaded',removeOldInfo,{once:true});
 })();
 </script>
 
@@ -15484,17 +14807,6 @@ html body .cards .icon-card{
 }
 
 /* أخبار الموقع تدخل في نفس الشبكة تماماً */
-html body .cards .sakaker-site-news-card{
-  position:relative !important;
-  right:auto !important;
-  left:auto !important;
-  top:auto !important;
-  bottom:auto !important;
-
-  grid-column:auto !important;
-  grid-row:auto !important;
-}
-
 /* الجوال: عمودان أيضاً، لكن بحجم أصغر */
 @media(max-width:700px){
 
@@ -15551,16 +14863,9 @@ html body .cards .icon-card{
 
 /* =========================================================
    العمود الأيمن:
-   اختبر معلوماتك
    تعريف بالموقع
    خواطر
-   أخبار الموقع
 ========================================================= */
-html body .cards .sak-order-quiz{
-  grid-column:1 !important;
-  grid-row:1 !important;
-}
-
 html body .cards .sak-order-about{
   grid-column:1 !important;
   grid-row:2 !important;
@@ -15571,17 +14876,12 @@ html body .cards .sak-order-thoughts{
   grid-row:3 !important;
 }
 
-html body .cards .sakaker-site-news-card{
-  grid-column:1 !important;
-  grid-row:4 !important;
-}
-
 /* =========================================================
    العمود المقابل:
    ثقافة عامة
    مختارات
    معلومة اليوم
-   ألغاز
+   المكتبة النصية
 ========================================================= */
 html body .cards .sak-order-culture{
   grid-column:2 !important;
@@ -15598,7 +14898,7 @@ html body .cards .sak-order-fact{
   grid-row:3 !important;
 }
 
-html body .cards .sak-order-riddles{
+html body .cards .sak-order-library{
   grid-column:2 !important;
   grid-row:4 !important;
 }
@@ -15621,7 +14921,7 @@ html body .cards .sak-order-riddles{
         'sak-order-culture',
         'sak-order-picks',
         'sak-order-fact',
-        'sak-order-riddles'
+        'sak-order-library'
       );
 
       const text = (card.textContent || '').replace(/\s+/g,' ').trim();
@@ -15644,8 +14944,8 @@ html body .cards .sak-order-riddles{
       else if(text.includes('معلومة اليوم') || text.includes('Fact of the Day')){
         card.classList.add('sak-order-fact');
       }
-      else if(text.includes('ألغاز') || text.includes('Riddles')){
-        card.classList.add('sak-order-riddles');
+      else if(text.includes('المكتبة النصية') || text.includes('Text Library')){
+        card.classList.add('sak-order-library');
       }
     });
   }
@@ -23116,19 +22416,36 @@ html body #sakGlobalStreamDetails{
           Hls &&
           Hls.isSupported()
         ){
+          let networkRecoveries = 0;
+          let mediaRecoveries = 0;
+
           currentHls =
             new Hls({
               enableWorker:true,
-              lowLatencyMode:true,
-              backBufferLength:60
+              lowLatencyMode:false,
+              startLevel:-1,
+              capLevelToPlayerSize:true,
+              backBufferLength:30,
+              maxBufferLength:30,
+              maxMaxBufferLength:60,
+              maxBufferHole:0.5,
+              liveSyncDurationCount:3,
+              liveMaxLatencyDurationCount:8,
+              fragLoadingMaxRetry:6,
+              fragLoadingRetryDelay:1000,
+              manifestLoadingMaxRetry:4,
+              levelLoadingMaxRetry:4
             });
 
-          currentHls.loadSource(url);
-          currentHls.attachMedia(video);
+          const activeHls = currentHls;
+          video.preload = 'auto';
+          activeHls.loadSource(url);
+          activeHls.attachMedia(video);
 
-          currentHls.on(
+          activeHls.on(
             Hls.Events.MANIFEST_PARSED,
             function(){
+              if(currentHls !== activeHls) return;
               message.style.display =
                 'none';
 
@@ -23138,21 +22455,36 @@ html body #sakGlobalStreamDetails{
             }
           );
 
-          currentHls.on(
+          activeHls.on(
             Hls.Events.ERROR,
             function(event,data){
-              if(
-                data &&
-                data.fatal
-              ){
-                message.style.display =
-                  'flex';
+              if(currentHls !== activeHls || !data || !data.fatal) return;
 
-                message.textContent =
-                  isEn()
-                    ? 'The stream is indexed, but it could not be played in this browser. It may be geo-restricted, temporarily down, or block browser playback. Try “Open stream” or an external player.'
-                    : 'البث موجود في الفهرس، لكن تعذر تشغيله داخل هذا المتصفح. قد يكون مقيدًا جغرافيًا أو متوقفًا مؤقتًا أو يمنع التشغيل عبر المتصفح. جرّب «فتح رابط البث» أو مشغلًا خارجيًا.';
+              if(
+                data.type === Hls.ErrorTypes.NETWORK_ERROR &&
+                networkRecoveries < 3
+              ){
+                networkRecoveries++;
+                activeHls.startLoad();
+                return;
               }
+
+              if(
+                data.type === Hls.ErrorTypes.MEDIA_ERROR &&
+                mediaRecoveries < 2
+              ){
+                mediaRecoveries++;
+                activeHls.recoverMediaError();
+                return;
+              }
+
+              message.style.display =
+                'flex';
+
+              message.textContent =
+                isEn()
+                  ? 'The stream stopped responding after automatic recovery attempts. Check the connection or try “Open stream”.'
+                  : 'توقف البث عن الاستجابة بعد محاولات الاستعادة التلقائية. تحقق من الاتصال أو جرّب «فتح رابط البث».';
             }
           );
 
@@ -32368,13 +31700,8 @@ html body .cards .sak-text-library-card{
   grid-row:auto !important;
 }
 html body .cards .icon-card[onclick="openFolder(1)"],
-html body .cards .icon-card[onclick="startQuiz()"],
 html body .cards .icon-card[onclick="openFolder(4)"],
-html body .cards .icon-card[onclick="openPuzzle()"],
 html body .cards .icon-card[onclick="openFolder(5)"],
-html body .cards .sakaker-site-news-card{
-  display:none !important;
-}
 </style>
 
 <script id="sakaker-text-library-clean-final-js">
@@ -32386,12 +31713,9 @@ html body .cards .sakaker-site-news-card{
 
     [
       '.cards .icon-card[onclick="openFolder(1)"]',
-      '.cards .icon-card[onclick="startQuiz()"]',
       '.cards .icon-card[onclick="openFolder(4)"]',
       '.cards .icon-card[onclick="openTodayFact()"]',
-      '.cards .icon-card[onclick="openPuzzle()"]',
       '.cards .icon-card[onclick="openFolder(5)"]',
-      '.cards .sakaker-site-news-card'
     ].forEach(function(selector){
       document.querySelectorAll(selector).forEach(function(card){
         if(card!==keep) card.remove();
@@ -32489,10 +31813,8 @@ html body .cards > .sak-text-library-card{
 
     if(
       onclick.includes('openFolder(1)') ||
-      onclick.includes('startQuiz(') ||
       onclick.includes('openFolder(4)') ||
       onclick.includes('openTodayFact(') ||
-      onclick.includes('openPuzzle(') ||
       onclick.includes('openFolder(5)') ||
       onclick.includes('openSiteNewsModal(') ||
       onclick.includes('openFolder(2)')
@@ -37386,35 +36708,11 @@ html body:not(.locked) #sakakerBusinessAd{
 })();
 </script>
 
-<style id="sakaker-learning-hub">
-  #sakLearningDock{position:fixed;left:18px;bottom:140px;z-index:2147480000;display:grid;gap:9px}
-  .sak-learning-launch{width:86px;min-height:72px;border:1px solid #ffe78a;border-radius:18px;background:linear-gradient(145deg,#093e55,#126b70);color:#fff;cursor:pointer;font:800 12px/1.35 Tahoma,Arial,sans-serif;box-shadow:0 7px 23px rgba(0,0,0,.35),0 0 14px rgba(255,215,0,.25);padding:8px;transition:transform .2s}
-  .sak-learning-launch:hover{transform:translateY(-3px)} .sak-learning-launch .sak-business-icon{display:block;font-size:27px;margin-bottom:3px}
-  #sakLearningModal{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,12,21,.78);backdrop-filter:blur(7px)}
-  #sakLearningModal.is-open{display:flex}.sak-learning-panel{width:min(680px,100%);max-height:calc(100dvh - 32px);overflow:auto;position:relative;border:1px solid rgba(255,232,132,.72);border-radius:24px;padding:24px;background:linear-gradient(145deg,#0c314a,#126970 55%,#10263b);color:#fff;box-shadow:0 25px 70px #000;font-family:Tajawal,Tahoma,Arial,sans-serif}
-  .sak-learning-close{position:absolute;top:12px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:#fff1b0;color:#17354b;font-size:23px;cursor:pointer}.sak-learning-title{margin:0 42px 10px 0;color:#ffe788;font-size:24px}.sak-learning-intro{line-height:1.7;color:#d9f5f4}.sak-learning-options{display:grid;gap:10px;margin-top:18px}.sak-learning-options button,.sak-learning-next{border:1px solid rgba(255,255,255,.45);border-radius:13px;padding:13px;background:rgba(255,255,255,.1);color:#fff;text-align:inherit;cursor:pointer;font:inherit}.sak-learning-options button:hover{background:rgba(255,231,136,.25)}.sak-learning-options button.correct{background:#147b58}.sak-learning-options button.wrong{background:#a83c4c}.sak-learning-next{margin-top:16px;background:linear-gradient(135deg,#ffe78a,#5de0d4);color:#103444;font-weight:900}.sak-learning-progress{color:#7df4ed;font-weight:800}.sak-learning-card{margin-top:14px;padding:18px;border:1px solid rgba(255,255,255,.28);border-radius:17px;background:rgba(0,0,0,.17)}.sak-learning-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.sak-learning-actions button{flex:1;min-width:170px;border:0;border-radius:14px;padding:14px;background:linear-gradient(135deg,#ffe78a,#ffc05b);color:#17354b;cursor:pointer;font:800 15px Tajawal,Tahoma,Arial,sans-serif}.sak-cert{margin-top:16px;padding:22px;border:3px double #ffe78a;border-radius:16px;background:linear-gradient(135deg,#1b5971,#13374f);text-align:center}.sak-cert h2{color:#ffe78a}.sak-cert-name{font-size:25px;font-weight:900;color:#fff4c6}@media(max-width:600px){#sakLearningDock{left:8px;bottom:95px}.sak-learning-launch{width:74px;min-height:65px;font-size:10px}.sak-learning-panel{padding:20px 15px}.sak-learning-title{font-size:20px}}
-</style>
+
 <div id="sakLearningDock" aria-label="Learning activities">
 </div>
-<div id="sakLearningModal" aria-hidden="true"><section class="sak-learning-panel" role="dialog" aria-modal="true"><button class="sak-learning-close" aria-label="Close" type="button">×</button><div id="sakLearningContent"></div></section></div>
-<script id="sakaker-learning-hub-js">
-(()=>{'use strict';
- const T={ar:{quizLaunch:'اختبر معلوماتك',riddleLaunch:'الألغاز',quiz:'اختبر معلوماتك',riddle:'تحدي الألغاز',choose:'اختر الإجابة الصحيحة',phase:'المرحلة',easy:'سهل',medium:'متوسط',hard:'صعب',next:'السؤال التالي',start:'ابدأ المرحلة',result:'النتيجة',pass:'أحسنت! انتقلت إلى المرحلة التالية.',retry:'تحتاج إلى 7 إجابات صحيحة للانتقال. أعد المحاولة.',done:'أكملت جميع المراحل!',certificate:'بطاقة تهنئة',close:'إغلاق',again:'إعادة الاختبار',score:'النتيجة',introQuiz:'ثلاث مراحل، عشر أسئلة في كل مرحلة. تحتاج إلى 7 إجابات صحيحة للانتقال.',congrats:'تهانينا',passed:'لقد اجتزت الاختبار بنجاح بدرجة',good:'جيد جداً'},en:{quizLaunch:'Test your knowledge',riddleLaunch:'Riddles',quiz:'Test Your Knowledge',riddle:'Riddle Challenge',choose:'Choose the correct answer',phase:'Level',easy:'Easy',medium:'Medium',hard:'Hard',next:'Next question',start:'Start level',result:'Result',pass:'Well done! You have unlocked the next level.',retry:'You need 7 correct answers to continue. Try again.',done:'You completed all levels!',certificate:'Congratulations Card',close:'Close',again:'Try again',score:'Score',introQuiz:'Three levels, ten questions each. Score 7 correct answers to unlock the next level.',congrats:'Congratulations',passed:'You passed the test successfully with a',good:'Very Good'}};
- const Q={quiz:[[["ما الهدف الأساسي من المنهج السقراطي في الحوار؟","What is the primary aim of the Socratic method in dialogue?"],["تلقين الإجابة مباشرة","طرح أسئلة تكشف الافتراضات وتختبرها","إثبات أن الطرف الآخر مخطئ دائمًا","جمع أكبر عدد من الآراء"],1],[["متى يكون الاستدلال الاستنباطي صالحًا منطقيًا؟","When is a deductive argument logically valid?"],["إذا كانت النتيجة مشهورة","إذا استحال صدق المقدمات وكذب النتيجة معًا","إذا احتوى أرقامًا","إذا وافق رأي الأغلبية"],1],[["في الحجة المنطقية، ما «المقدمة»؟","In an argument, what is a premise?"],["الادعاء الذي يُقدَّم دعمًا للنتيجة","النتيجة النهائية فقط","مثال لا علاقة له بالحجة","اعتراض على السؤال"],0],[["أي مبدأ منطقي يقول إن القضية لا يمكن أن تكون صادقة وكاذبة بالمعنى نفسه وفي الوقت نفسه؟","Which logical principle says a proposition cannot be both true and false in the same respect at the same time?"],["مبدأ عدم التناقض","مبدأ المنفعة","مبدأ الشك","مبدأ الاحتمال"],0],[["مهاجمة الشخص بدل مناقشة حجته تُسمّى ماذا؟","Attacking the person instead of addressing the argument is called what?"],["القياس","مغالطة الشخصنة","الاستقراء","البرهان بالخلف"],1],[["لماذا لا يكفي الارتباط الإحصائي وحده لإثبات السببية؟","Why is statistical correlation alone insufficient to establish causation?"],["لأن الارتباط لا يمكن قياسه","لأن عاملًا ثالثًا أو اتجاهًا عكسيًا قد يفسر العلاقة","لأن السببية لا وجود لها","لأن كل ارتباط عشوائي"],1],[["أي فرع فلسفي يدرس طبيعة المعرفة ومصادرها وحدودها؟","Which branch of philosophy studies the nature, sources, and limits of knowledge?"],["علم الجمال","نظرية المعرفة","فلسفة اللغة فقط","الميتافيزيقا فقط"],1],[["أي فرع فلسفي يدرس ما ينبغي فعله وما يجعل الأفعال صائبة أو خاطئة؟","Which branch of philosophy studies what ought to be done and what makes actions right or wrong?"],["الأخلاق","المنطق الرمزي فقط","فلسفة الرياضيات","علم الوجود"],0],[["علم الوجود Ontology يهتم أساسًا بسؤال:","Ontology is primarily concerned with the question:"],["ما الذي يوجد وما طبيعة الوجود؟","كيف نكتب برهانًا رياضيًا؟","كيف تعمل الذاكرة؟","ما أجمل لون؟"],0],[["ما السمة الأساسية للمعرفة التجريبية؟","What is the key feature of empirical knowledge?"],["تعتمد على الملاحظة والخبرة","تعتمد على الحدس وحده","لا تحتاج أي دليل","تُستنتج من التعريفات فقط"],0],[["مبدأ «نصل أوكام» يفضّل عادةً:","Occam's razor generally favors:"],["التفسير الأكثر تعقيدًا دائمًا","التفسير الذي يفترض كيانات إضافية كثيرة","التفسير الأبسط الكافي دون افتراضات زائدة","أقدم تفسير تاريخيًا"],2],[["البحث فقط عن المعلومات التي تؤيد رأيك وتجاهل المخالف يُسمّى:","Seeking mainly information that supports your view while neglecting contrary evidence is called:"],["تحيز التأكيد","الحياد التام","الاستنباط الصحيح","مبدأ الاقتصاد"],0],[["إذا كان الشرط A كافيًا لحدوث B، فماذا يعني ذلك؟","If condition A is sufficient for B, what does that mean?"],["حدوث A يضمن B","حدوث B يضمن A دائمًا","A وB متناقضان","A لا علاقة له بـB"],0],[["الاستدلال الاستقرائي يختلف عن الاستنباطي لأنه عادةً:","Inductive reasoning differs from deduction because it typically:"],["يضمن النتيجة يقينًا","يجعل النتيجة مرجحة لا مضمونة","لا يستخدم أدلة","يعمل فقط في الرياضيات"],1],[["ما فائدة «التجربة الفكرية» في الفلسفة والعلم؟","What is the value of a thought experiment in philosophy and science?"],["اختبار مفاهيم ونتائج افتراضية ذهنيًا","استبدال كل تجربة فعلية دائمًا","إثبات أي رأي نريده","منع النقاش"],0],[["إذا كان: «إذا أمطرت ابتلت الأرض»، وقد أمطرت؛ فما الاستنتاج الصحيح وفق Modus Ponens؟","If 'If it rains, the ground gets wet,' and it rains, what follows by Modus Ponens?"],["الأرض مبتلة","لم تمطر","الأرض جافة بالضرورة","لا يمكن استنتاج شيء"],0],[["إذا كان: «إذا كان العدد من مضاعفات 4 فهو زوجي»، والعدد ليس زوجيًا؛ فما النتيجة وفق Modus Tollens؟","If 'If a number is divisible by 4, it is even,' and the number is not even, what follows by Modus Tollens?"],["هو من مضاعفات 4","ليس من مضاعفات 4","هو أولي بالضرورة","لا نتيجة"],1],[["من «إذا درست نجحت» و«نجحت» ثم استنتاج «إذن درست»؛ ما الخطأ؟","From 'If you study, you pass' and 'you passed,' concluding 'therefore you studied' commits which error?"],["إثبات التالي","نفي المقدم","قياس صحيح","استقراء علمي"],0],[["من «إذا كان الشيء ذهبًا فهو معدن» و«ليس ذهبًا» ثم استنتاج «إذن ليس معدنًا»؛ ما المغالطة؟","From 'If something is gold, it is a metal' and 'it is not gold,' concluding 'therefore it is not a metal' is:"],["نفي المقدم","إثبات التالي","Modus Ponens","برهان مباشر"],0],[["على من يقع عبء الإثبات عادةً في نقاش عقلاني؟","Who normally bears the burden of proof in a rational discussion?"],["من يقدّم الادعاء","من يسمع الادعاء دائمًا","الأكثر شهرة","الأصغر سنًا"],0],[["يرتبط مفهوم «قابلية التكذيب» عند كارل بوبر بفكرة أن النظرية العلمية ينبغي أن:","Karl Popper's idea of falsifiability holds that a scientific theory should:"],["تكون غير قابلة للاختبار","تسمح بملاحظات ممكنة قد تُظهر خطأها","تتفق مع كل نتيجة ممكنة","تكون معقدة جدًا"],1],[["«مشكلة الاستقراء» عند ديفيد هيوم تسأل أساسًا:","David Hume's 'problem of induction' mainly asks:"],["كيف نبرر انتقالنا من انتظام الماضي إلى توقع المستقبل؟","كيف نحل المعادلات؟","كيف نعرّف الكلمات؟","كيف نقيس المسافة؟"],0],[["في «تمثيل الكهف» عند أفلاطون، الظلال ترمز غالبًا إلى:","In Plato's Allegory of the Cave, the shadows commonly symbolize:"],["المظاهر المحدودة التي تُظن حقيقة كاملة","الرياضيات وحدها","العدالة السياسية فقط","اللغة المكتوبة"],0],[["تركز أخلاق الفضيلة الأرسطية بصورة أساسية على:","Aristotelian virtue ethics primarily focuses on:"],["تكوين الشخصية والفضائل","النتائج الحسابية وحدها","طاعة أي أمر دون نظر","رفض العادات كليًا"],0],[["المبدأ المركزي في النفعية الكلاسيكية هو تقييم الفعل أساسًا بحسب:","The central idea of classical utilitarianism evaluates actions mainly by:"],["نتائجها في تعظيم الرفاه أو السعادة","نية الفاعل فقط مهما كانت النتيجة","عمر الفكرة","مدى انتشارها"],0],[["في الأخلاق الواجبة Deontology، يُعطى وزن أساسي لـ:","In deontological ethics, central weight is given to:"],["الواجبات والقواعد الأخلاقية","اللذة الشخصية وحدها","الربح الاقتصادي فقط","الصدفة"],0],[["«حجاب الجهل» عند جون رولز صُمم لمساعدتنا على التفكير في العدالة من موقع:","John Rawls's 'veil of ignorance' is designed to help us think about justice from a position:"],["لا نعرف فيه مكاننا الخاص في المجتمع","نعرف فيه أننا الأغنى","نعرف فيه مهنتنا بدقة","نفضّل فيه جماعتنا مسبقًا"],0],[["في التفكير البايزي، وصول دليل جديد يؤثر عادةً في:","In Bayesian reasoning, new evidence typically affects:"],["الاحتمال السابق فيُحدَّث إلى احتمال لاحق","الحقيقة المنطقية للتعريفات","معنى الكلمات فقط","عدد الخيارات"],0],[["ما «تحيز البقاء» Survivorship Bias؟","What is survivorship bias?"],["التركيز على الحالات الناجية وإهمال الحالات التي اختفت أو فشلت","تفضيل المستقبل على الماضي","تذكر الأحداث السعيدة فقط","رفض الإحصاء"],0],[["الاستدلال إلى «أفضل تفسير» يُسمّى غالبًا:","Reasoning to the 'best explanation' is commonly called:"],["الاستدلال الاختطافي Abduction","الاستنباط فقط","المصادرة على المطلوب","التناقض"],0]]};
- const EN={"تلقين الإجابة مباشرة":"Give the answer directly","طرح أسئلة تكشف الافتراضات وتختبرها":"Ask questions that expose and test assumptions","إثبات أن الطرف الآخر مخطئ دائمًا":"Prove the other person is always wrong","جمع أكبر عدد من الآراء":"Collect as many opinions as possible","إذا كانت النتيجة مشهورة":"When the conclusion is popular","إذا استحال صدق المقدمات وكذب النتيجة معًا":"When it is impossible for the premises to be true and the conclusion false","إذا احتوى أرقامًا":"When it contains numbers","إذا وافق رأي الأغلبية":"When it agrees with the majority","الادعاء الذي يُقدَّم دعمًا للنتيجة":"A claim offered in support of the conclusion","النتيجة النهائية فقط":"Only the final conclusion","مثال لا علاقة له بالحجة":"An unrelated example","اعتراض على السؤال":"An objection to the question","مبدأ عدم التناقض":"Law of non-contradiction","مبدأ المنفعة":"Principle of utility","مبدأ الشك":"Principle of doubt","مبدأ الاحتمال":"Principle of probability","القياس":"Syllogism","مغالطة الشخصنة":"Ad hominem fallacy","الاستقراء":"Induction","البرهان بالخلف":"Proof by contradiction","لأن الارتباط لا يمكن قياسه":"Because correlation cannot be measured","لأن عاملًا ثالثًا أو اتجاهًا عكسيًا قد يفسر العلاقة":"Because a third factor or reverse direction may explain the relation","لأن السببية لا وجود لها":"Because causation does not exist","لأن كل ارتباط عشوائي":"Because every correlation is random","علم الجمال":"Aesthetics","نظرية المعرفة":"Epistemology","فلسفة اللغة فقط":"Only philosophy of language","الميتافيزيقا فقط":"Only metaphysics","الأخلاق":"Ethics","المنطق الرمزي فقط":"Only symbolic logic","فلسفة الرياضيات":"Philosophy of mathematics","علم الوجود":"Ontology","ما الذي يوجد وما طبيعة الوجود؟":"What exists and what is the nature of being?","كيف نكتب برهانًا رياضيًا؟":"How do we write a mathematical proof?","كيف تعمل الذاكرة؟":"How does memory work?","ما أجمل لون؟":"What is the most beautiful color?","تعتمد على الملاحظة والخبرة":"It relies on observation and experience","تعتمد على الحدس وحده":"It relies on intuition alone","لا تحتاج أي دليل":"It needs no evidence","تُستنتج من التعريفات فقط":"It follows only from definitions","التفسير الأكثر تعقيدًا دائمًا":"The most complex explanation","التفسير الذي يفترض كيانات إضافية كثيرة":"The explanation with many extra entities","التفسير الأبسط الكافي دون افتراضات زائدة":"The simplest adequate explanation without unnecessary assumptions","أقدم تفسير تاريخيًا":"The historically oldest explanation","تحيز التأكيد":"Confirmation bias","الحياد التام":"Perfect neutrality","الاستنباط الصحيح":"Valid deduction","مبدأ الاقتصاد":"Principle of economy","حدوث A يضمن B":"A guarantees B","حدوث B يضمن A دائمًا":"B always guarantees A","A وB متناقضان":"A and B contradict each other","A لا علاقة له بـB":"A is unrelated to B","يضمن النتيجة يقينًا":"Guarantees the conclusion with certainty","يجعل النتيجة مرجحة لا مضمونة":"Makes the conclusion probable rather than guaranteed","لا يستخدم أدلة":"Uses no evidence","يعمل فقط في الرياضيات":"Works only in mathematics","اختبار مفاهيم ونتائج افتراضية ذهنيًا":"Mentally test concepts and hypothetical consequences","استبدال كل تجربة فعلية دائمًا":"Always replace every real experiment","إثبات أي رأي نريده":"Prove any view we want","منع النقاش":"Prevent discussion","الأرض مبتلة":"The ground is wet","لم تمطر":"It did not rain","الأرض جافة بالضرورة":"The ground must be dry","لا يمكن استنتاج شيء":"Nothing can be inferred","هو من مضاعفات 4":"It is divisible by 4","ليس من مضاعفات 4":"It is not divisible by 4","هو أولي بالضرورة":"It must be prime","لا نتيجة":"No conclusion","إثبات التالي":"Affirming the consequent","نفي المقدم":"Denying the antecedent","قياس صحيح":"Valid syllogism","استقراء علمي":"Scientific induction","Modus Ponens":"Modus Ponens","برهان مباشر":"Direct proof","من يقدّم الادعاء":"The person making the claim","من يسمع الادعاء دائمًا":"The listener in every case","الأكثر شهرة":"The more famous person","الأصغر سنًا":"The younger person","تكون غير قابلة للاختبار":"Be untestable","تسمح بملاحظات ممكنة قد تُظهر خطأها":"Allow possible observations that could show it false","تتفق مع كل نتيجة ممكنة":"Fit every possible outcome","تكون معقدة جدًا":"Be extremely complex","كيف نبرر انتقالنا من انتظام الماضي إلى توقع المستقبل؟":"How do we justify moving from past regularities to expectations about the future?","كيف نحل المعادلات؟":"How do we solve equations?","كيف نعرّف الكلمات؟":"How do we define words?","كيف نقيس المسافة؟":"How do we measure distance?","المظاهر المحدودة التي تُظن حقيقة كاملة":"Limited appearances mistaken for full reality","الرياضيات وحدها":"Mathematics alone","العدالة السياسية فقط":"Political justice only","اللغة المكتوبة":"Written language","تكوين الشخصية والفضائل":"Character formation and virtues","النتائج الحسابية وحدها":"Only numerical outcomes","طاعة أي أمر دون نظر":"Obeying any command without reflection","رفض العادات كليًا":"Rejecting habits entirely","نتائجها في تعظيم الرفاه أو السعادة":"Their consequences for maximizing welfare or happiness","نية الفاعل فقط مهما كانت النتيجة":"Only the agent's intention regardless of outcome","عمر الفكرة":"The age of the idea","مدى انتشارها":"Its popularity","الواجبات والقواعد الأخلاقية":"Duties and moral rules","اللذة الشخصية وحدها":"Personal pleasure alone","الربح الاقتصادي فقط":"Economic profit only","الصدفة":"Chance","لا نعرف فيه مكاننا الخاص في المجتمع":"Where we do not know our own place in society","نعرف فيه أننا الأغنى":"Where we know we are the richest","نعرف فيه مهنتنا بدقة":"Where we know our exact occupation","نفضّل فيه جماعتنا مسبقًا":"Where we favor our group in advance","الاحتمال السابق فيُحدَّث إلى احتمال لاحق":"A prior probability, updating it to a posterior probability","الحقيقة المنطقية للتعريفات":"The logical truth of definitions","معنى الكلمات فقط":"Only the meaning of words","عدد الخيارات":"The number of options","التركيز على الحالات الناجية وإهمال الحالات التي اختفت أو فشلت":"Focusing on surviving cases while overlooking those that disappeared or failed","تفضيل المستقبل على الماضي":"Preferring the future to the past","تذكر الأحداث السعيدة فقط":"Remembering only happy events","رفض الإحصاء":"Rejecting statistics","الاستدلال الاختطافي Abduction":"Abductive inference","الاستنباط فقط":"Deduction only","المصادرة على المطلوب":"Begging the question","التناقض":"Contradiction"};
- const modal=document.getElementById('sakLearningModal'),out=document.getElementById('sakLearningContent'); let state={};const lang=()=>document.documentElement.lang==='en'?'en':'ar';const txt=k=>T[lang()][k];const pair=x=>Array.isArray(x)?x[lang()==='en'?1:0]:x;
- function user(){return (document.getElementById('userName')?.textContent||localStorage.getItem('sakakerUserName')|| (lang()==='en'?'Guest':'الزائر')).trim()}
- function open(kind){if(kind==='riddle'){window.openPuzzle();return;}state={kind,phase:0,index:0,score:0,phaseScore:0,answered:false};modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');home()}
- function home(){out.innerHTML=`<h2 class="sak-learning-title">${txt(state.kind)}</h2><p class="sak-learning-intro">${txt('introQuiz')}</p><div class="sak-learning-actions"><button id="sakStart">${txt('start')} — ${txt('easy')}</button></div>`;document.getElementById('sakStart').onclick=question}
- function optionText(a,i){if(lang()!=='en')return a;return EN[a]||a}
- function question(){const item=Q[state.kind][state.phase*10+state.index],level=['easy','medium','hard'][state.phase];out.innerHTML=`<h2 class="sak-learning-title">${txt(state.kind)} · ${txt('phase')} ${state.phase+1}: ${txt(level)}</h2><div class="sak-learning-progress">${state.index+1} / 10</div><div class="sak-learning-card"><p><b>${pair(item[0])}</b></p><p>${txt('choose')}</p><div class="sak-learning-options">${item[1].map((a,i)=>`<button data-i="${i}">${optionText(a,i)}</button>`).join('')}</div></div>`;out.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>answer(+b.dataset.i,item[2]))}
- function answer(good,correct){if(state.answered)return;state.answered=true;const buttons=out.querySelectorAll('[data-i]');buttons.forEach(b=>{b.disabled=true;if(+b.dataset.i===correct)b.classList.add('correct');if(+b.dataset.i===good&&good!==correct)b.classList.add('wrong')});if(good===correct){state.score++;state.phaseScore++}const btn=document.createElement('button');btn.className='sak-learning-next';btn.textContent=txt('next');btn.onclick=advance;out.append(btn)}
- function advance(){state.index++;if(state.index<10){state.answered=false;question();return}if(state.phaseScore<7){out.innerHTML=`<h2 class="sak-learning-title">${txt('result')}</h2><div class="sak-learning-card"><p>${txt('score')}: ${state.phaseScore}/10</p><p>${txt('retry')}</p><div class="sak-learning-actions"><button id="sakRetry">${txt('again')}</button></div></div>`;document.getElementById('sakRetry').onclick=()=>{state.index=0;state.phaseScore=0;state.answered=false;question()};return}state.phase++;if(state.phase<3){out.innerHTML=`<h2 class="sak-learning-title">${txt('result')}</h2><div class="sak-learning-card"><p>${txt('score')}: ${state.phaseScore}/10</p><p>${txt('pass')}</p><div class="sak-learning-actions"><button id="sakNextLevel">${txt('start')} — ${txt(['easy','medium','hard'][state.phase])}</button></div></div>`;document.getElementById('sakNextLevel').onclick=()=>{state.index=0;state.phaseScore=0;state.answered=false;question()};return}finish()}
- function finish(){const grade=Math.round(state.score/30*100);const cert=grade>=80?`<div class="sak-cert"><h2>🏆 ${txt('certificate')}</h2><p>${txt('congrats')}</p><div class="sak-cert-name">${user()}</div><p>${txt('passed')} ${grade}% — ${txt('good')}</p></div>`:'';out.innerHTML=`<h2 class="sak-learning-title">${txt('done')}</h2><div class="sak-learning-card"><p>${txt('score')}: ${state.score}/30 (${grade}%)</p>${cert}<div class="sak-learning-actions"><button id="sakAgain">${txt('again')}</button></div></div>`;document.getElementById('sakAgain').onclick=()=>open(state.kind)}
- window.startQuiz=()=>open('quiz');
- document.querySelectorAll('[data-sak-activity]').forEach(b=>b.onclick=()=>open(b.dataset.sakActivity));document.querySelector('.sak-learning-close').onclick=()=>modal.classList.remove('is-open');modal.onclick=e=>{if(e.target===modal)modal.classList.remove('is-open')};new MutationObserver(()=>{if(modal.classList.contains('is-open')){const k=state.kind;open(k)}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-})();
-</script>
+
+
 
 <style id="sakaker-final-consolidation">
   #sakLearningDock{display:none !important;}
@@ -37669,7 +36967,7 @@ html body #sakakerWisdomBox{bottom:calc(162px + env(safe-area-inset-bottom))!imp
  html body #sakakerAllIconsDock :is(.icon-label,.fbIconText,.pong-label){font-size:10px!important;line-height:1.3!important;white-space:normal!important}
  html body #sakakerAllIconsDock :is(#liveFlasher,#emeraldLibraryButton){font-size:10px!important;line-height:1.3!important}
  html body #sakakerAllIconsDock .sub{font-size:9px!important;line-height:1.2!important}
- html body :is(#sakMusicPlayer,#sakakerMapOverlay,#sakTextLibraryModal,#sakLearningModal,#facebookVideoPopup){padding:8px!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;height:100dvh!important;overflow-y:auto!important}
+ html body :is(#sakMusicPlayer,#sakakerMapOverlay,#sakTextLibraryModal,#facebookVideoPopup){padding:8px!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;height:100dvh!important;overflow-y:auto!important}
  html body :is(#sakMusicPlayer .sak-music-box,#sakakerMapOverlay .box,.sak-text-library-box,.sak-learning-panel,.fbVideoBox,.modal .panel){width:100%!important;min-width:0!important;max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important;box-sizing:border-box!important;overscroll-behavior:contain}
  html body :is(#livePopup,#emeraldLibraryContent,#shipPopup_new,#videoBoxFixed){max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 24px)!important;box-sizing:border-box!important;overflow:auto!important}
  html body :is(input,textarea,select){font-size:16px!important;min-width:0;max-width:100%;box-sizing:border-box}
@@ -38307,7 +37605,7 @@ html body #sakakerWorldNews{position:fixed!important;top:calc(68px + env(safe-ar
 @keyframes sakRestoredNews{from{transform:translateX(35vw)}to{transform:translateX(-100%)}}
 body.locked #sakakerWorldNews{visibility:hidden!important}
 @media(prefers-reduced-motion:reduce){#sakakerWorldNewsTrack{animation:none}html body #sakakerWorldNews{overflow-x:auto}}
-</style><!-- News loading is handled by assets/news-recovery.js -->
+</style>
 
 <!-- إصلاحات الطبقات، التمرير، وترتيب العناصر الثابتة -->
 <style id="sakaker-requested-layout-fixes">
@@ -39069,64 +38367,8 @@ html body #sakPaymentPanel{position:absolute;left:0;bottom:calc(100% + 8px);widt
  language();raise();measure(); /* Payment UI hidden site-wide; do not initialize PayPal in the background. */
 })();
 </script>
-<style id="sak-compact-holidays-news">
-html body #sakFestiveHeader{grid-template-columns:118px minmax(240px,370px) minmax(100px,150px)!important;justify-content:space-between!important;align-items:start!important}
-html body #sakFestiveHeader #sakHolidayCountdowns{grid-column:2;grid-row:1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 7px;align-items:start}
-#sakHolidayCountdowns .sak-festival{padding:3px 5px!important;border-radius:11px!important}
-#sakHolidayCountdowns .sak-festival-title{font-size:10px!important;line-height:1.3!important}
-#sakHolidayCountdowns .sak-festival-unit b{font-size:13px!important}
-#sakHolidayCountdowns .sak-festival-digits{margin-top:2px!important}
-html body #sakFestiveHeader #sakHolidayCountdowns #sakakerWatermarkClock{grid-column:1!important;grid-row:2!important;padding:2px 3px!important;line-height:1.4!important}
-html body #sakFestiveHeader #sakHolidayCountdowns #sakakerWatermarkClock>time{font-size:9px!important}
-html body #sakNewsLaunch{grid-column:2;grid-row:2;justify-self:stretch;min-height:36px;pointer-events:auto!important;cursor:pointer;border:1px solid #dfbade77;border-radius:10px;padding:4px 5px;color:#fff0fb;background:linear-gradient(120deg,#144757b0,#6b3b64a6);font:700 10px/1.4 Tahoma,Arial,sans-serif;box-shadow:inset 0 1px 0 #ffffff33;text-align:center}
-#sakNewsLaunch:focus-visible{outline:2px solid #fff;outline-offset:3px}
-html body #sakakerWorldNews{display:none!important}
-html body #sakGlobalPayment{bottom:max(52px,calc(46px + env(safe-area-inset-bottom)))!important}
-html body #sakPaymentPanel{max-height:calc(100dvh - 145px)!important}
-html body #sakNewsDialog{position:fixed!important;inset:0!important;margin:auto!important;padding:0!important;width:min(680px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;height:min(640px,calc(100dvh - 120px))!important;max-height:calc(100dvh - 120px)!important;border:1px solid #d6bada!important;border-radius:18px!important;color:#f0faff!important;background:linear-gradient(145deg,#072b3b,#172839 65%,#34233a)!important;box-shadow:0 15px 60px #000a!important;overflow:hidden!important;box-sizing:border-box!important}
-html body #sakNewsDialog:not([open]){display:none!important}
-html body #sakNewsDialog[open]{display:flex!important;flex-direction:column!important}
-#sakNewsDialog::backdrop{background:#00101bd9;backdrop-filter:blur(5px)}
-#sakNewsDialog .sak-news-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid #c4eaf033;flex:none}
-#sakNewsDialog h2{font:700 18px/1.4 Tahoma,Arial,sans-serif;margin:0;color:#ffcee7}
-#sakNewsClose{background:transparent;color:white;border:1px solid #b8d6df66;border-radius:10px;width:40px;height:40px;font-size:24px;cursor:pointer;flex:none}
-#sakNewsContent{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1;padding:12px;display:grid;gap:10px;align-content:start;touch-action:pan-y}
-#sakNewsContent article{border:1px solid #b6d8e72b;border-radius:12px;padding:12px;background:#edf7ff08;font:400 14px/1.85 Tahoma,Arial,sans-serif;overflow-wrap:anywhere}
-@media(max-width:800px){html body #sakFestiveHeader{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:4px!important}html body #sakFestiveHeader #sakHolidayCountdowns{grid-column:1/-1!important;grid-row:2!important;width:min(370px,100%);justify-self:center}html body #sakFestiveHeader #userProfile{grid-row:1!important;grid-column:2!important}#sakHolidayCountdowns .sak-festival-title{font-size:9px!important}#sakHolidayCountdowns .sak-festival-unit b{font-size:12px!important}}
-</style>
-<script id="sak-compact-holidays-news-js">
-(()=>{
- const holidays=document.getElementById('sakHolidayCountdowns'),clock=document.getElementById('sakakerWatermarkClock');
- if(!holidays||!clock)return;
- holidays.append(clock);
- const launch=document.createElement('button');launch.id='sakNewsLaunch';launch.type='button';launch.setAttribute('aria-haspopup','dialog');launch.setAttribute('aria-controls','sakNewsDialog');launch.setAttribute('aria-expanded','false');holidays.append(launch);
- const dialog=document.createElement('dialog');dialog.id='sakNewsDialog';dialog.setAttribute('aria-labelledby','sakNewsTitle');
- dialog.innerHTML='<div class="sak-news-heading"><h2 id="sakNewsTitle"></h2><button type="button" id="sakNewsClose">×</button></div><div id="sakNewsContent" tabindex="0"></div>';
- document.body.append(dialog);
- const content=dialog.querySelector('#sakNewsContent'),title=dialog.querySelector('#sakNewsTitle'),close=dialog.querySelector('#sakNewsClose');
- function render(){
-  const en=document.documentElement.lang==='en';
-  launch.textContent=en?'📰 News · Click to open ↗':'📰 الأخبار · اضغط للفتح ↗';
-  launch.setAttribute('aria-label',en?'Open news window':'اضغط لفتح نافذة الأخبار');
-  title.textContent=en?'News · Sports · Economy':'الأخبار · الرياضة · الاقتصاد';
-  close.setAttribute('aria-label',en?'Close news':'إغلاق الأخبار');dialog.dir=en?'ltr':'rtl';
-  const latest=window.sakLatestWorldNews;
-  const sameLanguage=latest?.lang===(en?'en':'ar');
-  const items=sameLanguage?latest.items:[];
-  const fallback=sameLanguage?(en?'News is temporarily unavailable. Automatic updates will retry.':'تعذّر تحميل الأخبار مؤقتًا. ستتم إعادة المحاولة تلقائيًا.'):(en?'Loading the latest headlines…':'جارٍ تحميل أحدث الأخبار…');
-  const scroll=content.scrollTop;content.replaceChildren();
-  (items.length?items:[fallback]).forEach(text=>{const card=document.createElement('article');card.textContent=text;content.append(card);});
-  content.scrollTop=scroll;
- }
- let previousOverflow='';
- launch.addEventListener('click',()=>{render();if(dialog.open)return;previousOverflow=document.body.style.overflow;dialog.showModal();document.body.style.overflow='hidden';launch.setAttribute('aria-expanded','true');close.focus();});
- close.addEventListener('click',()=>dialog.close());
- dialog.addEventListener('close',()=>{document.body.style.overflow=previousOverflow;launch.setAttribute('aria-expanded','false');launch.focus();});
- window.addEventListener('sak-world-news-updated',render);
- new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- render();window.dispatchEvent(new Event('resize'));
-})();
-</script>
+
+
 <style id="sak-pong-arena-style">
 #sakPongVideoBox{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;padding:8px;border:1px solid #80e6c588;border-radius:12px;background:#041a1dcc}#sakPongVideoBox[hidden]{display:none!important}#sakPongVideoBox video{width:min(48%,360px);min-width:130px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#000;border:1px solid #8cebd188}#sakPongActions{align-items:center}#sakPongCallStatus{color:#ffe2a0;font-weight:700}
 #sakPongArena{position:fixed!important;inset:0!important;margin:auto!important;width:min(1180px,96vw)!important;height:min(840px,94dvh)!important;max-width:96vw!important;max-height:94dvh!important;padding:12px!important;box-sizing:border-box!important;border:1px solid #8fdba9!important;border-radius:18px!important;background:linear-gradient(145deg,#09261d,#102e36)!important;color:#ecfff1!important;overflow:auto!important;font:13px/1.6 Tahoma,Arial,sans-serif}
@@ -39596,21 +38838,7 @@ html body .sak-news-flasher-icon{font-size:24px!important;line-height:1!importan
 (()=>{
   'use strict';
   const lang=()=>document.documentElement.lang==='en'?'en':'ar';
-  function restoreNewsCard(){
-    const cards=document.querySelector('.cards');
-    if(!cards||cards.querySelector('[data-sak-news-card="1"]'))return;
-    const card=document.createElement('div');
-    card.className='icon-card sakaker-site-news-card sak-news-flasher-card';
-    card.dataset.sakNewsCard='1';
-    card.setAttribute('role','button');card.tabIndex=0;
-    const render=()=>{const en=lang()==='en';card.dir=en?'ltr':'rtl';card.setAttribute('aria-label',en?'Site News':'أخبار الموقع');card.innerHTML='<span class="sak-news-flasher-icon" aria-hidden="true">📰</span><div class="icon-label">'+(en?'Site News':'أخبار الموقع')+'</div><div class="sub">'+(en?'Latest updates':'آخر التحديثات')+'</div>';};
-    const open=()=>{if(typeof window.openSiteNewsModal==='function')window.openSiteNewsModal();};
-    card.addEventListener('click',open);
-    card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
-    new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});
-    render();cards.append(card);
-  }
-  function closeVideo(){
+function closeVideo(){
     const modal=document.getElementById('emeraldModal');
     if(!modal)return;
     modal.querySelectorAll('iframe').forEach(frame=>frame.src='about:blank');
@@ -39628,7 +38856,7 @@ html body .sak-news-flasher-icon{font-size:24px!important;line-height:1!importan
   };
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('emeraldModal'))closeVideo();});
   document.querySelectorAll('audio').forEach(audio=>audio.removeAttribute('autoplay'));
-  [0,400,1200,2500,4000,6000,7000].forEach(delay=>setTimeout(restoreNewsCard,delay));
+
 })();
 </script>
 <!-- Restored only: entertainment, shopping, images-to-video. Source history: 06918e2 and 485dd27. -->
@@ -39662,7 +38890,6 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
 @media(max-width:700px){html body #sakakerAllIconsDock #sakEmeraldChessIcon{flex-basis:54px!important;width:54px!important;height:62px!important}#sakEmeraldChessIcon svg{width:49px;height:43px}#sakEmeraldChessIcon small{font-size:8px!important}#sakEntertainmentStation{padding:7px}#sakEntertainmentStation .sak-ent-panel{padding:13px;border-radius:18px}#sakEntertainmentGrid{grid-template-columns:1fr;gap:9px}#sakEntertainmentStation .sak-ent-item{min-height:72px;flex-direction:row;justify-content:flex-start;text-align:start}#sakEntertainmentStation .sak-ent-item[data-action="chess"]{grid-column:auto}#sakEntertainmentStation .sak-ent-item .sak-ent-symbol{font-size:28px}}
 @media(prefers-reduced-motion:reduce){#sakEmeraldChessIcon svg,#sakEmeraldChessIcon .sak-chess-wing,#sakEntertainmentStation .sak-ent-item{animation:none!important;transition:none!important}}
 </style>
-<style id="sakaker-music-icon-label-hide">#sakEntertainmentStation .sak-ent-item[data-action="music"] > span:last-child{display:none!important}</style>
 <script id="sakaker-chess-launcher-js">
 (function(){
  'use strict';
@@ -39682,7 +38909,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    if(modal)return modal;
    modal=document.createElement('dialog');
    modal.id='sakEntertainmentStation';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','sakEntertainmentTitle');
-   modal.innerHTML='<div class="sak-ent-panel"><div class="sak-ent-head"><h2 id="sakEntertainmentTitle"></h2><button id="sakEntertainmentClose" type="button" aria-label="Close">×</button></div><div id="sakEntertainmentGrid"><button class="sak-ent-item" type="button" data-action="creative"><span class="sak-ent-symbol">🎨</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="chat"><span class="sak-ent-symbol">💬</span><span></span></button><button class="sak-ent-item" type="button" data-action="chess"><span class="sak-ent-symbol">♞</span><span></span></button><button class="sak-ent-item" type="button" data-action="checkers"><span class="sak-ent-symbol">⚫</span><span></span></button><button class="sak-ent-item" type="button" data-action="snake"><span class="sak-ent-symbol">🐍</span><span></span></button></div></div>';
+   modal.innerHTML='<div class="sak-ent-panel"><div class="sak-ent-head"><h2 id="sakEntertainmentTitle"></h2><button id="sakEntertainmentClose" type="button" aria-label="Close">×</button></div><div id="sakEntertainmentGrid"><button class="sak-ent-item" type="button" data-action="live"><span class="sak-ent-symbol">📺</span><span></span></button><button class="sak-ent-item" type="button" data-action="music"><span class="sak-ent-symbol">🎼</span><span></span></button><button class="sak-ent-item" type="button" data-action="creative"><span class="sak-ent-symbol">🎨</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="chat"><span class="sak-ent-symbol">💬</span><span></span></button><button class="sak-ent-item" type="button" data-action="chess"><span class="sak-ent-symbol">♞</span><span></span></button><button class="sak-ent-item" type="button" data-action="checkers"><span class="sak-ent-symbol">⚫</span><span></span></button><button class="sak-ent-item" type="button" data-action="snake"><span class="sak-ent-symbol">🐍</span><span></span></button></div></div>';
    document.body.appendChild(modal);
    $('sakEntertainmentClose').addEventListener('click',closePanel);
    modal.addEventListener('click',e=>{if(e.target===modal)closePanel()});modal.addEventListener('cancel',e=>{e.preventDefault();closePanel()});
@@ -39695,7 +38922,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    modal.dir=en()?'ltr':'rtl';
    const title=$('sakEntertainmentTitle');if(title)title.textContent=en()?'Entertainment Station':'المحطة الترفيهية';
    const close=$('sakEntertainmentClose');if(close){close.title=en()?'Close':'إغلاق';close.setAttribute('aria-label',close.title)}
-   const names={creative:en()?'Creative Studio':'الاستديو الإبداعي',pong:en()?'Pong Game':'لعبة البونج',chat:en()?'Chat':'الشات',chess:en()?'Chess Game':'لعبة الشطرنج',checkers:en()?'Checkers':'لعبة الداما',snake:en()?'Snake':'لعبة الثعبان'};
+   const names={live:en()?'Live Channels':'القنوات المباشرة',music:en()?'Music Studio':'استديو الموسيقى',creative:en()?'Creative Studio':'الاستديو الإبداعي',pong:en()?'Pong Game':'لعبة البونج',chat:en()?'Chat':'الشات',chess:en()?'Chess Game':'لعبة الشطرنج',checkers:en()?'Checkers':'لعبة الداما',snake:en()?'Snake':'لعبة الثعبان'};
    modal.querySelectorAll('.sak-ent-item').forEach(item=>{const span=item.querySelector('span:last-child');if(span)span.textContent=names[item.dataset.action]||item.dataset.action;item.title=names[item.dataset.action]||'';item.setAttribute('aria-label',item.title)});
  }
  let previousOverflow='';
@@ -39720,6 +38947,8 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
  }
  function launch(action){
    closePanel();
+   if(action==='live'){clickTarget('liveFlasher','القنوات المباشرة لم تكتمل جاهزيتها بعد. أعد المحاولة.','Live Channels are still loading. Please try again.');return}
+   if(action==='music'){clickTarget('emOpenBtn','استديو الموسيقى غير جاهز حاليًا. أعد تحميل الصفحة ثم حاول مرة أخرى.','Music Studio is not ready yet. Reload the page and try again.');return}
    if(action==='chess'){openChess();return}
    if(action==='checkers'){openCastleGame('openCheckers');return}
    if(action==='snake'){openCastleGame('openSnake');return}
@@ -40588,113 +39817,8 @@ html body #sakakerSiteNewsClose{
 }
 </style>
 
-<style id="sak-progressive-all-quiz-20261006-style">
-html body #sakLearningModal{
-  z-index:2147483647!important;
-  position:fixed!important;
-  inset:0!important;
-  padding:10px!important;
-  background:rgba(0,5,10,.92)!important;
-}
-html body #sakLearningModal.is-open{display:flex!important}
-html body #sakLearningModal .sak-learning-panel{
-  width:min(620px,94vw)!important;
-  max-height:92dvh!important;
-  overflow:auto!important;
-  border-radius:20px!important;
-  padding:58px 20px 22px!important;
-  box-shadow:0 0 0 1px #fff5,0 0 26px #00ffd944,0 20px 70px #000!important;
-}
-html body #sakLearningModal .sak-learning-close{
-  position:absolute!important;top:10px!important;right:10px!important;
-  width:42px!important;height:42px!important;display:grid!important;place-items:center!important;
-  z-index:2147483647!important;background:#8b1020!important;color:#fff!important;
-  border:2px solid #fff!important;border-radius:50%!important;font-size:28px!important;
-  box-shadow:0 0 18px #ff4b5caa!important;
-}
-.sak-quiz-levelbar{display:flex;gap:6px;margin:8px 0 14px}
-.sak-quiz-levelbar span{flex:1;padding:7px 5px;border-radius:999px;text-align:center;font-size:11px;font-weight:900;background:#ffffff14;border:1px solid #ffffff2e}
-.sak-quiz-levelbar span.active{background:#ffe78a;color:#17354b;border-color:#fff}
-.sak-quiz-meter{height:8px;border-radius:999px;background:#ffffff18;overflow:hidden;margin:10px 0 16px}
-.sak-quiz-meter>i{display:block;height:100%;background:linear-gradient(90deg,#65ffd7,#ffe36f,#ff8b73);width:0}
-.sak-quiz-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#aefaf2;font-weight:900;font-size:12px}
-@media(max-width:600px){
- html body #sakLearningModal .sak-learning-panel{width:96vw!important;max-height:94dvh!important;padding:56px 14px 18px!important}
- .sak-learning-options button{min-height:48px!important}
-}
-body.sak-quiz-active{overflow:hidden!important}
-body.sak-quiz-active #sakLearningModal{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;isolation:isolate!important}
-body.sak-quiz-active #sakLearningModal *{pointer-events:auto}
-body.sak-quiz-active :is(#sakVideoLibraryPageOverlay,#facebookVideoPopup,#livePopup,#emeraldModal,#sakMusicPlayer,#sakakerMapOverlay,#shipPopup_new){z-index:2147483000!important}
-</style>
-<script id="sak-progressive-all-quiz-20261006-js">
-(()=>{
-'use strict';
-const BANK=[{"qAr":"ما أكبر قارات العالم مساحة؟","qEn":"What is the largest continent by area?","oAr":["آسيا","أفريقيا","أوروبا","أمريكا الجنوبية"],"oEn":["Asia","Africa","Europe","South America"],"a":0},{"qAr":"ما عاصمة اليابان؟","qEn":"What is the capital of Japan?","oAr":["كيوتو","طوكيو","أوساكا","ناغويا"],"oEn":["Kyoto","Tokyo","Osaka","Nagoya"],"a":1},{"qAr":"ما اسم الخط الوهمي الذي يقسم الأرض إلى نصفين شمالي وجنوبي؟","qEn":"Which imaginary line divides Earth into the Northern and Southern Hemispheres?","oAr":["مدار السرطان","خط غرينتش","خط الاستواء","مدار الجدي"],"oEn":["Tropic of Cancer","Prime Meridian","Equator","Tropic of Capricorn"],"a":2},{"qAr":"أي محيط هو الأكبر؟","qEn":"Which ocean is the largest?","oAr":["الأطلسي","الهندي","المتجمد الشمالي","الهادئ"],"oEn":["Atlantic","Indian","Arctic","Pacific"],"a":3},{"qAr":"ما الكوكب المعروف بالكوكب الأحمر؟","qEn":"Which planet is known as the Red Planet?","oAr":["المريخ","الزهرة","عطارد","زحل"],"oEn":["Mars","Venus","Mercury","Saturn"],"a":0},{"qAr":"ما النجم الأقرب إلى الأرض؟","qEn":"Which star is closest to Earth?","oAr":["الشعرى اليمانية","الشمس","النجم القطبي","منكب الجوزاء"],"oEn":["Sirius","The Sun","Polaris","Betelgeuse"],"a":1},{"qAr":"ما الجهاز الذي يقيس درجة حرارة الهواء؟","qEn":"Which instrument measures air temperature?","oAr":["البارومتر","الأنيمومتر","الترمومتر","مقياس المطر"],"oEn":["Barometer","Anemometer","Thermometer","Rain gauge"],"a":2},{"qAr":"ما الحالة التي يتحول فيها بخار الماء إلى قطرات سائلة؟","qEn":"What is the process in which water vapour changes into liquid droplets?","oAr":["التبخر","التسامي","التجمد","التكاثف"],"oEn":["Evaporation","Sublimation","Freezing","Condensation"],"a":3},{"qAr":"كم عدد قارات العالم وفق التقسيم الشائع ذي القارات السبع؟","qEn":"How many continents are there in the commonly used seven-continent model?","oAr":["سبع","خمس","ست","ثمان"],"oEn":["Seven","Five","Six","Eight"],"a":0},{"qAr":"ما اسم المجرة التي تنتمي إليها المجموعة الشمسية؟","qEn":"What is the name of the galaxy that contains our Solar System?","oAr":["المرأة المسلسلة","درب التبانة","المثلث","سحابة ماجلان الكبرى"],"oEn":["Andromeda","Milky Way","Triangulum","Large Magellanic Cloud"],"a":1},{"qAr":"ما عاصمة أستراليا؟","qEn":"What is the capital of Australia?","oAr":["سيدني","ملبورن","كانبرا","بيرث"],"oEn":["Sydney","Melbourne","Canberra","Perth"],"a":2},{"qAr":"أي طبقة من الغلاف الجوي تحدث فيها معظم الظواهر الجوية؟","qEn":"In which atmospheric layer does most weather occur?","oAr":["الستراتوسفير","الميزوسفير","الثرموسفير","التروبوسفير"],"oEn":["Stratosphere","Mesosphere","Thermosphere","Troposphere"],"a":3},{"qAr":"ما اسم الحد الفاصل الذي يفصل بين كتلتين هوائيتين مختلفتين؟","qEn":"What is the boundary separating two different air masses called?","oAr":["الجبهة الهوائية","خط الساحل","خط الكنتور","المدار"],"oEn":["Weather front","Coastline","Contour line","Orbit"],"a":0},{"qAr":"ما المرحلة القمرية التي يظهر فيها قرص القمر مضاءً بالكامل تقريبًا؟","qEn":"During which lunar phase does the Moon’s disk appear almost fully illuminated?","oAr":["المحاق","البدر","التربيع الأول","الهلال المتناقص"],"oEn":["New Moon","Full Moon","First Quarter","Waning Crescent"],"a":1},{"qAr":"أي غاز يشكل النسبة الأكبر من الغلاف الجوي للأرض؟","qEn":"Which gas makes up the largest share of Earth’s atmosphere?","oAr":["الأكسجين","ثاني أكسيد الكربون","النيتروجين","الأرجون"],"oEn":["Oxygen","Carbon dioxide","Nitrogen","Argon"],"a":2},{"qAr":"ما اسم المجسم الذي يمثل الأرض بصورة مصغرة؟","qEn":"What is a scaled spherical model of Earth called?","oAr":["الخريطة الطبوغرافية","الأطلس","البوصلة","الكرة الأرضية"],"oEn":["Topographic map","Atlas","Compass","Globe"],"a":3},{"qAr":"ما سبب تعاقب الليل والنهار؟","qEn":"What causes the cycle of day and night?","oAr":["دوران الأرض حول محورها","دوران القمر حول الأرض","دوران الأرض حول الشمس فقط","تغير سطوع الشمس"],"oEn":["Earth rotating on its axis","The Moon orbiting Earth","Earth orbiting the Sun only","Changes in the Sun’s brightness"],"a":0},{"qAr":"ما الأداة التي تقيس الضغط الجوي؟","qEn":"Which instrument measures atmospheric pressure?","oAr":["مقياس المطر","البارومتر","الترمومتر","مقياس الرطوبة"],"oEn":["Rain gauge","Barometer","Thermometer","Hygrometer"],"a":1},{"qAr":"ما أكبر صحراء حارة في العالم؟","qEn":"What is the world’s largest hot desert?","oAr":["غوبي","كالاهاري","الصحراء الكبرى","أتاكاما"],"oEn":["Gobi","Kalahari","Sahara","Atacama"],"a":2},{"qAr":"ما الاسم الذي يطلق على المسار الظاهري السنوي للشمس بين النجوم؟","qEn":"What is the name of the Sun’s apparent annual path against the stars?","oAr":["خط الاستواء السماوي","خط الزوال","الأفق","دائرة البروج"],"oEn":["Celestial equator","Meridian","Horizon","Ecliptic"],"a":3},{"qAr":"لماذا تنخفض درجات الحرارة غالبًا مع الارتفاع في طبقة التروبوسفير؟","qEn":"Why does temperature generally decrease with altitude in the troposphere?","oAr":["لأن الهواء يتمدد ويبرد مع انخفاض الضغط","لأن الأرض تصبح أقرب إلى الشمس","لأن الأوزون يختفي تمامًا","لأن الجاذبية تنعدم"],"oEn":["Air expands and cools as pressure decreases","Earth gets closer to the Sun","Ozone disappears completely","Gravity vanishes"],"a":0},{"qAr":"ما العامل الرئيسي الذي يسبب الفصول الأربعة؟","qEn":"What is the main cause of the four seasons?","oAr":["تغير المسافة بين الأرض والشمس","ميل محور الأرض أثناء دورانها حول الشمس","تغير حجم الشمس","تغير سرعة دوران القمر"],"oEn":["Changing Earth–Sun distance","Earth’s axial tilt as it orbits the Sun","Changes in the Sun’s size","Changes in the Moon’s rotation speed"],"a":1},{"qAr":"ماذا تشير خطوط تساوي الضغط المتقاربة على خريطة الطقس غالبًا؟","qEn":"What do closely spaced isobars on a weather map usually indicate?","oAr":["سماء صافية حتمًا","رطوبة معدومة","تدرج ضغط قوي ورياح أشد غالبًا","انعدام الرياح"],"oEn":["Certainly clear skies","Zero humidity","A strong pressure gradient and often stronger winds","No wind"],"a":2},{"qAr":"ما أعمق نقطة معروفة في محيطات الأرض؟","qEn":"What is the deepest known point in Earth’s oceans?","oAr":["خندق بورتوريكو","خندق تونغا","خندق اليابان","تشالنجر ديب في خندق ماريانا"],"oEn":["Puerto Rico Trench","Tonga Trench","Japan Trench","Challenger Deep in the Mariana Trench"],"a":3},{"qAr":"ما اسم الرياح الموسمية التي تتغير اتجاهاتها حسب الفصول؟","qEn":"What are seasonal winds that reverse direction with the seasons called?","oAr":["الرياح الموسمية","الرياح التجارية","الرياح القطبية","نسيم الوادي"],"oEn":["Monsoon winds","Trade winds","Polar winds","Valley breeze"],"a":0},{"qAr":"ما سبب انحراف الرياح والتيارات البحرية على نطاق واسع بسبب دوران الأرض؟","qEn":"What causes the large-scale deflection of winds and ocean currents due to Earth’s rotation?","oAr":["تأثير الدفيئة","تأثير كوريوليس","المد والجزر","الانكسار الضوئي"],"oEn":["Greenhouse effect","Coriolis effect","Tides","Optical refraction"],"a":1},{"qAr":"أي نوع من السحب يرتبط غالبًا بالعواصف الرعدية الشديدة؟","qEn":"Which cloud type is commonly associated with severe thunderstorms?","oAr":["السمحاق","الطبقية","المزن الركامية","الركامية الطبقية"],"oEn":["Cirrus","Stratus","Cumulonimbus","Stratocumulus"],"a":2},{"qAr":"ما اسم النقطة التي تكون فيها الشمس عمودية تقريبًا وقت الظهر في يوم الانقلاب الصيفي شمالًا؟","qEn":"What is the latitude where the Sun can be nearly overhead at noon on the Northern Hemisphere summer solstice?","oAr":["خط الاستواء","مدار الجدي","الدائرة القطبية الجنوبية","مدار السرطان"],"oEn":["Equator","Tropic of Capricorn","Antarctic Circle","Tropic of Cancer"],"a":3},{"qAr":"ما المقصود بالانقلاب الحراري؟","qEn":"What is a temperature inversion?","oAr":["ارتفاع درجة الحرارة مع الارتفاع ضمن طبقة جوية بدل انخفاضها المعتاد","انخفاض الضغط مع العمق في المحيط","تجمد المطر قبل وصوله للأرض","تغير اتجاه دوران الأرض"],"oEn":["Temperature increasing with altitude in a layer instead of the usual decrease","Pressure decreasing with ocean depth","Rain freezing before reaching the ground","A change in Earth’s rotation direction"],"a":0},{"qAr":"ما اسم المقياس المستخدم لتقدير مقدار الطاقة المنطلقة من الزلازل؟","qEn":"Which scale is used to estimate the size of an earthquake from its seismic moment?","oAr":["بوفورت","العزم الزلزالي (مقياس المقدار اللحظي)","سافير–سمبسون","مقياس فهرنهايت"],"oEn":["Beaufort","Moment magnitude scale","Saffir–Simpson","Fahrenheit scale"],"a":1},{"qAr":"ما العملية التي تولد معظم طاقة النجوم مثل الشمس؟","qEn":"What process generates most of the energy in stars like the Sun?","oAr":["الاحتراق الكيميائي","الانشطار النووي","الاندماج النووي","التبخر"],"oEn":["Chemical combustion","Nuclear fission","Nuclear fusion","Evaporation"],"a":2},{"qAr":"لماذا تبدو النجوم وكأنها تومض عند رؤيتها من سطح الأرض؟","qEn":"Why do stars appear to twinkle when viewed from Earth’s surface?","oAr":["لأنها تنطفئ وتشتعل","لأنها تدور حول الأرض","لأن ضوءها يتغير دائمًا","بسبب اضطراب وانكسار الضوء في الغلاف الجوي"],"oEn":["They repeatedly switch off and on","They orbit Earth","Their light always changes","Atmospheric turbulence and refraction"],"a":3},{"qAr":"ما المقصود بالسنة الضوئية؟","qEn":"What is a light-year?","oAr":["المسافة التي يقطعها الضوء في سنة","الزمن الذي يستغرقه الضوء لعبور المجموعة الشمسية","عمر نجم متوسط","سرعة الضوء في الفراغ"],"oEn":["The distance light travels in one year","The time light takes to cross the Solar System","The age of an average star","The speed of light in vacuum"],"a":0},{"qAr":"ما الذي يحدد شدة تأثير الاحتباس الحراري الطبيعي على حرارة الأرض؟","qEn":"What largely determines the strength of the natural greenhouse effect on Earth?","oAr":["عدد الجبال فقط","تركيز غازات الدفيئة وخصائص امتصاصها للأشعة تحت الحمراء","سرعة دوران القمر","ملوحة المحيطات وحدها"],"oEn":["The number of mountains only","Greenhouse-gas concentrations and their infrared absorption properties","The Moon’s rotation speed","Ocean salinity alone"],"a":1},{"qAr":"ما اسم المنطقة التي تتكون فيها عين الإعصار المداري؟","qEn":"What is the central relatively calm region of a tropical cyclone called?","oAr":["الجبهة الباردة","الحزام المطري","العين","الذيل الجليدي"],"oEn":["Cold front","Rainband","Eye","Ice tail"],"a":2},{"qAr":"ما المقصود بظاهرة النينيو؟","qEn":"What is El Niño?","oAr":["تبريد دوري للمحيط الهندي","زيادة الجليد في القطب الشمالي","ارتفاع دائم لحرارة الأطلسي","دفء غير معتاد لمياه سطح وسط وشرق الهادئ الاستوائي"],"oEn":["Periodic cooling of the Indian Ocean","More Arctic ice","Permanent warming of the Atlantic","Unusual warming of central and eastern equatorial Pacific surface waters"],"a":3},{"qAr":"ما الحد التقريبي الشائع لارتفاع خط كارمان المستخدم اصطلاحًا لبداية الفضاء؟","qEn":"What is the commonly used approximate altitude of the Kármán line?","oAr":["100 كيلومتر","10 كيلومترات","500 كيلومتر","1,000 كيلومتر"],"oEn":["100 kilometres","10 kilometres","500 kilometres","1,000 kilometres"],"a":0},{"qAr":"أي طبقة من الشمس نراها عادة بوصفها سطحها المرئي؟","qEn":"Which layer of the Sun is usually seen as its visible surface?","oAr":["الإكليل","الغلاف الضوئي","المنطقة الإشعاعية","النواة"],"oEn":["Corona","Photosphere","Radiative zone","Core"],"a":1},{"qAr":"ما سبب تشكل ذيل المذنب واتجاهه بعيدًا عن الشمس غالبًا؟","qEn":"Why does a comet’s tail generally point away from the Sun?","oAr":["جاذبية الكواكب فقط","دوران المذنب حول محوره","ضغط الإشعاع والرياح الشمسية","جاذبية المذنب نفسه"],"oEn":["Planetary gravity alone","The comet’s rotation","Radiation pressure and the solar wind","The comet’s own gravity"],"a":2},{"qAr":"ما الظاهرة التي تحدث عندما تنحني أشعة الضوء بفعل جاذبية جسم فلكي ضخم؟","qEn":"What happens when light bends due to the gravity of a massive astronomical object?","oAr":["الانزياح الأحمر الكوني","الاندماج النووي","الاحتجاب القمري","العدسة الجاذبية"],"oEn":["Cosmological redshift","Nuclear fusion","Lunar occultation","Gravitational lensing"],"a":3},{"qAr":"ما العامل الذي يفسر اختلاف الفصول بين نصفي الكرة الأرضية؟","qEn":"What explains opposite seasons in the two hemispheres?","oAr":["ميل محور الأرض؛ فعندما يميل نصف نحو الشمس يميل الآخر بعيدًا","اختلاف حجم القمر","تغير لون المحيطات","اختلاف سرعة الضوء"],"oEn":["Earth’s axial tilt; one hemisphere leans toward the Sun while the other leans away","The Moon’s changing size","Changes in ocean colour","Differences in the speed of light"],"a":0},{"qAr":"ما نوع البقايا النجمية التي تتكون غالبًا بعد انهيار نجم ضخم مع انفجار مستعر أعظم؟","qEn":"What compact stellar remnant can form after a massive star collapses in a supernova?","oAr":["كوكب صخري","نجم نيوتروني","قمر جليدي","مذنب"],"oEn":["A rocky planet","A neutron star","An icy moon","A comet"],"a":1},{"qAr":"ما المقصود بحد روش في علم الفلك؟","qEn":"What is the Roche limit in astronomy?","oAr":["أبعد مسافة يمكن أن يصلها الضوء","حد الغلاف الجوي للأرض","مسافة قد تتفكك داخلها أقمار بفعل قوى المد للجسم الأكبر","الحد الفاصل بين الكواكب والنجوم"],"oEn":["The farthest distance light can travel","The edge of Earth’s atmosphere","A distance within which a satellite may be torn apart by tidal forces","The boundary between planets and stars"],"a":2},{"qAr":"ما المقصود بالمادة المظلمة وفق الأدلة الفلكية؟","qEn":"What is dark matter according to astronomical evidence?","oAr":["غاز مضيء يملأ النجوم","غبار بين كوكبي عادي","ضوء لا يمكن رؤيته بالعين فقط","مادة لا تصدر أو تمتص الضوء بالطريقة المعتادة ويُستدل عليها جاذبيًا"],"oEn":["A luminous gas filling stars","Ordinary interplanetary dust","Light that cannot be seen by the naked eye only","Matter not emitting or absorbing light normally, inferred through gravity"],"a":3},{"qAr":"ما التغذية الراجعة الجليدية–البياض (Albedo)؟","qEn":"What is the ice–albedo feedback?","oAr":["ذوبان الجليد يقلل انعكاس ضوء الشمس فيزيد الامتصاص والاحترار","زيادة الجليد تزيد امتصاص الحرارة دائمًا","السحب تمنع دوران الأرض","الثلج يرفع ملوحة المحيط مباشرة"],"oEn":["Melting ice lowers reflectivity, increasing solar absorption and warming","More ice always increases heat absorption","Clouds stop Earth’s rotation","Snow directly raises ocean salinity"],"a":0},{"qAr":"ما العاملان الرئيسيان اللذان يحددان قوة المد والجزر على الأرض؟","qEn":"What are the two main celestial influences on Earth’s tides?","oAr":["المريخ والزهرة","جاذبية القمر والشمس","الرياح والضغط الجوي فقط","المجال المغناطيسي والشفق القطبي"],"oEn":["Mars and Venus","The gravitational pulls of the Moon and Sun","Wind and air pressure only","The magnetic field and aurora"],"a":1},{"qAr":"ما الذي يفسر تشكل الصحارى شبه المدارية قرب خطي عرض 30 درجة تقريبًا؟","qEn":"What helps explain the formation of subtropical deserts near 30° latitude?","oAr":["صعود هواء رطب باستمرار","انخفاض الجاذبية","هبوط هواء جاف ضمن خلية هادلي وارتفاع الضغط","غياب ضوء الشمس"],"oEn":["Continuous ascent of moist air","Reduced gravity","Descending dry air in the Hadley circulation and high pressure","Absence of sunlight"],"a":2},{"qAr":"ما المقصود بالتأثير الكهروضوئي في سياق رصد الفضاء؟","qEn":"In space observation, what does the photoelectric effect describe?","oAr":["تحول الجاذبية إلى ضوء","انكسار الضوء في السحب","تكون الثقوب السوداء","تحرير إلكترونات من مادة عند امتصاص فوتونات مناسبة الطاقة"],"oEn":["Gravity turning into light","Light refraction in clouds","Formation of black holes","Electrons being released from material after absorbing sufficiently energetic photons"],"a":3},{"qAr":"ما الذي يميز الثقب الأسود من حيث أفق الحدث؟","qEn":"What characterizes a black hole’s event horizon?","oAr":["حد لا يستطيع الضوء أو الإشارات من داخله الهروب إلى الخارج","سطح صلب يمكن الوقوف عليه","منطقة يتوقف فيها الزمن في الكون كله","حلقة من الغاز فقط"],"oEn":["A boundary beyond which light or signals cannot escape outward","A solid surface one could stand on","A region where time stops throughout the universe","A ring of gas only"],"a":0},{"qAr":"ما المقصود بالتذبذب الجنوبي–النينيو (ENSO)؟","qEn":"What is the El Niño–Southern Oscillation (ENSO)?","oAr":["تغير دوري في مدار الأرض حول الشمس","نمط مناخي مترابط بين حرارة المحيط والضغط الجوي في الهادئ الاستوائي","تغير يومي في المد والجزر","دورة نشاط البقع الشمسية"],"oEn":["A periodic change in Earth’s orbit around the Sun","A coupled climate pattern involving ocean temperatures and atmospheric pressure in the tropical Pacific","A daily tidal change","The sunspot cycle"],"a":1} ];
-window.SAK_WILDLIFE_QUIZ_BANK=BANK;
-const modal=document.getElementById('sakLearningModal');
-const out=document.getElementById('sakLearningContent');
-if(!modal||!out)return;
-let index=0,score=0,locked=false,oldOverflow='';
-const en=()=>document.documentElement.lang==='en';
-const level=()=>index<10?0:index<20?1:2;
-const labels=()=>en()?['Intermediate','Difficult','Very Difficult']:['متوسط','صعب','صعب جدًا'];
-function close(){
- modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');
- document.body.classList.remove('sak-quiz-active');
- document.documentElement.style.overflow=oldOverflow;
-}
-function open(){
- index=0;score=0;locked=false;
- oldOverflow=document.documentElement.style.overflow;
- if(modal.parentElement!==document.body)document.body.appendChild(modal);else document.body.appendChild(modal);
- modal.style.setProperty('z-index','2147483647','important');
- modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');
- document.body.classList.add('sak-quiz-active');
- document.documentElement.style.overflow='hidden';render();
- setTimeout(()=>modal.querySelector('.sak-learning-close')?.focus({preventScroll:true}),0);
-}
-function render(){
- const item=BANK[index],lv=level(),labs=labels(),opts=en()?item.oEn:item.oAr;
- out.innerHTML=
- '<h2 class="sak-learning-title">'+(en()?'Test Your Knowledge':'اختبر معلوماتك')+'</h2>'+ 
- '<p class="sak-learning-intro">'+(en()?'30 questions about wildlife, weather, and geography, progressing from intermediate to very difficult.':'30 سؤالًا عن الحياة الفطرية والطقس والجغرافيا، تتدرج من المستوى المتوسط إلى الصعب جدًا.')+'</p>'+ 
- '<div class="sak-quiz-levelbar">'+labs.map((x,i)=>'<span class="'+(i===lv?'active':'')+'">'+x+'</span>').join('')+'</div>'+ 
- '<div class="sak-quiz-meta"><span>'+(en()?'Question ':'السؤال ')+(index+1)+' / '+BANK.length+'</span><span>'+(en()?'Level: ':'المستوى: ')+labs[lv]+'</span></div>'+ 
- '<div class="sak-quiz-meter"><i style="width:'+(((index+1)/BANK.length)*100)+'%"></i></div>'+ 
- '<div class="sak-learning-card"><p><b>'+(en()?item.qEn:item.qAr)+'</b></p><div class="sak-learning-options">'+ 
- opts.map((x,i)=>'<button type="button" data-i="'+i+'">'+x+'</button>').join('')+ 
- '</div><div id="sakQuizFeedback" aria-live="polite"></div><div class="sak-learning-actions"><button id="sakQuizNext" type="button" style="display:none">'+(index===BANK.length-1?(en()?'Show result':'عرض النتيجة'):(en()?'Next question':'السؤال التالي'))+'</button></div></div>';
- out.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>answer(+b.dataset.i,item.a));
-}
-function answer(choice,correct){
- if(locked)return;locked=true;
- const buttons=[...out.querySelectorAll('[data-i]')];
- buttons.forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add('correct')});
- const fb=document.getElementById('sakQuizFeedback');
- if(choice===correct){score++;fb.textContent=en()?'✅ Correct':'✅ إجابة صحيحة'}
- else{buttons[choice]?.classList.add('wrong');fb.textContent=en()?'❌ Incorrect — the correct answer is highlighted.':'❌ إجابة غير صحيحة — تم تمييز الإجابة الصحيحة.'}
- fb.style.marginTop='12px';fb.style.fontWeight='900';
- const next=document.getElementById('sakQuizNext');next.style.display='';
- next.onclick=()=>{locked=false;if(index<BANK.length-1){index++;render()}else finish()};
-}
-function finish(){
- const pct=Math.round(score/BANK.length*100);
- let note=en()?'Good effort — review the advanced questions and try again.':'محاولة جيدة — راجع الأسئلة المتقدمة ثم أعد الاختبار.';
- if(pct>=90)note=en()?'Excellent — exceptional breadth and depth of knowledge.':'ممتاز — لديك اتساع وعمق معرفي مميز.';
- else if(pct>=75)note=en()?'Very good — strong knowledge across multiple fields.':'جيد جدًا — معرفتك قوية في مجالات متعددة.';
- out.innerHTML='<h2 class="sak-learning-title">'+(en()?'Quiz complete':'اكتمل الاختبار')+'</h2>'+ 
- '<div class="sak-learning-card"><p style="font-size:1.25rem;font-weight:900">'+(en()?'Score: ':'النتيجة: ')+score+' / '+BANK.length+' ('+pct+'%)</p>'+ 
- '<p>'+note+'</p><div class="sak-learning-actions"><button id="sakQuizAgain" type="button">'+(en()?'Try again':'إعادة الاختبار')+'</button></div></div>';
- document.getElementById('sakQuizAgain').onclick=open;
-}
-window.startQuiz=open;
-document.querySelector('.sak-learning-close')?.addEventListener('click',close,true);
-modal.addEventListener('click',e=>{if(e.target===modal)close()},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('is-open')){e.preventDefault();close()}},true);
-new MutationObserver(()=>{if(modal.classList.contains('is-open'))render()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-})();
-</script>
+
+
 
 <style id="sak-star-audio-video-integration">
 html body #sakAudioVideoIcon{display:none!important;visibility:hidden!important;pointer-events:none!important}
@@ -40814,11 +39938,9 @@ html body .sak-index-link span{font-size:22px!important}
   ['📚','المكتبة النصية','Text Library',()=>call('openSakakerTextLibrary')],
   ['📖','الكتب الإلكترونية','E-Books',()=>call('openSakakerEbooks')],
   ['📝','خواطر وقصص','Thoughts & Stories',()=>folder(1)],
-  ['❓','اختبر معلوماتك','Test Your Knowledge',()=>call('openCastleWildlifeQuiz')],
   ['🌍','ثقافة عامة','General Culture',()=>folder(4)],
   ['💡','معلومة اليوم','Fact of the Day',()=>call('openTodayFact')],
   ['📜','حكم وأمثال','Wisdom & Proverbs',()=>call('openWisdomLibrary')],
-  ['📰','أخبار الموقع','Site News',()=>call('openSiteNewsModal')],
   ['📺','البث والإذاعة','Live TV & Radio',()=>click('liveFlasher')],
   ['⭐','المشغّل والمحوّل','Player & Converter',()=>call('openSakMusicPlayer')],
   ['♟️','الشطرنج','Chess',()=>click('sakEmeraldChessIcon')],
@@ -40830,7 +39952,6 @@ html body .sak-index-link span{font-size:22px!important}
   ['💼','الأعمال','Business',()=>clickFirst(['sakakerBusinessIcon','sakakerBusinessAd'])],
   ['📘','فيسبوك','Facebook',()=>click('facebookVideoIcon')],
   ['🚢','السفينة','Ship',()=>click('shipIcon_new')],
-  ['🌎','الأخبار العالمية','World News',()=>click('sakNewsLaunch')]
  ];
  function click(id){const el=$(id);if(el){close();el.click()}}
  function clickFirst(ids){for(const id of ids){if($(id)){close();$(id).click();return}}}
@@ -40874,35 +39995,7 @@ html body .sak-index-link span{font-size:22px!important}
 </script>
 
 
-<script id="sak-text-library-language-final">
-(()=>{
- 'use strict';
- function syncTextLibraryLanguage(){
-   const card=document.querySelector('.cards .sak-text-library-card');
-   if(!card)return;
-   const en=document.documentElement.lang==='en';
-   const label=card.querySelector('.icon-label');
-   const sub=card.querySelector('.sub');
-   if(label)label.textContent=en?'Riddles':'الألغاز';
-   if(sub)sub.textContent=en?'50 fun riddles':'50 لغزًا ممتعًا';
-   const title=en?'Riddles':'الألغاز';
-   card.setAttribute('aria-label',title);
-   card.setAttribute('title',title);
- }
- const observer=new MutationObserver(syncTextLibraryLanguage);
- observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});
- document.addEventListener('click',e=>{
-   if(e.target.closest('#siteLangToggle')){
-     setTimeout(syncTextLibraryLanguage,0);
-     setTimeout(syncTextLibraryLanguage,80);
-   }
- },true);
- if(document.readyState==='loading'){
-   document.addEventListener('DOMContentLoaded',syncTextLibraryLanguage,{once:true});
- }else syncTextLibraryLanguage();
- [300,900,1800,3500,6000].forEach(ms=>setTimeout(syncTextLibraryLanguage,ms));
-})();
-</script>
+
 
 
 <style id="sak-stories-blog-final">
@@ -41028,11 +40121,11 @@ html body .cards #castleStoriesIndexCard:focus-visible{
 })();
 </script>
 
-<script src="/assets/news-recovery.js?v=20261210-wildlife-news1" defer></script>
+
 
 <script defer src="/assets/visitor-counter.js?v=20261201-daily-online-no-total"></script>
 
-<script src="/assets/main-news-bar.js?v=20261111-main-news-single" defer></script>
+
 
 <style id="sak-umm-kulthum-modal-controls-visible">
 /* Keep radio title and close control above the embedded audio player */
@@ -42021,87 +41114,9 @@ html body.locked #sakakerTopCenterActions #liveFlasher{
   position:relative!important;
 }
 </style>
-\n<style id="sakaker-wildlife-quiz-newspaper-style">
-#sakCastleNewspaperDialog [data-tab="riddles"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
-#sakCastleNewspaperDialog .sak-wild-quiz{max-width:900px;margin:6px auto 18px;padding:14px;border:1px solid #c58b8b;border-radius:16px;background:linear-gradient(135deg,#ffe9e9,#e4f5e2);color:#111;box-sizing:border-box}
-#sakCastleNewspaperDialog .sak-wild-quiz *{box-sizing:border-box}
-#sakCastleNewspaperDialog .sak-wild-quiz h3{margin:0 0 8px;color:#142a22;font-size:20px}
-#sakCastleNewspaperDialog .sak-wild-quiz p{color:#172b24;line-height:1.7}
-#sakCastleNewspaperDialog .sak-wild-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
-#sakCastleNewspaperDialog .sak-wild-levels span{padding:8px 5px;border:1px solid #ad8888;border-radius:10px;background:#fff9;text-align:center;font-size:12px;font-weight:900;color:#222}
-#sakCastleNewspaperDialog .sak-wild-levels span.active{background:#d1e9c9;border-color:#52845d}
-#sakCastleNewspaperDialog .sak-wild-meter{height:8px;background:#ffffff;border:1px solid #c8b0a8;border-radius:99px;overflow:hidden;margin:10px 0}
-#sakCastleNewspaperDialog .sak-wild-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2b9469,#d2a448);transition:width .2s}
-#sakCastleNewspaperDialog .sak-wild-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:900;color:#354d40}
-#sakCastleNewspaperDialog .sak-wild-question{margin:12px 0;padding:12px;border:1px solid #c4aaa0;border-radius:12px;background:#ffffffb8}
-#sakCastleNewspaperDialog .sak-wild-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-#sakCastleNewspaperDialog .sak-wild-options button,#sakCastleNewspaperDialog .sak-wild-action{min-height:44px;padding:10px;border:1px solid #947d70;border-radius:10px;background:#fff;color:#182a20;font:700 14px/1.5 Tahoma,Arial,sans-serif;text-align:start;cursor:pointer}
-#sakCastleNewspaperDialog .sak-wild-options button:disabled{opacity:1;cursor:default}
-#sakCastleNewspaperDialog .sak-wild-options button.correct{background:#d0f0d8!important;border-color:#32834b!important;color:#12351d!important}
-#sakCastleNewspaperDialog .sak-wild-options button.wrong{background:#f9d8d8!important;border-color:#b74d4d!important;color:#5b1717!important}
-#sakCastleNewspaperDialog .sak-wild-feedback{min-height:28px;margin:10px 0;color:#172c21;font-weight:900;line-height:1.7}
-#sakCastleNewspaperDialog .sak-wild-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-#sakCastleNewspaperDialog .sak-wild-action{background:linear-gradient(120deg,#f8d9d9,#d9eed5);font-weight:900;text-align:center}
-#sakCastleNewspaperDialog .sak-wild-action:disabled{opacity:.5;cursor:not-allowed}
-@media(max-width:560px){#sakCastleNewspaperDialog .sak-wild-quiz{padding:10px;border-radius:12px}#sakCastleNewspaperDialog .sak-wild-options{grid-template-columns:1fr}#sakCastleNewspaperDialog .sak-wild-levels span{font-size:10px;padding:7px 3px}}
-</style>
-<script id="sakaker-wildlife-quiz-newspaper-js">
-(()=>{'use strict';
- const $=(sel,root=document)=>root.querySelector(sel);
- const $$=(sel,root=document)=>Array.from(root.querySelectorAll(sel));
- let state=null;
- const bank=()=>Array.isArray(window.SAK_WILDLIFE_QUIZ_BANK)?window.SAK_WILDLIFE_QUIZ_BANK:[];
- const paper=()=>document.getElementById('sakCastleNewspaperDialog');
- const lang=()=>{const d=paper();return (d?.dir==='ltr'||d?.lang==='en')?'en':'ar'};
- const words={ar:{title:'اختبر معلوماتك',intro:'50 سؤالًا في الجغرافيا والطقس والفلك، تبدأ من السهل وتتدرج إلى الصعب جدًا. عشرة أسئلة في كل مستوى.',levels:['سهل','متوسط','صعب','صعب جدًا','خبير'],areas:'الموضوعات: الجغرافيا • الطقس • الفلك',choose:'اختر الإجابة الصحيحة:',question:'السؤال',of:'من',score:'النتيجة',correct:'إجابة صحيحة. أحسنت!',wrong:'ليست صحيحة. الإجابة الصحيحة موضحة.',next:'السؤال التالي',levelDone:'انتهى المستوى',pass:'اجتزت هذا المستوى! حصلت على 7 إجابات صحيحة أو أكثر من 10.',retry:'تحتاج إلى 7 إجابات صحيحة من 10 للانتقال. أعد هذا المستوى.',continue:'ابدأ المستوى التالي',again:'أعد المستوى',finish:'اكتمل الاختبار',total:'النتيجة الإجمالية',restart:'إعادة الاختبار',close:'أغلق الصحيفة للعودة إلى الموقع',areas:'الموضوعات: الجغرافيا • الطقس • الفلك'},en:{title:'Test Your Knowledge',intro:'50 questions in geography, weather, and astronomy, progressing from easy to very difficult. Ten questions per level.',levels:['Easy','Intermediate','Difficult','Very Difficult','Expert'],areas:'Topics: Geography • Weather • Astronomy',choose:'Choose the correct answer:',question:'Question',of:'of',score:'Score',correct:'Correct answer. Well done!',wrong:'Not quite. The correct answer is highlighted.',next:'Next question',levelDone:'Level complete',pass:'You passed this level with at least 7 correct answers out of 10.',retry:'You need 7 correct answers out of 10 to advance. Try this level again.',continue:'Start the next level',again:'Retry this level',finish:'Quiz complete',total:'Overall score',restart:'Restart quiz',close:'Close the newspaper to return to the site',areas:'Topics: Geography • Weather • Astronomy'}};
- const t=k=>words[lang()][k];
- function makeState(){return {index:0,total:0,levelScore:0,locked:false,level:0,finished:false,view:'intro',lastChoice:null,lastCorrect:null}}
- function panel(){return $('#sakCastleNewspaperDialog #cnPanel')}
- function setTabActive(){const d=paper();if(d)$$('[data-tab]',d).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab==='quiz')))}
- function renderIntro(host,reset=true){if(reset)state=makeState();state.view='intro';host.replaceChildren();const box=document.createElement('section');box.className='sak-wild-quiz';box.innerHTML='<h3></h3><p class="sak-wild-intro"></p><div class="sak-wild-levels"></div><p class="sak-wild-areas"></p><div class="sak-wild-actions"><button class="sak-wild-action" type="button"></button></div>';box.querySelector('h3').textContent='🌍 '+t('title');box.querySelector('.sak-wild-intro').textContent=t('intro');box.querySelector('.sak-wild-areas').textContent=t('areas');box.querySelector('.sak-wild-levels').innerHTML=t('levels').map((x,i)=>'<span class="'+(i===0?'active':'')+'">'+x+'</span>').join('');const b=box.querySelector('button');b.textContent=lang()==='en'?'Start easy level':'ابدأ المستوى السهل';b.addEventListener('click',()=>{state.view='question';state.locked=false;state.lastChoice=null;state.lastCorrect=null;renderQuestion(host)});host.appendChild(box)}
- function renderQuestion(host){state.view='question';const data=bank(),item=data[state.level*10+state.index];if(!item){renderIntro(host);return}host.replaceChildren();const box=document.createElement('section');box.className='sak-wild-quiz';const labs=t('levels');const meta=document.createElement('div');meta.className='sak-wild-meta';meta.innerHTML='<span></span><span></span>';meta.children[0].textContent=t('question')+' '+(state.index+1)+' '+t('of')+' 10';meta.children[1].textContent=labs[state.level]+' · '+t('score')+': '+state.levelScore+'/10';const title=document.createElement('h3');title.textContent='🌍 '+t('title');const levelbar=document.createElement('div');levelbar.className='sak-wild-levels';levelbar.innerHTML=labs.map((x,i)=>'<span class="'+(i===state.level?'active':'')+'">'+x+'</span>').join('');const meter=document.createElement('div');meter.className='sak-wild-meter';meter.innerHTML='<i></i>';meter.firstElementChild.style.width=((state.level*10+state.index+1)/50*100)+'%';const question=document.createElement('div');question.className='sak-wild-question';const prompt=document.createElement('p');prompt.style.fontWeight='900';prompt.textContent=lang()==='en'?item.qEn:item.qAr;const choose=document.createElement('p');choose.textContent=t('choose');const options=document.createElement('div');options.className='sak-wild-options';(lang()==='en'?item.oEn:item.oAr).forEach((choice,i)=>{const b=document.createElement('button');b.type='button';b.textContent=choice;b.addEventListener('click',()=>answer(i,item.a,options,feedback,actions,host));options.appendChild(b)});question.append(prompt,choose,options);const feedback=document.createElement('div');feedback.className='sak-wild-feedback';feedback.setAttribute('aria-live','polite');const actions=document.createElement('div');actions.className='sak-wild-actions';const next=document.createElement('button');next.className='sak-wild-action';next.type='button';next.textContent=t('next');next.hidden=true;next.addEventListener('click',()=>advance(host));actions.appendChild(next);box.append(title,levelbar,meta,meter,question,feedback,actions);host.appendChild(box);if(state.locked){$$('button',options).forEach((b,i)=>{b.disabled=true;if(i===state.lastCorrect)b.classList.add('correct');if(i===state.lastChoice&&i!==state.lastCorrect)b.classList.add('wrong')});feedback.textContent=state.lastChoice===state.lastCorrect?'✓ '+t('correct'):'✕ '+t('wrong');next.hidden=false}}
- function answer(choice,correct,options,feedback,actions,host){if(state.locked)return;state.locked=true;$$('button',options).forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add('correct');if(i===choice&&choice!==correct)b.classList.add('wrong')});state.lastChoice=choice;state.lastCorrect=correct;if(choice===correct){state.levelScore++;feedback.textContent='✓ '+t('correct')}else feedback.textContent='✕ '+t('wrong');actions.querySelector('button').hidden=false;}
- function advance(host){if(state.index<9){state.index++;state.locked=false;state.lastChoice=null;state.lastCorrect=null;renderQuestion(host);return}state.view='level';renderLevelResult(host)}
- function renderLevelResult(host){const passed=state.levelScore>=7;const box=document.createElement('section');box.className='sak-wild-quiz';if(passed&&!state.levelCounted){state.total+=state.levelScore;state.levelCounted=true}box.innerHTML='<h3></h3><p class="sak-wild-summary"></p><p class="sak-wild-summary-score"></p><div class="sak-wild-actions"><button class="sak-wild-action" type="button"></button></div>';box.querySelector('h3').textContent=(passed?'🏅 ':'📘 ')+t('levelDone');box.querySelector('.sak-wild-summary').textContent=passed?t('pass'):t('retry');box.querySelector('.sak-wild-summary-score').textContent=t('score')+': '+state.levelScore+'/10';const b=box.querySelector('button');if(passed&&state.level<4){b.textContent=t('continue');b.addEventListener('click',()=>{state.level++;state.index=0;state.levelScore=0;state.levelCounted=false;state.locked=false;state.view='question';renderQuestion(host)})}else if(passed){b.textContent=t('finish');b.addEventListener('click',()=>renderFinish(host))}else{b.textContent=t('again');b.addEventListener('click',()=>{state.index=0;state.levelScore=0;state.levelCounted=false;state.locked=false;state.lastChoice=null;state.lastCorrect=null;state.view='question';renderQuestion(host)})}host.replaceChildren(box)}
- function renderFinish(host){state.view='finish';const pct=Math.round(state.total/50*100);const box=document.createElement('section');box.className='sak-wild-quiz';box.innerHTML='<h3></h3><p class="sak-wild-summary"></p><p class="sak-wild-summary-score"></p><div class="sak-wild-actions"><button class="sak-wild-action" type="button"></button></div>';box.querySelector('h3').textContent='🏆 '+t('finish');box.querySelector('.sak-wild-summary').textContent=t('total')+': '+state.total+'/50 ('+pct+'%)';box.querySelector('.sak-wild-summary-score').textContent=pct>=90?(lang()==='en'?'Outstanding knowledge!':'مستوى متميز جدًا!'):pct>=70?(lang()==='en'?'Very good work!':'أداء جيد جدًا!'):(lang()==='en'?'Keep learning and try again.':'واصل التعلم وأعد المحاولة.');const b=box.querySelector('button');b.textContent=t('restart');b.addEventListener('click',()=>renderIntro(host));host.replaceChildren(box)}
- function rerenderCurrent(){const d=paper(),host=panel();if(!d?.open||!host||!d.querySelector('[data-tab="quiz"][aria-pressed="true"]'))return;if(!state){renderIntro(host);return}if(state.view==='intro')renderIntro(host,false);else if(state.view==='question'){renderQuestion(host);if(state.locked){const options=$$('.sak-wild-options button',host);options.forEach((b,i)=>{b.disabled=true;if(i===state.lastCorrect)b.classList.add('correct');if(i===state.lastChoice&&i!==state.lastCorrect)b.classList.add('wrong')});const fb=$('.sak-wild-feedback',host);if(fb)fb.textContent=state.lastChoice===state.lastCorrect?'✓ '+t('correct'):'✕ '+t('wrong');const next=$('.sak-wild-actions button',host);if(next)next.hidden=false}}else if(state.view==='level')renderLevelResult(host);else if(state.view==='finish')renderFinish(host)}
- function render(host){if(!host)return;setTabActive();if(!state)renderIntro(host);else if(state.finished)renderFinish(host);else renderQuestion(host)}
- function intercept(e){const tab=e.target?.closest?.('#sakCastleNewspaperDialog [data-tab="quiz"]');if(!tab)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const d=paper(),host=panel();if(!d||!host)return;state=null;setTabActive();renderIntro(host);d.dispatchEvent(new CustomEvent('sak:castle-tab-change',{detail:{tab:'quiz'}}));}
- document.addEventListener('click',intercept,true);
- function attachPaperHooks(){const d=paper();if(!d)return false;const riddleTab=$('[data-tab="riddles"]',d);if(riddleTab)riddleTab.remove();if(!d.dataset.sakWildQuizLangObserved){d.dataset.sakWildQuizLangObserved='1';langObserver.observe(d,{attributes:true,attributeFilter:['lang','dir']})}return true}
- const langObserver=new MutationObserver(()=>rerenderCurrent());
- const paperObserver=new MutationObserver(()=>{if(attachPaperHooks())paperObserver.disconnect()});paperObserver.observe(document.documentElement,{childList:true,subtree:true});attachPaperHooks();
- function openQuiz(){const d=paper();if(d?.open){const tab=$('[data-tab="quiz"]',d);if(tab)tab.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));return}const launcher=document.getElementById('sakCastleNewspaperLauncher');if(launcher){launcher.click();let tries=0;const wait=()=>{const opened=paper(),tab=opened&&$('[data-tab="quiz"]',opened);if(opened?.open&&tab){tab.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));return}if(++tries<40)requestAnimationFrame(wait)};requestAnimationFrame(wait);}}
- window.openCastleWildlifeQuiz=openQuiz;
- window.startQuiz=openQuiz;
- window.addEventListener('load',()=>{hideRiddles();window.startQuiz=openQuiz}, {once:true});
-})();
-</script>
-<style id="sakaker-news-ticker-final-repair">
-html body #sakakerNewsSlot.news-ticker{box-sizing:border-box!important;position:relative!important;inset:auto!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;isolation:isolate!important;z-index:4!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;height:42px!important;min-height:42px!important;max-height:42px!important;margin:7px 0!important;padding:0 10px!important;overflow:hidden!important;border:1px solid rgba(75,226,199,.55)!important;border-radius:13px!important;background:rgba(5,30,38,.28)!important;box-shadow:0 0 10px rgba(0,255,204,.10)!important;}
-html body #sakakerNewsSlot .sak-news-caption{flex:0 0 auto!important;color:#ffe08a!important;font:800 12px/1.4 Tahoma,Arial,sans-serif!important;margin-inline-end:10px!important}
-html body #sakakerNewsSlot .sak-news-window{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;white-space:nowrap!important}
-html body #sakakerNewsSlot .sak-news-track{display:inline-flex!important;align-items:center!important;gap:28px!important;width:max-content!important;white-space:nowrap!important;animation:sakNewsTickerMove 78s linear infinite!important}
-@keyframes sakNewsTickerMove{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-html body #sakakerNewsSlot .sak-news-item{display:inline-flex!important;align-items:center!important;gap:7px!important;color:#fff!important;text-decoration:none!important;font:700 12px/1.5 Tahoma,Arial,sans-serif!important}
-html body #sakakerNewsSlot .sak-news-item:before{content:"◆";color:#69e5c5!important;font-size:8px!important}
-html body #sakakerNewsSlot .sak-news-window a:hover{text-decoration:underline!important}
-@media(max-width:600px){html body #sakakerNewsSlot.news-ticker{height:40px!important;min-height:40px!important;max-height:40px!important;margin:5px 0!important;padding:0 7px!important}html body #sakakerNewsSlot .sak-news-caption{font-size:10px!important;margin-inline-end:6px!important}html body #sakakerNewsSlot .sak-news-item{font-size:11px!important}}
-@media(prefers-reduced-motion:reduce){html body #sakakerNewsSlot .sak-news-track{animation:none!important}}
-</style>
-<script id="sakaker-news-ticker-fresh-headlines">
-(()=>{'use strict';
- const slot=()=>document.getElementById('sakakerNewsSlot');let loading=false;
- const safeLink=value=>{try{const u=new URL(String(value||''),location.href);return u.protocol==='https:'?u.href:''}catch(_){return ''}};
- async function json(url,timeout=8000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);try{const r=await fetch(url,{cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(timer)}}
- async function load(){if(loading)return;const host=slot();if(!host)return;host.classList.add('news-ticker');host.setAttribute('role','region');host.setAttribute('aria-label',String(document.documentElement.lang||'ar').toLowerCase().startsWith('en')?'Latest news':'آخر الأخبار');loading=true;try{let data;try{data=await json('/data/news.json?fresh='+Date.now())}catch(_){data=await json('https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/data/news.json?fresh='+Date.now())}const now=Date.now(),items=(Array.isArray(data.items)?data.items:[]).map(x=>({...x,_time:Date.parse(x.date||'')})).filter(x=>x.title&&safeLink(x.link)&&Number.isFinite(x._time)&&x._time<=now+86400000&&x._time>=now-7*86400000).sort((a,b)=>b._time-a._time).slice(0,14);host.replaceChildren();const en=String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');const caption=document.createElement('strong');caption.className='sak-news-caption';caption.textContent=en?'LATEST NEWS':'آخر الأخبار';if(!items.length){const empty=document.createElement('span');empty.className='sak-news-item';empty.textContent=en?'No recent headlines yet.':'لا توجد عناوين حديثة حالياً.';host.append(caption,empty);host.dataset.newsTickerLoaded='1';return}const viewport=document.createElement('div');viewport.className='sak-news-window';const track=document.createElement('div');track.className='sak-news-track';for(let repeat=0;repeat<2;repeat++)for(const item of items){const a=document.createElement('a');a.className='sak-news-item';a.href=safeLink(item.link);a.target='_blank';a.rel='noopener noreferrer';a.textContent=String(item.title).trim();a.title=[item.source,item.date].filter(Boolean).join(' · ');track.appendChild(a)}viewport.appendChild(track);host.append(caption,viewport);host.dataset.newsTickerLoaded='1';host.classList.remove('visitor-slot-empty');}catch(err){console.warn('[Sakaker] Fresh ticker could not refresh; retaining available headlines.',err)}finally{loading=false}}
- function init(){if(slot())load();else{const obs=new MutationObserver(()=>{if(slot()){obs.disconnect();load()}});obs.observe(document.documentElement,{childList:true,subtree:true})}}
- if(document.readyState==='complete')setTimeout(init,1400);else window.addEventListener('load',()=>setTimeout(init,1400),{once:true});
- setInterval(()=>{if(document.visibilityState!=='hidden')load()},30*60*1000);
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
- new MutationObserver(()=>{const cap=slot()?.querySelector('.sak-news-caption');if(cap)cap.textContent=String(document.documentElement.lang||'ar').toLowerCase().startsWith('en')?'LATEST NEWS':'آخر الأخبار'}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-})();
-</script>
+
+
+
 
 
 
@@ -42170,8 +41185,6 @@ html body #sakakerBottomTimeDock #sakBottomHolidayCountdowns .sak-festival-unit 
   if(!cards){cards=document.createElement('div');cards.id='sakBottomHolidayCountdowns';dock.append(cards);}
   dock.prepend(clock);
   holidays.querySelectorAll('.sak-festival').forEach(card=>cards.append(card));
-  const news=document.getElementById('sakNewsLaunch');
-  if(news&&header&&news.parentElement!==header)header.append(news);
   if(holidays.parentElement===header&&holidays.children.length===0)holidays.remove();
   return true;
  }
@@ -42960,6 +41973,12 @@ html body.locked #loginOverlay #sakBottomHolidayCountdowns .sak-festival{
 }
 html body.locked #loginOverlay #sakBottomHolidayCountdowns .sak-festival-title{font-size:10px!important;white-space:normal!important}
 html body.locked #loginOverlay #sakBottomHolidayCountdowns .sak-festival-unit b{font-size:13px!important}
+html body.locked #loginOverlay #loginPianoKeyboardHint{
+  order:3!important;flex:0 0 auto!important;width:min(390px,94vw)!important;max-width:94vw!important;
+  margin:0!important;padding:4px 8px!important;box-sizing:border-box!important;text-align:center!important;
+  color:#f4ffff!important;font:600 12px/1.6 Tahoma,Arial,sans-serif!important;
+  text-shadow:0 1px 4px rgba(0,0,0,.85),0 0 10px rgba(100,240,255,.42)!important;
+}
 @media(max-width:600px){
   html body.locked #loginOverlay{gap:7px!important;justify-content:flex-start!important}
   html body.locked #loginOverlay #sakakerWatermarkClock{width:min(420px,94vw)!important;max-width:94vw!important;font-size:10px!important;padding:6px 8px!important}
@@ -43586,7 +42605,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd{
  const extraIds=[
   'sakakerBusinessAd','facebookVideoIcon','pongGame-btn','sakEmeraldChessIcon',
   'emOpenBtn','sakakerMapIcon','emeraldLibraryButton',
-  'sakNewsLaunch','sakShoppingIcon','sakCreativeIcon','sakChatIcon',
+'sakShoppingIcon','sakCreativeIcon','sakChatIcon',
   'sakAgeCard','sakakerOfficialYoutubeCard',
   'visitorPostsCard','sakCastleTourBtn','castleStoriesIndexCard',
   'sakCastleForumIcon','sakCastleStoriesBtn'
@@ -43648,7 +42667,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakMapLauncher{
   'sakMapLauncher','sakakerMapIcon','emeraldLibraryButton',
   'shipIcon_new','pongGame-btn','sakakerBusinessAd','sakShoppingIcon',
   'sakEmeraldChessIcon','sakChatIcon','sakCreativeIcon','facebookVideoIcon',
-  'sakNewsLaunch','sakAgeCard','sakakerOfficialYoutubeCard','visitorPostsCard',
+'sakAgeCard','sakakerOfficialYoutubeCard','visitorPostsCard',
   'sakCastleTourBtn','castleStoriesIndexCard','sakCastleForumIcon',
   'sakCastleStoriesBtn','emOpenBtn'
  ];
@@ -43691,7 +42710,6 @@ html body.sakaker-dock-closed :is(
   #sakakerBusinessAd,#facebookVideoIcon,#pongGame-btn,#sakEmeraldChessIcon,
   #liveFlasher,#emeraldLibraryButton,#shipIcon_new,#sakakerMapIcon,
   #sakMapLauncher,#sakShoppingIcon,#sakCreativeIcon,#sakChatIcon,
-  #sakNewsLaunch,#sakAgeCard,#sakakerOfficialYoutubeCard,#visitorPostsCard,
   #sakCastleTourBtn,#castleStoriesIndexCard,#sakCastleForumIcon,
   #sakCastleStoriesBtn,#sakakerMapPaymentDock,
 ):not(#sakakerDockReopenButton){
@@ -43701,7 +42719,6 @@ html body:not(.sakaker-dock-closed) :is(
   #sakakerBusinessAd,#facebookVideoIcon,#pongGame-btn,#sakEmeraldChessIcon,
   #liveFlasher,#emeraldLibraryButton,#shipIcon_new,#sakakerMapIcon,
   #sakMapLauncher,#sakShoppingIcon,#sakCreativeIcon,#sakChatIcon,
-  #sakNewsLaunch,#sakAgeCard,#sakakerOfficialYoutubeCard,#visitorPostsCard,
   #sakCastleTourBtn,#castleStoriesIndexCard,#sakCastleForumIcon,
   #sakCastleStoriesBtn,#sakakerMapPaymentDock,
  ){
@@ -43716,7 +42733,7 @@ html body:not(.sakaker-dock-closed) :is(
   'sakakerBusinessAd','facebookVideoIcon','pongGame-btn','sakEmeraldChessIcon',
   'emeraldLibraryButton','shipIcon_new','sakakerMapIcon',
   'sakMapLauncher','sakShoppingIcon','sakCreativeIcon','sakChatIcon',
-  'sakNewsLaunch','sakAgeCard','sakakerOfficialYoutubeCard','visitorPostsCard',
+'sakAgeCard','sakakerOfficialYoutubeCard','visitorPostsCard',
   'sakCastleTourBtn','castleStoriesIndexCard','sakCastleForumIcon',
   'sakCastleStoriesBtn','sakakerMapPaymentDock'
  ];
@@ -44896,30 +43913,8 @@ html body #emeraldMusicHost.sak-music-portal #emPanel .emClose{
 </style>
 
 
-<!-- SAKAKER: Music Studio fully retired; preserve the independent Player & Converter. -->
-<style id="sakaker-retire-music-studio-v1">
-  html body #emeraldMusicHost,
-  html body #emOpenBtn,
-  html body #emPanel,
-  html body #sakEntertainmentStation [data-action="music"] {
-    display:none!important;visibility:hidden!important;pointer-events:none!important;
-  }
-</style>
-<script id="sakaker-retire-music-studio-v1-js">
-(()=>{
-  'use strict';
-  function retire(){
-    document.getElementById('emeraldMusicHost')?.remove();
-    document.getElementById('emOpenBtn')?.remove();
-    document.getElementById('emPanel')?.remove();
-    document.querySelectorAll('#sakEntertainmentStation [data-action="music"]').forEach(el=>el.remove());
-    document.body?.classList.remove('sak-music-studio-open');
-    if(document.body)document.body.style.removeProperty('overflow');
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',retire,{once:true});
-  retire();
-})();
-</script>
+<!-- SAKAKER MUSIC STUDIO RESTORED: keep the original launcher, panel markup and full studio scripts active. -->
+
 
 
 <!-- SAKAKER: use the existing Live Channels launcher in the retired Music Studio top slot. -->
@@ -45161,7 +44156,7 @@ html body:not(.locked) #sakSecondStreamCorner{
    const candidates=document.querySelectorAll('[class*="flash" i],[id*="flash" i],[class*="ticker" i],[id*="ticker" i],[class*="marquee" i],[id*="marquee" i],marquee');
    candidates.forEach(el=>{
      const txt=norm(el.textContent);
-     if(!/(?:الموسوعة\s+(?:العربية\s+)?العالمية|الفهرس\s+العالمي|the\s+arab\s+world\s+encyclopedia|global\s+index)/i.test(txt))return;
+     if(!/الموسوعة\s+(?:العربية\s+)?العالمية|the\s+arab\s+world\s+encyclopedia/i.test(txt))return;
      if(el.closest('#sakDirectBooksShell,#sakBooksAppLayer,#sakCastleNewspaperDialog'))return;
      const r=el.getBoundingClientRect(),cs=getComputedStyle(el);
      if(r.top>innerHeight*.55||cs.position==='fixed'&&r.bottom>innerHeight*.7)el.remove();
@@ -45178,35 +44173,7 @@ html body:not(.locked) #sakSecondStreamCorner{
 
 
 <!-- SAKAKER: repurpose the former Visitor Posts icon as the 50-riddle launcher -->
-<script id="sakaker-riddles-icon-50-fix-20261210">
-(()=>{'use strict';
-  function bindRiddlesIcon(){
-    const card=document.querySelector('.cards .sak-text-library-card');
-    if(!card)return;
-    card.setAttribute('aria-label',document.documentElement.lang==='en'?'Riddles':'الألغاز');
-    card.setAttribute('title',document.documentElement.lang==='en'?'Open 50 riddles':'افتح 50 لغزًا');
-    card.setAttribute('role','button');
-    card.setAttribute('tabindex','0');
-  }
-  document.addEventListener('click',function(event){
-    const card=event.target.closest&&event.target.closest('.cards .sak-text-library-card');
-    if(!card)return;
-    event.preventDefault();
-    event.stopPropagation();
-    if(typeof window.openPuzzle==='function')window.openPuzzle();
-  },true);
-  document.addEventListener('keydown',function(event){
-    if(event.key!=='Enter'&&event.key!==' ')return;
-    const card=event.target.closest&&event.target.closest('.cards .sak-text-library-card');
-    if(!card)return;
-    event.preventDefault();
-    event.stopPropagation();
-    if(typeof window.openPuzzle==='function')window.openPuzzle();
-  },true);
-  bindRiddlesIcon();
-  new MutationObserver(bindRiddlesIcon).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['lang']});
-})();
-</script>
+
 
 
 <style id="sakaker-music-studio-piano-violin-only">
@@ -45263,29 +44230,6 @@ html body #emeraldMusicHost #emPanel .emKeysWrap{background:transparent!importan
 (()=>{const b=document.getElementById('emOpenBtn');if(!b)return;const sync=()=>{const en=document.documentElement.lang==='en';b.setAttribute('aria-label',en?'Music Studio':'استديو الموسيقى');b.title=en?'Music Studio':'استديو الموسيقى'};sync();new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});})();
 </script>
 
-
-<!-- SAKAKER requested cleanup 2026-12-11 -->
-<style id="sakaker-requested-hide-news-strip-20261211">
-html body #sakakerNewsSlot{
- display:none!important;visibility:hidden!important;opacity:0!important;
- height:0!important;min-height:0!important;max-height:0!important;
- margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;
- pointer-events:none!important;
-}
-</style>
-<script id="sakaker-requested-bilingual-login-channel-label-20261211">
-(()=>{'use strict';
- const button=document.getElementById('loginLiveChannelsButton');if(!button)return;
- const label=button.querySelector('[data-ar][data-en]');
- const sync=()=>{
-  const en=String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
-  if(label)label.textContent=en?label.dataset.en:label.dataset.ar;
-  button.setAttribute('aria-label',en?'Live Channels':'القنوات المباشرة');
-  button.title=en?'Live Channels':'القنوات المباشرة';
- };
- sync();new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-})();
-</script>
 
 </body>
 </html>
