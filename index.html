@@ -6363,6 +6363,8 @@ const translations = {
 
         facebook:"🔷 الدخول بواسطة Facebook",
 
+        liveChannels:"القنوات المباشرة",
+
         logout:"خروج"
 
     },
@@ -6380,6 +6382,8 @@ const translations = {
         microsoft:"🪟 Sign in with Microsoft",
 
         facebook:"🔷 Sign in with Facebook",
+
+        liveChannels:"Live Channels",
 
         logout:"Logout"
 
@@ -6417,6 +6421,14 @@ function updateLoginLanguage(lang){
     setText("microsoftButton", t.microsoft);
     setText("facebookLoginButton", t.facebook);
     setText("logoutText", t.logout);
+
+    const liveChannelsButton = document.getElementById("loginLiveChannelsButton");
+    const liveChannelsLabel = liveChannelsButton?.querySelector("[data-ar][data-en]");
+    if(liveChannelsLabel) liveChannelsLabel.textContent = t.liveChannels;
+    if(liveChannelsButton){
+        liveChannelsButton.setAttribute("aria-label", t.liveChannels);
+        liveChannelsButton.title = t.liveChannels;
+    }
 
     const logout = document.getElementById("logoutButton");
     if(logout) logout.title = t.logout;
@@ -45248,19 +45260,5 @@ html body #sakakerNewsSlot{
  pointer-events:none!important;
 }
 </style>
-<script id="sakaker-requested-bilingual-login-channel-label-20261211">
-(()=>{'use strict';
- const button=document.getElementById('loginLiveChannelsButton');if(!button)return;
- const label=button.querySelector('[data-ar][data-en]');
- const sync=()=>{
-  const en=String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
-  if(label)label.textContent=en?label.dataset.en:label.dataset.ar;
-  button.setAttribute('aria-label',en?'Live Channels':'القنوات المباشرة');
-  button.title=en?'Live Channels':'القنوات المباشرة';
- };
- sync();new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-})();
-</script>
-
 </body>
 </html>
