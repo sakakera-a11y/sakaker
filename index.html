@@ -41584,8 +41584,8 @@ html body #sakGlobalPayment #sakakerBusinessIcon{
 (()=>{
  'use strict';
  const dockId='sakakerAllIconsDock';
- const groupIds=['sakakerUtilityDock','sakakerCenterFeatureDock','sakUtilityRow','sakBusinessGoldAnchor'];
- const launcherIds=['emeraldLibraryButton','emeraldMusicHost','shipIcon_new','pongGame-btn','sakakerBusinessAd','sakMapLauncher','sakShoppingIcon','sakCastleForumIcon','sakCreativeIcon','sakChatIcon','sakEmeraldChessIcon','sakakerMapPaymentDock','sakCastleIndexIcon','sakThoughtsStoriesDockIcon'];
+ const groupIds=['sakakerUtilityDock','sakakerCenterFeatureDock','sakUtilityRow'];
+ const launcherIds=['emeraldLibraryButton','emeraldMusicHost','shipIcon_new','pongGame-btn','sakMapLauncher','sakShoppingIcon','sakCastleForumIcon','sakCreativeIcon','sakChatIcon','sakEmeraldChessIcon','sakakerMapPaymentDock','sakCastleIndexIcon','sakThoughtsStoriesDockIcon'];
  let queued=false;
  function collect(){
   queued=false;
@@ -42338,9 +42338,7 @@ html body #sakakerBusinessIcon.sakakerBusinessHidden{
   'use strict';
   function keepBusiness(){
     const business=document.getElementById('sakakerBusinessAd');
-    const dock=document.getElementById('sakakerAllIconsDock');
-    const destination=dock||document.body;
-    if(business && business.parentElement!==destination) destination.appendChild(business);
+    if(business && business.parentElement!==document.body) document.body.appendChild(business);
   }
   keepBusiness();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',keepBusiness,{once:true});
@@ -42482,10 +42480,10 @@ html body :is(.video-top-container-fixed,#sakSecondStreamCorner)
   html body #sakakerAllIconsDock.sakaker-main-menu-collapsed{
     display:none!important;visibility:hidden!important;pointer-events:none!important;
   }
-  html body #sakakerAllIconsDock.sakaker-main-menu-open > :is(#emeraldMusicHost,#sakBusinessGoldAnchor,#sakLearningDock){
+  html body #sakakerAllIconsDock.sakaker-main-menu-open > :is(#emeraldMusicHost,#sakLearningDock){
     visibility:visible!important;pointer-events:auto!important;
   }
-  html body #sakakerAllIconsDock.sakaker-main-menu-collapsed > :is(#emeraldMusicHost,#sakBusinessGoldAnchor,#sakLearningDock){
+  html body #sakakerAllIconsDock.sakaker-main-menu-collapsed > :is(#emeraldMusicHost,#sakLearningDock){
     visibility:hidden!important;pointer-events:none!important;
   }
 </style>
@@ -42493,7 +42491,7 @@ html body :is(.video-top-container-fixed,#sakSecondStreamCorner)
 (()=>{
  'use strict';
  const dockId='sakakerAllIconsDock';
- const fixedLaunchers=['emeraldMusicHost','sakBusinessGoldAnchor','sakLearningDock'];
+ const fixedLaunchers=['emeraldMusicHost','sakLearningDock'];
  let queued=false;
  function collect(){
   queued=false;
@@ -42609,7 +42607,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd{
  'use strict';
  const dockId='sakakerAllIconsDock';
  const extraIds=[
-  'sakakerBusinessAd','facebookVideoIcon','pongGame-btn','sakEmeraldChessIcon',
+  'facebookVideoIcon','pongGame-btn','sakEmeraldChessIcon',
   'emOpenBtn','sakakerMapIcon','emeraldLibraryButton',
 'sakShoppingIcon','sakCreativeIcon','sakChatIcon',
   'sakAgeCard','sakakerOfficialYoutubeCard',
@@ -42657,7 +42655,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd{
 html body #sakakerAllIconsDock.sakaker-main-menu-collapsed{
   display:none!important;visibility:hidden!important;pointer-events:none!important;
 }
-html body #sakakerAllIconsDock.sakaker-main-menu-open > :is(#sakMapLauncher,#liveFlasher,#emeraldLibraryButton,#shipIcon_new,#pongGame-btn,#sakakerBusinessAd,#sakShoppingIcon,#sakEmeraldChessIcon,#sakChatIcon,#sakCreativeIcon){
+html body #sakakerAllIconsDock.sakaker-main-menu-open > :is(#sakMapLauncher,#liveFlasher,#emeraldLibraryButton,#shipIcon_new,#pongGame-btn,#sakShoppingIcon,#sakEmeraldChessIcon,#sakChatIcon,#sakCreativeIcon){
   position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
   transform:none!important;translate:none!important;visibility:visible!important;pointer-events:auto!important;
 }
@@ -42671,7 +42669,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakMapLauncher{
  const dockId='sakakerAllIconsDock';
  const managedIds=[
   'sakMapLauncher','sakakerMapIcon','emeraldLibraryButton',
-  'shipIcon_new','pongGame-btn','sakakerBusinessAd','sakShoppingIcon',
+  'shipIcon_new','pongGame-btn','sakShoppingIcon',
   'sakEmeraldChessIcon','sakChatIcon','sakCreativeIcon','facebookVideoIcon',
 'sakAgeCard','sakakerOfficialYoutubeCard','visitorPostsCard',
   'sakCastleTourBtn','castleStoriesIndexCard','sakCastleForumIcon',
@@ -42713,7 +42711,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakMapLauncher{
 /* Keep independent header controls and the castle index untouched.
    Every other floating launcher is shown/hidden by the same dock state. */
 html body.sakaker-dock-closed :is(
-  #sakakerBusinessAd,#facebookVideoIcon,#pongGame-btn,#sakEmeraldChessIcon,
+  #facebookVideoIcon,#pongGame-btn,#sakEmeraldChessIcon,
   #liveFlasher,#emeraldLibraryButton,#shipIcon_new,#sakakerMapIcon,
   #sakMapLauncher,#sakShoppingIcon,#sakCreativeIcon,#sakChatIcon,
   #sakCastleTourBtn,#castleStoriesIndexCard,#sakCastleForumIcon,
@@ -42722,7 +42720,7 @@ html body.sakaker-dock-closed :is(
   visibility:hidden!important;opacity:0!important;pointer-events:none!important;
 }
 html body:not(.sakaker-dock-closed) :is(
-  #sakakerBusinessAd,#facebookVideoIcon,#pongGame-btn,#sakEmeraldChessIcon,
+  #facebookVideoIcon,#pongGame-btn,#sakEmeraldChessIcon,
   #liveFlasher,#emeraldLibraryButton,#shipIcon_new,#sakakerMapIcon,
   #sakMapLauncher,#sakShoppingIcon,#sakCreativeIcon,#sakChatIcon,
   #sakCastleTourBtn,#castleStoriesIndexCard,#sakCastleForumIcon,
@@ -42736,7 +42734,7 @@ html body:not(.sakaker-dock-closed) :is(
  'use strict';
  const dockId='sakakerAllIconsDock';
  const managed=[
-  'sakakerBusinessAd','facebookVideoIcon','pongGame-btn','sakEmeraldChessIcon',
+  'facebookVideoIcon','pongGame-btn','sakEmeraldChessIcon',
   'emeraldLibraryButton','shipIcon_new','sakakerMapIcon',
   'sakMapLauncher','sakShoppingIcon','sakCreativeIcon','sakChatIcon',
 'sakAgeCard','sakakerOfficialYoutubeCard','visitorPostsCard',
@@ -42788,24 +42786,19 @@ html body:not(.sakaker-dock-closed) :is(
 
 <!-- SAKAKER FINAL DOCK NORMALIZER: collect remaining fixed launcher wrappers under the same dock state. -->
 <style id="sakaker-dock-normalize-fixed-wrappers-v1">
-html body #sakakerAllIconsDock.sakaker-main-menu-open > :is(#sakakerResponsiveDock,#sakakerPongDock,#sakBusinessGoldAnchor){
+html body #sakakerAllIconsDock.sakaker-main-menu-open > :is(#sakakerResponsiveDock,#sakakerPongDock){
   position:static!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
   transform:none!important;translate:none!important;width:auto!important;height:auto!important;
   min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
   margin:0!important;padding:0!important;display:contents!important;overflow:visible!important;
   pointer-events:auto!important;z-index:auto!important;
 }
-html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakBusinessGoldAnchor #sakakerBusinessIcon{
-  position:relative!important;inset:auto!important;transform:none!important;translate:none!important;
-  width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;
-  max-width:58px!important;max-height:58px!important;margin:0!important;pointer-events:auto!important;
-}
 </style>
 <script id="sakaker-dock-normalize-fixed-wrappers-v1">
 (()=>{
  'use strict';
  const dockId='sakakerAllIconsDock';
- const wrapperIds=['sakakerResponsiveDock','sakakerPongDock','sakBusinessGoldAnchor'];
+ const wrapperIds=['sakakerResponsiveDock','sakakerPongDock'];
  let queued=false;
  function collect(){
   queued=false;
@@ -44320,6 +44313,62 @@ html body #sakakerAllIconsDock.sakaker-main-menu-collapsed #sakThoughtsStoriesDo
    }
   });
   observer.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
+<!-- Keep the Sakaker Business launcher in the top quick-actions bar, outside the collapsible dock. -->
+<style id="sakaker-business-top-actions-style">
+html body #sakakerTopCenterActions > #sakBusinessGoldAnchor{
+  position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  transform:none!important;translate:none!important;width:48px!important;height:48px!important;
+  min-width:48px!important;min-height:48px!important;max-width:48px!important;max-height:48px!important;
+  flex:0 0 48px!important;margin:0!important;z-index:auto!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;pointer-events:auto!important;
+}
+html body #sakakerTopCenterActions > #sakBusinessGoldAnchor #sakakerBusinessIcon{
+  position:relative!important;inset:auto!important;transform:none!important;translate:none!important;
+  width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;
+  max-width:48px!important;max-height:48px!important;margin:0!important;pointer-events:auto!important;
+}
+@media(max-width:600px){
+  html body #sakakerTopCenterActions > #sakBusinessGoldAnchor{
+    width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+    max-width:42px!important;max-height:42px!important;flex-basis:42px!important;
+  }
+  html body #sakakerTopCenterActions > #sakBusinessGoldAnchor #sakakerBusinessIcon{
+    width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+    max-width:42px!important;max-height:42px!important;
+  }
+}
+</style>
+<script id="sakaker-business-top-actions-mount">
+(()=>{
+ 'use strict';
+ let queued=false;
+ function mount(){
+  queued=false;
+  const icon=document.getElementById('sakakerBusinessIcon');
+  const host=document.getElementById('sakakerTopCenterActions');
+  if(!icon||!host)return;
+  let anchor=document.getElementById('sakBusinessGoldAnchor');
+  if(!anchor){
+   anchor=document.createElement('div');
+   anchor.id='sakBusinessGoldAnchor';
+   anchor.appendChild(icon);
+  }
+  if(anchor.parentElement!==host)host.appendChild(anchor);
+ }
+ function schedule(){
+  if(queued)return;
+  queued=true;
+  requestAnimationFrame(mount);
+ }
+ mount();
+ const observer=new MutationObserver(schedule);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('DOMContentLoaded',mount,{once:true});
+ window.addEventListener('load',mount,{once:true});
+ window.addEventListener('pageshow',mount);
 })();
 </script>
 
