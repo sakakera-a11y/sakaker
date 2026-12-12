@@ -13,7 +13,10 @@ try {
     });
     const row = { viewport: width+"x"+height };
     try {
-      const response = await page.goto("http://127.0.0.1:9001/index.html", { waitUntil: "domcontentloaded", timeout: 60000 });
+      const response = await page.goto("http://127.0.0.1:9001/index.html", { waitUntil: "commit", timeout: 20000 });
+      // Do not wait for DOMContentLoaded: deferred/module scripts may await remote Firebase imports.
+      // The interactive state confirms HTML parsing is complete while keeping app behavior testable.
+      await page.waitForFunction(() => document.readyState !== "loading", null, { timeout: 20000 });
       row.httpStatus = response?.status() ?? null;
       await page.waitForTimeout(1800);
       await page.evaluate(() => {
