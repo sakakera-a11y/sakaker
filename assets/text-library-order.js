@@ -1,9 +1,9 @@
 (function () {
   'use strict';
 
-  // Replace the former Thoughts launcher with the Abwalqmrzmrd book,
-  // and also add the book as an item in the text library.
-  const LABEL = /^(?:📖\s*)?(?:خواطر|خواطر وقصص|قصص|القصص والخواطر|thoughts|thoughts\s*&\s*stories|stories|reflections)$/i;
+  // Only recognize the dedicated book launcher. Never capture the
+  // independent Thoughts & Stories dock icon or its index entry.
+  const LABEL = /^(?:📚\\s*)?(?:كتاب أبوالقمرزمرد|Abwalqmrzmrd Book)$/i;
   const BOOK_LABEL = '📚 كتاب أبوالقمرزمرد';
   const BOOK_URL = '/books.html?v=20261018-book-fix';
 
@@ -12,7 +12,7 @@
       item.getAttribute('aria-label'),
       item.getAttribute('title'),
       item.textContent
-    ].filter(Boolean).map(value => value.replace(/\s+/g, ' ').trim());
+    ].filter(Boolean).map(value => value.replace(/\\s+/g, ' ').trim());
     return values.find(value => LABEL.test(value)) || values.join(' ');
   }
 
@@ -69,7 +69,6 @@
     const grid = modal && modal.querySelector('.sak-text-library-grid');
     if (!grid || grid.querySelector('[data-sak-book-library-item="true"]')) return;
 
-    // Reuse the library's existing item styling where possible.
     const sample = grid.querySelector('button, a, [role="button"]');
     let item;
     if (sample) {
