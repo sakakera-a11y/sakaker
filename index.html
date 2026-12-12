@@ -44302,14 +44302,24 @@ html body #sakakerAllIconsDock.sakaker-main-menu-collapsed #sakThoughtsStoriesDo
    });
   }
   const lang=document.documentElement.lang==='en';
-  const small=b.querySelector('small');if(small)small.textContent=lang?'Stories':'خواطر وقصص';
+   const small=b.querySelector('small');
+   const label=lang?'Stories':'خواطر وقصص';
+   if(small && small.textContent!==label)small.textContent=label;
   const castle=document.getElementById('sakCastleIndexIcon');
   if(castle && castle.parentElement!==dock)dock.appendChild(castle);
   return true;
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
  window.addEventListener('load',mount,{once:true});
- new MutationObserver(()=>mount()).observe(document.documentElement,{childList:true,subtree:true});
+  const observer=new MutationObserver(()=>{
+   const dock=document.getElementById('sakakerAllIconsDock');
+   if(dock){
+    const b=document.getElementById('sakThoughtsStoriesDockIcon');
+    const castle=document.getElementById('sakCastleIndexIcon');
+    if(!b || b.parentElement!==dock || (castle && castle.parentElement!==dock))mount();
+   }
+  });
+  observer.observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 
