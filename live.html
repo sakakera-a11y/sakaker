@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#35122f"><meta name="description" content="القنوات العربية المباشرة والراديو بتصميم موحد.">
+<link rel="preconnect" href="https://iptv-org.github.io" crossorigin>
+<link rel="preconnect" href="https://de1.api.radio-browser.info" crossorigin>
+<link rel="preload" as="image" href="/ic_launcher.png">
 <title>القنوات المباشرة والراديو | سكاكر</title>
 <style>
 :root{color-scheme:dark;--rose:#e23b98;--orchid:#a749c8;--petal:#ff86b7;--line:rgba(255,179,225,.48);--glass:rgba(39,15,48,.94);--mint:#ffe8f6}
@@ -27,10 +30,13 @@ h1{font-size:clamp(25px,4.5vw,40px);margin:0 0 8px;color:#fff0fa;text-shadow:0 0
 @media(max-width:620px){header{padding:10px}main{width:calc(100% - 12px);margin:12px auto 36px}.hero{padding:14px;border-radius:20px}.tabs{position:sticky;top:62px;z-index:4;gap:7px;padding:5px;background:#241027ed;border-radius:15px}.tab{padding:9px 6px}.controls{grid-template-columns:1fr 1fr;gap:7px}.controls input{grid-column:1/-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{min-height:112px;padding:9px}.logo{width:38px;height:38px}.name{font-size:12px}.sub{font-size:10px}.toolbar .action{flex:1 1 145px}}
 @media(max-width:380px){.grid{grid-template-columns:1fr}.tab{font-size:13px}.playerbox{padding:12px}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js" defer></script>
+<script>
+if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}),{once:true});
+</script>
 </head>
 <body>
-<video id="siteBg" autoplay muted loop playsinline aria-hidden="true" src="/gemini_generated_video_34118154.mp4"></video>
+<div id="siteBg" aria-hidden="true"></div>
 <header><div class="top"><div class="brand">📺 القنوات المباشرة والراديو</div><a class="back" href="index.html">↩ الرئيسية</a></div></header>
 <main><section class="hero">
 <h1>القنوات المباشرة</h1><p>اختر القناة أو المحطة واستمتع بالبث داخل نافذة موحدة. يمكنك البحث والتصفية وتحديث دليل القنوات والمحطات في أي وقت.</p>
@@ -102,7 +108,8 @@ if(radioMode){
  const heading=document.querySelector('main h1');if(heading)heading.textContent='الإذاعة';
  const intro=document.querySelector('main .hero > p');if(intro)intro.textContent='اختر محطة من القائمة، ثم اضغط زر تشغيل الإذاعة الأخضر للاستماع. يمكنك إيقاف البث أو استئنافه من الزر نفسه.';
 }
-loadTv();loadRadio();
+loadTv();
+if(radioMode) loadRadio();
 })();
 </script>
 </body></html>
