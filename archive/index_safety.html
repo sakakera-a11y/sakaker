@@ -7244,38 +7244,8 @@ if(overlay){
 
 </script>
 <script>
-function toggleLivePopup() {
-    const popup = document.getElementById("livePopup");
-    if (!popup) return;
-    const opening = popup.style.display !== "block";
-    popup.style.display = opening ? "block" : "none";
-    const trigger = document.getElementById("loginLiveChannelsButton");
-    if (trigger) trigger.setAttribute("aria-expanded", opening ? "true" : "false");
-  }
-
-  function closeLivePopup(event) {
-    if (event) event.stopPropagation();
-    const popup = document.getElementById("livePopup");
-    if (popup) popup.style.display = "none";
-    const trigger = document.getElementById("loginLiveChannelsButton");
-    if (trigger) trigger.setAttribute("aria-expanded", "false");
-  }
-
-  function openVideo(url) {
-    const overlay = document.getElementById("videoOverlay");
-    const iframe = document.getElementById("mainVideo");
-    if (!overlay || !iframe) return;
-    iframe.src = url + (url.includes("?") ? "&" : "?") + "autoplay=1";
-    overlay.style.display = "flex";
-  }
-
-  function closeVideo() {
-    const overlay = document.getElementById("videoOverlay");
-    const iframe = document.getElementById("mainVideo");
-    if (!overlay || !iframe) return;
-    iframe.src = "";
-    overlay.style.display = "none";
-  }
+/* مشغل القنوات والفيديو موحّد في sakaker-video-clean-topmost-popups-js.
+   أزلنا التعريفات القديمة المتكررة لمنع تضارب الأزرار. */
 </script>
 <script>
 // Library opening is handled once by the final page-overlay controller below.
@@ -18981,7 +18951,9 @@ html body #videoOverlay #closeVideo{
       livePopupPreviousOverflow = null;
     }
     const launcher=document.getElementById('liveFlasher');
+    const loginTrigger=document.getElementById('loginLiveChannelsButton');
     if(launcher) launcher.setAttribute('aria-expanded','false');
+    if(loginTrigger) loginTrigger.setAttribute('aria-expanded','false');
   };
   window.toggleLivePopup = function(event){
     if(event){event.preventDefault();event.stopPropagation();}
@@ -18998,7 +18970,9 @@ html body #videoOverlay #closeVideo{
     body.classList.add('sakaker-live-popup-open');
     body.style.overflow='hidden';
     const launcher=document.getElementById('liveFlasher');
+    const loginTrigger=document.getElementById('loginLiveChannelsButton');
     if(launcher) launcher.setAttribute('aria-expanded','true');
+    if(loginTrigger) loginTrigger.setAttribute('aria-expanded','true');
   };
 
   window.openVideo = function(url){
