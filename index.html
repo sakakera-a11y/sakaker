@@ -44293,16 +44293,27 @@ html body #sakakerAllIconsDock.sakaker-main-menu-collapsed #sakThoughtsStoriesDo
  function mount(){
   const dock=document.getElementById('sakakerAllIconsDock');
   if(!dock)return false;
-  let b=document.getElementById('sakThoughtsStoriesDockIcon');
+  const matches=Array.from(document.querySelectorAll('#sakThoughtsStoriesDockIcon'));
+  let b=matches.shift();
+  matches.forEach(duplicate=>duplicate.remove());
   if(!b){
    b=document.createElement('button');b.id='sakThoughtsStoriesDockIcon';b.type='button';
    b.innerHTML='<span class="sak-thoughts-orb" aria-hidden="true">🕊️</span><small></small>';
-   b.addEventListener('click',()=>{
-    const lang=document.documentElement.lang==='en';
-    const small=b.querySelector('small');if(small)small.textContent=lang?'Stories':'خواطر وقصص';
+  }
+  if(b.parentElement!==dock)dock.appendChild(b);
+  if(b.dataset.sakThoughtsBound!=='true'){
+   b.dataset.sakThoughtsBound='true';
+   b.addEventListener('click',event=>{
+    event.preventDefault();
+    event.stopPropagation();
     if(typeof window.openFolder==='function')window.openFolder(1);
+    else {
+     const modal=document.getElementById('folderModal');
+     const body=document.getElementById('folderBody');
+     if(modal)modal.style.display='block';
+     if(body&&typeof window.showKhwater==='function')window.showKhwater(body);
+    }
    });
-   dock.appendChild(b);
   }
   const lang=document.documentElement.lang==='en';
   const small=b.querySelector('small');if(small)small.textContent=lang?'Stories':'خواطر وقصص';
