@@ -620,6 +620,18 @@ body.locked #livePopup{
   z-index:1000001 !important;
   visibility:visible !important;
 }
+
+/* عند فتح القنوات من شاشة الدخول، أخفِ طبقة الدخول مؤقتاً
+   حتى لا تحجب نافذة القنوات ذات الأولوية الأعلى. */
+html body.locked.sakaker-live-popup-open #loginOverlay{
+  visibility:hidden !important;
+  pointer-events:none !important;
+}
+html body.locked.sakaker-live-popup-open #livePopup{
+  z-index:2147483647 !important;
+  visibility:visible !important;
+  pointer-events:auto !important;
+}
 body:not(.locked) #loginLiveChannelsButton{
   display:none !important;
 }
