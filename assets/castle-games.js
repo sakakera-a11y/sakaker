@@ -1,5 +1,5 @@
 (()=>{'use strict';
-if(window.__sakakerCastleGamesLoaded)return;
+if(window.__sakakerCastleGamesLoaded&&window.SakakerCastleGames)return;
 window.__sakakerCastleGamesLoaded=true;
 const $=id=>document.getElementById(id);
 const en=()=>document.documentElement.lang==='en';
