@@ -37889,11 +37889,14 @@ html body :is(.video-top-container-fixed,#sakSecondStreamCorner) :is(.video-circ
   const responsive=parseFloat(getComputedStyle(document.body).getPropertyValue('--sak-preview-size'))||130;
   const diameter=Math.round(Math.min(Math.max(target,responsive),innerWidth*.42,responsive*1.25));
   hosts.forEach((host,i)=>{
-   /* The first channel now lives in the login card and has its own responsive dimensions. */
+   /* Keep the main channel responsive; compact the Umm Kulthum radio circle. */
    if(host.closest('#loginOverlay'))return;
-   set(host,{width:diameter+'px',height:diameter+'px','min-width':'0px','min-height':'0px','max-width':'none','max-height':'none','box-sizing':'border-box',scale:'none',zoom:'1'});
+   const isRadio=host.id==='sakSecondStreamCorner';
+   const hostSize=isRadio?(innerWidth<=700?38:48):diameter;
+   const frameSize=isRadio?(innerWidth<=700?34:43):hostSize;
+   set(host,{width:hostSize+'px',height:hostSize+'px','min-width':hostSize+'px','min-height':hostSize+'px','max-width':hostSize+'px','max-height':hostSize+'px','box-sizing':'border-box',scale:'none',zoom:'1'});
    const frame=frames[i];if(!frame)return;
-   set(frame,{width:'100%',height:'100%','min-width':'0px','min-height':'0px','max-width':'none','max-height':'none','box-sizing':'border-box',margin:'0px',padding:'0px',transform:'none',scale:'none',zoom:'1','border-width':'2px'});
+   set(frame,{width:frameSize+'px',height:frameSize+'px','min-width':frameSize+'px','min-height':frameSize+'px','max-width':frameSize+'px','max-height':frameSize+'px','box-sizing':'border-box',margin:'0px',padding:'0px',transform:'none',scale:'none',zoom:'1','border-width':'2px'});
    const media=frame.querySelector('.miniVideo,#sakSecureEyeVideo,#sakSecondStreamPreview');
    if(media)set(media,{inset:'4%',width:'92%',height:'92%','min-width':'0px','min-height':'0px','max-width':'none','max-height':'none','box-sizing':'border-box',transform:'none',scale:'none',zoom:'1'});
   });
@@ -44757,59 +44760,34 @@ html body #loginOverlay #loginBox #loginPianoKeyboardHint{
 })();
 </script>
 
-<style id="sak-umm-radio-icon-half-size-v2">
-/* تصغير فعلي للأيقونة العائمة في الموقع وصفحة الدخول: 96px إلى 48px */
+<style id="sak-umm-radio-icon-half-size-v3">
+/* الحجم الفعلي لدائرة إذاعة أم كلثوم: سطح المكتب 48px والهاتف 38px */
 html body #sakSecondStreamCorner{
-  width:48px!important;
-  height:48px!important;
-  min-width:48px!important;
-  min-height:48px!important;
-  max-width:48px!important;
-  max-height:48px!important;
-  transform:none!important;
-  transform-origin:bottom left!important;
+  width:48px!important;height:48px!important;
+  min-width:48px!important;min-height:48px!important;
+  max-width:48px!important;max-height:48px!important;
+  transform:none!important;overflow:visible!important;
 }
+html body #sakSecondStreamCorner #sakSecondStreamCircleSecure,
 html body #sakSecondStreamCorner #sakSecondStreamCircle{
-  width:43px!important;
-  height:43px!important;
-  min-width:43px!important;
-  max-width:43px!important;
-  min-height:43px!important;
-  max-height:43px!important;
-  padding:2px!important;
+  width:43px!important;height:43px!important;
+  min-width:43px!important;min-height:43px!important;
+  max-width:43px!important;max-height:43px!important;
   box-sizing:border-box!important;
 }
-html body #sakSecondStreamCorner::before{inset:-5px!important}
-html body #sakSecondStreamCorner::after{inset:-3px!important}
-html body #sakSecondStreamCorner .sak-dazn-preview{
-  font-size:10px!important;
-  line-height:1.05!important;
-}
-html body #sakSecondStreamCorner .sak-dazn-preview small{
-  font-size:6px!important;
-}
-html body #sakSecondStreamCorner #sakSecondStreamPlay{
-  font-size:10px!important;
-}
-html body #sakSecondStreamCorner #sakSecondStreamBadge{
-  font-size:5px!important;
-}
+html body #sakSecondStreamCorner::before{inset:-4px!important}
+html body #sakSecondStreamCorner::after{inset:-2px!important}
 @media(max-width:700px){
   html body #sakSecondStreamCorner{
-    width:38px!important;
-    height:38px!important;
-    min-width:38px!important;
-    min-height:38px!important;
-    max-width:38px!important;
-    max-height:38px!important;
+    width:38px!important;height:38px!important;
+    min-width:38px!important;min-height:38px!important;
+    max-width:38px!important;max-height:38px!important;
   }
+  html body #sakSecondStreamCorner #sakSecondStreamCircleSecure,
   html body #sakSecondStreamCorner #sakSecondStreamCircle{
-    width:34px!important;
-    height:34px!important;
-    min-width:34px!important;
-    max-width:34px!important;
-    min-height:34px!important;
-    max-height:34px!important;
+    width:34px!important;height:34px!important;
+    min-width:34px!important;min-height:34px!important;
+    max-width:34px!important;max-height:34px!important;
   }
 }
 </style>
