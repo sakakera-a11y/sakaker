@@ -113,7 +113,7 @@ function hash(value) {
 
 function releaseIndex(day) {
   // Daily release index: each Riyadh calendar day receives a new word-square mix.
-  const anchor = Date.parse("2026-01-04T00:00:00Z");
+  const anchor = Date.parse("2026-12-13T00:00:00Z");
   const current = Date.parse(`${day}T00:00:00Z`);
   return Math.max(0, Math.floor((current - anchor) / 86400000));
 }
@@ -137,8 +137,7 @@ function blockOrderForPuzzle(count, puzzleIndex) {
 function puzzleFor(day, lang) {
   const bank = BANKS[lang];
   const puzzleIndex = releaseIndex(day);
-  // Keep the currently active challenge unchanged; enable unique combinations
-  // with the next scheduled release on Thursday, 2026-11-12 (Riyadh time).
+  // Daily 30-day content cycle begins on 2026-12-13 (Riyadh time).
   const blockOrder = day < "2026-11-12"
     ? Array.from({ length: 4 }, (_, index) => (puzzleIndex + index) % bank.blocks.length)
     : blockOrderForPuzzle(bank.blocks.length, puzzleIndex);
