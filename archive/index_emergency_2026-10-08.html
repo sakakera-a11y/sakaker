@@ -42044,7 +42044,7 @@ html body.locked #loginOverlay #loginPianoKeyboardHint{
           else if(clock.nextElementSibling!==box && clock.nextElementSibling!==cards)overlay.insertBefore(clock,cards&&cards.parentElement===overlay?cards:box);
         }else if(clock.parentElement!==document.body)document.body.appendChild(clock);
       }
-      if(cards&&dock&&cards.parentElement!==dock)dock.appendChild(cards);
+      if(cards){const host=loginVisible?overlay:dock;if(host&&cards.parentElement!==host)host.appendChild(cards);}
       if(dock){
         const mode=loginVisible?'none':'grid';
         if(dock.style.getPropertyValue('display')!==mode)dock.style.setProperty('display',mode,'important');
@@ -44972,7 +44972,7 @@ html body.locked #loginPianoKeyboardHint,html body.locked #sakPianoPlayHint{colo
 </style>
 
 <style id="sak-login-clock-first">
-html body.locked #sakakerTopCenterActions,html body.locked #sakSecondStreamCorner,html body.locked #loginOverlay #bird-sound-btn,html body.locked #sakFestiveHeader{display:none!important;visibility:hidden!important}
+html body.locked #sakakerTopCenterActions,html body.locked #sakSecondStreamCorner,html body.locked #sakFestiveHeader{display:none!important;visibility:hidden!important}
 html body.locked #loginOverlay{justify-content:flex-start!important;padding-top:max(12px,env(safe-area-inset-top))!important}
 html body.locked #loginOverlay #sakakerWatermarkClock{order:-100!important;position:relative!important;inset:auto!important;transform:none!important;margin:0 auto!important;flex:0 0 auto!important}
 html body.locked #loginOverlay #loginBox{order:0!important}
@@ -45001,3 +45001,14 @@ html body.locked #loginOverlay #loginBox #loginPianoKeyboardHint,html body.locke
 @keyframes sakLoginHintColors{0%{--sak-login-hint-color:#ffffff}20%{--sak-login-hint-color:#000000}40%{--sak-login-hint-color:#0000ff}60%{--sak-login-hint-color:#ff0000}80%{--sak-login-hint-color:#ffff00}100%{--sak-login-hint-color:#ffffff}}
 @media(prefers-reduced-motion:reduce){html body.locked #loginOverlay #loginBox #loginPianoKeyboardHint,html body.locked #loginOverlay #loginPianoKeyboardHint{animation:none!important;transition:none!important}}
 </style>
+
+<style id="sak-login-sound-and-holiday-left">
+html body.locked #loginOverlay #loginBox #sakLoginTopControls{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;direction:ltr!important;width:100%!important}
+html body.locked #loginOverlay #loginBox #sakLoginTopControls #loginLanguageButton{margin:0!important}
+html body.locked #loginOverlay #loginBox #sakLoginTopControls #bird-sound-btn{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;inset:auto!important;transform:none!important;align-items:center!important;justify-content:center!important;width:44px!important;height:44px!important;flex:0 0 44px!important;margin:0!important;cursor:pointer!important;pointer-events:auto!important}
+html body.locked #loginOverlay #sakBottomHolidayCountdowns{display:grid!important;visibility:visible!important;opacity:1!important;position:relative!important;inset:auto!important;transform:none!important;order:100!important;align-self:flex-start!important;margin:auto auto 8px 8px!important;width:min(300px,calc(100% - 16px))!important;max-width:300px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;pointer-events:auto!important}
+html body:not(.locked) #sakakerBottomTimeDock{left:max(8px,env(safe-area-inset-left))!important;right:auto!important;transform:none!important}
+</style>
+<script id="sak-login-sound-next-to-language">
+(()=>{function arrange(){const lang=document.getElementById('loginLanguageButton'),sound=document.getElementById('bird-sound-btn');if(!lang||!sound)return;let row=document.getElementById('sakLoginTopControls');if(!row){row=document.createElement('div');row.id='sakLoginTopControls';lang.before(row);row.appendChild(lang);}if(sound.parentElement!==row)row.appendChild(sound);if(!sound.hasAttribute('tabindex')){sound.tabIndex=0;sound.setAttribute('role','button');sound.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sound.click();}});}}arrange();document.addEventListener('DOMContentLoaded',arrange);})();
+</script>
