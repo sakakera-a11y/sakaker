@@ -45014,3 +45014,11 @@ html body.locked #loginOverlay #sakBottomHolidayCountdowns{position:fixed!import
 <script id="sak-login-sound-next-to-language">
 (()=>{function arrange(){const lang=document.getElementById('loginLanguageButton'),sound=document.getElementById('bird-sound-btn');if(!lang||!sound)return;let row=document.getElementById('sakLoginTopControls');if(!row){row=document.createElement('div');row.id='sakLoginTopControls';lang.before(row);row.appendChild(lang);}if(sound.parentElement!==row)row.appendChild(sound);if(!sound.hasAttribute('tabindex')){sound.tabIndex=0;sound.setAttribute('role','button');sound.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sound.click();}});}}arrange();document.addEventListener('DOMContentLoaded',arrange);})();
 </script>
+
+<style id="sak-dock-reopen-under-logout">
+html body #sakakerDockReopenButton{left:var(--sak-dock-reopen-left,auto)!important;right:var(--sak-dock-reopen-right,8px)!important;top:var(--sak-dock-reopen-top,64px)!important;bottom:auto!important;transform:none!important;translate:none!important;position:fixed!important}
+html body.locked #sakakerDockReopenButton{display:none!important}
+</style>
+<script id="sak-dock-reopen-follow-logout">
+(()=>{function position(){const logout=document.getElementById('logoutButton'),reopen=document.getElementById('sakakerDockReopenButton');if(!logout||!reopen||document.body.classList.contains('locked'))return;const r=logout.getBoundingClientRect();if(!r.width||!r.height)return;const w=reopen.offsetWidth||94;const left=Math.max(4,Math.min(innerWidth-w-4,r.left+(r.width-w)/2));const values={'--sak-dock-reopen-left':left+'px','--sak-dock-reopen-right':'auto','--sak-dock-reopen-top':(r.bottom+6)+'px'};for(const [k,v] of Object.entries(values))if(reopen.style.getPropertyValue(k)!==v)reopen.style.setProperty(k,v);}let pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;position();});}schedule();window.addEventListener('resize',schedule);window.addEventListener('load',schedule);window.addEventListener('scroll',schedule,{passive:true});new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});})();
+</script>
