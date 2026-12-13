@@ -40979,17 +40979,6 @@ html body.locked #videoBoxFixed{
     wrap.className='sak-login-channel-wrap';
     wrap.setAttribute('aria-label','البث المباشر');
 
-    const copy=document.createElement('div');
-    copy.className='sak-login-channel-copy';
-
-    const name=document.createElement('strong');
-    name.className='sak-login-channel-name';
-    name.dataset.ar='مباشر';
-    name.dataset.en='LIVE';
-
-    copy.append(name);
-    wrap.append(copy);
-
     const title=panel.querySelector('#loginTitle');
     if(title)title.insertAdjacentElement('afterend',wrap);
     else panel.insertBefore(wrap,panel.firstChild);
@@ -44589,3 +44578,87 @@ html body #sakPianoPlayHint{
  text-shadow:0 0 7px var(--sak-countdown-accent,#39f5d0)!important;
 }
 </style>
+
+<!-- SAKAKER LOGIN LIVE PREVIEW: full-width rectangular layout, no label -->
+<style id="sakaker-login-live-rectangle-v1">
+html body #loginOverlay #loginBox #sakLoginChannelWrap{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:10px auto 12px!important;
+  padding:0!important;
+  gap:0!important;
+  border:0!important;
+  border-radius:12px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+  direction:ltr!important;
+}
+html body #loginOverlay #loginBox #sakLoginChannelWrap .sak-login-channel-copy,
+html body #loginOverlay #loginBox #sakLoginChannelWrap .sak-login-channel-name,
+html body #loginOverlay #loginBox #sakLoginChannelWrap .sak-login-channel-hint,
+html body #loginOverlay #loginBox #sakLoginChannelWrap .sak-login-channel-state{
+  display:none!important;
+}
+html body.locked #loginOverlay #loginBox #sakLoginChannelWrap .video-top-container-fixed,
+html body:not(.locked) #loginOverlay #loginBox #sakLoginChannelWrap .video-top-container-fixed{
+  display:block!important;
+  position:relative!important;
+  inset:auto!important;
+  width:100%!important;
+  height:auto!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  flex:0 0 100%!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  background:#06151b!important;
+}
+html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle{
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  height:auto!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  aspect-ratio:16/9!important;
+  flex:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:1px solid rgba(186,255,242,.65)!important;
+  border-radius:12px!important;
+  clip-path:none!important;
+  overflow:hidden!important;
+  background:#06151b!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.24)!important;
+  animation:none!important;
+}
+html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle::before,
+html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle::after{
+  display:none!important;
+  content:none!important;
+}
+html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle iframe.miniVideo{
+  width:100%!important;
+  height:100%!important;
+  border:0!important;
+  border-radius:0!important;
+  clip-path:none!important;
+  object-fit:cover!important;
+}
+@media(max-width:600px){
+  html body #loginOverlay #loginBox #sakLoginChannelWrap{
+    margin:8px auto 10px!important;
+    padding:0!important;
+  }
+}
+</style>
+
