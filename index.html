@@ -44430,7 +44430,7 @@ html body #sakakerWatermarkClock .sak-device-digital-time .sak-clock-separator{a
    const now=new Date();
    digital.innerHTML='<span>'+pad(now.getHours())+'</span><span class="sak-clock-separator">:</span><span>'+pad(now.getMinutes())+'</span><span class="sak-clock-separator">:</span><span>'+pad(now.getSeconds())+'</span>';
    const key=now.getFullYear()*527040+now.getMonth()*44640+now.getDate()*1440+now.getHours()*60+now.getMinutes();
-   if(key!==lastColor){lastColor=key;host.style.setProperty('--sak-clock-accent',palette[Math.floor(now.getTime()/60000)%palette.length]);}
+   if(key!==lastColor){lastColor=key;const accent=palette[Math.floor(now.getTime()/60000)%palette.length];host.style.setProperty('--sak-clock-accent',accent);document.documentElement.style.setProperty('--sak-countdown-accent',accent);}
   }
   render();
   function tick(){render();setTimeout(tick,1000-(Date.now()%1000)+15)}
@@ -44461,3 +44461,11 @@ html body #sakakerWatermarkClock .sak-year-display{
 @keyframes sak2027Glow{from{transform:scale(.98);filter:drop-shadow(0 0 4px rgba(255,220,120,.55))}to{transform:scale(1.04);filter:drop-shadow(0 0 9px rgba(255,230,145,.95)) drop-shadow(0 0 18px rgba(255,190,65,.55))}}
 @media(prefers-reduced-motion:reduce){html body #sakakerWatermarkClock .sak-year-display{animation:none!important}}
 </style>
+
+<!-- SAKAKER COUNTDOWN COLOR CYCLE MATCHES DIGITAL CLOCK -->
+<style id="sakaker-countdown-minute-colors">
+html body #sakBottomHolidayCountdowns .sak-festival{border:1px solid color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 68%,transparent)!important;box-shadow:0 0 9px color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 24%,transparent),inset 0 0 12px color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 8%,transparent)!important;transition:border-color .8s ease,box-shadow .8s ease!important}
+html body #sakBottomHolidayCountdowns .sak-festival-title,html body #sakBottomHolidayCountdowns .sak-festival-unit b{color:var(--sak-countdown-accent,#39f5d0)!important;text-shadow:0 0 7px color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 55%,transparent)!important;transition:color .8s ease,text-shadow .8s ease!important}
+html body #sakBottomHolidayCountdowns .sak-festival-unit{border-color:color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 42%,transparent)!important;transition:border-color .8s ease!important}
+</style>
+<script id="sakaker-countdown-color-initializer">(()=>{const colors=['#39f5d0','#ffd166','#72a7ff','#e58bff','#ff8c9d','#9dff87','#ffb86b','#72e1ff'];const sync=()=>{const n=new Date();document.documentElement.style.setProperty('--sak-countdown-accent',colors[Math.floor(n.getTime()/60000)%colors.length]);};sync();setInterval(sync,1000);})();</script>
