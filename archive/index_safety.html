@@ -4592,6 +4592,7 @@ html body #emeraldMusicHost #emPanel .emBox{
 }
 </style>
 
+<style id="sak-newspaper-only-riddles">html body #visitorPostsSection{display:none!important}</style>
 </head>
 <body class="locked">
 
@@ -40419,7 +40420,7 @@ html body #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!im
 
 
 
-<script defer src="/assets/castle-newspaper.js?v=20261213-content30-v2"></script>
+<script defer src="/assets/castle-newspaper.js?v=20261214-activities-v1"></script>
 <script defer src="/assets/crossword-ui.js?v=20261213-daily30-v2"></script>
 <script defer src="/assets/age-calculator.js?v=20261204-age2"></script>
 
@@ -41133,7 +41134,7 @@ if (window.SAK_WILDLIFE_QUIZ_BANK.length !== 50) { console.error("SAKAKER quiz b
  function render(host){if(!host)return;setTabActive();if(!state)renderIntro(host);else if(state.finished)renderFinish(host);else renderQuestion(host)}
  function intercept(e){const tab=e.target?.closest?.('#sakCastleNewspaperDialog [data-tab="quiz"]');if(!tab)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const d=paper(),host=panel();if(!d||!host)return;state=null;setTabActive();renderIntro(host);d.dispatchEvent(new CustomEvent('sak:castle-tab-change',{detail:{tab:'quiz'}}));}
  document.addEventListener('click',intercept,true);
- function attachPaperHooks(){const d=paper();if(!d)return false;const riddleTab=$('[data-tab="riddles"]',d);if(riddleTab)riddleTab.remove();if(!d.dataset.sakWildQuizLangObserved){d.dataset.sakWildQuizLangObserved='1';langObserver.observe(d,{attributes:true,attributeFilter:['lang','dir']})}return true}
+ function attachPaperHooks(){const d=paper();if(!d)return false;if(!d.dataset.sakWildQuizLangObserved){d.dataset.sakWildQuizLangObserved='1';langObserver.observe(d,{attributes:true,attributeFilter:['lang','dir']})}return true}
  const langObserver=new MutationObserver(()=>rerenderCurrent());
  const paperObserver=new MutationObserver(()=>{if(attachPaperHooks())paperObserver.disconnect()});paperObserver.observe(document.documentElement,{childList:true,subtree:true});attachPaperHooks();
  function openQuiz(){const d=paper();if(d?.open){const tab=$('[data-tab="quiz"]',d);if(tab)tab.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));return}const launcher=document.getElementById('sakCastleNewspaperLauncher');if(launcher){launcher.click();let tries=0;const wait=()=>{const opened=paper(),tab=opened&&$('[data-tab="quiz"]',opened);if(opened?.open&&tab){tab.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));return}if(++tries<40)requestAnimationFrame(wait)};requestAnimationFrame(wait);}}
@@ -44185,10 +44186,7 @@ html body:not(.locked) #sakSecondStreamCorner{
 
 <!-- SAKAKER: remove selected newspaper tabs and the bottom encyclopedia flasher only -->
 <style id="sakaker-newspaper-tab-cleanup-20261210">
-#sakCastleNewspaperDialog [data-tab="news"],
-#sakCastleNewspaperDialog [data-tab="riddles"],
-#sakCastleNewspaperDialog [data-tab="quiz"],
-#sakCastleNewspaperDialog [data-tab="puzzles"]{
+#sakCastleNewspaperDialog [data-tab="news"]{
   display:none!important;visibility:hidden!important;pointer-events:none!important;
 }
 </style>
@@ -44196,10 +44194,10 @@ html body:not(.locked) #sakSecondStreamCorner{
 (()=>{'use strict';
  const paper=()=>document.getElementById('sakCastleNewspaperDialog');
  const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
- const tabWords=/(?:الأخبار|اخبار|news|الألغاز|الغاز|riddles|اختبر معلوماتك|test your knowledge)/i;
+ const tabWords=/(?:الأخبار|اخبار|news)/i;
  function cleanPaper(){
    const d=paper();if(!d)return;
-   d.querySelectorAll('[data-tab="news"],[data-tab="riddles"],[data-tab="quiz"],[data-tab="puzzles"]').forEach(el=>el.remove());
+   d.querySelectorAll('[data-tab="news"]').forEach(el=>el.remove());
    d.querySelectorAll('button,a,[role="tab"]').forEach(el=>{
      const label=norm([el.textContent,el.getAttribute('aria-label'),el.title].filter(Boolean).join(' '));
      if(tabWords.test(label))el.remove();
