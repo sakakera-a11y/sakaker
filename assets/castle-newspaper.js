@@ -435,7 +435,7 @@ function renderNewspaperRiddles(p){
  const next=document.createElement('button');next.type='button';next.className='cn-action';next.textContent=en?'Next riddle':'اللغز التالي';next.onclick=()=>{newspaperRiddleIndex=(newspaperRiddleIndex+1)%newspaperRiddles.length;renderNewspaperRiddles(p);};
  box.append(title,q,reveal,answer,next);p.replaceChildren(box);
 }
-function showTab(tab){tabButton(tab);const p=$('cnPanel');p.replaceChildren();if(tab==='news'){category='all';renderNews();}else if(tab==='crossword'){p.setAttribute('data-crossword-host','');}else if(tab==='differences')differences(p);else if(tab==='horoscope')horoscope(p);else if(tab==='riddles'){renderNewspaperRiddles(p);}else if(tab==='quiz'){const w=document.createElement('div');w.className='cn-game cn-activity-launch';const isRiddle=tab==='riddles';const title=document.createElement('h3');title.textContent=isRiddle?(language==='ar'?'🧩 الألغاز':'🧩 Riddles'):(language==='ar'?'🧠 اختبر معلوماتك':'🧠 Test Your Knowledge');w.appendChild(title);const desc=document.createElement('p');desc.textContent=isRiddle?(language==='ar'?'ابدأ تحدي الألغاز واختبر سرعة البديهة.':'Start the riddle challenge and test your quick thinking.'):(language==='ar'?'اختبر معلوماتك عبر أسئلة متدرجة ومراحل متنوعة.':'Test your knowledge with progressive questions and levels.');w.appendChild(desc);const b=document.createElement('button');b.type='button';b.className='cn-action';b.textContent=isRiddle?(language==='ar'?'ابدأ الألغاز':'Start riddles'):(language==='ar'?'ابدأ الاختبار':'Start quiz');b.addEventListener('click',()=>{const fn=isRiddle?window.openPuzzle:window.startQuiz;if(typeof fn==='function')fn();});w.appendChild(b);p.appendChild(w);}applyLanguage(p);window.dispatchEvent(new CustomEvent('sak:castle-tab-change',{detail:{tab}}));}
+function showTab(tab){tabButton(tab);const p=$('cnPanel');p.replaceChildren();if(tab==='news'){category='all';renderNews();}else if(tab==='crossword'){p.setAttribute('data-crossword-host','');}else if(tab==='differences')differences(p);else if(tab==='horoscope')horoscope(p);else if(tab==='riddles'){renderNewspaperRiddles(p);}else if(tab==='quiz'){const w=document.createElement('div');w.className='cn-game cn-activity-launch';const isRiddle=tab==='riddles';const title=document.createElement('h3');title.textContent=isRiddle?(language==='ar'?'🧩 الألغاز':'🧩 Riddles'):(language==='ar'?'🧠 اختبر معلوماتك':'🧠 Test Your Knowledge');w.appendChild(title);const desc=document.createElement('p');desc.textContent=isRiddle?(language==='ar'?'ابدأ تحدي الألغاز واختبر سرعة البديهة.':'Start the riddle challenge and test your quick thinking.'):(language==='ar'?'اختبر معلوماتك عبر أسئلة متدرجة ومراحل متنوعة.':'Test your knowledge with progressive questions and levels.');w.appendChild(desc);const b=document.createElement('button');b.type='button';b.className='cn-action';b.textContent=isRiddle?(language==='ar'?'ابدأ الألغاز':'Start riddles'):(language==='ar'?'ابدأ الاختبار':'Start quiz');b.addEventListener('click',()=>{const fn=window.startQuiz;if(typeof fn==='function')fn();});w.appendChild(b);p.appendChild(w);}applyLanguage(p);window.dispatchEvent(new CustomEvent('sak:castle-tab-change',{detail:{tab}}));}
 function scene(alt){
  const variant=Number(day().replace(/-/g,''))%3,sky=['#a9dbe5','#d8c9ed','#f4d6b8'][variant],grass=['#74aa71','#829ac0','#85ae8c'][variant],wall=['#d9c49b','#d7c5dc','#e5d1a5'][variant];
  const sun=alt?'':'<circle cx="260" cy="35" r="16" fill="#ffe48b"/>',cloud=alt?'':'<path d="M35 47 Q28 31 45 28 Q54 10 70 27 Q88 24 91 43Z" fill="#fff"/>',flag=alt?'':'<path d="M160 20 L160 4 L180 10 L160 15Z" fill="#e24b65"/>',door=alt?'#4b8a8d':'#6d3d29';
@@ -597,6 +597,14 @@ async function horoscope(panel){
  }catch(_){out.textContent=language==='ar'?'تعذر تحميل محتوى اليوم. حاول تحديث الصفحة.':'Could not load today’s content. Please refresh the page.';}
 }
 function start(){
+ // Keep riddles inside the newspaper; bypass legacy delegated popup handlers.
+ window.addEventListener('click',e=>{
+  const tab=e.target?.closest?.('#sakCastleNewspaperDialog [data-tab="riddles"]');
+  if(!tab)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  tabButton('riddles');const panel=$('cnPanel');if(!panel)return;
+  panel.removeAttribute('data-crossword-host');renderNewspaperRiddles(panel);applyLanguage(panel);
+ },true);
  styles();mount();
  const syncLauncherLanguage=()=>{
   const pageEn=String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
