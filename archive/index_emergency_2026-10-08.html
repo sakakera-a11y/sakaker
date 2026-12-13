@@ -6168,6 +6168,9 @@ const translations = {
 function updateLoginLanguage(lang){
 
     currentLang = lang;
+    /* Sync the document locale so clock, date and countdown observers update immediately. */
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
     localStorage.setItem("sakakerLoginLanguage", lang);
 
     const t = translations[lang] || translations.ar;
@@ -44579,3 +44582,16 @@ html body #sakPianoPlayHint{
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 })();
 </script>
+
+<style id="sakaker-clock-date-minute-accent-fix">
+html body #sakakerWatermarkClock>time{
+ color:var(--sak-countdown-accent,#39f5d0)!important;
+ text-shadow:0 0 7px var(--sak-countdown-accent,#39f5d0),0 0 13px color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 60%,transparent)!important;
+ transition:color .8s ease,text-shadow .8s ease!important;
+}
+html body #sakPianoPlayHint{
+ color:var(--sak-countdown-accent,#39f5d0)!important;
+ border-color:var(--sak-countdown-accent,#39f5d0)!important;
+ text-shadow:0 0 7px var(--sak-countdown-accent,#39f5d0)!important;
+}
+</style>
