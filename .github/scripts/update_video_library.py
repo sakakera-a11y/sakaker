@@ -292,14 +292,27 @@ def main():
                 chosen.extend(commons)
                 newly_selected.extend(item["id"] for item in commons)
 
-        if len(chosen) != TARGET_COUNT:
-            raise RuntimeError(
-                f"{key}: YouTube plus approved alternative sources supplied only "
-                f"{len(chosen)} valid, unused videos; need {TARGET_COUNT}. "
-                "No files were changed."
-            )
+        # A shortfall in newly discovered videos must not block publication.
+        # Keep the current, already-published entries as fallbacks so the
+        # category remains populated while fresh items rotate in gradually.
+        retained = []
+        retained_ids = set(local_seen)
+        for old_seed in data[key]["seeds"]:
+            old_id = old_seed.get("id")
+            if not old_id or old_id in retained_ids:
+                continue
+            retained.append(old_seed)
+            retained_ids.add(old_id)
+            if len(chosen) + len(retained) >= TARGET_COUNT:
+                break
+        chosen.extend(retained[:max(0, TARGET_COUNT - len(chosen))])
         data[key]["seeds"] = chosen
-        print(f"{key}: selected {len(chosen)} unique videos", flush=True)
+        print(
+            f"{key}: selected {len(newly_selected)} fresh videos; "
+            f"retained {len(chosen) - len(newly_selected)} existing entries "
+            f"(total {len(chosen)})",
+            flush=True,
+        )
 
     # Ensure only the six requested seed arrays changed in the DATA structure.
     rebuilt = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
@@ -311,8 +324,10 @@ def main():
     for key in TARGETS:
         seeds = verified[key]["seeds"]
         ids = [item.get("id") for item in seeds]
-        if len(ids) != TARGET_COUNT or len(set(ids)) != TARGET_COUNT or any(not x for x in ids):
-            raise RuntimeError(f"Final validation failed for {key}")
+        if len(set(ids)) != len(ids) or any(not x for x in ids):
+            raise RuntimeError(f"Final validation failed for {key}: missing or duplicate IDs")
+        if len(ids) > TARGET_COUNT:
+            raise RuntimeError(f"Final validation failed for {key}: exceeds display cap")
         all_new.extend(ids)
     if len(all_new) != len(set(all_new)):
         raise RuntimeError("Duplicate video IDs found across target categories")
