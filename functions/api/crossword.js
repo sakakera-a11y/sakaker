@@ -113,7 +113,7 @@ function hash(value) {
 
 function releaseIndex(day) {
   // Daily release index: each Riyadh calendar day receives a new word-square mix.
-  const anchor = Date.parse("2026-12-13T00:00:00Z");
+  const anchor = Date.parse("2026-12-12T00:00:00Z");
   const current = Date.parse(`${day}T00:00:00Z`);
   return Math.max(0, Math.floor((current - anchor) / 86400000));
 }
