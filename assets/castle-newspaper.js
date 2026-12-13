@@ -442,7 +442,7 @@ function differences(panel){
  const difficultyDay=elapsedDays+1;
  // Review-needed pairs are deliberately scheduled at the end of the 30-day sequence.
  // Asset folder names stay intact; this changes only their display order.
- const displayOrder=[1,2,3,4,5,6,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,7,8,9,10];
+ const displayOrder=Array.from({length:30},(_,i)=>i+1);
  const assetDay=displayOrder[campaignDay-1]||campaignDay;
  const hue=((campaignDay-1)*23)%360;
   const puzzleSets={
