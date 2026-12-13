@@ -1,52 +1,64 @@
-const CACHE = 'sakaker-static-v1';
+const CACHE = 'sakaker-static-v2';
 const CORE = [
-  '/',
-  '/index.html',
-  '/live.html',
-  '/manifest.json',
-  '/favicon.svg',
-  '/ic_launcher.png',
-  '/assets/live-media-refresh.css',
-  '/assets/responsive-compatibility.css'
+  '/', '/index.html', '/live.html', '/manifest.json',
+  '/favicon.svg', '/ic_launcher.png',
+  '/assets/live-media-refresh.css', '/assets/responsive-compatibility.css'
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.add(new Request('/index.html', {cache: 'reload'}));
+    await Promise.allSettled(CORE.filter(path => path !== '/index.html')
+      .map(path => cache.add(new Request(path, {cache: 'reload'}))));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith('sakaker-static-') && key !== CACHE)
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
+
+function store(event, response) {
+  if (response.ok && response.status === 200 && !response.redirected &&
+      !/private|no-store/i.test(response.headers.get('Cache-Control') || '')) {
+    const copy = response.clone();
+    event.waitUntil(caches.open(CACHE).then(cache => cache.put(event.request, copy)).catch(() => {}));
+  }
+  return response;
+}
 
 self.addEventListener('fetch', event => {
   const request = event.request;
-  if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
-
+  if (request.method !== 'GET' || url.origin !== self.location.origin ||
+      request.headers.has('Range') || request.headers.has('Authorization')) return;
+  const isCore = CORE.includes(url.pathname) && !url.search;
+  const isStatic = ['style', 'script', 'image', 'font', 'manifest'].includes(request.destination);
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).then(response => {
-      if (response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE).then(cache => cache.put(request, copy));
-      }
-      return response;
-    }).catch(() => caches.match(request).then(cached => cached || caches.match('/index.html'))));
+    if (!isCore) return;
+    event.respondWith(fetch(request, {cache: 'no-cache'})
+      .then(response => store(event, response))
+      .catch(async () => {
+        const cache = await caches.open(CACHE);
+        return await cache.match(request) || await cache.match('/index.html') || Response.error();
+      }));
     return;
   }
-
-  event.respondWith(caches.match(request).then(cached => {
-    if (cached) return cached;
-    return fetch(request).then(response => {
-      if (response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE).then(cache => cache.put(request, copy));
-      }
-      return response;
-    });
-  }));
+  if (!isStatic) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const cached = await cache.match(request);
+    const fresh = fetch(request, {cache: 'no-cache'}).then(response => store(event, response));
+    if (cached) {
+      event.waitUntil(fresh.catch(() => {}));
+      return cached;
+    }
+    return fresh;
+  })());
 });
