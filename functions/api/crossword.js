@@ -80,22 +80,19 @@ function validDay(day) {
 }
 
 function scheduledPuzzleDay(day) {
-  const date = new Date(`${day}T00:00:00.000Z`);
-  const weekday = date.getUTCDay();
-  const daysSinceRelease = weekday === 0 ? 0 : weekday <= 3 ? weekday : weekday - 4;
-  date.setUTCDate(date.getUTCDate() - daysSinceRelease);
-  return date.toISOString().slice(0, 10);
+  // The Castle Newspaper now releases one fresh crossword every Riyadh day.
+  return day;
 }
 
 function previousPuzzleDay(day) {
   const date = new Date(`${day}T00:00:00.000Z`);
-  date.setUTCDate(date.getUTCDate() - (date.getUTCDay() === 0 ? 3 : 4));
+  date.setUTCDate(date.getUTCDate() - 1);
   return date.toISOString().slice(0, 10);
 }
 
 function nextPuzzleDay(day) {
   const date = new Date(`${day}T00:00:00.000Z`);
-  date.setUTCDate(date.getUTCDate() + (date.getUTCDay() === 0 ? 4 : 3));
+  date.setUTCDate(date.getUTCDate() + 1);
   return date.toISOString().slice(0, 10);
 }
 
@@ -115,13 +112,10 @@ function hash(value) {
 }
 
 function releaseIndex(day) {
-  // 2026-01-04 was a Sunday release; count each Sunday/Thursday challenge once.
+  // Daily release index: each Riyadh calendar day receives a new word-square mix.
   const anchor = Date.parse("2026-01-04T00:00:00Z");
   const current = Date.parse(`${day}T00:00:00Z`);
-  const elapsedDays = Math.floor((current - anchor) / 86400000);
-  const weeks = Math.floor(elapsedDays / 7);
-  const dayInWeek = elapsedDays % 7;
-  return weeks * 2 + (dayInWeek >= 4 ? 1 : 0);
+  return Math.max(0, Math.floor((current - anchor) / 86400000));
 }
 
 function blockOrderForPuzzle(count, puzzleIndex) {
