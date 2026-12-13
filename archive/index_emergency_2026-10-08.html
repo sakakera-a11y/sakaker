@@ -43350,9 +43350,15 @@ html body.locked #loginOverlay > #sakSecondStreamCorner #sakSecondStreamCircle{
  function placeRadio(){
   const radio=document.getElementById(radioId);
   if(!radio)return;
-  // Keep the radio launcher at the body level in both login and signed-in states.
-  // The login visibility rules are handled by the dedicated radio-login CSS.
-  if(radio.parentElement!==document.body){
+  // Place the radio below the login hint while the login overlay is active.
+  const box=document.getElementById('loginBox');
+  const hint=document.getElementById('loginPianoKeyboardHint');
+  if(document.body.classList.contains('locked')&&box){
+   const target=hint&&hint.parentElement===box?hint:box;
+   if(radio.parentElement!==box||(target===hint&&radio.previousElementSibling!==hint)){
+    target.insertAdjacentElement(target===hint?'afterend':'beforeend',radio);
+   }
+  }else if(radio.parentElement!==document.body){
    document.body.appendChild(radio);
   }
  }
