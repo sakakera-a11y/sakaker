@@ -5,7 +5,7 @@
   if(!window.__sakCastleNewspaperLoaded&&!document.getElementById('sakCastleNewspaperLegacyLoader')&&!document.querySelector('script[src*="/assets/castle-newspaper.js"]')){
     const script=document.createElement('script');
     script.id='sakCastleNewspaperLegacyLoader';
-    script.src='/assets/castle-newspaper.js?v=20261203-newspaper-fix3';
+    script.src='/assets/castle-newspaper.js?v=20261213-recovery1';
     script.async=true;
     document.head.appendChild(script);
   }
@@ -19,7 +19,7 @@
   if(!document.getElementById('sakGardenCrosswordLoader')){
     const crossword=document.createElement('script');
     crossword.id='sakGardenCrosswordLoader';
-    crossword.src='/assets/crossword-ui.js?v=20261109-six-by-six-crossword1';
+    crossword.src='/assets/crossword-ui.js?v=20261213-crossword-recovery1';
     crossword.async=true;
     document.head.appendChild(crossword);
   }
