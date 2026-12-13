@@ -1,4 +1,4 @@
-const CACHE = 'sakaker-static-v2';
+const CACHE = 'sakaker-static-v3';
 const CORE = [
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png',
@@ -9,7 +9,7 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     await cache.add(new Request('/index.html', {cache: 'reload'}));
-    await Promise.allSettled(CORE.filter(path => path !== '/index.html')
+    await Promise.allSettled(CORE.filter(path => path !== '/index.html' && path !== '/')
       .map(path => cache.add(new Request(path, {cache: 'reload'}))));
     await self.skipWaiting();
   })());
@@ -46,7 +46,7 @@ self.addEventListener('fetch', event => {
       .then(response => store(event, response))
       .catch(async () => {
         const cache = await caches.open(CACHE);
-        return await cache.match(request) || await cache.match('/index.html') || Response.error();
+        return await cache.match(request) || ((url.pathname === '/' || url.pathname === '/index.html') ? await cache.match('/index.html') : undefined) || Response.error();
       }));
     return;
   }
@@ -54,6 +54,8 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(request);
+    // Explicitly versioned static assets can be reused without a network round trip.
+    if (cached && ['style', 'script', 'font'].includes(request.destination) && url.searchParams.get('v')) return cached;
     const fresh = fetch(request, {cache: 'no-cache'}).then(response => store(event, response));
     if (cached) {
       event.waitUntil(fresh.catch(() => {}));
