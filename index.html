@@ -40506,7 +40506,7 @@ html body #sakHolidayCountdowns #sakCastleIndexIcon .sak-index-orb{
  function placeCastle(){
   const castle=$('#sakCastleIndexIcon'),dock=$('#sakakerAllIconsDock');
   if(!castle)return;
-  castle.style.display='flex';
+  if(castle.style.display!=='flex')castle.style.display='flex';
   castle.setAttribute('aria-label',document.documentElement.lang==='en'?'Castle manuscripts':'مخطوطات القلعة');
   if(dock && castle.parentElement!==dock) dock.append(castle);
  }
@@ -40526,7 +40526,12 @@ html body #sakHolidayCountdowns #sakCastleIndexIcon .sak-index-orb{
  }
  function apply(){placeCastle();placeMap();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});else apply();
- const observer=new MutationObserver(()=>{if(!window.__sakIconLayoutBusy){window.__sakIconLayoutBusy=true;apply();window.__sakIconLayoutBusy=false;}});
+ let queued=false;
+ const selector='#sakCastleIndexIcon,#sakakerAllIconsDock,#sakMapLauncher,#sakCastleForumIcon,#sakShoppingIcon,#sakakerMapPaymentDock';
+ function schedule(){if(queued||document.hidden)return;queued=true;requestAnimationFrame(()=>{queued=false;apply();});}
+ const relevant=node=>node.nodeType===1&&(node.matches(selector)||node.querySelector(selector));
+ const observer=new MutationObserver(records=>{if(records.some(r=>r.target.nodeType===1&&r.target.matches('#sakakerAllIconsDock')||Array.from(r.addedNodes).some(relevant)||Array.from(r.removedNodes).some(relevant)))schedule();});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
  observer.observe(document.documentElement,{childList:true,subtree:true});
  [250,800,1600,3000,6000].forEach(ms=>setTimeout(apply,ms));
  new MutationObserver(apply).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
