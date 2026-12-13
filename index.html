@@ -39198,7 +39198,7 @@ html body #sakTextLibraryModal .sak-text-library-box{
 
 <div id="sakBooksAppLayer" aria-hidden="true">
   <button id="sakBooksAppClose" type="button" aria-label="إغلاق / Close" title="إغلاق / Close">×</button>
-  <iframe id="sakBooksAppFrame" title="كتب إلكترونية / E-Books" loading="eager"></iframe>
+  <iframe id="sakBooksAppFrame" title="كتب إلكترونية / E-Books" loading="lazy"></iframe>
 </div>
 
 <script id="sakaker-books-stories-top-layer-js">
@@ -39656,7 +39656,7 @@ function ensure(){
  if(shell)return;
  if(legacyFrame)legacyFrame.style.display='none';
  shell=document.createElement('section');shell.id='sakDirectBooksShell';
- shell.innerHTML='<h2 id="sakDirectBooksTitle"></h2><div id="sakDirectBooksSub"></div><div id="sakDirectBooksGrid"></div><div id="sakDirectReader"><div id="sakDirectReaderHead"><button id="sakDirectReaderBack" type="button"></button><div id="sakDirectReaderTitle"></div><a id="sakDirectReaderDownload" target="_blank" rel="noopener"></a></div><iframe id="sakDirectReaderFrame" title="Book reader"></iframe></div>';
+ shell.innerHTML='<h2 id="sakDirectBooksTitle"></h2><div id="sakDirectBooksSub"></div><div id="sakDirectBooksGrid"></div><div id="sakDirectReader"><div id="sakDirectReaderHead"><button id="sakDirectReaderBack" type="button"></button><div id="sakDirectReaderTitle"></div><a id="sakDirectReaderDownload" target="_blank" rel="noopener"></a></div><iframe id="sakDirectReaderFrame" title="Book reader" loading="lazy"></iframe></div>';
  layer.appendChild(shell);
  reader=shell.querySelector('#sakDirectReader');readerFrame=shell.querySelector('#sakDirectReaderFrame');readerTitle=shell.querySelector('#sakDirectReaderTitle');download=shell.querySelector('#sakDirectReaderDownload');
  shell.querySelector('#sakDirectReaderBack').onclick=showShelf;
@@ -45019,7 +45019,7 @@ html body #sakakerDockReopenButton{left:var(--sak-dock-reopen-left,auto)!importa
 html body.locked #sakakerDockReopenButton{display:none!important}
 </style>
 <script id="sak-dock-reopen-follow-logout">
-(()=>{function position(){const logout=document.getElementById('logoutButton'),reopen=document.getElementById('sakakerDockReopenButton');if(!logout||!reopen||document.body.classList.contains('locked'))return;const r=logout.getBoundingClientRect();if(!r.width||!r.height)return;const w=reopen.offsetWidth||94;const left=Math.max(4,Math.min(innerWidth-w-4,r.left+(r.width-w)/2));const values={'--sak-dock-reopen-left':left+'px','--sak-dock-reopen-right':'auto','--sak-dock-reopen-top':(r.bottom+6)+'px'};for(const [k,v] of Object.entries(values))if(reopen.style.getPropertyValue(k)!==v)reopen.style.setProperty(k,v);}let pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;position();});}schedule();window.addEventListener('resize',schedule);window.addEventListener('load',schedule);window.addEventListener('scroll',schedule,{passive:true});new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});})();
+(()=>{function position(){const logout=document.getElementById('logoutButton'),reopen=document.getElementById('sakakerDockReopenButton');if(!logout||!reopen||document.hidden||document.body.classList.contains('locked'))return;const r=logout.getBoundingClientRect();if(!r.width||!r.height)return;const w=reopen.offsetWidth||94;const left=Math.max(4,Math.min(innerWidth-w-4,r.left+(r.width-w)/2));const values={'--sak-dock-reopen-left':left+'px','--sak-dock-reopen-right':'auto','--sak-dock-reopen-top':(r.bottom+6)+'px'};for(const [k,v] of Object.entries(values))if(reopen.style.getPropertyValue(k)!==v)reopen.style.setProperty(k,v);}let pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;position();});}schedule();window.addEventListener('resize',schedule);window.addEventListener('load',schedule);window.addEventListener('scroll',schedule,{passive:true});const observer=new MutationObserver(records=>{if(records.some(r=>r.type==='childList'||r.target===document.body||r.target.id==='logoutButton'||r.target.id==='sakakerDockReopenButton'||r.target.contains(document.getElementById('logoutButton'))))schedule();});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});document.addEventListener('visibilitychange',schedule);})();
 </script>
 
 <style id="sak-login-radio-above-countdowns">
