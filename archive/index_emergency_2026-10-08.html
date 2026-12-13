@@ -44662,3 +44662,31 @@ html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle iframe.mini
 }
 </style>
 
+
+
+<!-- SAKAKER LOGIN LIVE PREVIEW: remove the redundant empty backing rectangle -->
+<style id="sakaker-login-live-remove-empty-frame-v1">
+html body #loginOverlay #loginBox #sakLoginChannelWrap .video-top-container-fixed{
+  box-sizing:border-box!important;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:16/9!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:12px!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+  padding:0!important;
+}
+html body #loginOverlay #loginBox #sakLoginChannelWrap .video-top-container-fixed::before,
+html body #loginOverlay #loginBox #sakLoginChannelWrap .video-top-container-fixed::after{
+  display:none!important;
+  content:none!important;
+}
+html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle{
+  width:100%!important;
+  height:100%!important;
+  aspect-ratio:auto!important;
+  margin:0!important;
+}
+</style>
