@@ -44406,6 +44406,42 @@ html body.locked #loginOverlay #sakBottomHolidayCountdowns .sak-year-display::af
   html body.locked #loginOverlay #sakBottomHolidayCountdowns .sak-year-display{animation:none!important}
 }
 </style>
+
+<!-- SAKAKER DIGITAL DEVICE CLOCK + MINUTE COLOR CYCLE 2026-12-13 -->
+<style id="sakaker-digital-clock-minute-colors">
+html body #sakakerWatermarkClock{--sak-clock-accent:#39f5d0;border:1px solid color-mix(in srgb,var(--sak-clock-accent) 72%,transparent)!important;box-shadow:0 0 10px color-mix(in srgb,var(--sak-clock-accent) 35%,transparent),inset 0 0 12px color-mix(in srgb,var(--sak-clock-accent) 10%,transparent)!important;transition:border-color .8s ease,box-shadow .8s ease!important}
+html body #sakakerWatermarkClock .sak-device-digital-time{display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;margin:3px auto 1px!important;padding:3px 8px!important;width:max-content!important;max-width:100%!important;box-sizing:border-box!important;direction:ltr!important;white-space:nowrap!important;border:1px solid color-mix(in srgb,var(--sak-clock-accent) 60%,transparent)!important;border-radius:7px!important;background:rgba(0,8,16,.62)!important;color:var(--sak-clock-accent)!important;font:900 19px/1.25 "Courier New",monospace!important;letter-spacing:2px!important;text-shadow:0 0 5px var(--sak-clock-accent),0 0 13px color-mix(in srgb,var(--sak-clock-accent) 75%,transparent)!important;font-variant-numeric:tabular-nums!important;transition:color .8s ease,text-shadow .8s ease,border-color .8s ease!important}
+html body #sakakerWatermarkClock .sak-device-digital-time .sak-clock-separator{animation:sakClockBlink 1s steps(2,end) infinite}
+@keyframes sakClockBlink{50%{opacity:.28}}
+@media(max-width:600px){html body #sakakerWatermarkClock .sak-device-digital-time{font-size:16px!important;letter-spacing:1.5px!important}}
+@media(prefers-reduced-motion:reduce){html body #sakakerWatermarkClock .sak-device-digital-time .sak-clock-separator{animation:none!important}}
+</style>
+<script id="sakaker-digital-clock-minute-colors-js">
+(()=>{'use strict';
+ const palette=['#39f5d0','#ffd166','#72a7ff','#e58bff','#ff8c9d','#9dff87','#ffb86b','#72e1ff'];
+ const pad=n=>String(n).padStart(2,'0');
+ function boot(){
+  const host=document.getElementById('sakakerWatermarkClock');
+  if(!host||host.dataset.sakDigitalClockReady==='1')return;
+  host.dataset.sakDigitalClockReady='1';
+  const digital=document.createElement('div');digital.className='sak-device-digital-time';digital.setAttribute('role','timer');digital.setAttribute('aria-label','الساعة حسب التوقيت المحلي للجهاز');host.append(digital);
+  let lastColor=-1;
+  function render(){
+   const now=new Date();
+   digital.innerHTML='<span>'+pad(now.getHours())+'</span><span class="sak-clock-separator">:</span><span>'+pad(now.getMinutes())+'</span><span class="sak-clock-separator">:</span><span>'+pad(now.getSeconds())+'</span>';
+   const key=now.getFullYear()*527040+now.getMonth()*44640+now.getDate()*1440+now.getHours()*60+now.getMinutes();
+   if(key!==lastColor){lastColor=key;host.style.setProperty('--sak-clock-accent',palette[Math.floor(now.getTime()/60000)%palette.length]);}
+  }
+  render();
+  function tick(){render();setTimeout(tick,1000-(Date.now()%1000)+15)}
+  setTimeout(tick,1000-(Date.now()%1000)+15);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ new MutationObserver(()=>boot()).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
 </body>
 </html>
 
