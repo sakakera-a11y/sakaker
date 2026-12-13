@@ -44469,3 +44469,44 @@ html body #sakBottomHolidayCountdowns .sak-festival-title,html body #sakBottomHo
 html body #sakBottomHolidayCountdowns .sak-festival-unit{border-color:color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 42%,transparent)!important;transition:border-color .8s ease!important}
 </style>
 <script id="sakaker-countdown-color-initializer">(()=>{const colors=['#39f5d0','#ffd166','#72a7ff','#e58bff','#ff8c9d','#9dff87','#ffb86b','#72e1ff'];const sync=()=>{const n=new Date();document.documentElement.style.setProperty('--sak-countdown-accent',colors[Math.floor(n.getTime()/60000)%colors.length]);};sync();setInterval(sync,1000);})();</script>
+
+
+<!-- SAKAKER COUNTDOWN FULL COLOR SYNC WITH DIGITAL CLOCK 2026-12-13 -->
+<style id="sakaker-countdown-full-color-sync">
+html body #sakBottomHolidayCountdowns .sak-festival{
+ border-color:var(--sak-countdown-accent,#39f5d0)!important;
+ box-shadow:0 0 12px color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 30%,transparent),inset 0 0 14px color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 10%,transparent)!important;
+ transition:border-color .8s ease,box-shadow .8s ease,background .8s ease!important;
+}
+html body #sakBottomHolidayCountdowns .sak-festival-title,
+html body #sakBottomHolidayCountdowns .sak-festival-unit,
+html body #sakBottomHolidayCountdowns .sak-festival-unit b,
+html body #sakBottomHolidayCountdowns .sak-festival-unit small{
+ color:var(--sak-countdown-accent,#39f5d0)!important;
+ text-shadow:0 0 7px color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 65%,transparent)!important;
+ transition:color .8s ease,text-shadow .8s ease!important;
+}
+html body #sakBottomHolidayCountdowns .sak-festival-unit{
+ border-color:color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 72%,transparent)!important;
+ background:color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 9%,rgba(0,8,16,.78))!important;
+}
+</style>
+<script id="sakaker-countdown-full-color-sync-js">
+(()=>{'use strict';
+ const colors=['#39f5d0','#ffd166','#72a7ff','#e58bff','#ff8c9d','#9dff87','#ffb86b','#72e1ff'];
+ let last=-1;
+ function sync(){
+  const minute=Math.floor(Date.now()/60000);
+  if(minute===last)return;
+  last=minute;
+  const color=colors[minute%colors.length];
+  document.documentElement.style.setProperty('--sak-countdown-accent',color);
+  const clock=document.getElementById('sakakerWatermarkClock');
+  if(clock)clock.style.setProperty('--sak-clock-accent',color);
+ }
+ sync();
+ setInterval(sync,1000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+})();
+</script>
+
