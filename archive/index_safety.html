@@ -38174,14 +38174,14 @@ html body #sakakerWatermarkClock>time{font-size:11px!important;max-width:190px;p
    const mode=language+state.celebrating;
    if(card.dataset.mode!==mode){
     card.replaceChildren();const heading=document.createElement('span');heading.className='sak-festival-title';card.append(heading);
-    const digits=document.createElement('span');digits.className=state.celebrating?'sak-festival-greeting':'sak-festival-digits';card.append(digits);
+    const digits=document.createElement('span');digits.className=state.celebrating?(i===0?'sak-year-display':'sak-festival-greeting'):'sak-festival-digits';card.append(digits);
     if(!state.celebrating)labels.forEach(label=>{const unit=document.createElement('span');unit.className='sak-festival-unit';const value=document.createElement('b'),caption=document.createElement('small');caption.textContent=label;unit.append(value,caption);digits.append(unit);});
     card.dataset.mode=mode;
    }
    card.firstElementChild.textContent=title;card.dir=ar?'rtl':'ltr';
    card.title=ar?'حسب التوقيت المحلي لجهازك':'Based on your device’s local time';
    card.setAttribute('aria-label',title+' — '+(state.celebrating?(ar?holiday.greetingAr:holiday.greetingEn):state.parts.map((value,j)=>number.format(value)+' '+labels[j]).join('، ')));
-   if(state.celebrating)card.lastElementChild.textContent=ar?holiday.greetingAr:holiday.greetingEn;
+   if(state.celebrating)card.lastElementChild.textContent=i===0?'2027':(ar?holiday.greetingAr:holiday.greetingEn);
    else card.querySelectorAll('b').forEach((value,j)=>{value.textContent=number.format(state.parts[j]);});
   });
   if(lastLanguage!==language){lastLanguage=language;window.dispatchEvent(new Event('resize'));}
@@ -44377,3 +44377,20 @@ html body #sakakerTopCenterActions > #sakBusinessGoldAnchor #sakakerBusinessIcon
 
 </body>
 </html>
+
+<style id="sakaker-new-year-2027-celebration-v1">
+/* Replace the completed New Year countdown with a distinctive 2027 celebration */
+html body #sakakerWatermarkClock .sak-year-display{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ min-height:35px!important;margin-top:3px!important;padding:2px 8px!important;
+ font:900 clamp(25px,5vw,36px)/1 Tahoma,Arial,sans-serif!important;
+ letter-spacing:3px!important;direction:ltr!important;
+ color:#fff3b0!important;
+ background:linear-gradient(110deg,#fff7c7 0%,#e9c96a 28%,#fff4b5 50%,#c9a23b 75%,#fff0a6 100%);
+ -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;
+ filter:drop-shadow(0 0 5px rgba(255,220,120,.75)) drop-shadow(0 0 13px rgba(255,190,65,.45));
+ animation:sak2027Glow 2.4s ease-in-out infinite alternate!important;
+}
+@keyframes sak2027Glow{from{transform:scale(.98);filter:drop-shadow(0 0 4px rgba(255,220,120,.55))}to{transform:scale(1.04);filter:drop-shadow(0 0 9px rgba(255,230,145,.95)) drop-shadow(0 0 18px rgba(255,190,65,.55))}}
+@media(prefers-reduced-motion:reduce){html body #sakakerWatermarkClock .sak-year-display{animation:none!important}}
+</style>
