@@ -42043,16 +42043,11 @@ html body.locked #loginOverlay #loginPianoKeyboardHint{
           else if(clock.nextElementSibling!==box && clock.nextElementSibling!==cards)overlay.insertBefore(clock,cards&&cards.parentElement===overlay?cards:box);
         }else if(clock.parentElement!==document.body)document.body.appendChild(clock);
       }
-      if(cards){
-        if(loginVisible){
-          if(cards.parentElement!==overlay||cards.nextElementSibling!==box)overlay.insertBefore(cards,box);
-          cards.style.setProperty('display','grid','important');
-          cards.style.setProperty('visibility','visible','important');
-        }else{
-          if(dock&&cards.parentElement!==dock)dock.appendChild(cards);
-        }
+      if(cards&&dock&&cards.parentElement!==dock)dock.appendChild(cards);
+      if(dock){
+        const mode=loginVisible?'none':'grid';
+        if(dock.style.getPropertyValue('display')!==mode)dock.style.setProperty('display',mode,'important');
       }
-      if(dock)dock.style.setProperty('display','none','important');
     }finally{busy=false}
   }
   arrange();
@@ -44963,4 +44958,10 @@ html body.locked #loginOverlay #loginBox::before,html body.locked #loginOverlay 
 html body.locked #loginOverlay #sakBottomHolidayCountdowns{order:1!important;position:relative!important;inset:auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;visibility:visible!important;opacity:1!important;flex:0 0 auto!important;width:min(100%,340px)!important;max-width:340px!important;height:auto!important;min-height:48px!important;overflow:visible!important;z-index:2!important}
 html body.locked #loginOverlay #loginBox{order:2!important}
 html body.locked #loginOverlay #sakBottomHolidayCountdowns .sak-festival{display:block!important;visibility:visible!important;opacity:1!important;min-width:0!important}
+</style>
+
+<style id="sak-countdowns-site-only">
+html body.locked #sakBottomHolidayCountdowns,html body.locked #sakHolidayCountdowns{display:none!important;visibility:hidden!important}
+html body:not(.locked) #sakakerBottomTimeDock{display:grid!important;visibility:visible!important;opacity:1!important;position:fixed!important;bottom:12px!important;left:50%!important;transform:translateX(-50%)!important;z-index:100!important;grid-template-columns:minmax(0,1fr)!important}
+html body:not(.locked) #sakakerBottomTimeDock #sakBottomHolidayCountdowns{display:grid!important;visibility:visible!important;opacity:1!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important}
 </style>
