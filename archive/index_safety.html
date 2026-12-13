@@ -38858,10 +38858,27 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    finally{loadingChess=false}
  }
  let loadingCastleGame=false;
+ async function ensureCastleGames(){
+   if(window.SakakerCastleGames&&typeof window.SakakerCastleGames.openSnake==='function')return window.SakakerCastleGames;
+   const urls=[new URL('/assets/castle-games.js?v=20261213-3',location.href).href,new URL('assets/castle-games.js?v=20261213-3&fallback=1',location.href).href];
+   let lastError;
+   for(const src of urls){
+     try{
+       await new Promise((resolve,reject)=>{
+         const script=document.createElement('script');script.src=src;script.async=true;
+         script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(new Error('Could not load '+src))};
+         document.head.appendChild(script);
+       });
+       if(window.SakakerCastleGames)return window.SakakerCastleGames;
+       lastError=new Error('Castle games API was not initialized');
+     }catch(error){lastError=error}
+   }
+   throw lastError||new Error('Castle games unavailable');
+ }
  async function openCastleGame(which){
    if(loadingCastleGame)return;loadingCastleGame=true;
-   try{await import('/assets/castle-games.js?v=20261213-2');const api=window.SakakerCastleGames;if(!api||typeof api[which]!=='function')throw new Error('Game API unavailable');api[which]()}
-   catch(error){alert(en()?'The game could not load. Please refresh and try again.':'تعذر تحميل اللعبة. حدّث الصفحة ثم أعد المحاولة.')}
+   try{const api=await ensureCastleGames();if(typeof api[which]!=='function')throw new Error('Game API method missing: '+which);api[which]()}
+   catch(error){console.error('Sakaker Castle game load failed:',error);alert(en()?'The game could not load. Please check your connection and try again.':'تعذر تحميل اللعبة. تحقق من الاتصال وحاول مرة أخرى.')}
    finally{loadingCastleGame=false}
  }
  function clickTarget(id,missingAr,missingEn){
