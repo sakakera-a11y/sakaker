@@ -16,6 +16,7 @@ function shell(kind){
 }
 function close(){if(active){if(typeof active.cleanup==='function')active.cleanup();active.m.remove();active=null}if(raf)cancelAnimationFrame(raf);raf=0}
 function stat(items){$('cg-stats').innerHTML=items.map(x=>'<span>'+x+'</span>').join('')}
+function status(s){$('cg-status').textContent=s}
 function button(parent,label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;parent.appendChild(b);return b}
 function select(parent,label,values,initial,onchange){const wrap=document.createElement('label');wrap.textContent=label+' ';const s=document.createElement('select');values.forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;if(v===initial)o.selected=true;s.appendChild(o)});s.onchange=()=>onchange(s.value);wrap.appendChild(s);parent.appendChild(wrap);return s}
 
