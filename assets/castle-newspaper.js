@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const SAK_NEWSPAPER_BUILD='20261203-fix9';
+const SAK_NEWSPAPER_BUILD='20261213-content30-v1';
 if(window.__sakCastleNewspaperBuild===SAK_NEWSPAPER_BUILD)return;
 window.__sakCastleNewspaperLoaded=true;window.__sakCastleNewspaperBuild=SAK_NEWSPAPER_BUILD;
 const $=id=>document.getElementById(id);
@@ -39,7 +39,7 @@ function setLanguage(next){
  }
 }
 
-const day=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
+const day=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;};
 const feeds=[
 {name:'عاجل',url:'https://ajel.sa/rss.xml',category:'saudi'},
 {name:'BBC News · World',url:'https://feeds.bbci.co.uk/news/world/rss.xml',category:'world'},
@@ -436,7 +436,7 @@ function differences(panel){
  found=new Set();
  const dateKey=day(),parts=dateKey.split('-').map(Number);
  const todayUtc=Date.UTC(parts[0],parts[1]-1,parts[2]);
- const campaignStart=Date.UTC(2026,10,10);
+ const campaignStart=Date.UTC(2026,11,13);
  const elapsedDays=Math.max(0,Math.floor((todayUtc-campaignStart)/86400000));
  const campaignDay=Math.max(1,Math.min(30,elapsedDays+1));
  const difficultyDay=elapsedDays+1;
@@ -563,13 +563,26 @@ function differences(panel){
  const meta=document.createElement('div');meta.className='cn-meta';meta.textContent=language==='ar'?'اليوم '+campaignDay+' من 30 • الصور 30 من 30 • '+dateKey:'Day '+campaignDay+' of 30 • 30 of 30 image pairs • '+dateKey;w.appendChild(meta);
  panel.appendChild(w);
 }
-const signs=['الحمل','الثور','الجوزاء','السرطان','الأسد','العذراء','الميزان','العقرب','القوس','الجدي','الدلو','الحوت'],readings=['يوم مناسب لترتيب الأولويات وإنجاز خطوة مؤجلة.','امنح نفسك وقتاً للتفكير قبل اتخاذ قرار جديد.','قد يحمل اليوم فرصة لحوار لطيف أو فكرة مفيدة.','حافظ على هدوئك ووزع وقتك بين العمل والراحة.','ركز على هدف واحد وستشعر بتقدم أوضح.','التفاصيل الصغيرة تستحق الانتباه اليوم.','وازن بين رغباتك والتزاماتك ولا تتعجل.','اجعل الصراحة واللطف أساس تعاملاتك.','جرب طريقة جديدة في التعلم أو العمل.','التخطيط الهادئ أفضل من الاستعجال.','استمع لوجهة نظر مختلفة فقد تلهمك.','خصص وقتاً للراحة وتجديد النشاط.'];
-function horoscope(panel){
- const w=document.createElement('div');w.className='cn-game';w.innerHTML='<h3>✨ حظك اليوم</h3><p>اختر برجك لقراءة عبارة يومية خفيفة للتسلية.</p>';
- const row=document.createElement('div');row.className='cn-signs';let selected=0;const out=document.createElement('p');out.setAttribute('aria-live','polite');
- const show=()=>out.textContent=readings[(selected+Number(day().replace(/-/g,'')))%readings.length];
- signs.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-pressed',String(i===0));b.addEventListener('click',()=>{selected=i;row.querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)));show();});row.appendChild(b);});
- w.append(row,out);const note=document.createElement('div');note.className='cn-meta';note.textContent='للتسلية فقط؛ الأبراج والتوقعات ليست علماً ولا وسيلة لمعرفة المستقبل.';w.appendChild(note);show();panel.appendChild(w);
+const signs=['الحمل','الثور','الجوزاء','السرطان','الأسد','العذراء','الميزان','العقرب','القوس','الجدي','الدلو','الحوت'];
+async function horoscope(panel){
+ const w=document.createElement('div');w.className='cn-game';
+ const heading=document.createElement('h3');heading.textContent=language==='ar'?'✨ حظك اليوم':'✨ Daily Horoscope';w.appendChild(heading);
+ const intro=document.createElement('p');intro.textContent=language==='ar'?'اختر برجك لقراءة رسالة يومية عامة للتأمل والتسلية.':'Choose your sign for a general daily reflection and entertainment message.';w.appendChild(intro);
+ const row=document.createElement('div');row.className='cn-signs';let selected=0;const out=document.createElement('p');out.setAttribute('aria-live','polite');out.textContent=language==='ar'?'جارٍ تحميل رسالة اليوم…':'Loading today’s message…';
+ signs.forEach((v,i)=>{const b=document.createElement('button');b.textContent=language==='ar'?v:['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'][i];b.setAttribute('aria-pressed',String(i===0));b.addEventListener('click',()=>{selected=i;row.querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)));show();});row.appendChild(b);});
+ const note=document.createElement('div');note.className='cn-meta';note.textContent=language==='ar'?'للتسلية والتأمل فقط؛ هذه رسائل عامة وليست تنبؤات أو حقائق علمية.':'For entertainment and reflection only; these are general messages, not predictions or scientific facts.';
+ w.append(row,out,note);panel.appendChild(w);
+ let readings=null;
+ const show=()=>{if(!readings)return;const item=readings[selected]||readings[0];out.textContent=language==='ar'?item.ar:item.en;};
+ try{
+  const response=await fetch('/assets/castle-newspaper-30-days.json?v=20261213',{cache:'no-cache'});
+  if(!response.ok)throw new Error('content unavailable');
+  const data=await response.json();
+  const entry=(data.days||[]).find(x=>x.date===day())||(data.days||[])[0];
+  readings=entry?.horoscope||null;
+  if(!readings||readings.length!==12)throw new Error('invalid daily horoscope');
+  show();
+ }catch(_){out.textContent=language==='ar'?'تعذر تحميل محتوى اليوم. حاول تحديث الصفحة.':'Could not load today’s content. Please refresh the page.';}
 }
 function start(){
  styles();mount();
