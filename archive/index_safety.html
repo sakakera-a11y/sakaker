@@ -40822,7 +40822,17 @@ html body.locked #sakSecondStreamCorner #sakSecondStreamCircleSecure{
  function keepRadioOnLogin(){
   const radio=document.getElementById('sakSecondStreamCorner');
   if(!radio||!document.body)return;
-  if(radio.parentElement!==document.body)document.body.appendChild(radio);
+  const loginBox=document.getElementById('loginBox');
+  const hint=document.getElementById('loginPianoKeyboardHint');
+  const locked=document.body.classList.contains('locked');
+  if(locked&&loginBox){
+   const target=hint&&hint.parentElement===loginBox?hint:loginBox;
+   if(radio.parentElement!==loginBox||(target===hint&&radio.previousElementSibling!==hint)){
+    target.insertAdjacentElement(target===hint?'afterend':'beforeend',radio);
+   }
+  }else if(radio.parentElement!==document.body){
+   document.body.appendChild(radio);
+  }
   if(document.body.classList.contains('locked')){
    radio.style.setProperty('visibility','visible','important');
    radio.style.setProperty('opacity','1','important');
@@ -43081,7 +43091,17 @@ html body.locked #loginOverlay{
   const radio=document.getElementById('sakSecondStreamCorner');
   if(!radio)return;
   // Keep the radio as a page-level element, never nested inside the login overlay or dock.
-  if(radio.parentElement!==document.body)document.body.appendChild(radio);
+  const loginBox=document.getElementById('loginBox');
+  const hint=document.getElementById('loginPianoKeyboardHint');
+  const locked=document.body.classList.contains('locked');
+  if(locked&&loginBox){
+   const target=hint&&hint.parentElement===loginBox?hint:loginBox;
+   if(radio.parentElement!==loginBox||(target===hint&&radio.previousElementSibling!==hint)){
+    target.insertAdjacentElement(target===hint?'afterend':'beforeend',radio);
+   }
+  }else if(radio.parentElement!==document.body){
+   document.body.appendChild(radio);
+  }
   if(document.body.classList.contains('locked')){
    radio.style.setProperty('visibility','visible','important');
    radio.style.setProperty('opacity','1','important');
@@ -43176,7 +43196,17 @@ html body.locked #loginOverlay{
  function exposeRadioOnLogin(){
   const radio=document.getElementById('sakSecondStreamCorner');
   if(!radio)return;
-  if(radio.parentElement!==document.body)document.body.appendChild(radio);
+  const loginBox=document.getElementById('loginBox');
+  const hint=document.getElementById('loginPianoKeyboardHint');
+  const locked=document.body.classList.contains('locked');
+  if(locked&&loginBox){
+   const target=hint&&hint.parentElement===loginBox?hint:loginBox;
+   if(radio.parentElement!==loginBox||(target===hint&&radio.previousElementSibling!==hint)){
+    target.insertAdjacentElement(target===hint?'afterend':'beforeend',radio);
+   }
+  }else if(radio.parentElement!==document.body){
+   document.body.appendChild(radio);
+  }
   if(document.body.classList.contains('locked')){
    radio.style.setProperty('display','flex','important');
    radio.style.setProperty('visibility','visible','important');
@@ -43369,7 +43399,17 @@ html body.locked > #sakSecondStreamCorner #sakSecondStreamCircle{
   const radio=document.getElementById(radioId);
   if(!radio)return;
   // Keep the radio as a page-level element, never inside the login panel or dock.
-  if(radio.parentElement!==document.body)document.body.appendChild(radio);
+  const loginBox=document.getElementById('loginBox');
+  const hint=document.getElementById('loginPianoKeyboardHint');
+  const locked=document.body.classList.contains('locked');
+  if(locked&&loginBox){
+   const target=hint&&hint.parentElement===loginBox?hint:loginBox;
+   if(radio.parentElement!==loginBox||(target===hint&&radio.previousElementSibling!==hint)){
+    target.insertAdjacentElement(target===hint?'afterend':'beforeend',radio);
+   }
+  }else if(radio.parentElement!==document.body){
+   document.body.appendChild(radio);
+  }
   const login=document.getElementById('loginOverlay');
   const loginVisible=document.body.classList.contains('locked') ||
     !!(login && getComputedStyle(login).display!=='none' &&
@@ -44757,6 +44797,58 @@ html body #loginOverlay #loginBox #loginPianoKeyboardHint{
   };
   moveHint();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',moveHint,{once:true});
+})();
+</script>
+
+<!-- SAKAKER: place Umm Kulthum radio directly below the login hint -->
+<style id="sakaker-login-radio-under-text-v1">
+html body #loginOverlay #loginBox #sakSecondStreamCorner{
+  position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  display:flex!important;flex:0 0 auto!important;
+  width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;max-width:58px!important;max-height:58px!important;
+  margin:8px auto 2px!important;padding:0!important;
+  transform:none!important;translate:none!important;scale:none!important;zoom:1!important;
+  visibility:visible!important;opacity:1!important;pointer-events:none!important;z-index:10!important;
+}
+html body #loginOverlay #loginBox #sakSecondStreamCorner #sakSecondStreamCircleSecure,
+html body #loginOverlay #loginBox #sakSecondStreamCorner #sakSecondStreamCircle{
+  position:relative!important;inset:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;max-width:52px!important;max-height:52px!important;
+  margin:0!important;padding:0!important;pointer-events:auto!important;cursor:pointer!important;
+}
+html body #loginOverlay #loginBox #sakSecondStreamCorner .sak-umm-kulthum-photo{width:100%!important;height:100%!important;object-fit:cover!important}
+html body #loginOverlay #loginBox #sakSecondStreamCorner::before{inset:-3px!important}
+html body #loginOverlay #loginBox #sakSecondStreamCorner::after{inset:-2px!important}
+@media(max-width:600px){
+ html body #loginOverlay #loginBox #sakSecondStreamCorner{width:50px!important;height:50px!important;min-width:50px!important;min-height:50px!important;max-width:50px!important;max-height:50px!important;margin:6px auto 1px!important}
+ html body #loginOverlay #loginBox #sakSecondStreamCorner #sakSecondStreamCircleSecure,
+ html body #loginOverlay #loginBox #sakSecondStreamCorner #sakSecondStreamCircle{width:45px!important;height:45px!important;min-width:45px!important;min-height:45px!important;max-width:45px!important;max-height:45px!important}
+}
+@media(max-height:620px){
+ html body #loginOverlay{align-items:flex-start!important;padding-top:12px!important;padding-bottom:12px!important}
+ html body #loginOverlay #loginBox{margin:0 auto!important}
+ html body #loginOverlay #loginBox #sakSecondStreamCorner{margin-top:4px!important}
+}
+</style>
+<script id="sakaker-login-radio-under-text-v1">
+(()=>{
+ 'use strict';
+ const place=()=>{
+  const radio=document.getElementById('sakSecondStreamCorner'),box=document.getElementById('loginBox');
+  if(!radio||!box)return;
+  if(document.body.classList.contains('locked')){
+   const hint=document.getElementById('loginPianoKeyboardHint');
+   const target=hint&&hint.parentElement===box?hint:box;
+   if(radio.parentElement!==box||(target===hint&&radio.previousElementSibling!==hint)){
+    target.insertAdjacentElement(target===hint?'afterend':'beforeend',radio);
+   }
+  }else if(radio.parentElement!==document.body)document.body.appendChild(radio);
+ };
+ place();
+ new MutationObserver(place).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ document.addEventListener('DOMContentLoaded',place,{once:true});
+ window.addEventListener('load',place,{once:true});
+ window.addEventListener('pageshow',place);
 })();
 </script>
 
