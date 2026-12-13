@@ -42040,17 +42040,16 @@ html body.locked #loginOverlay #loginPianoKeyboardHint{
       if(clock){
         if(loginVisible){
           if(clock.parentElement!==overlay)overlay.insertBefore(clock,box);
-          else if(clock.nextElementSibling!==box)overlay.insertBefore(clock,box);
+          else if(clock.nextElementSibling!==box && clock.nextElementSibling!==cards)overlay.insertBefore(clock,cards&&cards.parentElement===overlay?cards:box);
         }else if(clock.parentElement!==document.body)document.body.appendChild(clock);
       }
       if(cards){
         if(loginVisible){
-          if(cards.parentElement!==overlay)overlay.appendChild(cards);
-          if(cards.previousElementSibling!==box)box.after(cards);
+          if(cards.parentElement!==overlay||cards.nextElementSibling!==box)overlay.insertBefore(cards,box);
           cards.style.setProperty('display','grid','important');
           cards.style.setProperty('visibility','visible','important');
         }else{
-          cards.remove();
+          if(dock&&cards.parentElement!==dock)dock.appendChild(cards);
         }
       }
       if(dock)dock.style.setProperty('display','none','important');
@@ -44958,4 +44957,10 @@ html body.locked #loginOverlay #bird-sound-btn {width:44px!important;height:44px
 @media(max-width:360px){html body.locked #loginOverlay #loginBox{padding:10px!important;border-radius:0!important}}
 @media(prefers-reduced-motion:reduce){html body.locked #loginOverlay #loginBox,html body.locked #loginOverlay #loginBox button{animation:none!important;transition:none!important}html body.locked #loginOverlay #sakLoginBackgroundVideo{visibility:hidden!important}}
 html body.locked #loginOverlay #loginBox::before,html body.locked #loginOverlay #loginBox::after{content:none!important;display:none!important}
+</style>
+
+<style id="sak-login-countdown-visible-20261214">
+html body.locked #loginOverlay #sakBottomHolidayCountdowns{order:1!important;position:relative!important;inset:auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;visibility:visible!important;opacity:1!important;flex:0 0 auto!important;width:min(100%,340px)!important;max-width:340px!important;height:auto!important;min-height:48px!important;overflow:visible!important;z-index:2!important}
+html body.locked #loginOverlay #loginBox{order:2!important}
+html body.locked #loginOverlay #sakBottomHolidayCountdowns .sak-festival{display:block!important;visibility:visible!important;opacity:1!important;min-width:0!important}
 </style>
