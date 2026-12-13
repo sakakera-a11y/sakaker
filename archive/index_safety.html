@@ -44514,7 +44514,7 @@ html body #sakBottomHolidayCountdowns .sak-festival{border:1px solid color-mix(i
 html body #sakBottomHolidayCountdowns .sak-festival-title,html body #sakBottomHolidayCountdowns .sak-festival-unit b{color:var(--sak-countdown-accent,#39f5d0)!important;text-shadow:0 0 7px color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 55%,transparent)!important;transition:color .8s ease,text-shadow .8s ease!important}
 html body #sakBottomHolidayCountdowns .sak-festival-unit{border-color:color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 42%,transparent)!important;transition:border-color .8s ease!important}
 </style>
-<script id="sakaker-countdown-color-initializer">(()=>{const colors=['#39f5d0','#ffd166','#72a7ff','#e58bff','#ff8c9d','#9dff87','#ffb86b','#72e1ff'];const sync=()=>{const n=new Date();document.documentElement.style.setProperty('--sak-countdown-accent',colors[Math.floor(n.getTime()/60000)%colors.length]);};sync();setInterval(sync,1000);})();</script>
+
 
 
 <!-- SAKAKER COUNTDOWN FULL COLOR SYNC WITH DIGITAL CLOCK 2026-12-13 -->
@@ -44537,24 +44537,7 @@ html body #sakBottomHolidayCountdowns .sak-festival-unit{
  background:color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 9%,rgba(0,8,16,.78))!important;
 }
 </style>
-<script id="sakaker-countdown-full-color-sync-js">
-(()=>{'use strict';
- const colors=['#39f5d0','#ffd166','#72a7ff','#e58bff','#ff8c9d','#9dff87','#ffb86b','#72e1ff'];
- let last=-1;
- function sync(){
-  const minute=Math.floor(Date.now()/60000);
-  if(minute===last)return;
-  last=minute;
-  const color=colors[minute%colors.length];
-  document.documentElement.style.setProperty('--sak-countdown-accent',color);
-  const clock=document.getElementById('sakakerWatermarkClock');
-  if(clock)clock.style.setProperty('--sak-clock-accent',color);
- }
- sync();
- setInterval(sync,1000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
-})();
-</script>
+
 
 
 
@@ -44611,17 +44594,24 @@ html body #sakPianoPlayHint{
   transition:color .8s ease,border-color .8s ease,text-shadow .8s ease,box-shadow .8s ease!important;
 }
 </style>
-<script id="sakaker-piano-color-sync">
+<script id="sakaker-unified-minute-color-sync">
 (()=>{'use strict';
  const colors=['#39f5d0','#ffd166','#72a7ff','#e58bff','#ff8c9d','#9dff87','#ffb86b','#72e1ff'];
+ let timer;
+ function apply(el,key,color){if(el&&el.style.getPropertyValue(key)!==color)el.style.setProperty(key,color);}
  function sync(){
-  const color=colors[Math.floor(Date.now()/60000)%colors.length];
-  const hint=document.getElementById('sakPianoPlayHint');
-  if(hint)hint.style.setProperty('--sak-piano-accent',color);
+  clearTimeout(timer);
+  if(document.hidden)return;
+  const now=Date.now(),color=colors[Math.floor(now/60000)%colors.length];
+  apply(document.documentElement,'--sak-countdown-accent',color);
+  apply(document.getElementById('sakakerWatermarkClock'),'--sak-clock-accent',color);
+  apply(document.getElementById('sakPianoPlayHint'),'--sak-piano-accent',color);
+  timer=setTimeout(sync,60000-now%60000+20);
  }
  sync();
- setInterval(sync,1000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+ document.addEventListener('DOMContentLoaded',sync,{once:true});
+ document.addEventListener('visibilitychange',sync);
+ window.addEventListener('pageshow',sync);
 })();
 </script>
 
