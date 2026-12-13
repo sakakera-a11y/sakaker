@@ -3,46 +3,7 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/f
 const VISITOR_APP_URL = "https://script.google.com/macros/s/AKfycbwFmkvE9YpTbGfE5nZsFYx8mNG4v_XB4TfPBDSuUKmdRmk3rhQc3iFT_eLGHg85TAMiwg/exec";
 const AUTH_ORIGINS = new Set(["https://sakaker.co", "https://www.sakaker.co", "https://sakakera-a11y.github.io"]);
 
-const CLOCK_TIME_RE = /[0-9٠-٩]{1,2}\s*[:٫][0-9٠-٩]{2}\s*(?:ص|م|a\.?m\.?|p\.?m\.?)?/i;
-
-function findClockNode() {
-  const selectors = 'time,[id*="clock" i],[class*="clock" i],[id*="dateTime" i],[class*="dateTime" i],[id*="siteTime" i],[class*="siteTime" i]';
-  const pool = new Set(document.querySelectorAll(selectors));
-  document.querySelectorAll("p,span,div,section,output").forEach(el => {
-    const text = (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim();
-    if (text.length >= 5 && text.length <= 180 && CLOCK_TIME_RE.test(text)) pool.add(el);
-  });
-  const visible = [...pool].filter(el => {
-    if (!el || el.closest("#visitorClockDock,#visitorPostsOverlay,#loginOverlay")) return false;
-    const style = getComputedStyle(el);
-    const rect = el.getBoundingClientRect();
-    const text = (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim();
-    return style.display !== "none" && style.visibility !== "hidden" && rect.width > 1 && rect.height > 1 &&
-      text.length <= 180 && CLOCK_TIME_RE.test(text);
-  });
-  visible.sort((a, b) =>
-    a.children.length - b.children.length ||
-    (a.innerText || a.textContent || "").length - (b.innerText || b.textContent || "").length ||
-    (a.getBoundingClientRect().width * a.getBoundingClientRect().height) -
-      (b.getBoundingClientRect().width * b.getBoundingClientRect().height)
-  );
-  return visible[0] || null;
-}
-
-function positionVisitorClock(host) {
-  if (!host || !host.isConnected) return;
-  host.style.setProperty("position","fixed","important");
-  host.style.setProperty("left","50%","important");
-  host.style.setProperty("right","auto","important");
-  host.style.setProperty("top","auto","important");
-  host.style.setProperty("bottom","max(3px, env(safe-area-inset-bottom))","important");
-  host.style.setProperty("transform","translateX(-50%)","important");
-  host.style.setProperty("width","calc(50vw - 16px)","important");
-  host.style.setProperty("height","54px","important");
-  host.style.setProperty("max-width","calc(50vw - 16px)","important");
-  const dock=document.getElementById("sakakerAllIconsDock");
-  if(dock)dock.style.setProperty("bottom","max(62px, calc(54px + env(safe-area-inset-bottom)))","important");
-}
+// The canonical clock is sakakerWatermarkClock in index.html; this module must not move or recreate it.
 
 function installVisitorPosts() {
   const css = document.createElement("style");
@@ -269,35 +230,13 @@ function installVisitorPosts() {
     if (!section.isConnected) document.body.appendChild(section);
     return false;
   };
+  // Keep the canonical clock in its single location; only settle the visitor section here.
   const settleVisitorLayout = () => {
     if (document.body.classList.contains("locked")) return false;
     placeVisitorSection();
-    if (clockDock) {
-      positionVisitorClock(clockDock);
-      return true;
-    }
-    const clock = findClockNode();
-    if (!clock || !clock.parentNode) return false;
-    clockDock = document.createElement("aside");
-    clockDock.id = "visitorClockDock";
-    clockDock.setAttribute("aria-label", document.documentElement.lang.toLowerCase().startsWith("en") ? "Site date and time" : "تاريخ ووقت الموقع");
-    clock.classList.add("visitor-clock-dock-content");
-    clockDock.appendChild(clock);
-    document.body.appendChild(clockDock);
-    positionVisitorClock(clockDock);
     return true;
   };
-  let clockDock = document.getElementById("visitorClockDock") || null;
-  const watchForClock = () => {
-    if (settleVisitorLayout()) return;
-    const clockObserver = new MutationObserver(() => {
-      if (settleVisitorLayout()) clockObserver.disconnect();
-    });
-    clockObserver.observe(document.body, { childList: true, subtree: true });
-    [250, 700, 1500, 3000, 6000].forEach(ms => setTimeout(() => {
-      if (settleVisitorLayout()) clockObserver.disconnect();
-    }, ms));
-  };
+  const watchForClock = () => { settleVisitorLayout(); };
   if (document.body.classList.contains("locked")) {
     const unlockObserver = new MutationObserver(() => {
       if (!document.body.classList.contains("locked")) {
@@ -309,19 +248,6 @@ function installVisitorPosts() {
   } else {
     watchForClock();
   }
-  const clockColors = ["#ffdf46", "#42d9ff", "#f0a4ff", "#ffffff", "#ff6666", "#71ed91"];
-  let clockColorIndex = 0;
-  const updateClockColor = () => {
-    const clockText = document.querySelector("#visitorClockDock .visitor-clock-dock-content");
-    if (clockText) clockText.style.setProperty("color", clockColors[clockColorIndex], "important");
-  };
-  updateClockColor();
-  setInterval(() => {
-    clockColorIndex = (clockColorIndex + 1) % clockColors.length;
-    updateClockColor();
-  }, 5000);
-  window.addEventListener("resize", () => positionVisitorClock(clockDock), { passive: true });
-  window.addEventListener("orientationchange", () => setTimeout(() => positionVisitorClock(clockDock), 180), { passive: true });
   new MutationObserver(applyCardLanguage).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
   let overlay = document.getElementById("visitorPostsOverlay");
