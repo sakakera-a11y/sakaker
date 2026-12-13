@@ -36496,7 +36496,7 @@ html body:not(.locked) #sakakerBusinessAd{
   let refreshQueued = false;
 
   function visibleVideo(video){
-    if(!video || document.body.classList.contains('sak-media-heavy-open')) return false;
+    if(!video || document.hidden || document.body.classList.contains('sak-media-heavy-open')) return false;
     const loginVideo = video.id === 'sakLoginBackgroundVideo';
     return loginVideo ? document.body.classList.contains('locked') : !document.body.classList.contains('locked');
   }
@@ -36549,9 +36549,10 @@ html body:not(.locked) #sakakerBusinessAd{
 
     ids.forEach(id => {
       const video = document.getElementById(id);
-      if(!video || !visibleVideo(video)) return;
+      if(!video) return;
+      if(!visibleVideo(video)){if(!video.paused)try{video.pause()}catch(_){};return;}
       configure(video);
-      if(video.readyState === 0){ try{ video.load(); }catch(_){} }
+      if(!video.paused && !video.ended) return;
       try{
         const result = video.play();
         if(result && typeof result.catch === 'function'){
@@ -36567,7 +36568,6 @@ html body:not(.locked) #sakakerBusinessAd{
   function bind(video){
     if(!video || video.dataset.mobileRecoveryBound === '1') return;
     video.dataset.mobileRecoveryBound = '1';
-    configure(video);
     video.addEventListener('playing',() => {
       retryIndex = 0;
       document.body.classList.add('sakaker-background-playing');
@@ -36621,7 +36621,7 @@ html body:not(.locked) #sakakerBusinessAd{
   ['pageshow','focus','online','orientationchange'].forEach(event =>
     window.addEventListener(event,queueRefresh,{passive:true})
   );
-  document.addEventListener('visibilitychange',() => { if(!document.hidden) queueRefresh(); });
+  document.addEventListener('visibilitychange',() => { if(document.hidden){clearTimeout(retryTimer);ids.forEach(id=>{const video=document.getElementById(id);if(video&&!video.paused)try{video.pause()}catch(_){}});}else{retryIndex=0;queueRefresh();} });
 
   /* تفاعل واحد يكفي لتجاوز منع التشغيل التلقائي في بعض الهواتف. */
   const userStart = () => playBackgrounds(true);
