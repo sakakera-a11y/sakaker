@@ -44541,3 +44541,41 @@ html body #sakPianoPlayHint{
  sync();new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
+
+
+<!-- SAKAKER: remove weekday/date label and unify piano invitation with clock/countdown -->
+<style id="sakaker-piano-clock-countdown-unified">
+html body #sakakerTopDate,
+html body #sakakerTopDateTime #sakakerTopDate{display:none!important}
+html body #sakPianoPlayHint{
+  --sak-piano-accent:var(--sak-countdown-accent,#39f5d0);
+  display:block!important;
+  width:max-content!important;
+  max-width:min(92vw,420px)!important;
+  margin:7px auto 10px!important;
+  padding:6px 14px!important;
+  box-sizing:border-box!important;
+  border:1px solid color-mix(in srgb,var(--sak-piano-accent) 75%,transparent)!important;
+  border-radius:12px!important;
+  background:rgba(0,8,16,.72)!important;
+  color:var(--sak-piano-accent)!important;
+  font:900 clamp(11px,1.3vw,15px)/1.5 Tajawal,Cairo,Tahoma,Arial,sans-serif!important;
+  text-align:center!important;
+  text-shadow:0 0 6px var(--sak-piano-accent),0 0 13px color-mix(in srgb,var(--sak-piano-accent) 65%,transparent)!important;
+  box-shadow:0 0 10px color-mix(in srgb,var(--sak-piano-accent) 28%,transparent),inset 0 0 10px color-mix(in srgb,var(--sak-piano-accent) 9%,transparent)!important;
+  transition:color .8s ease,border-color .8s ease,text-shadow .8s ease,box-shadow .8s ease!important;
+}
+</style>
+<script id="sakaker-piano-color-sync">
+(()=>{'use strict';
+ const colors=['#39f5d0','#ffd166','#72a7ff','#e58bff','#ff8c9d','#9dff87','#ffb86b','#72e1ff'];
+ function sync(){
+  const color=colors[Math.floor(Date.now()/60000)%colors.length];
+  const hint=document.getElementById('sakPianoPlayHint');
+  if(hint)hint.style.setProperty('--sak-piano-accent',color);
+ }
+ sync();
+ setInterval(sync,1000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+})();
+</script>
