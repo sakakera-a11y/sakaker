@@ -7,7 +7,6 @@ on:
       - 'index.html'
       - 'assets/**'
       - 'tests/ui-smoke.mjs'
-      - 'tests/live-diagnostic.mjs'
       - '.github/workflows/ui-smoke.yml'
 permissions:
   contents: read
@@ -37,8 +36,6 @@ jobs:
           done
           cat /tmp/sakaker-http.log
           exit 1
-      - name: Diagnose live launcher state
-        run: node tests/live-diagnostic.mjs
       - name: Verify menus, dock targets, payment hiding and responsive layout
         run: |
           mkdir -p artifacts
