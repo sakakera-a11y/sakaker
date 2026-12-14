@@ -10,6 +10,8 @@ let livePreviousOverflow=null;
 let legacyLiveClickHandler=null;
 let legacyLiveKeyHandler=null;
 let legacyLiveInstallTimer=0;
+let registryLiveClickHandler=null;
+let registryLiveKeyHandler=null;
 
 function isEn(){return document.documentElement.lang==='en'}
 function text(ar,en){return isEn()?en:ar}
@@ -191,16 +193,56 @@ function installLegacyLiveDelegation(){
  window.__sakLegacyLiveDelegationInstalled=true;
 }
 
+function registryLiveTarget(event){
+ const path=typeof event.composedPath==='function'?event.composedPath():[];
+ const fromPath=path.find(node=>node instanceof Element&&node.matches?.('#liveFlasher,#loginLiveChannelsButton,#closePopup'));
+ if(fromPath)return fromPath;
+ return event.target instanceof Element?event.target.closest('#liveFlasher,#loginLiveChannelsButton,#closePopup'):null;
+}
+
+function installRegistryLiveBridge(){
+ if(registryLiveClickHandler)return;
+ registryLiveClickHandler=event=>{
+  const target=registryLiveTarget(event);
+  if(!target)return;
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
+  if(target.id==='closePopup'){
+   if(typeof window.closeLivePopup==='function')window.closeLivePopup();
+   else setLiveOpen(false);
+   return;
+  }
+  const registry=window.SakakerLauncherRegistry;
+  if(!registry?.run||registry.run('live')===false)setLiveOpen(true);
+ };
+ registryLiveKeyHandler=event=>{
+  if(event.key!=='Escape'||!document.body.classList.contains('sakaker-live-popup-open'))return;
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
+  if(typeof window.closeLivePopup==='function')window.closeLivePopup();
+  else setLiveOpen(false);
+ };
+ addEventListener('click',registryLiveClickHandler,true);
+ addEventListener('keydown',registryLiveKeyHandler,true);
+ window.__sakLiveRegistryWindowBridgeV1=true;
+ window.SakakerLauncherRegistry?.refresh?.();
+}
+
 function reconcileLiveOwnership(){
  if(registryOwnsLive()){
   removeLegacyLiveDelegation();
+  installRegistryLiveBridge();
   return;
  }
  if(legacyLiveClickHandler||legacyLiveInstallTimer)return;
  legacyLiveInstallTimer=setTimeout(()=>{
   legacyLiveInstallTimer=0;
-  if(registryOwnsLive())removeLegacyLiveDelegation();
-  else installLegacyLiveDelegation();
+  if(registryOwnsLive()){
+   removeLegacyLiveDelegation();
+   installRegistryLiveBridge();
+  }else installLegacyLiveDelegation();
  },350);
 }
 
