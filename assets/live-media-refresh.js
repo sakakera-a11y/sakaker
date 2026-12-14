@@ -81,13 +81,16 @@ function enhanceGlobalChannelShortcuts(){
 }
 
 function boot(){
+ const title=document.getElementById('sakGlobalLiveTitle');
+ const label=text('راديو وتلفزيون القلعة','Castle Radio & TV');
+ if(title&&title.textContent!==label)title.textContent=label;
  pinRefreshStyles();
  enhance();
  enhanceGlobalChannelShortcuts();
  const root=document.getElementById('liveVideosContainer');
  if(root&&!root.dataset.sakSeaStyleObserver){
    root.dataset.sakSeaStyleObserver='1';
-   new MutationObserver(()=>{if(document.documentElement.lang!==window.__sakLiveLastLang){window.__sakLiveLastLang=document.documentElement.lang;const node=document.getElementById('sakRadioFeatured');if(node)node.remove();enhance()}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+   new MutationObserver(()=>{if(document.documentElement.lang!==window.__sakLiveLastLang){window.__sakLiveLastLang=document.documentElement.lang;const title=document.getElementById('sakGlobalLiveTitle');if(title)title.textContent=text('راديو وتلفزيون القلعة','Castle Radio & TV');const node=document.getElementById('sakRadioFeatured');if(node)node.remove();enhance()}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  }
 }
 new MutationObserver(boot).observe(document.documentElement,{childList:true,subtree:true});
