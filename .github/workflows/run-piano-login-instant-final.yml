@@ -7,12 +7,12 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: finalize-piano-login-instant-${{ github.ref }}
-  cancel-in-progress: false
+  group: finalize-piano-login-instant-fast-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   patch-test-publish:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -63,6 +63,11 @@ jobs:
               'throw new Error(`Cold first note waited on network audio at ${width}x${height}`);',
               'console.log(`Other media calls during ${width}x${height}: ${JSON.stringify(during.sources || [])}`);'
           )
+          text = text.replace(
+              'chromium.launch({ headless: true })',
+              'chromium.launch({ headless: true, channel: "chrome" })',
+              1
+          )
           if 'Cold first note waited on network audio' in text:
               raise SystemExit('Obsolete native-media assertion remains in the runtime test')
           path.write_text(text, encoding='utf-8')
@@ -93,10 +98,9 @@ jobs:
           node --check /tmp/sak-note-cache.js
           grep -Fq "sakaker-static-v8-piano-login-instant" sw.js
           grep -Fq 'href="https://cdn.jsdelivr.net"' index.html
-      - name: Install Playwright Chromium
-        run: |
-          npm install --no-save playwright@1.52.0
-          npx playwright install --with-deps chromium
+          grep -Fq 'channel: "chrome"' tests/piano-login-instant.mjs
+      - name: Install Playwright package
+        run: npm install --no-save playwright@1.52.0
       - name: Start local site
         run: |
           python3 -m http.server 9001 --bind 127.0.0.1 >/tmp/sakaker-piano-login-final.log 2>&1 &
