@@ -17,49 +17,14 @@ jobs:
         run: |
           python3 <<'PY'
           from pathlib import Path
-
           path = Path('assets/main-dock-requested-icons.js')
           text = path.read_text(encoding='utf-8')
-          old = """  if(window.__sakLiveDelegationV16)return;
-  window.__sakLiveDelegationV16=true;
-  document.addEventListener('click',event=>{
-   const target=event.target instanceof Element
-    ?event.target.closest('#liveFlasher,#loginLiveChannelsButton,#closePopup')
-    :null;
-   if(!target)return;
-   if(target.id==='closePopup')setLiveOpen(false,event);
-   else openLivePopup(event);
-  },true);
-  document.addEventListener('keydown',event=>{
-   if(event.key==='Escape'&&document.body.classList.contains('sakaker-live-popup-open')){
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    setLiveOpen(false);
-   }
-  },true);"""
-          new = """  if(window.__sakLiveDelegationV16)return;
-  window.__sakLiveDelegationV16=true;
-  window.addEventListener('click',event=>{
-   const path=typeof event.composedPath==='function'?event.composedPath():[];
-   const target=path.find(node=>node instanceof Element&&node.matches?.('#liveFlasher,#loginLiveChannelsButton,#closePopup'))||
-    (event.target instanceof Element?event.target.closest('#liveFlasher,#loginLiveChannelsButton,#closePopup'):null);
-   if(!target)return;
-   if(target.id==='closePopup')setLiveOpen(false,event);
-   else openLivePopup(event);
-  },true);
-  window.addEventListener('keydown',event=>{
-   if(event.key==='Escape'&&document.body.classList.contains('sakaker-live-popup-open')){
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation();
-    setLiveOpen(false);
-   }
-  },true);"""
+          old = "  if(window.__sakLiveDelegationV16)return;\n  window.__sakLiveDelegationV16=true;\n  document.addEventListener('click',event=>{\n   const target=event.target instanceof Element\n    ?event.target.closest('#liveFlasher,#loginLiveChannelsButton,#closePopup')\n    :null;\n   if(!target)return;\n   if(target.id==='closePopup')setLiveOpen(false,event);\n   else openLivePopup(event);\n  },true);\n  document.addEventListener('keydown',event=>{\n   if(event.key==='Escape'&&document.body.classList.contains('sakaker-live-popup-open')){\n    event.preventDefault();\n    event.stopImmediatePropagation();\n    setLiveOpen(false);\n   }\n  },true);"
+          new = "  if(window.__sakLiveDelegationV16)return;\n  window.__sakLiveDelegationV16=true;\n  window.addEventListener('click',event=>{\n   const path=typeof event.composedPath==='function'?event.composedPath():[];\n   const target=path.find(node=>node instanceof Element&&node.matches?.('#liveFlasher,#loginLiveChannelsButton,#closePopup'))||\n    (event.target instanceof Element?event.target.closest('#liveFlasher,#loginLiveChannelsButton,#closePopup'):null);\n   if(!target)return;\n   if(target.id==='closePopup')setLiveOpen(false,event);\n   else openLivePopup(event);\n  },true);\n  window.addEventListener('keydown',event=>{\n   if(event.key==='Escape'&&document.body.classList.contains('sakaker-live-popup-open')){\n    event.preventDefault();\n    event.stopPropagation();\n    event.stopImmediatePropagation();\n    setLiveOpen(false);\n   }\n  },true);"
           count = text.count(old)
           if count != 1:
               raise SystemExit(f'Expected one live delegation block, found {count}')
-          text = text.replace(old, new, 1)
-          path.write_text(text, encoding='utf-8')
+          path.write_text(text.replace(old, new, 1), encoding='utf-8')
           PY
           node --check assets/main-dock-requested-icons.js
       - name: Commit patch
