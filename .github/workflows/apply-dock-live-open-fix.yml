@@ -13,32 +13,42 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Make live controls settle after legacy click handlers
+      - name: Keep the dock reopen control clear of live channels
         run: |
           python3 <<'PY'
           from pathlib import Path
-          import base64
 
-          path = Path('assets/main-dock-requested-icons.js')
+          path = Path('index.html')
           text = path.read_text(encoding='utf-8')
-          start_marker = "  if(window.__sakLiveDelegationV16)return;"
-          end_marker = "\n }\n\n const entries={"
-          start = text.find(start_marker)
-          end = text.find(end_marker, start)
-          if start < 0 or end < 0:
-              raise SystemExit(f'Live delegation block not found: start={start}, end={end}')
 
-          replacement = base64.b64decode(
-              'ICBpZih3aW5kb3cuX19zYWtMaXZlRGVsZWdhdGlvblYxNilyZXR1cm47CiAgd2luZG93Ll9fc2FrTGl2ZURlbGVnYXRpb25WMTY9dHJ1ZTsKICBjb25zdCBsaXZlRXZlbnRUYXJnZXQ9ZXZlbnQ9PnsKICAgY29uc3QgcGF0aD10eXBlb2YgZXZlbnQuY29tcG9zZWRQYXRoPT09J2Z1bmN0aW9uJz9ldmVudC5jb21wb3NlZFBhdGgoKTpbXTsKICAgcmV0dXJuIHBhdGguZmluZChub2RlPT5ub2RlIGluc3RhbmNlb2YgRWxlbWVudCYmbm9kZS5tYXRjaGVzPy4oJyNsaXZlRmxhc2hlciwjbG9naW5MaXZlQ2hhbm5lbHNCdXR0b24sI2Nsb3NlUG9wdXAnKSl8fAogICAgKGV2ZW50LnRhcmdldCBpbnN0YW5jZW9mIEVsZW1lbnQ/ZXZlbnQudGFyZ2V0LmNsb3Nlc3QoJyNsaXZlRmxhc2hlciwjbG9naW5MaXZlQ2hhbm5lbHNCdXR0b24sI2Nsb3NlUG9wdXAnKTpudWxsKTsKICB9OwogIGNvbnN0IHNldHRsZUxpdmVTdGF0ZT0ob3BlbixldmVudCk9PnsKICAgaWYoZXZlbnQpewogICAgZXZlbnQucHJldmVudERlZmF1bHQoKTsKICAgIGV2ZW50LnN0b3BQcm9wYWdhdGlvbigpOwogICAgZXZlbnQuc3RvcEltbWVkaWF0ZVByb3BhZ2F0aW9uKCk7CiAgIH0KICAgc2V0VGltZW91dCgoKT0+ewogICAgc2V0TGl2ZU9wZW4ob3Blbik7CiAgICBpZighb3BlbikkKCdsaXZlRmxhc2hlcicpPy5mb2N1cygpOwogICB9LDApOwogIH07CiAgd2luZG93LmFkZEV2ZW50TGlzdGVuZXIoJ3BvaW50ZXJ1cCcsZXZlbnQ9PnsKICAgY29uc3QgdGFyZ2V0PWxpdmVFdmVudFRhcmdldChldmVudCk7CiAgIGlmKCF0YXJnZXR8fCgnYnV0dG9uJyBpbiBldmVudCYmZXZlbnQuYnV0dG9uIT09MCkpcmV0dXJuOwogICBzZXR0bGVMaXZlU3RhdGUodGFyZ2V0LmlkIT09J2Nsb3NlUG9wdXAnLGV2ZW50KTsKICB9LHRydWUpOwogIHdpbmRvdy5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsZXZlbnQ9PnsKICAgY29uc3QgdGFyZ2V0PWxpdmVFdmVudFRhcmdldChldmVudCk7CiAgIGlmKCF0YXJnZXQpcmV0dXJuOwogICBzZXR0bGVMaXZlU3RhdGUodGFyZ2V0LmlkIT09J2Nsb3NlUG9wdXAnLGV2ZW50KTsKICB9LHRydWUpOwogIHdpbmRvdy5hZGRFdmVudExpc3RlbmVyKCdrZXlkb3duJyxldmVudD0+ewogICBjb25zdCB0YXJnZXQ9bGl2ZUV2ZW50VGFyZ2V0KGV2ZW50KTsKICAgaWYodGFyZ2V0JiYoZXZlbnQua2V5PT09J0VudGVyJ3x8ZXZlbnQua2V5PT09JyAnKSl7CiAgICBzZXR0bGVMaXZlU3RhdGUodGFyZ2V0LmlkIT09J2Nsb3NlUG9wdXAnLGV2ZW50KTsKICAgIHJldHVybjsKICAgfQogICBpZihldmVudC5rZXk9PT0nRXNjYXBlJyYmZG9jdW1lbnQuYm9keS5jbGFzc0xpc3QuY29udGFpbnMoJ3Nha2FrZXItbGl2ZS1wb3B1cC1vcGVuJykpewogICAgc2V0dGxlTGl2ZVN0YXRlKGZhbHNlLGV2ZW50KTsKICAgfQogIH0sdHJ1ZSk7'
-          ).decode('utf-8')
+          old_css = """html body.locked #sakakerDockReopenButton{display:none!important}
+</style>"""
+          new_css = """html body.locked #sakakerDockReopenButton{display:none!important}
+html body:not(.locked) #sakakerTopCenterActions{pointer-events:auto!important;opacity:1!important;position:relative!important;z-index:2147483646!important}
+html body:not(.locked) #sakakerTopCenterActions #liveFlasher{opacity:1!important;visibility:visible!important;pointer-events:auto!important;position:relative!important;z-index:2147483647!important}
+</style>"""
+          if text.count(old_css) != 1:
+              raise SystemExit(f'Expected one dock CSS anchor, found {text.count(old_css)}')
+          text = text.replace(old_css, new_css, 1)
 
-          path.write_text(text[:start] + replacement + text[end:], encoding='utf-8')
+          old_js = """const w=reopen.offsetWidth||94;const left=Math.max(4,Math.min(innerWidth-w-4,r.left+(r.width-w)/2));const values={'--sak-dock-reopen-left':left+'px','--sak-dock-reopen-right':'auto','--sak-dock-reopen-top':(r.bottom+6)+'px'};"""
+          new_js = """const w=reopen.offsetWidth||94,h=reopen.offsetHeight||34,m=6;let left=Math.max(4,Math.min(innerWidth-w-4,r.left+(r.width-w)/2)),top=r.bottom+6;const blockers=[document.getElementById('sakakerTopCenterActions'),document.getElementById('liveFlasher'),document.getElementById('sakakerAIToolsLauncher')].filter(Boolean).map(el=>el.getBoundingClientRect()).filter(q=>q.width&&q.height);const overlaps=(x,y,q)=>x<q.right+m&&x+w>q.left-m&&y<q.bottom+m&&y+h>q.top-m;if(blockers.some(q=>overlaps(left,top,q)))top=Math.min(innerHeight-h-4,Math.max(r.bottom,...blockers.map(q=>q.bottom))+m);if(blockers.some(q=>overlaps(left,top,q))){const free=[4,innerWidth-w-4].find(x=>!blockers.some(q=>overlaps(x,top,q)));if(free!==undefined)left=free;}const values={'--sak-dock-reopen-left':left+'px','--sak-dock-reopen-right':'auto','--sak-dock-reopen-top':top+'px'};"""
+          if text.count(old_js) != 1:
+              raise SystemExit(f'Expected one dock position block, found {text.count(old_js)}')
+          text = text.replace(old_js, new_js, 1)
+
+          marker = '<!-- SAKAKER dock/live collision fix 2026-12-14 -->\n'
+          if marker not in text:
+              text = text.replace('<style id="sak-dock-reopen-under-logout">', marker + '<style id="sak-dock-reopen-under-logout">', 1)
+
+          path.write_text(text, encoding='utf-8')
           PY
-          node --check assets/main-dock-requested-icons.js
-      - name: Commit patch
+          grep -Fq 'SAKAKER dock/live collision fix 2026-12-14' index.html
+          grep -Fq "sakakerAIToolsLauncher')].filter(Boolean)" index.html
+      - name: Commit and publish patch
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add assets/main-dock-requested-icons.js
-          git commit -m 'Settle live popup state after legacy handlers'
+          git add index.html
+          git commit -m 'Prevent dock launcher from covering live channels'
           git push origin HEAD:main
