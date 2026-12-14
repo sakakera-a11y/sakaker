@@ -13,29 +13,52 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Replace legacy live handlers with one clean control
+      - name: Move live controls to the earliest capture phase
         run: |
           python3 <<'PY'
           from pathlib import Path
 
           path = Path('assets/main-dock-requested-icons.js')
           text = path.read_text(encoding='utf-8')
-          replacements = [
-              ("const REGISTRY_VERSION='16.1';", "const REGISTRY_VERSION='16.2';"),
-              (
-                  " function ensureLiveControls(){\n  ensureLiveStyle();",
-                  " function bindCleanLiveControl(id,handler){\n  const old=$(id);\n  if(!old)return null;\n  if(old.dataset.sakCleanLiveControl==='1')return old;\n  const clean=old.cloneNode(true);\n  clean.removeAttribute('onclick');\n  clean.onclick=null;\n  clean.dataset.sakCleanLiveControl='1';\n  old.replaceWith(clean);\n  clean.addEventListener('click',handler,{capture:true});\n  return clean;\n }\n function ensureLiveControls(){\n  ensureLiveStyle();",
-              ),
-              (
-                  "  const live=$('liveFlasher');\n  if(live){\n   live.onclick=openLivePopup;\n   live.setAttribute('aria-expanded',String(!!popup&&popup.getAttribute('aria-hidden')==='false'));\n  }\n  const loginTrigger=$('loginLiveChannelsButton');\n  if(loginTrigger)loginTrigger.onclick=openLivePopup;\n  const close=$('closePopup');\n  if(close)close.onclick=event=>setLiveOpen(false,event);",
-                  "  const live=bindCleanLiveControl('liveFlasher',openLivePopup);\n  if(live)live.setAttribute('aria-expanded',String(!!popup&&popup.getAttribute('aria-hidden')==='false'));\n  bindCleanLiveControl('loginLiveChannelsButton',openLivePopup);\n  bindCleanLiveControl('closePopup',event=>setLiveOpen(false,event));",
-              ),
-          ]
-          for old, new in replacements:
-              count = text.count(old)
-              if count != 1:
-                  raise SystemExit(f'Expected one occurrence, found {count}: {old[:100]!r}')
-              text = text.replace(old, new, 1)
+          old = """  if(window.__sakLiveDelegationV16)return;
+  window.__sakLiveDelegationV16=true;
+  document.addEventListener('click',event=>{
+   const target=event.target instanceof Element
+    ?event.target.closest('#liveFlasher,#loginLiveChannelsButton,#closePopup')
+    :null;
+   if(!target)return;
+   if(target.id==='closePopup')setLiveOpen(false,event);
+   else openLivePopup(event);
+  },true);
+  document.addEventListener('keydown',event=>{
+   if(event.key==='Escape'&&document.body.classList.contains('sakaker-live-popup-open')){
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    setLiveOpen(false);
+   }
+  },true);"""
+          new = """  if(window.__sakLiveDelegationV16)return;
+  window.__sakLiveDelegationV16=true;
+  window.addEventListener('click',event=>{
+   const path=typeof event.composedPath==='function'?event.composedPath():[];
+   const target=path.find(node=>node instanceof Element&&node.matches?.('#liveFlasher,#loginLiveChannelsButton,#closePopup'))||
+    (event.target instanceof Element?event.target.closest('#liveFlasher,#loginLiveChannelsButton,#closePopup'):null);
+   if(!target)return;
+   if(target.id==='closePopup')setLiveOpen(false,event);
+   else openLivePopup(event);
+  },true);
+  window.addEventListener('keydown',event=>{
+   if(event.key==='Escape'&&document.body.classList.contains('sakaker-live-popup-open')){
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    setLiveOpen(false);
+   }
+  },true);"""
+          count = text.count(old)
+          if count != 1:
+              raise SystemExit(f'Expected one live delegation block, found {count}')
+          text = text.replace(old, new, 1)
           path.write_text(text, encoding='utf-8')
           PY
           node --check assets/main-dock-requested-icons.js
@@ -44,5 +67,5 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add assets/main-dock-requested-icons.js
-          git commit -m 'Use a clean live launcher node with one handler'
+          git commit -m 'Capture live launcher before legacy handlers'
           git push origin HEAD:main
