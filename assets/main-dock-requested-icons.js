@@ -5,7 +5,7 @@
  window.__sakMainDockRequestedIconsV15=true;
 
  const DOCK_ID='sakakerAllIconsDock';
- const REGISTRY_VERSION='15';
+ const REGISTRY_VERSION='15.1';
  const $=id=>document.getElementById(id);
  const isEn=()=>String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
  const normalizeLabel=value=>String(value||'').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'').replace(/\s+/g,' ').trim().toLowerCase();
@@ -233,7 +233,7 @@
   }
   const en=isEn();
   tile.innerHTML='<span class="sakaker-ai-tools-symbol" aria-hidden="true">👤</span><span class="sakaker-ai-tools-label">'+(en?'AI World':'عالم الذكاء الاصطناعي')+'</span>';
-  tile.setAttribute('aria-label',en?'Open AI tools':'فتح أدوات الذكاء الاصطناعي');tile.title=en?'AI World':'عالم الذكاء الاصطناعي';tile.setAttribute('aria-expanded','false');
+  tile.setAttribute('aria-label',en?'Open AI tools':'فتح أدوات الذكاء الاصطناعي');tile.title=en?'AI World':'عالم الذكاء الاصطناعي';tile.setAttribute('aria-expanded',String(!!$('sakakerAIToolsModal')?.classList.contains('is-open')));
   const top=$('sakakerTopCenterActions'),download=top?.querySelector('.sakaker-top-download');
   if(top&&download&&tile.parentElement!==top)top.insertBefore(tile,download);else if(!tile.isConnected)document.body.appendChild(tile);
   if(!$('sakaker-ai-tools-style')){
@@ -294,7 +294,7 @@
  function start(){
   refresh();
   const observer=new MutationObserver(records=>{
-   if(records.some(record=>record.target?.id===DOCK_ID||[...record.addedNodes,...record.removedNodes].some(relevant)))scheduleRefresh();
+   if(records.some(record=>record.target?.id===DOCK_ID||record.target?.id==='sakCastleIndexGrid'||[...record.addedNodes,...record.removedNodes].some(relevant)))scheduleRefresh();
   });
   observer.observe(document.body,{childList:true,subtree:true});
   new MutationObserver(()=>scheduleRefresh()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
