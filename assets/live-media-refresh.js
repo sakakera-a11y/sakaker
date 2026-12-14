@@ -90,7 +90,7 @@ function repairLauncherEdges(){
    else location.assign('/live.html');
   },true);
  }
- ['castleStoriesIndexCard','sakThoughtsStoriesDockIcon'].forEach(id=>document.getElementById(id)?.remove());
+ document.querySelectorAll('#castleStoriesIndexCard,#sakThoughtsStoriesDockIcon').forEach(node=>node.remove());
  ['facebookVideoIcon','shipIcon_new','sakTitanicShipLauncher','sakCreativeIcon'].forEach(id=>{
   const node=document.getElementById(id);if(!node)return;
   node.dataset.sakIndexOnly='1';
