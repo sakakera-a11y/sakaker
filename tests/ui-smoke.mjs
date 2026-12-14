@@ -176,18 +176,22 @@ try {
       if (await libraryButton.count()) {
         await libraryButton.focus();
         await page.keyboard.press("Enter");
-        await page.waitForTimeout(250);
-        row.libraryOpenedByKeyboard = await page.evaluate(() => {
+        row.libraryOpenedByKeyboard = await page.waitForFunction(() => {
           const trigger = document.getElementById("emeraldLibraryButton"), overlay = document.getElementById("sakVideoLibraryPageOverlay");
           return trigger?.getAttribute("aria-expanded") === "true" && !!overlay?.classList.contains("open");
-        });
+        }, null, { timeout: 4000 }).then(() => true).catch(() => false);
         const libraryClose = page.locator("#sakVideoLibraryPageClose");
-        if (await libraryClose.count()) await libraryClose.click({ timeout: 5000, force: true });
-        await page.waitForTimeout(100);
-        row.libraryClosedAndFocusRestored = await page.evaluate(() => {
-          const trigger = document.getElementById("emeraldLibraryButton");
-          return trigger?.getAttribute("aria-expanded") === "false" && document.activeElement === trigger;
-        });
+        if (row.libraryOpenedByKeyboard && await libraryClose.count()) {
+          await libraryClose.click({ timeout: 5000, force: true });
+          row.libraryClosedAndFocusRestored = await page.waitForFunction(() => {
+            const trigger = document.getElementById("emeraldLibraryButton"), overlay = document.getElementById("sakVideoLibraryPageOverlay");
+            return trigger?.getAttribute("aria-expanded") === "false" &&
+              !overlay?.classList.contains("open") &&
+              document.activeElement === trigger;
+          }, null, { timeout: 2500 }).then(() => true).catch(() => false);
+        } else {
+          row.libraryClosedAndFocusRestored = false;
+        }
       } else {
         row.libraryOpenedByKeyboard = false;
         row.libraryClosedAndFocusRestored = false;
