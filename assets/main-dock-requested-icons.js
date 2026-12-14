@@ -271,6 +271,22 @@
   refresh:()=>scheduleRefresh()
  });
 
+ function installVideoLibraryKeyboardBridge(){
+  if(window.__sakVideoLibraryKeyboardBridgeV16)return;
+  window.__sakVideoLibraryKeyboardBridgeV16=true;
+  window.addEventListener('keydown',event=>{
+   if(event.repeat||(event.key!=='Enter'&&event.key!==' '))return;
+   const button=$('emeraldLibraryButton');
+   if(!button||!button.isConnected||document.activeElement!==button)return;
+   event.preventDefault();
+   event.stopPropagation();
+   event.stopImmediatePropagation();
+   const overlay=$('sakVideoLibraryPageOverlay');
+   if(overlay?.classList.contains('open'))return;
+   button.click();
+  },true);
+ }
+
  function ensureDockStyle(){
   const id='sakaker-main-dock-visibility-v16';
   if($(id))return;
@@ -544,6 +560,7 @@
   try{return node.matches(selector)||!!node.querySelector(selector)}catch(_){return false}
  }
  function start(){
+  installVideoLibraryKeyboardBridge();
   refresh();
   const observer=new MutationObserver(records=>{
    if(records.some(record=>
