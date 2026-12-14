@@ -1,14 +1,19 @@
 /* SAKAKER - unified launcher registry and homepage dock controller.
-   One registry owns launcher placement and Castle Index actions. */
+   One registry owns launcher placement, Castle Index actions, and live media controls. */
 (()=>{'use strict';
- if(window.__sakMainDockRequestedIconsV15)return;
- window.__sakMainDockRequestedIconsV15=true;
+ if(window.__sakMainDockRequestedIconsV16)return;
+ window.__sakMainDockRequestedIconsV16=true;
 
  const DOCK_ID='sakakerAllIconsDock';
- const REGISTRY_VERSION='15.1';
+ const REGISTRY_VERSION='16.0';
  const $=id=>document.getElementById(id);
  const isEn=()=>String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
- const normalizeLabel=value=>String(value||'').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'').replace(/\s+/g,' ').trim().toLowerCase();
+ const normalizeLabel=value=>String(value||'')
+  .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'')
+  .replace(/\s+/g,' ').trim().toLowerCase();
+ let livePreviousOverflow=null;
+ let aiReturnFocus=null;
+ let refreshQueued=false;
 
  function closeCastleIndex(){
   const modal=$('sakCastleIndexModal');
@@ -19,7 +24,8 @@
   for(const name of names){
    const fn=window[name];
    if(typeof fn==='function'){
-    try{fn(...args);return true}catch(error){console.warn('[SAKAKER registry] '+name+' failed',error)}
+    try{fn(...args);return true}
+    catch(error){console.warn('[SAKAKER registry] '+name+' failed',error)}
    }
   }
   return false;
@@ -32,7 +38,8 @@
     const style=getComputedStyle(node),rect=node.getBoundingClientRect();
     if(style.display==='none'||style.visibility==='hidden'||Number(style.opacity)===0||!rect.width||!rect.height)continue;
    }
-   node.click();return true;
+   node.click();
+   return true;
   }
   return false;
  }
@@ -51,17 +58,130 @@
   popup.setAttribute('aria-hidden','false');
   document.body.classList.add('sakaker-ship-open');
   document.body.style.overflow='hidden';
-  const close=$('closeShip_new');
-  if(close)requestAnimationFrame(()=>close.focus());
+  requestAnimationFrame(()=>$('closeShip_new')?.focus());
   return true;
  }
  async function openChessDirect(){
   if(callFirst(['openSakakerChess','openChess']))return true;
   try{
    const module=await import('/assets/chess/chess-app.js?v=20260930-5');
-   if(typeof module.openChess==='function'){await module.openChess();return true}
+   if(typeof module.openChess==='function'){
+    await module.openChess();
+    return true;
+   }
   }catch(error){console.warn('[SAKAKER registry] chess import failed',error)}
   return false;
+ }
+
+ function setLiveOpen(open,event){
+  if(event){
+   event.preventDefault();
+   event.stopPropagation();
+   event.stopImmediatePropagation();
+  }
+  const popup=$('livePopup');
+  if(!popup){
+   if(open)location.assign('/live.html');
+   return false;
+  }
+  const body=document.body;
+  const launcher=$('liveFlasher');
+  const loginTrigger=$('loginLiveChannelsButton');
+  if(open){
+   const globalPlayer=$('sakGlobalPlayerOverlay');
+   if(globalPlayer)globalPlayer.style.setProperty('display','none','important');
+   body.classList.remove('sak-global-player-open');
+   if(livePreviousOverflow===null)livePreviousOverflow=body.style.overflow;
+   popup.hidden=false;
+   popup.style.setProperty('display','flex','important');
+   popup.style.setProperty('visibility','visible','important');
+   popup.style.setProperty('opacity','1','important');
+   popup.style.setProperty('pointer-events','auto','important');
+   popup.setAttribute('aria-hidden','false');
+   body.classList.add('sakaker-live-popup-open');
+   body.style.overflow='hidden';
+   launcher?.setAttribute('aria-expanded','true');
+   loginTrigger?.setAttribute('aria-expanded','true');
+   requestAnimationFrame(()=>$('closePopup')?.focus());
+  }else{
+   popup.style.setProperty('display','none','important');
+   popup.style.setProperty('visibility','hidden','important');
+   popup.style.setProperty('opacity','0','important');
+   popup.style.setProperty('pointer-events','none','important');
+   popup.setAttribute('aria-hidden','true');
+   body.classList.remove('sakaker-live-popup-open');
+   if(livePreviousOverflow!==null){
+    body.style.overflow=livePreviousOverflow;
+    livePreviousOverflow=null;
+   }
+   launcher?.setAttribute('aria-expanded','false');
+   loginTrigger?.setAttribute('aria-expanded','false');
+   if(event)launcher?.focus();
+  }
+  return true;
+ }
+ function toggleLivePopup(event){
+  const popup=$('livePopup');
+  const open=!!popup&&popup.getAttribute('aria-hidden')==='false'&&document.body.classList.contains('sakaker-live-popup-open');
+  return setLiveOpen(!open,event);
+ }
+ function ensureLiveStyle(){
+  const id='sakaker-live-registry-style-v16';
+  if($(id))return;
+  const style=document.createElement('style');
+  style.id=id;
+  style.textContent=`
+   html body #livePopup #liveVideosContainer{
+    background:
+     radial-gradient(circle at 18% 12%,#eef0f3 0 1px,transparent 2px) 0 0/29px 31px,
+     radial-gradient(circle at 72% 68%,#c7cbd2 0 1px,transparent 2px) 0 0/43px 47px,
+     linear-gradient(135deg,#79500d,#513606 48%,#87601b 76%,#4c3208)!important;
+    border-color:#d9dce2!important;
+    box-shadow:0 24px 90px #0009,inset 0 1px #fff8,0 0 28px #d5d8df55!important
+   }
+  `;
+  (document.head||document.documentElement).appendChild(style);
+ }
+ function ensureLiveControls(){
+  ensureLiveStyle();
+  window.toggleLivePopup=toggleLivePopup;
+  window.closeLivePopup=event=>setLiveOpen(false,event);
+  const title=$('sakGlobalLiveTitle');
+  const label=isEn()?'Castle Radio & TV':'راديو وتلفزيون القلعة';
+  if(title&&title.textContent!==label)title.textContent=label;
+  const popup=$('livePopup');
+  if(popup&&!document.body.classList.contains('sakaker-live-popup-open')){
+   popup.style.setProperty('display','none','important');
+   popup.style.setProperty('visibility','hidden','important');
+   popup.style.setProperty('pointer-events','none','important');
+   popup.setAttribute('aria-hidden','true');
+  }
+  const live=$('liveFlasher');
+  if(live){
+   live.onclick=toggleLivePopup;
+   live.setAttribute('aria-expanded',String(!!popup&&popup.getAttribute('aria-hidden')==='false'));
+  }
+  const loginTrigger=$('loginLiveChannelsButton');
+  if(loginTrigger)loginTrigger.onclick=toggleLivePopup;
+  const close=$('closePopup');
+  if(close)close.onclick=event=>setLiveOpen(false,event);
+  if(window.__sakLiveDelegationV16)return;
+  window.__sakLiveDelegationV16=true;
+  document.addEventListener('click',event=>{
+   const target=event.target instanceof Element
+    ?event.target.closest('#liveFlasher,#loginLiveChannelsButton,#closePopup')
+    :null;
+   if(!target)return;
+   if(target.id==='closePopup')setLiveOpen(false,event);
+   else toggleLivePopup(event);
+  },true);
+  document.addEventListener('keydown',event=>{
+   if(event.key==='Escape'&&document.body.classList.contains('sakaker-live-popup-open')){
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    setLiveOpen(false);
+   }
+  },true);
  }
 
  const entries={
@@ -71,7 +191,7 @@
   culture:{placement:'index',selectors:[],labels:['ثقافة عامة','general culture'],run:()=>callFirst(['openFolder'],[4])},
   fact:{placement:'index',selectors:[],labels:['معلومة اليوم','fact of the day'],run:()=>callFirst(['openTodayFact'])},
   wisdom:{placement:'index',selectors:[],labels:['حكم وأمثال','wisdom & proverbs','wisdom and proverbs'],run:()=>callFirst(['openWisdomLibrary'])},
-  live:{placement:'top',selectors:['#liveFlasher'],labels:['البث والإذاعة','live tv & radio','live tv and radio'],run:()=>callFirst(['toggleLivePopup'])||navigate('/live.html')},
+  live:{placement:'top',selectors:['#liveFlasher'],labels:['البث والإذاعة','live tv & radio','live tv and radio'],run:()=>toggleLivePopup()},
   radio:{placement:'floating',selectors:['#sakSecondStreamCorner'],labels:[],run:()=>clickFirst(['#sakSecondStreamCircle','#sakSecondStreamCorner'],{allowHidden:true})},
   player:{placement:'index',selectors:[],labels:['المشغّل والمحوّل','المشغل والمحول','player & converter','player and converter'],run:()=>callFirst(['openSakMusicPlayer'])},
   chess:{placement:'dock',selectors:['#sakEmeraldChessIcon'],labels:['الشطرنج','chess'],run:()=>{void openChessDirect();return true}},
@@ -97,8 +217,12 @@
  };
 
  const labelToKey=new Map();
- for(const [key,entry] of Object.entries(entries))for(const label of entry.labels||[])labelToKey.set(normalizeLabel(label),key);
- const selectorsByPlacement=placement=>Object.values(entries).filter(entry=>entry.placement===placement).flatMap(entry=>entry.selectors||[]);
+ for(const [key,entry] of Object.entries(entries)){
+  for(const label of entry.labels||[])labelToKey.set(normalizeLabel(label),key);
+ }
+ const selectorsByPlacement=placement=>Object.values(entries)
+  .filter(entry=>entry.placement===placement)
+  .flatMap(entry=>entry.selectors||[]);
  const dockSelectors=selectorsByPlacement('dock');
  const indexOnlySelectors=[...selectorsByPlacement('index'),...selectorsByPlacement('retired')];
 
@@ -106,26 +230,34 @@
   const entry=entries[key];
   if(!entry||typeof entry.run!=='function')return false;
   closeCastleIndex();
-  try{return entry.run()!==false}catch(error){console.error('[SAKAKER registry] launcher failed:',key,error);return false}
+  try{return entry.run()!==false}
+  catch(error){console.error('[SAKAKER registry] launcher failed:',key,error);return false}
  }
  window.SakakerLauncherRegistry=Object.freeze({
   version:REGISTRY_VERSION,
-  entries:Object.freeze(Object.fromEntries(Object.entries(entries).map(([key,value])=>[key,Object.freeze({placement:value.placement,selectors:[...(value.selectors||[])],labels:[...(value.labels||[])]})]))),
+  entries:Object.freeze(Object.fromEntries(Object.entries(entries).map(([key,value])=>[
+   key,Object.freeze({placement:value.placement,selectors:[...(value.selectors||[])],labels:[...(value.labels||[])]})
+  ]))),
   run,
   refresh:()=>scheduleRefresh()
  });
 
  function ensureDockStyle(){
-  const id='sakaker-main-dock-visibility-v15';
+  const id='sakaker-main-dock-visibility-v16';
   if($(id))return;
-  const style=document.createElement('style');style.id=id;
+  const style=document.createElement('style');
+  style.id=id;
   style.textContent=`
    #${DOCK_ID}:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}
    html body #${DOCK_ID}{gap:2px!important;column-gap:2px!important}
    html body #${DOCK_ID}>*{margin-inline:0!important}
    html body #${DOCK_ID}>:empty,html body #${DOCK_ID}>[hidden],html body #${DOCK_ID}>[aria-hidden="true"]{display:none!important}
    html body #${DOCK_ID} .icon-card,html body #${DOCK_ID} .sakaker-utility-slot{margin-inline:0!important}
-   html body :is(#facebookVideoIcon,#shipIcon_new,#sakTitanicShipLauncher,#sakCreativeIcon,#castleStoriesIndexCard,#sakThoughtsStoriesDockIcon)[data-sak-index-only="1"]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;width:0!important;height:0!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;flex:0 0 0!important}
+   html body :is(#facebookVideoIcon,#shipIcon_new,#sakTitanicShipLauncher,#sakCreativeIcon,#castleStoriesIndexCard,#sakThoughtsStoriesDockIcon)[data-sak-index-only="1"]{
+    display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;
+    width:0!important;height:0!important;min-width:0!important;min-height:0!important;
+    margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;flex:0 0 0!important
+   }
   `;
   (document.head||document.documentElement).appendChild(style);
  }
@@ -133,14 +265,25 @@
   ensureDockStyle();
   let dock=$(DOCK_ID);
   if(!dock){
-   dock=document.createElement('div');dock.id=DOCK_ID;dock.setAttribute('role','group');dock.setAttribute('aria-label','أيقونات الموقع | Website icons');dock.classList.add('sakaker-main-menu-collapsed');document.body.appendChild(dock);
-  }else if(!dock.classList.contains('sakaker-main-menu-open'))dock.classList.add('sakaker-main-menu-collapsed');
+   dock=document.createElement('div');
+   dock.id=DOCK_ID;
+   dock.setAttribute('role','group');
+   dock.setAttribute('aria-label','أيقونات الموقع | Website icons');
+   dock.classList.add('sakaker-main-menu-collapsed');
+   document.body.appendChild(dock);
+  }else if(!dock.classList.contains('sakaker-main-menu-open')){
+   dock.classList.add('sakaker-main-menu-collapsed');
+  }
   return dock;
  }
- function insideExcludedLayer(node){return !!node.closest('#loginOverlay,dialog,[role="dialog"],#sakVideoLibraryPageOverlay,#sakLearningModal,#sakEntertainmentStationRuntime')}
+ function insideExcludedLayer(node){
+  return !!node.closest('#loginOverlay,dialog,[role="dialog"],#sakVideoLibraryPageOverlay,#sakLearningModal,#sakEntertainmentStationRuntime');
+ }
  function normalizeDockNode(node){
   const target=node.closest('.sakaker-utility-slot')||node;
-  for(const property of ['position','inset','top','right','bottom','left','transform','translate','margin'])target.style.removeProperty(property);
+  for(const property of ['position','inset','top','right','bottom','left','transform','translate','margin']){
+   target.style.removeProperty(property);
+  }
   target.style.setProperty('position','relative','important');
   target.style.setProperty('inset','auto','important');
   target.style.setProperty('transform','none','important');
@@ -150,7 +293,7 @@
  }
  function collectDock(){
   if(!document.body)return;
-  const legacyToggle=$('sakakerMainIconsToggle');if(legacyToggle)legacyToggle.remove();
+  $('sakakerMainIconsToggle')?.remove();
   const dock=host();
   for(const selector of dockSelectors){
    document.querySelectorAll(selector).forEach(node=>{
@@ -163,14 +306,14 @@
    if(wrapper===dock||insideExcludedLayer(wrapper))return;
    [...wrapper.children].forEach(child=>{
     if(dockSelectors.some(selector=>child.matches?.(selector)||child.querySelector?.(selector))){
-     const target=normalizeDockNode(child);if(target.parentElement!==dock)dock.appendChild(target);
+     const target=normalizeDockNode(child);
+     if(target.parentElement!==dock)dock.appendChild(target);
     }
    });
    if(!wrapper.children.length)wrapper.remove();
   });
   indexOnlySelectors.forEach(selector=>document.querySelectorAll(selector).forEach(node=>{
-   const target=node.closest('.sakaker-utility-slot')||node;
-   target.dataset.sakIndexOnly='1';
+   (node.closest('.sakaker-utility-slot')||node).dataset.sakIndexOnly='1';
   }));
   styleDockLabels(dock);
  }
@@ -180,7 +323,10 @@
    ['#emeraldLibraryButton',isEn()?'Video Library':'مكتبة الفيديو'],
    ['#sakShoppingIcon',isEn()?'Shopping & offers':'التسوق والعروض']
   ];
-  for(const [selector,label] of labels){const node=dock.querySelector(selector);if(node){node.setAttribute('aria-label',label);node.title=label}}
+  for(const [selector,label] of labels){
+   const node=dock.querySelector(selector);
+   if(node){node.setAttribute('aria-label',label);node.title=label}
+  }
  }
  function ensureExternalPlacement(){
   const live=$('liveFlasher');
@@ -191,26 +337,44 @@
   }
   const radio=$('sakSecondStreamCorner');
   if(radio&&!insideExcludedLayer(radio)&&radio.parentElement!==document.body)document.body.appendChild(radio);
-  const ai=$('sakakerAIToolsLauncher'),top=$('sakakerTopCenterActions');
-  if(ai&&top){const download=top.querySelector('.sakaker-top-download');if(download&&ai.parentElement!==top)top.insertBefore(ai,download)}
+  const ai=$('sakakerAIToolsLauncher');
+  const top=$('sakakerTopCenterActions');
+  if(ai&&top){
+   const download=top.querySelector('.sakaker-top-download');
+   if(download&&ai.parentElement!==top)top.insertBefore(ai,download);
+  }
  }
  function patchCastleIndex(){
-  const grid=$('sakCastleIndexGrid');if(!grid)return;
+  const grid=$('sakCastleIndexGrid');
+  if(!grid)return;
   grid.querySelectorAll('button.sak-index-link,button').forEach(button=>{
    const label=normalizeLabel(button.textContent);
    let key=labelToKey.get(label);
-   if(!key){for(const [candidate,mapped] of labelToKey){if(label===candidate||label.includes(candidate)){key=mapped;break}}}
+   if(!key){
+    for(const [candidate,mapped] of labelToKey){
+     if(label===candidate||label.includes(candidate)){key=mapped;break}
+    }
+   }
    if(!key)return;
    button.dataset.sakLauncherKey=key;
-   button.onclick=event=>{event.preventDefault();event.stopPropagation();run(key)};
+   button.onclick=event=>{
+    event.preventDefault();
+    event.stopPropagation();
+    run(key);
+   };
   });
  }
  function normalizeDuplicateIds(){
   const seen=new Map();
   document.querySelectorAll('style[id],script[id]').forEach(node=>{
-   const base=node.id;if(!base)return;
-   const count=seen.get(base)||0;seen.set(base,count+1);
-   if(count>0&&!node.dataset.sakDedupedId){node.dataset.sakDedupedId=base;node.id=base+'--duplicate-'+count}
+   const base=node.id;
+   if(!base)return;
+   const count=seen.get(base)||0;
+   seen.set(base,count+1);
+   if(count>0&&!node.dataset.sakDedupedId){
+    node.dataset.sakDedupedId=base;
+    node.id=base+'--duplicate-'+count;
+   }
   });
  }
 
@@ -225,19 +389,29 @@
   {ar:'ميتا AI',en:'Meta AI',url:'https://www.meta.ai/',mark:'∞'},
   {ar:'نوتبوك إل إم',en:'NotebookLM',url:'https://notebooklm.google.com/',mark:'▤'}
  ];
- let aiReturnFocus=null;
  function ensureAITools(){
   let tile=$('sakakerAIToolsLauncher');
   if(!tile){
-   tile=document.createElement('button');tile.id='sakakerAIToolsLauncher';tile.type='button';tile.className='sakaker-ai-tools-launcher';tile.setAttribute('aria-haspopup','dialog');tile.addEventListener('click',openAITools);
+   tile=document.createElement('button');
+   tile.id='sakakerAIToolsLauncher';
+   tile.type='button';
+   tile.className='sakaker-ai-tools-launcher';
+   tile.setAttribute('aria-haspopup','dialog');
+   tile.addEventListener('click',openAITools);
   }
   const en=isEn();
   tile.innerHTML='<span class="sakaker-ai-tools-symbol" aria-hidden="true">👤</span><span class="sakaker-ai-tools-label">'+(en?'AI World':'عالم الذكاء الاصطناعي')+'</span>';
-  tile.setAttribute('aria-label',en?'Open AI tools':'فتح أدوات الذكاء الاصطناعي');tile.title=en?'AI World':'عالم الذكاء الاصطناعي';tile.setAttribute('aria-expanded',String(!!$('sakakerAIToolsModal')?.classList.contains('is-open')));
-  const top=$('sakakerTopCenterActions'),download=top?.querySelector('.sakaker-top-download');
-  if(top&&download&&tile.parentElement!==top)top.insertBefore(tile,download);else if(!tile.isConnected)document.body.appendChild(tile);
+  tile.setAttribute('aria-label',en?'Open AI tools':'فتح أدوات الذكاء الاصطناعي');
+  tile.title=en?'AI World':'عالم الذكاء الاصطناعي';
+  tile.setAttribute('aria-expanded',String(!!$('sakakerAIToolsModal')?.classList.contains('is-open')));
+  const top=$('sakakerTopCenterActions');
+  const download=top?.querySelector('.sakaker-top-download');
+  if(top&&download&&tile.parentElement!==top)top.insertBefore(tile,download);
+  else if(!tile.isConnected)document.body.appendChild(tile);
   if(!$('sakaker-ai-tools-style')){
-   const style=document.createElement('style');style.id='sakaker-ai-tools-style';style.textContent=`
+   const style=document.createElement('style');
+   style.id='sakaker-ai-tools-style';
+   style.textContent=`
     #sakakerAIToolsLauncher{display:flex;flex:0 0 78px;min-width:78px;max-width:88px;min-height:72px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px;border:1px solid rgba(0,255,204,.55);border-radius:14px;background:linear-gradient(145deg,rgba(0,55,51,.96),rgba(5,24,38,.96));color:#fff;font:800 11px/1.35 Tajawal,Tahoma,Arial,sans-serif;text-align:center;cursor:pointer;box-shadow:0 0 12px rgba(0,255,204,.16);touch-action:manipulation}
     #sakakerAIToolsLauncher .sakaker-ai-tools-symbol{font-size:27px;line-height:1;color:#ffe58a;text-shadow:0 0 10px rgba(255,215,0,.65)}
     #sakakerAIToolsModal{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:rgba(0,0,0,.82);backdrop-filter:blur(8px)}
@@ -252,56 +426,117 @@
     #sakakerAIToolsModal .sakaker-ai-tool-mark{font-size:23px;color:#ffe58a;line-height:1}
     #sakakerAIToolsModal .sakaker-ai-tool:focus-visible,#sakakerAIToolsModal button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     @media(max-width:420px){#sakakerAIToolsModal .sakaker-ai-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#sakakerAIToolsModal .sakaker-ai-tools-panel{padding:14px}}
-   `;(document.head||document.documentElement).appendChild(style);
+   `;
+   (document.head||document.documentElement).appendChild(style);
   }
   let modal=$('sakakerAIToolsModal');
   if(!modal){
-   modal=document.createElement('div');modal.id='sakakerAIToolsModal';modal.setAttribute('aria-hidden','true');modal.innerHTML='<section class="sakaker-ai-tools-panel" role="dialog" aria-modal="true" aria-labelledby="sakakerAIToolsTitle"><div class="sakaker-ai-tools-head"><h2 id="sakakerAIToolsTitle"></h2><button class="sakaker-ai-tools-close" type="button">×</button></div><p class="sakaker-ai-tools-note"></p><div class="sakaker-ai-tools-grid"></div></section>';
-   modal.addEventListener('click',event=>{if(event.target===modal||event.target.closest('.sakaker-ai-tools-close'))closeAITools()});
+   modal=document.createElement('div');
+   modal.id='sakakerAIToolsModal';
+   modal.setAttribute('aria-hidden','true');
+   modal.innerHTML='<section class="sakaker-ai-tools-panel" role="dialog" aria-modal="true" aria-labelledby="sakakerAIToolsTitle"><div class="sakaker-ai-tools-head"><h2 id="sakakerAIToolsTitle"></h2><button class="sakaker-ai-tools-close" type="button">×</button></div><p class="sakaker-ai-tools-note"></p><div class="sakaker-ai-tools-grid"></div></section>';
+   modal.addEventListener('click',event=>{
+    if(event.target===modal||event.target.closest('.sakaker-ai-tools-close'))closeAITools();
+   });
    modal.addEventListener('keydown',event=>{
     if(event.key!=='Tab')return;
-    const focusable=[...modal.querySelectorAll('button,a[href]')];if(!focusable.length)return;
+    const focusable=[...modal.querySelectorAll('button,a[href]')];
+    if(!focusable.length)return;
     const first=focusable[0],last=focusable.at(-1);
-    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+    else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
    });
    document.body.appendChild(modal);
   }
-  modal.dir=en?'ltr':'rtl';modal.querySelector('#sakakerAIToolsTitle').textContent=en?'AI World':'عالم الذكاء الاصطناعي';modal.querySelector('.sakaker-ai-tools-note').textContent=en?'Choose an official AI service. Some services may require an account or subscription.':'اختر الأداة من موقعها الرسمي. قد تتطلب بعض الخدمات حساباً أو اشتراكاً.';
-  const close=modal.querySelector('.sakaker-ai-tools-close');close.setAttribute('aria-label',en?'Close':'إغلاق');
-  const grid=modal.querySelector('.sakaker-ai-tools-grid');grid.replaceChildren();
-  aiTools.forEach(tool=>{const link=document.createElement('a');link.className='sakaker-ai-tool';link.href=tool.url;link.target='_blank';link.rel='noopener noreferrer';link.innerHTML='<span class="sakaker-ai-tool-mark">'+tool.mark+'</span><span>'+(en?tool.en:tool.ar)+'</span>';grid.appendChild(link)});
+  modal.dir=en?'ltr':'rtl';
+  modal.querySelector('#sakakerAIToolsTitle').textContent=en?'AI World':'عالم الذكاء الاصطناعي';
+  modal.querySelector('.sakaker-ai-tools-note').textContent=en
+   ?'Choose an official AI service. Some services may require an account or subscription.'
+   :'اختر الأداة من موقعها الرسمي. قد تتطلب بعض الخدمات حساباً أو اشتراكاً.';
+  modal.querySelector('.sakaker-ai-tools-close').setAttribute('aria-label',en?'Close':'إغلاق');
+  const grid=modal.querySelector('.sakaker-ai-tools-grid');
+  grid.replaceChildren();
+  aiTools.forEach(tool=>{
+   const link=document.createElement('a');
+   link.className='sakaker-ai-tool';
+   link.href=tool.url;
+   link.target='_blank';
+   link.rel='noopener noreferrer';
+   link.innerHTML='<span class="sakaker-ai-tool-mark">'+tool.mark+'</span><span>'+(en?tool.en:tool.ar)+'</span>';
+   grid.appendChild(link);
+  });
  }
  function openAITools(){
-  ensureAITools();const modal=$('sakakerAIToolsModal'),tile=$('sakakerAIToolsLauncher');if(!modal)return false;
-  aiReturnFocus=document.activeElement;modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');tile?.setAttribute('aria-expanded','true');document.body.dataset.sakAiOldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';requestAnimationFrame(()=>modal.querySelector('.sakaker-ai-tools-close')?.focus());return true;
+  ensureAITools();
+  const modal=$('sakakerAIToolsModal'),tile=$('sakakerAIToolsLauncher');
+  if(!modal)return false;
+  aiReturnFocus=document.activeElement;
+  modal.classList.add('is-open');
+  modal.setAttribute('aria-hidden','false');
+  tile?.setAttribute('aria-expanded','true');
+  document.body.dataset.sakAiOldOverflow=document.body.style.overflow;
+  document.body.style.overflow='hidden';
+  requestAnimationFrame(()=>modal.querySelector('.sakaker-ai-tools-close')?.focus());
+  return true;
  }
  function closeAITools(){
-  const modal=$('sakakerAIToolsModal'),tile=$('sakakerAIToolsLauncher');if(!modal)return;
-  modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');tile?.setAttribute('aria-expanded','false');document.body.style.overflow=document.body.dataset.sakAiOldOverflow||'';delete document.body.dataset.sakAiOldOverflow;if(aiReturnFocus instanceof HTMLElement)aiReturnFocus.focus();aiReturnFocus=null;
+  const modal=$('sakakerAIToolsModal'),tile=$('sakakerAIToolsLauncher');
+  if(!modal)return;
+  modal.classList.remove('is-open');
+  modal.setAttribute('aria-hidden','true');
+  tile?.setAttribute('aria-expanded','false');
+  document.body.style.overflow=document.body.dataset.sakAiOldOverflow||'';
+  delete document.body.dataset.sakAiOldOverflow;
+  if(aiReturnFocus instanceof HTMLElement)aiReturnFocus.focus();
+  aiReturnFocus=null;
  }
 
- let refreshQueued=false;
  function refresh(){
   refreshQueued=false;
-  collectDock();ensureAITools();ensureExternalPlacement();patchCastleIndex();normalizeDuplicateIds();
+  collectDock();
+  ensureAITools();
+  ensureExternalPlacement();
+  ensureLiveControls();
+  patchCastleIndex();
+  normalizeDuplicateIds();
  }
- function scheduleRefresh(){if(refreshQueued||document.hidden)return;refreshQueued=true;requestAnimationFrame(refresh)}
+ function scheduleRefresh(){
+  if(refreshQueued||document.hidden)return;
+  refreshQueued=true;
+  requestAnimationFrame(refresh);
+ }
  function relevant(node){
   if(!node||node.nodeType!==1)return false;
-  const selector=[`#${DOCK_ID}`,'#sakCastleIndexGrid','#sakakerTopCenterActions',...dockSelectors,...indexOnlySelectors,'#liveFlasher','#sakSecondStreamCorner','#sakakerAIToolsLauncher','style[id]','script[id]'].join(',');
+  const selector=[
+   `#${DOCK_ID}`,'#sakCastleIndexGrid','#sakakerTopCenterActions','#livePopup','#closePopup','#loginLiveChannelsButton',
+   ...dockSelectors,...indexOnlySelectors,
+   '#liveFlasher','#sakSecondStreamCorner','#sakakerAIToolsLauncher','style[id]','script[id]'
+  ].join(',');
   try{return node.matches(selector)||!!node.querySelector(selector)}catch(_){return false}
  }
  function start(){
   refresh();
   const observer=new MutationObserver(records=>{
-   if(records.some(record=>record.target?.id===DOCK_ID||record.target?.id==='sakCastleIndexGrid'||[...record.addedNodes,...record.removedNodes].some(relevant)))scheduleRefresh();
+   if(records.some(record=>
+    record.target?.id===DOCK_ID||
+    record.target?.id==='sakCastleIndexGrid'||
+    [...record.addedNodes,...record.removedNodes].some(relevant)
+   ))scheduleRefresh();
   });
   observer.observe(document.body,{childList:true,subtree:true});
   new MutationObserver(()=>scheduleRefresh()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  document.addEventListener('click',event=>{if(event.target.closest?.('#siteLangToggle'))setTimeout(scheduleRefresh,60)},true);
-  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('sakakerAIToolsModal')?.classList.contains('is-open')){event.preventDefault();closeAITools()}},true);
+  document.addEventListener('click',event=>{
+   if(event.target.closest?.('#siteLangToggle'))setTimeout(scheduleRefresh,60);
+  },true);
+  document.addEventListener('keydown',event=>{
+   if(event.key==='Escape'&&$('sakakerAIToolsModal')?.classList.contains('is-open')){
+    event.preventDefault();
+    closeAITools();
+   }
+  },true);
   addEventListener('pageshow',scheduleRefresh);
   [200,700,1600,3200].forEach(delay=>setTimeout(scheduleRefresh,delay));
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+ else start();
 })();
