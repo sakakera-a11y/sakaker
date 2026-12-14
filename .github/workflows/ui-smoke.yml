@@ -1,4 +1,4 @@
-# Final verification of the unified registry, preserved top actions and collision-free dock controls.
+# Focused diagnostic plus full verification for the unified launcher registry and responsive dock.
 name: Sakaker UI interaction smoke tests
 on:
   workflow_dispatch:
@@ -8,6 +8,7 @@ on:
       - 'index.html'
       - 'assets/**'
       - 'tests/ui-smoke.mjs'
+      - 'tests/library-diagnostic.mjs'
       - '.github/workflows/ui-smoke.yml'
 permissions:
   contents: read
@@ -37,6 +38,8 @@ jobs:
           done
           cat /tmp/sakaker-http.log
           exit 1
+      - name: Diagnose video library keyboard interaction at 1024x768
+        run: node tests/library-diagnostic.mjs
       - name: Verify menus, dock targets, payment hiding and responsive layout
         run: |
           mkdir -p artifacts
