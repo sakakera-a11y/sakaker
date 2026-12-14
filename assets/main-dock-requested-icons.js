@@ -1,192 +1,244 @@
-/* SAKAKER — unified homepage icon dock.
-   Preserve original nodes and handlers; collect every launcher into the closed dock. */
+/* SAKAKER - unified launcher registry and homepage dock controller.
+   One registry owns launcher placement and Castle Index actions. */
 (()=>{'use strict';
- if(window.__sakMainDockRequestedIconsV14)return;
- window.__sakMainDockRequestedIconsV14=true;
- const visibilityStyleId='sakaker-main-dock-visibility-v13';
- function ensureDockVisibilityStyle(){
-  if(document.getElementById(visibilityStyleId))return;
-  const style=document.createElement('style');style.id=visibilityStyleId;
-  style.textContent='#sakakerAllIconsDock:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}html body #sakakerAllIconsDock{gap:2px!important;column-gap:2px!important}html body #sakakerAllIconsDock > *{margin-inline:0!important}html body #sakakerAllIconsDock > :empty,html body #sakakerAllIconsDock > [hidden],html body #sakakerAllIconsDock > [aria-hidden="true"]{display:none!important}html body #sakakerAllIconsDock .icon-card,html body #sakakerAllIconsDock .sakaker-utility-slot{margin-inline:0!important}';
+ if(window.__sakMainDockRequestedIconsV15)return;
+ window.__sakMainDockRequestedIconsV15=true;
+
+ const DOCK_ID='sakakerAllIconsDock';
+ const REGISTRY_VERSION='15';
+ const $=id=>document.getElementById(id);
+ const isEn=()=>String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
+ const normalizeLabel=value=>String(value||'').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'').replace(/\s+/g,' ').trim().toLowerCase();
+
+ function closeCastleIndex(){
+  const modal=$('sakCastleIndexModal');
+  if(modal)modal.classList.remove('is-open');
+  document.documentElement.style.overflow='';
+ }
+ function callFirst(names,args=[]){
+  for(const name of names){
+   const fn=window[name];
+   if(typeof fn==='function'){
+    try{fn(...args);return true}catch(error){console.warn('[SAKAKER registry] '+name+' failed',error)}
+   }
+  }
+  return false;
+ }
+ function clickFirst(selectors,{allowHidden=false}={}){
+  for(const selector of selectors){
+   const node=document.querySelector(selector);
+   if(!node)continue;
+   if(!allowHidden){
+    const style=getComputedStyle(node),rect=node.getBoundingClientRect();
+    if(style.display==='none'||style.visibility==='hidden'||Number(style.opacity)===0||!rect.width||!rect.height)continue;
+   }
+   node.click();return true;
+  }
+  return false;
+ }
+ function navigate(url,{newTab=false}={}){
+  if(newTab){
+   const opened=window.open(url,'_blank','noopener,noreferrer');
+   if(opened)opened.opener=null;
+  }else location.assign(url);
+  return true;
+ }
+ function openShipDirect(){
+  const popup=$('shipPopup_new');
+  if(!popup)return navigate('https://business.sakaker.co/');
+  popup.hidden=false;
+  popup.style.display='block';
+  popup.setAttribute('aria-hidden','false');
+  document.body.classList.add('sakaker-ship-open');
+  document.body.style.overflow='hidden';
+  const close=$('closeShip_new');
+  if(close)requestAnimationFrame(()=>close.focus());
+  return true;
+ }
+ async function openChessDirect(){
+  if(callFirst(['openSakakerChess','openChess']))return true;
+  try{
+   const module=await import('/assets/chess/chess-app.js?v=20260930-5');
+   if(typeof module.openChess==='function'){await module.openChess();return true}
+  }catch(error){console.warn('[SAKAKER registry] chess import failed',error)}
+  return false;
+ }
+
+ const entries={
+  videoLibrary:{placement:'dock',selectors:['#emeraldLibraryButton'],labels:['مكتبة الفيديو','video library'],run:()=>clickFirst(['#emeraldLibraryButton'])||navigate('/videos.html')},
+  textLibrary:{placement:'index',selectors:[],labels:['المكتبة النصية','text library'],run:()=>callFirst(['openSakakerTextLibrary'])||navigate('/books.html')},
+  ebooks:{placement:'index',selectors:[],labels:['الكتب الإلكترونية','e-books','ebooks'],run:()=>callFirst(['openSakakerEbooks'])||navigate('/books.html')},
+  culture:{placement:'index',selectors:[],labels:['ثقافة عامة','general culture'],run:()=>callFirst(['openFolder'],[4])},
+  fact:{placement:'index',selectors:[],labels:['معلومة اليوم','fact of the day'],run:()=>callFirst(['openTodayFact'])},
+  wisdom:{placement:'index',selectors:[],labels:['حكم وأمثال','wisdom & proverbs','wisdom and proverbs'],run:()=>callFirst(['openWisdomLibrary'])},
+  live:{placement:'top',selectors:['#liveFlasher'],labels:['البث والإذاعة','live tv & radio','live tv and radio'],run:()=>callFirst(['toggleLivePopup'])||navigate('/live.html')},
+  radio:{placement:'floating',selectors:['#sakSecondStreamCorner'],labels:[],run:()=>clickFirst(['#sakSecondStreamCircle','#sakSecondStreamCorner'],{allowHidden:true})},
+  player:{placement:'index',selectors:[],labels:['المشغّل والمحوّل','المشغل والمحول','player & converter','player and converter'],run:()=>callFirst(['openSakMusicPlayer'])},
+  chess:{placement:'dock',selectors:['#sakEmeraldChessIcon'],labels:['الشطرنج','chess'],run:()=>{void openChessDirect();return true}},
+  pong:{placement:'dock',selectors:['#pongGame-btn'],labels:['بونج','pong'],run:()=>clickFirst(['#pongGame-btn'])||navigate('/pong.html')},
+  chat:{placement:'dock',selectors:['#sakChatIcon'],labels:['الدردشة','chat'],run:()=>callFirst(['openSakChat','openChat','toggleChat'])||clickFirst(['#sakChatIcon'],{allowHidden:true})},
+  maps:{placement:'dock',selectors:['#sakMapLauncher','#sakakerMapIcon'],labels:['الخرائط','maps'],run:()=>callFirst(['openMap'])||clickFirst(['#sakMapLauncher','#sakakerMapIcon'],{allowHidden:true})},
+  shopping:{placement:'dock',selectors:['#sakShoppingIcon'],labels:['التسوق','shopping'],run:()=>callFirst(['openSakakerShopping','openShopping'])||clickFirst(['#sakShoppingIcon'],{allowHidden:true})},
+  creative:{placement:'index',selectors:['#sakCreativeIcon'],labels:['الاستديو الإبداعي','الاستوديو الإبداعي','creative studio'],run:()=>navigate('/draw.html')},
+  business:{placement:'external',selectors:['#sakakerBusinessIcon','#sakakerBusinessAd','#sakYachtPaymentLauncher'],labels:['الأعمال','business'],run:()=>navigate('https://business.sakaker.co/')},
+  facebook:{placement:'index',selectors:['#facebookVideoIcon'],labels:['فيسبوك','facebook'],run:()=>navigate('https://www.facebook.com/AbwAlqmrZmrd/',{newTab:true})},
+  ship:{placement:'index',selectors:['#shipIcon_new','#sakTitanicShipLauncher'],labels:['السفينة','ship'],run:openShipDirect},
+  siteNews:{placement:'dock',selectors:['#sakNewsLaunch'],labels:[],run:()=>clickFirst(['#sakNewsLaunch'],{allowHidden:true})},
+  visitorPosts:{placement:'dock',selectors:['#visitorPostsCard'],labels:[],run:()=>clickFirst(['#visitorPostsCard'],{allowHidden:true})},
+  castleTour:{placement:'dock',selectors:['#sakCastleTourBtn'],labels:[],run:()=>clickFirst(['#sakCastleTourBtn'],{allowHidden:true})},
+  forum:{placement:'dock',selectors:['#sakCastleForumIcon'],labels:[],run:()=>clickFirst(['#sakCastleForumIcon'],{allowHidden:true})},
+  youtube:{placement:'dock',selectors:['#sakakerOfficialYoutubeCard'],labels:[],run:()=>clickFirst(['#sakakerOfficialYoutubeCard'],{allowHidden:true})},
+  age:{placement:'dock',selectors:['#sakAgeCard'],labels:[],run:()=>clickFirst(['#sakAgeCard'],{allowHidden:true})},
+  audioVideo:{placement:'dock',selectors:['#sakAudioVideoIcon'],labels:[],run:()=>clickFirst(['#sakAudioVideoIcon'],{allowHidden:true})},
+  ai:{placement:'top',selectors:['#sakakerAIToolsLauncher'],labels:[],run:()=>openAITools()},
+  castleStories:{placement:'external',selectors:['#sakCastleStoriesBtn'],labels:[],run:()=>navigate('/abwalqmrzmrd-book.html')},
+  castleIndex:{placement:'external',selectors:['#sakCastleIndexIcon'],labels:[],run:()=>clickFirst(['#sakCastleIndexIcon'],{allowHidden:true})},
+  retiredStories:{placement:'retired',selectors:['#castleStoriesIndexCard','#sakThoughtsStoriesDockIcon'],labels:[],run:()=>callFirst(['openFolder'],[1])}
+ };
+
+ const labelToKey=new Map();
+ for(const [key,entry] of Object.entries(entries))for(const label of entry.labels||[])labelToKey.set(normalizeLabel(label),key);
+ const selectorsByPlacement=placement=>Object.values(entries).filter(entry=>entry.placement===placement).flatMap(entry=>entry.selectors||[]);
+ const dockSelectors=selectorsByPlacement('dock');
+ const indexOnlySelectors=[...selectorsByPlacement('index'),...selectorsByPlacement('retired')];
+
+ function run(key){
+  const entry=entries[key];
+  if(!entry||typeof entry.run!=='function')return false;
+  closeCastleIndex();
+  try{return entry.run()!==false}catch(error){console.error('[SAKAKER registry] launcher failed:',key,error);return false}
+ }
+ window.SakakerLauncherRegistry=Object.freeze({
+  version:REGISTRY_VERSION,
+  entries:Object.freeze(Object.fromEntries(Object.entries(entries).map(([key,value])=>[key,Object.freeze({placement:value.placement,selectors:[...(value.selectors||[])],labels:[...(value.labels||[])]})]))),
+  run,
+  refresh:()=>scheduleRefresh()
+ });
+
+ function ensureDockStyle(){
+  const id='sakaker-main-dock-visibility-v15';
+  if($(id))return;
+  const style=document.createElement('style');style.id=id;
+  style.textContent=`
+   #${DOCK_ID}:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}
+   html body #${DOCK_ID}{gap:2px!important;column-gap:2px!important}
+   html body #${DOCK_ID}>*{margin-inline:0!important}
+   html body #${DOCK_ID}>:empty,html body #${DOCK_ID}>[hidden],html body #${DOCK_ID}>[aria-hidden="true"]{display:none!important}
+   html body #${DOCK_ID} .icon-card,html body #${DOCK_ID} .sakaker-utility-slot{margin-inline:0!important}
+   html body :is(#facebookVideoIcon,#shipIcon_new,#sakTitanicShipLauncher,#sakCreativeIcon,#castleStoriesIndexCard,#sakThoughtsStoriesDockIcon)[data-sak-index-only="1"]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;width:0!important;height:0!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;flex:0 0 0!important}
+  `;
   (document.head||document.documentElement).appendChild(style);
  }
- const dockId='sakakerAllIconsDock';
- function normalizeLegacyIconsPanel(){
-  // Retire the older independent icon-panel toggle. The unified dock is the
-  // sole visibility controller for homepage launchers.
-  document.querySelectorAll('main > section.cards.sakaker-icons-collapsible, #sakakerAllIconsDock > section.cards.sakaker-icons-collapsible').forEach(panel=>{
-   panel.classList.remove('sakaker-icons-collapsible','sakaker-icons-open');
-   panel.removeAttribute('aria-hidden');
-   panel.style.removeProperty('display');
-   panel.style.removeProperty('visibility');
-  });
-  const legacyToggle=document.getElementById('sakakerMainIconsToggle');
-  if(legacyToggle)legacyToggle.remove();
- }
- const floating=['#liveFlasher','#sakSecondStreamCorner','#emeraldLibraryButton','#pongGame-btn','#sakakerOfficialYoutubeCard','#sakNewsLaunch','#visitorPostsCard','#sakCastleTourBtn','#castleStoriesIndexCard','#sakCastleForumIcon','#sakEmeraldChessIcon','#sakCreativeIcon','#sakChatIcon','#shipIcon_new','#sakakerBusinessAd','#sakShoppingIcon','#sakEmeraldChessIcon','#sakAudioVideoIcon' ,'#sakAgeCard','#sakCastleStoriesBtn'];
- const excluded=n=>!n||n.id==='emOpenBtn'||!!n.closest('#liveFlasher,#sakSecondStreamCorner,.video-top-container-fixed,#emeraldMusicHost,#sakEntertainmentStationRuntime,#loginOverlay,dialog,[role="dialog"],#sakVideoLibraryPageOverlay,#sakLearningModal')||!!n.querySelector('#liveFlasher,#sakSecondStreamCorner,.video-top-container-fixed');
  function host(){
-  ensureDockVisibilityStyle();
-  let d=document.getElementById(dockId);
-  if(!d){d=document.createElement('div');d.id=dockId;d.setAttribute('role','group');d.setAttribute('aria-label','أيقونات الموقع | Website icons');d.classList.add('sakaker-main-menu-collapsed');document.body.appendChild(d);}
-  else if(!d.classList.contains('sakaker-main-menu-open'))d.classList.add('sakaker-main-menu-collapsed');
-  return d;
+  ensureDockStyle();
+  let dock=$(DOCK_ID);
+  if(!dock){
+   dock=document.createElement('div');dock.id=DOCK_ID;dock.setAttribute('role','group');dock.setAttribute('aria-label','أيقونات الموقع | Website icons');dock.classList.add('sakaker-main-menu-collapsed');document.body.appendChild(dock);
+  }else if(!dock.classList.contains('sakaker-main-menu-open'))dock.classList.add('sakaker-main-menu-collapsed');
+  return dock;
  }
- function move(n,d){
-  if(excluded(n)||!n.isConnected)return;
-  const t=n.closest('.sakaker-utility-slot')||n;
-  // Utility slots are intentionally transferred into the unified dock.
-  // Original nodes are moved (not cloned), so their click handlers and feature
-  // state remain intact. The utility wrapper is flattened below by collect().
-  if(excluded(t)||t===d)return;
-  // Keep the launcher's own hidden/visible state and all feature-owned data attributes.
-  // CSS owns sizing, flex layout, and visibility; the collector only reparents nodes.
-  if(t.parentElement!==d)d.appendChild(t);
-  // Reset fixed/floating placement only for ordinary launchers. Utility slots and
-  // their children retain the responsive sizing rules from the dock stylesheet.
-  if(!t.classList.contains('sakaker-utility-slot')){
-   for(const [k,v] of Object.entries({position:'relative',inset:'auto',transform:'none'}))
-    t.style.setProperty(k,v,'important');
-  }else{
-   // Former utility children used #sakakerUtilityDock-scoped positioning rules.
-   // Reapply only their placement reset after leaving that legacy wrapper.
-   const child=t.querySelector('#facebookVideoIcon,#liveFlasher,#emeraldLibraryButton,#pongGame-btn,#shipIcon_new,#sakakerBusinessAd,.launcher');
-   if(child){
-    for(const [k,v] of Object.entries({position:'relative',inset:'auto',top:'auto',right:'auto',bottom:'auto',left:'auto',margin:'0',maxWidth:'100%',maxHeight:'100%'}))
-     child.style.setProperty(k,v,'important');
-   }
-  }
+ function insideExcludedLayer(node){return !!node.closest('#loginOverlay,dialog,[role="dialog"],#sakVideoLibraryPageOverlay,#sakLearningModal,#sakEntertainmentStationRuntime')}
+ function normalizeDockNode(node){
+  const target=node.closest('.sakaker-utility-slot')||node;
+  for(const property of ['position','inset','top','right','bottom','left','transform','translate','margin'])target.style.removeProperty(property);
+  target.style.setProperty('position','relative','important');
+  target.style.setProperty('inset','auto','important');
+  target.style.setProperty('transform','none','important');
+  target.style.setProperty('translate','none','important');
+  target.style.setProperty('margin','0','important');
+  return target;
  }
- function styleLaunchers(d){
-  const en=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
-  const labels=[
-   ['#sakNewsLaunch',en?'Site News':'أخبار الموقع'],
-   ['#emeraldLibraryButton',en?'Video Library':'مكتبة الفيديو'],
-   ['#sakShoppingIcon',en?'Shopping & offers':'التسوق والعروض']
-  ];
-  for(const [selector,label] of labels){
-   const el=d.querySelector(selector);
-   if(el){el.setAttribute('aria-label',label);el.title=label;}
-  }
- }
- function collect(){
+ function collectDock(){
   if(!document.body)return;
-  // These two original floating circles must remain outside the dock.
-  document.querySelectorAll('#liveFlasher,#sakSecondStreamCorner,.video-top-container-fixed').forEach(n=>{if(!n.closest('#loginOverlay,dialog,[role="dialog"]')&&n.parentElement!==document.body)document.body.appendChild(n);});
-  normalizeLegacyIconsPanel();ensureDockVisibilityStyle();const d=host();
-  // Move the original homepage icon collection as one unit first. This catches cards
-  // that are not individually marked as launchers while preserving their original handlers.
-  document.querySelectorAll('body .cards').forEach(n=>move(n,d));
-  // Collect only icon launchers from the old center group; leave its video and clock content untouched.
-  document.querySelectorAll('#sakakerCenterFeatureDock > *').forEach(n=>{
-   // Move every direct child that is an icon/launcher, including legacy wrappers
-   // whose clickable icon is nested one level deeper; leave clock and media players alone.
-   if(n.matches('#sakakerWatermarkClock,video,audio,iframe')||n.querySelector('video,audio,iframe,#sakakerWatermarkClock'))return;
-   if(n.matches('#shipIcon_new,#sakakerBusinessAd,.launcher,.icon-card,.sakaker-utility-slot,.sakaker-dock-entry,a,button,[role="button"]')||
-      n.querySelector('.launcher,.icon-card,.sakaker-dock-entry,a,button,[role="button"],img,svg'))move(n,d);
-  });
-  const center=document.getElementById('sakakerCenterFeatureDock');
-  if(center&&!center.children.length)center.remove();
-  // Flatten the legacy utility wrapper into the shared dock. Move original nodes
-  // (never clone them), preserving click handlers while avoiding a nested flex container.
-  document.querySelectorAll('body #sakakerUtilityDock').forEach(n=>{
-   if(excluded(n)||n===d)return;
-   [...n.children].forEach(child=>move(child,d));
-   if(!n.children.length)n.remove();
-  });
-  document.querySelectorAll('.icon-card').forEach(n=>move(n,d));
-  // Catch launchers and utility slots that are not .icon-card (the common source of stray icons).
-  document.querySelectorAll('.launcher,.sakaker-utility-slot,.sakaker-dock-entry').forEach(n=>move(n,d));
-  // Remove the standalone Riddles launcher; AI World takes its place in the icon collection.
-  document.querySelectorAll('#sakLearningDock .sak-learning-launch[data-sak-activity="riddle"],#sakakerAllIconsDock .sak-learning-launch[data-sak-activity="riddle"]').forEach(n=>n.remove());
-  // These launchers may be created after page load by their own feature modules.
-  ['#emeraldLibraryButton','#sakShoppingIcon','#sakAgeCard','#sakCastleStoriesBtn','#liveFlasher','#sakSecondStreamCorner','#visitorPostsCard','#sakNewsLaunch'].forEach(sel=>document.querySelectorAll(sel).forEach(n=>move(n,d)));
-  floating.forEach(sel=>document.querySelectorAll(sel).forEach(n=>move(n,d)));
-  const learning=document.getElementById('sakLearningDock');
-  if(learning&&!learning.children.length)learning.remove();
-  const visitorSection=document.getElementById('visitorPostsSection');
-  if(visitorSection&&!visitorSection.querySelector('#visitorPostsCard,.visitor-posts-launcher'))visitorSection.remove();
-  styleLaunchers(d);
-  ensureAITools();
- }
- function start(){
-  collect();let q=false;
-  const candidateSelector=[
-   '.cards','.icon-card','.launcher','.sakaker-utility-slot','.sakaker-dock-entry',
-   '#sakakerCenterFeatureDock','#sakakerUtilityDock','#sakLearningDock',
-   '#liveFlasher','#emeraldLibraryButton','#pongGame-btn','#sakakerOfficialYoutubeCard',
-   '#sakNewsLaunch','#visitorPostsCard','#sakCastleTourBtn','#castleStoriesIndexCard',
-   '#sakCastleForumIcon','#sakEmeraldChessIcon','#sakCreativeIcon','#sakChatIcon',
-   '#shipIcon_new','#sakakerBusinessAd','#sakShoppingIcon',
-   '#sakAudioVideoIcon','#sakAgeCard','#sakCastleStoriesBtn','#sakSecondStreamCorner'
-  ].join(',');
-  function containsLauncher(node){
-   if(!node||node.nodeType!==1)return false;
-   if(node.closest&&node.closest('#'+dockId))return false;
-   try{return node.matches(candidateSelector)||!!node.querySelector(candidateSelector);}
-   catch(_){return false;}
+  const legacyToggle=$('sakakerMainIconsToggle');if(legacyToggle)legacyToggle.remove();
+  const dock=host();
+  for(const selector of dockSelectors){
+   document.querySelectorAll(selector).forEach(node=>{
+    if(!node.isConnected||insideExcludedLayer(node))return;
+    const target=normalizeDockNode(node);
+    if(target!==dock&&target.parentElement!==dock)dock.appendChild(target);
+   });
   }
-  const obs=new MutationObserver(records=>{
-   if(q)return;
-   let relevant=false;
-   for(const record of records){
-    if(record.target&&record.target.closest&&record.target.closest('#'+dockId))continue;
-    for(const node of record.addedNodes){if(containsLauncher(node)){relevant=true;break;}}
-    if(relevant)break;
-   }
-   if(!relevant)return;
-   q=true;requestAnimationFrame(()=>{q=false;collect();});
+  document.querySelectorAll('#sakakerUtilityDock').forEach(wrapper=>{
+   if(wrapper===dock||insideExcludedLayer(wrapper))return;
+   [...wrapper.children].forEach(child=>{
+    if(dockSelectors.some(selector=>child.matches?.(selector)||child.querySelector?.(selector))){
+     const target=normalizeDockNode(child);if(target.parentElement!==dock)dock.appendChild(target);
+    }
+   });
+   if(!wrapper.children.length)wrapper.remove();
   });
-  obs.observe(document.body,{childList:true,subtree:true});
-  addEventListener('pageshow',e=>{if(e.persisted)collect();});
-  document.addEventListener('click',e=>{if(e.target.closest('#siteLangToggle'))setTimeout(collect,80);},true);
-  
+  indexOnlySelectors.forEach(selector=>document.querySelectorAll(selector).forEach(node=>{
+   const target=node.closest('.sakaker-utility-slot')||node;
+   target.dataset.sakIndexOnly='1';
+   if(dock.contains(target)&&target.parentElement!==document.body)document.body.appendChild(target);
+  }));
+  styleDockLabels(dock);
  }
- /* SAKAKER AI TOOLS — one bilingual launcher inside the existing unified dock. */
+ function styleDockLabels(dock){
+  const labels=[
+   ['#sakNewsLaunch',isEn()?'Site News':'أخبار الموقع'],
+   ['#emeraldLibraryButton',isEn()?'Video Library':'مكتبة الفيديو'],
+   ['#sakShoppingIcon',isEn()?'Shopping & offers':'التسوق والعروض']
+  ];
+  for(const [selector,label] of labels){const node=dock.querySelector(selector);if(node){node.setAttribute('aria-label',label);node.title=label}}
+ }
+ function ensureExternalPlacement(){
+  const live=$('liveFlasher');
+  if(live&&!insideExcludedLayer(live)){
+   const top=$('sakakerTopCenterActions');
+   if(top&&live.parentElement!==top)top.insertBefore(live,top.firstChild);
+   else if(!top&&live.parentElement!==document.body)document.body.appendChild(live);
+  }
+  const radio=$('sakSecondStreamCorner');
+  if(radio&&!insideExcludedLayer(radio)&&radio.parentElement!==document.body)document.body.appendChild(radio);
+  const ai=$('sakakerAIToolsLauncher'),top=$('sakakerTopCenterActions');
+  if(ai&&top){const download=top.querySelector('.sakaker-top-download');if(download&&ai.parentElement!==top)top.insertBefore(ai,download)}
+ }
+ function patchCastleIndex(){
+  const grid=$('sakCastleIndexGrid');if(!grid)return;
+  grid.querySelectorAll('button.sak-index-link,button').forEach(button=>{
+   const label=normalizeLabel(button.textContent);
+   let key=labelToKey.get(label);
+   if(!key){for(const [candidate,mapped] of labelToKey){if(label===candidate||label.includes(candidate)){key=mapped;break}}}
+   if(!key)return;
+   button.dataset.sakLauncherKey=key;
+   button.onclick=event=>{event.preventDefault();event.stopPropagation();run(key)};
+  });
+ }
+ function normalizeDuplicateIds(){
+  const seen=new Map();
+  document.querySelectorAll('style[id],script[id]').forEach(node=>{
+   const base=node.id;if(!base)return;
+   const count=seen.get(base)||0;seen.set(base,count+1);
+   if(count>0&&!node.dataset.sakDedupedId){node.dataset.sakDedupedId=base;node.id=base+'--duplicate-'+count}
+  });
+ }
+
  const aiTools=[
-  {name:'ChatGPT',ar:'شات جي بي تي',en:'ChatGPT',url:'https://chatgpt.com/',mark:'✳'},
-  {name:'Gemini',ar:'جيميني',en:'Gemini',url:'https://gemini.google.com/',mark:'✦'},
-  {name:'Claude',ar:'كلود',en:'Claude',url:'https://claude.ai/',mark:'✴'},
-  {name:'Copilot',ar:'كوبايلوت',en:'Copilot',url:'https://copilot.microsoft.com/',mark:'◈'},
-  {name:'DeepSeek',ar:'ديب سيك',en:'DeepSeek',url:'https://chat.deepseek.com/',mark:'深'},
-  {name:'Grok',ar:'غروك',en:'Grok',url:'https://grok.com/',mark:'𝕏'},
-  {name:'Perplexity',ar:'بيربلكسيتي',en:'Perplexity',url:'https://www.perplexity.ai/',mark:'⌕'},
-  {name:'Meta AI',ar:'ميتا AI',en:'Meta AI',url:'https://www.meta.ai/',mark:'∞'},
-  {name:'NotebookLM',ar:'نوتبوك إل إم',en:'NotebookLM',url:'https://notebooklm.google.com/',mark:'▤'}
+  {ar:'شات جي بي تي',en:'ChatGPT',url:'https://chatgpt.com/',mark:'✳'},
+  {ar:'جيميني',en:'Gemini',url:'https://gemini.google.com/',mark:'✦'},
+  {ar:'كلود',en:'Claude',url:'https://claude.ai/',mark:'✴'},
+  {ar:'كوبايلوت',en:'Copilot',url:'https://copilot.microsoft.com/',mark:'◈'},
+  {ar:'ديب سيك',en:'DeepSeek',url:'https://chat.deepseek.com/',mark:'深'},
+  {ar:'غروك',en:'Grok',url:'https://grok.com/',mark:'𝕏'},
+  {ar:'بيربلكسيتي',en:'Perplexity',url:'https://www.perplexity.ai/',mark:'⌕'},
+  {ar:'ميتا AI',en:'Meta AI',url:'https://www.meta.ai/',mark:'∞'},
+  {ar:'نوتبوك إل إم',en:'NotebookLM',url:'https://notebooklm.google.com/',mark:'▤'}
  ];
+ let aiReturnFocus=null;
  function ensureAITools(){
-  const d=document.getElementById(dockId);if(!d)return;
-  let tile=document.getElementById('sakakerAIToolsLauncher');
-  // The visible green puzzle tile is rendered outside the dock on some homepage
-  // layouts. Find it globally and replace it in its exact position, not only in d.
-  const oldPuzzleCard=document.querySelector('.cards .sak-text-library-card, .sakLearningDock .sak-learning-launch[data-sak-activity="riddle"], #sakLearningDock .sak-learning-launch[data-sak-activity="riddle"]');
+  let tile=$('sakakerAIToolsLauncher');
   if(!tile){
-   tile=document.createElement('button');tile.id='sakakerAIToolsLauncher';tile.type='button';
-   tile.setAttribute('aria-haspopup','dialog');
-   tile.addEventListener('click',openAITools);
+   tile=document.createElement('button');tile.id='sakakerAIToolsLauncher';tile.type='button';tile.className='sakaker-ai-tools-launcher';tile.setAttribute('aria-haspopup','dialog');tile.addEventListener('click',openAITools);
   }
-  if(oldPuzzleCard && oldPuzzleCard!==tile){
-   tile.className=(oldPuzzleCard.className||'')+' sakaker-ai-tools-launcher';
-   tile.removeAttribute('data-sak-activity');
-   oldPuzzleCard.replaceWith(tile);
-  }else if(tile.parentElement!==d && !tile.isConnected){
-   d.appendChild(tile);
-  }else if(tile.isConnected && tile.parentElement!==d){
-   // Keep an already-positioned AI launcher where it was placed.
-  }
-  const en=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
-  tile.innerHTML='<span class="sakaker-ai-tools-symbol" aria-hidden="true">👤</span><span class="sakaker-ai-tools-label"></span>';
-  tile.querySelector('.sakaker-ai-tools-label').textContent=en?'AI World':'عالم الذكاء الاصطناعي';
-  tile.setAttribute('aria-label',en?'Open AI tools':'فتح أدوات الذكاء الاصطناعي');
-  tile.title=en?'AI World':'عالم الذكاء الاصطناعي';
-  // Put AI World in the top quick-action row, between Music Studio and Download.
-  const topActions=document.getElementById('sakakerTopCenterActions');
-  const topDownload=topActions&&topActions.querySelector('.sakaker-top-download');
-  if(topActions && topDownload && tile.parentElement!==topActions)topActions.insertBefore(tile,topDownload);
-  let style=document.getElementById('sakaker-ai-tools-style');
-  if(!style){
-   style=document.createElement('style');style.id='sakaker-ai-tools-style';
-   style.textContent=`
+  const en=isEn();
+  tile.innerHTML='<span class="sakaker-ai-tools-symbol" aria-hidden="true">👤</span><span class="sakaker-ai-tools-label">'+(en?'AI World':'عالم الذكاء الاصطناعي')+'</span>';
+  tile.setAttribute('aria-label',en?'Open AI tools':'فتح أدوات الذكاء الاصطناعي');tile.title=en?'AI World':'عالم الذكاء الاصطناعي';tile.setAttribute('aria-expanded','false');
+  const top=$('sakakerTopCenterActions'),download=top?.querySelector('.sakaker-top-download');
+  if(top&&download&&tile.parentElement!==top)top.insertBefore(tile,download);else if(!tile.isConnected)document.body.appendChild(tile);
+  if(!$('sakaker-ai-tools-style')){
+   const style=document.createElement('style');style.id='sakaker-ai-tools-style';style.textContent=`
     #sakakerAIToolsLauncher{display:flex;flex:0 0 78px;min-width:78px;max-width:88px;min-height:72px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px;border:1px solid rgba(0,255,204,.55);border-radius:14px;background:linear-gradient(145deg,rgba(0,55,51,.96),rgba(5,24,38,.96));color:#fff;font:800 11px/1.35 Tajawal,Tahoma,Arial,sans-serif;text-align:center;cursor:pointer;box-shadow:0 0 12px rgba(0,255,204,.16);touch-action:manipulation}
     #sakakerAIToolsLauncher .sakaker-ai-tools-symbol{font-size:27px;line-height:1;color:#ffe58a;text-shadow:0 0 10px rgba(255,215,0,.65)}
     #sakakerAIToolsModal{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:rgba(0,0,0,.82);backdrop-filter:blur(8px)}
@@ -201,34 +253,56 @@
     #sakakerAIToolsModal .sakaker-ai-tool-mark{font-size:23px;color:#ffe58a;line-height:1}
     #sakakerAIToolsModal .sakaker-ai-tool:focus-visible,#sakakerAIToolsModal button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     @media(max-width:420px){#sakakerAIToolsModal .sakaker-ai-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#sakakerAIToolsModal .sakaker-ai-tools-panel{padding:14px}}
-   `;
-   (document.head||document.documentElement).appendChild(style);
+   `;(document.head||document.documentElement).appendChild(style);
   }
-  let modal=document.getElementById('sakakerAIToolsModal');
+  let modal=$('sakakerAIToolsModal');
   if(!modal){
-   modal=document.createElement('div');modal.id='sakakerAIToolsModal';modal.setAttribute('aria-hidden','true');
-   modal.innerHTML='<section class="sakaker-ai-tools-panel" role="dialog" aria-modal="true" aria-labelledby="sakakerAIToolsTitle"><div class="sakaker-ai-tools-head"><h2 id="sakakerAIToolsTitle"></h2><button class="sakaker-ai-tools-close" type="button" aria-label="Close">×</button></div><p class="sakaker-ai-tools-note"></p><div class="sakaker-ai-tools-grid"></div></section>';
-   modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('.sakaker-ai-tools-close'))closeAITools();});
+   modal=document.createElement('div');modal.id='sakakerAIToolsModal';modal.setAttribute('aria-hidden','true');modal.innerHTML='<section class="sakaker-ai-tools-panel" role="dialog" aria-modal="true" aria-labelledby="sakakerAIToolsTitle"><div class="sakaker-ai-tools-head"><h2 id="sakakerAIToolsTitle"></h2><button class="sakaker-ai-tools-close" type="button">×</button></div><p class="sakaker-ai-tools-note"></p><div class="sakaker-ai-tools-grid"></div></section>';
+   modal.addEventListener('click',event=>{if(event.target===modal||event.target.closest('.sakaker-ai-tools-close'))closeAITools()});
+   modal.addEventListener('keydown',event=>{
+    if(event.key!=='Tab')return;
+    const focusable=[...modal.querySelectorAll('button,a[href]')];if(!focusable.length)return;
+    const first=focusable[0],last=focusable.at(-1);
+    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+   });
    document.body.appendChild(modal);
   }
-  const englishNow=(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
-  modal.dir=englishNow?'ltr':'rtl';
-  modal.querySelector('#sakakerAIToolsTitle').textContent=englishNow?'AI World':'عالم الذكاء الاصطناعي';
-  modal.querySelector('.sakaker-ai-tools-note').textContent=englishNow?'Choose an official AI service. Some services may require an account or subscription.':'اختر الأداة من موقعها الرسمي. قد تتطلب بعض الخدمات حساباً أو اشتراكاً.';
-  modal.querySelector('.sakaker-ai-tools-close').setAttribute('aria-label',englishNow?'Close':'إغلاق');
+  modal.dir=en?'ltr':'rtl';modal.querySelector('#sakakerAIToolsTitle').textContent=en?'AI World':'عالم الذكاء الاصطناعي';modal.querySelector('.sakaker-ai-tools-note').textContent=en?'Choose an official AI service. Some services may require an account or subscription.':'اختر الأداة من موقعها الرسمي. قد تتطلب بعض الخدمات حساباً أو اشتراكاً.';
+  const close=modal.querySelector('.sakaker-ai-tools-close');close.setAttribute('aria-label',en?'Close':'إغلاق');
   const grid=modal.querySelector('.sakaker-ai-tools-grid');grid.replaceChildren();
-  aiTools.forEach(tool=>{
-   const a=document.createElement('a');a.className='sakaker-ai-tool';a.href=tool.url;a.target='_blank';a.rel='noopener noreferrer';
-   const mark=document.createElement('span');mark.className='sakaker-ai-tool-mark';mark.textContent=tool.mark;
-   const label=document.createElement('span');label.textContent=englishNow?tool.en:tool.ar;
-   a.append(mark,label);grid.appendChild(a);
-  });
+  aiTools.forEach(tool=>{const link=document.createElement('a');link.className='sakaker-ai-tool';link.href=tool.url;link.target='_blank';link.rel='noopener noreferrer';link.innerHTML='<span class="sakaker-ai-tool-mark">'+tool.mark+'</span><span>'+(en?tool.en:tool.ar)+'</span>';grid.appendChild(link)});
  }
- function openAITools(){ensureAITools();const m=document.getElementById('sakakerAIToolsModal');if(m){m.classList.add('is-open');m.setAttribute('aria-hidden','false');}}
- function closeAITools(){const m=document.getElementById('sakakerAIToolsModal');if(m){m.classList.remove('is-open');m.setAttribute('aria-hidden','true');}}
- document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAITools();});
- const aiLangObserver=new MutationObserver(()=>{ensureAITools();if(document.getElementById('sakakerAIToolsModal')){const m=document.getElementById('sakakerAIToolsModal');if(m.classList.contains('is-open'))openAITools();}});
- aiLangObserver.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ function openAITools(){
+  ensureAITools();const modal=$('sakakerAIToolsModal'),tile=$('sakakerAIToolsLauncher');if(!modal)return false;
+  aiReturnFocus=document.activeElement;modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');tile?.setAttribute('aria-expanded','true');document.body.dataset.sakAiOldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';requestAnimationFrame(()=>modal.querySelector('.sakaker-ai-tools-close')?.focus());return true;
+ }
+ function closeAITools(){
+  const modal=$('sakakerAIToolsModal'),tile=$('sakakerAIToolsLauncher');if(!modal)return;
+  modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');tile?.setAttribute('aria-expanded','false');document.body.style.overflow=document.body.dataset.sakAiOldOverflow||'';delete document.body.dataset.sakAiOldOverflow;if(aiReturnFocus instanceof HTMLElement)aiReturnFocus.focus();aiReturnFocus=null;
+ }
 
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ let refreshQueued=false;
+ function refresh(){
+  refreshQueued=false;
+  collectDock();ensureAITools();ensureExternalPlacement();patchCastleIndex();normalizeDuplicateIds();
+ }
+ function scheduleRefresh(){if(refreshQueued||document.hidden)return;refreshQueued=true;requestAnimationFrame(refresh)}
+ function relevant(node){
+  if(!node||node.nodeType!==1)return false;
+  const selector=[`#${DOCK_ID}`,'#sakCastleIndexGrid','#sakakerTopCenterActions',...dockSelectors,...indexOnlySelectors,'#liveFlasher','#sakSecondStreamCorner','#sakakerAIToolsLauncher','style[id]','script[id]'].join(',');
+  try{return node.matches(selector)||!!node.querySelector(selector)}catch(_){return false}
+ }
+ function start(){
+  refresh();
+  const observer=new MutationObserver(records=>{
+   if(records.some(record=>record.target?.id===DOCK_ID||[...record.addedNodes,...record.removedNodes].some(relevant)))scheduleRefresh();
+  });
+  observer.observe(document.body,{childList:true,subtree:true});
+  new MutationObserver(()=>scheduleRefresh()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  document.addEventListener('click',event=>{if(event.target.closest?.('#siteLangToggle'))setTimeout(scheduleRefresh,60)},true);
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('sakakerAIToolsModal')?.classList.contains('is-open')){event.preventDefault();closeAITools()}},true);
+  addEventListener('pageshow',scheduleRefresh);
+  [200,700,1600,3200].forEach(delay=>setTimeout(scheduleRefresh,delay));
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
