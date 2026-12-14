@@ -90,16 +90,35 @@ function installDockPlacementGuard(){
  });
 }
 
+function openLiveFromLauncher(event){
+ event.preventDefault();event.stopImmediatePropagation();
+ const popup=document.getElementById('livePopup');
+ if(!popup){location.assign('/live.html');return}
+ const open=popup.getAttribute('aria-hidden')==='false'&&getComputedStyle(popup).display!=='none';
+ if(open){
+  if(typeof window.closeLivePopup==='function')window.closeLivePopup(event);
+  else{popup.style.display='none';popup.setAttribute('aria-hidden','true');document.body.classList.remove('sakaker-live-popup-open')}
+  return;
+ }
+ popup.style.display='none';
+ popup.setAttribute('aria-hidden','true');
+ if(typeof window.toggleLivePopup==='function')window.toggleLivePopup(event);
+ else{
+  const globalPlayer=document.getElementById('sakGlobalPlayerOverlay');if(globalPlayer)globalPlayer.style.display='none';
+  document.body.classList.remove('sak-global-player-open');
+  popup.style.display='flex';popup.setAttribute('aria-hidden','false');
+  document.body.classList.add('sakaker-live-popup-open');document.body.style.overflow='hidden';
+  document.getElementById('liveFlasher')?.setAttribute('aria-expanded','true');
+  document.getElementById('loginLiveChannelsButton')?.setAttribute('aria-expanded','true');
+ }
+}
+
 function repairLauncherEdges(){
  installDockPlacementGuard();
  const live=document.getElementById('liveFlasher');
  if(live&&live.dataset.sakRegistryLiveBound!=='1'){
   live.dataset.sakRegistryLiveBound='1';
-  live.addEventListener('click',event=>{
-   event.preventDefault();event.stopImmediatePropagation();
-   if(typeof window.toggleLivePopup==='function')window.toggleLivePopup(event);
-   else location.assign('/live.html');
-  },true);
+  live.addEventListener('click',openLiveFromLauncher,true);
  }
  document.querySelectorAll('#castleStoriesIndexCard,#sakThoughtsStoriesDockIcon').forEach(node=>node.remove());
  ['facebookVideoIcon','shipIcon_new','sakTitanicShipLauncher','sakCreativeIcon'].forEach(id=>{
