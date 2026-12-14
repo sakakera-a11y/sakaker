@@ -1,0 +1,109 @@
+import { chromium } from "playwright";
+
+const viewports = [[390,844],[1366,768]];
+const report = [];
+const browser = await chromium.launch({ headless: true });
+
+try {
+  for (const [width,height] of viewports) {
+    const page = await browser.newPage({ viewport: { width, height } });
+    await page.addInitScript(() => {
+      window.__sakMusicNativePlayCalls = 0;
+      HTMLMediaElement.prototype.play = function () {
+        window.__sakMusicNativePlayCalls++;
+        return Promise.resolve();
+      };
+      HTMLMediaElement.prototype.pause = function () {};
+    });
+    await page.route("**/*", route => {
+      const url = route.request().url();
+      if (url.startsWith("http://127.0.0.1:9001/")) route.continue();
+      else route.abort();
+    });
+    const response = await page.goto("http://127.0.0.1:9001/index.html", { waitUntil: "commit", timeout: 30000 });
+    await page.waitForFunction(() => document.readyState !== "loading", null, { timeout: 30000 });
+    await page.evaluate(() => {
+      document.body.classList.remove("locked");
+      const login = document.getElementById("loginOverlay");
+      if (login) {
+        login.style.setProperty("display", "none", "important");
+        login.setAttribute("aria-hidden", "true");
+      }
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    });
+    await page.waitForFunction(() => !!document.getElementById("sakEmeraldChessIcon") && !!document.getElementById("emOpenBtn"), null, { timeout: 20000 });
+    await page.waitForTimeout(900);
+    await page.evaluate(() => document.body.classList.remove("locked"));
+
+    const before = await page.evaluate(() => ({ calls: window.__sakMusicNativePlayCalls, panel: !!document.getElementById("emPanel") }));
+    await page.keyboard.press("1");
+    await page.waitForTimeout(120);
+    const background = await page.evaluate(() => ({ calls: window.__sakMusicNativePlayCalls, panel: !!document.getElementById("emPanel") }));
+    if (background.calls <= before.calls || background.panel) throw new Error(`Background piano regression at ${width}x${height}`);
+
+    const reopen = page.locator("#sakakerDockReopenButton");
+    if (await reopen.isVisible().catch(() => false)) {
+      await reopen.click({ force: true });
+      await page.waitForTimeout(150);
+    }
+    await page.locator("#sakEmeraldChessIcon").click({ force: true });
+    await page.waitForSelector("#sakEntertainmentStation[open]", { state: "visible", timeout: 10000 });
+    const music = page.locator('#sakEntertainmentGrid .sak-ent-item[data-action="music"]');
+    if (await music.count() !== 1) throw new Error(`Music action missing at ${width}x${height}`);
+    const arabicLabel = (await music.innerText()).replace(/\s+/g," ").trim();
+    if (!arabicLabel.includes("الاستديو الموسيقي الكامل")) throw new Error(`Wrong music label: ${arabicLabel}`);
+    await music.click();
+    try {
+      await page.waitForSelector('#emPanel[data-sak-entertainment-music-studio="1"]', { state: "visible", timeout: 10000 });
+    } catch (error) {
+      const diagnostic = await page.evaluate(() => {
+        const panel=document.getElementById("emPanel"),host=document.getElementById("emeraldMusicHost"),dock=document.getElementById("sakakerAllIconsDock");
+        const describe=node=>node?{id:node.id,parent:node.parentElement?.id||node.parentElement?.tagName,classes:node.className,display:getComputedStyle(node).display,visibility:getComputedStyle(node).visibility,opacity:getComputedStyle(node).opacity,rect:node.getBoundingClientRect().toJSON?.()||null}:null;
+        return {panel:describe(panel),host:describe(host),dock:describe(dock),bodyClasses:document.body.className};
+      });
+      throw new Error(`Music studio hidden at ${width}x${height}: ${JSON.stringify(diagnostic)}; ${error.message}`);
+    }
+    await page.waitForTimeout(150);
+
+    const studio = await page.evaluate(() => {
+      const panel = document.getElementById("emPanel");
+      const station = document.getElementById("sakEntertainmentStation");
+      const simple = document.getElementById("sakMusicPlayer");
+      const box = panel?.querySelector(".emBox")?.getBoundingClientRect();
+      const ids = ["emCamRec","emBeet","emSabah","emScale","emHbd","emFairuz","emStop","emNotesBtn","emV","emE","emOctDown","emOctUp","emKeys"];
+      return {
+        stationClosed: !station?.open && !!station?.hidden,
+        simplePlayerOpen: !!simple?.classList.contains("is-open"),
+        title: document.getElementById("sakMusicStudioName")?.textContent || "",
+        aria: panel?.getAttribute("aria-label") || "",
+        controls: Object.fromEntries(ids.map(id => [id, !!document.getElementById(id)])),
+        instrumentButtons: panel?.querySelectorAll("[data-em-i]").length || 0,
+        mixButtons: panel?.querySelectorAll("[data-em-m]").length || 0,
+        pianoKeys: panel?.querySelectorAll(".emKey").length || 0,
+        boxInsideViewport: !!box && box.left >= -2 && box.right <= innerWidth + 2 && box.top >= -2 && box.bottom <= innerHeight + 2,
+        documentFits: document.documentElement.scrollWidth <= innerWidth + 2
+      };
+    });
+    if (!studio.stationClosed || studio.simplePlayerOpen) throw new Error(`Wrong music window opened at ${width}x${height}`);
+    if (!Object.values(studio.controls).every(Boolean) || studio.instrumentButtons < 2 || studio.mixButtons < 3 || studio.pianoKeys !== 36) {
+      throw new Error(`Incomplete music studio at ${width}x${height}: ${JSON.stringify(studio)}`);
+    }
+    if (studio.title !== "♫ الاستديو الموسيقي الكامل" || studio.aria !== "الاستديو الموسيقي الكامل") throw new Error(`Studio title mismatch at ${width}x${height}`);
+    if (!studio.boxInsideViewport || !studio.documentFits) throw new Error(`Studio overflow at ${width}x${height}`);
+
+    await page.evaluate(() => document.documentElement.setAttribute("lang","en"));
+    await page.waitForFunction(() => document.getElementById("sakMusicStudioName")?.textContent === "♫ Full Music Studio");
+    await page.locator("#emPanel .emClose").click();
+    await page.waitForFunction(() => !document.getElementById("emPanel"));
+    await page.waitForTimeout(80);
+    const focus = await page.evaluate(() => document.activeElement?.id || "");
+    if (focus !== "sakEmeraldChessIcon") throw new Error(`Focus was not restored at ${width}x${height}: ${focus}`);
+
+    report.push({ viewport: `${width}x${height}`, httpStatus: response?.status() || null, background, studio, focus });
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}
+
+console.log(JSON.stringify({ passed: true, report }, null, 2));

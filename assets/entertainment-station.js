@@ -432,7 +432,7 @@ function ensurePanel(){
   modal.hidden=true;
   modal.setAttribute('role','dialog');
   modal.setAttribute('aria-modal','true');
-  modal.innerHTML='<div class="sak-ent-panel"><div class="sak-ent-head"><h2 id="sakEntertainmentTitleRuntime"></h2><button id="sakEntertainmentCloseRuntime" type="button">×</button></div><div id="sakEntertainmentGridRuntime"><button class="sak-ent-item" type="button" data-action="converter"><span class="sak-ent-symbol">🎬</span><span></span></button><button class="sak-ent-item" type="button" data-action="creative"><span class="sak-ent-symbol">🎨</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="chat"><span class="sak-ent-symbol">💬</span><span></span></button><button class="sak-ent-item" type="button" data-action="chess"><span class="sak-ent-symbol">♞</span><span></span></button><button class="sak-ent-item" type="button" data-action="checkers"><span class="sak-ent-symbol">⚫</span><span></span></button><button class="sak-ent-item" type="button" data-action="snake"><span class="sak-ent-symbol">🐍</span><span></span></button></div></div>';
+  modal.innerHTML='<div class="sak-ent-panel"><div class="sak-ent-head"><h2 id="sakEntertainmentTitleRuntime"></h2><button id="sakEntertainmentCloseRuntime" type="button">×</button></div><div id="sakEntertainmentGridRuntime"><button class="sak-ent-item" type="button" data-action="music"><span class="sak-ent-symbol">🎹</span><span></span></button><button class="sak-ent-item" type="button" data-action="converter"><span class="sak-ent-symbol">🎬</span><span></span></button><button class="sak-ent-item" type="button" data-action="creative"><span class="sak-ent-symbol">🎨</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="chat"><span class="sak-ent-symbol">💬</span><span></span></button><button class="sak-ent-item" type="button" data-action="chess"><span class="sak-ent-symbol">♞</span><span></span></button><button class="sak-ent-item" type="button" data-action="checkers"><span class="sak-ent-symbol">⚫</span><span></span></button><button class="sak-ent-item" type="button" data-action="snake"><span class="sak-ent-symbol">🐍</span><span></span></button></div></div>';
   document.body.appendChild(modal);
   $('sakEntertainmentCloseRuntime')?.addEventListener('click',closePanel);
   modal.addEventListener('click',e=>{if(e.target===modal)closePanel()});
@@ -453,8 +453,15 @@ function updateLanguage(){
   modal.dir=en()?'ltr':'rtl';
   const title=$('sakEntertainmentTitleRuntime');if(title)title.textContent=label;
   const close=$('sakEntertainmentCloseRuntime');if(close){close.title=en()?'Close':'إغلاق';close.setAttribute('aria-label',close.title)}
-  const names={converter:en()?'Image & Audio Converter':'تحويل الصور والصوت',creative:en()?'Creative Studio':'الاستديو الإبداعي',pong:en()?'Pong Game':'لعبة البونج',chat:en()?'Chat':'الشات',chess:en()?'Chess Game':'لعبة الشطرنج',checkers:en()?'Checkers':'لعبة الداما',snake:en()?'Snake':'لعبة الثعبان'};
+  const names={music:en()?'Full Music Studio':'الاستديو الموسيقي الكامل',converter:en()?'Image & Audio Converter':'تحويل الصور والصوت',creative:en()?'Creative Studio':'الاستديو الإبداعي',pong:en()?'Pong Game':'لعبة البونج',chat:en()?'Chat':'الشات',chess:en()?'Chess Game':'لعبة الشطرنج',checkers:en()?'Checkers':'لعبة الداما',snake:en()?'Snake':'لعبة الثعبان'};
   modal.querySelectorAll('.sak-ent-item').forEach(item=>{const name=names[item.dataset.action]||'';const text=item.querySelector('span:last-child');if(text)text.textContent=name;item.title=name;item.setAttribute('aria-label',name)});
+  const musicPanel=$('emPanel');
+  if(musicPanel?.dataset.sakEntertainmentMusicStudio==='1'){
+    const musicLabel=names.music;
+    musicPanel.setAttribute('aria-label',musicLabel);
+    const studioName=$('sakMusicStudioName');
+    if(studioName)studioName.textContent='♫ '+musicLabel;
+  }
 }
 
 function fallbackGullMarkup(){
@@ -502,6 +509,85 @@ function clickTarget(target,arMsg,enMsg){
   if(target&&document.contains(target)){target.click();return true}
   alert(en()?enMsg:arMsg);return false;
 }
+
+function keepMusicStudioPortal(panel){
+  if(!panel)return false;
+  const host=$('emeraldMusicHost');
+  if(!host)return false;
+  if(host.parentElement!==document.body)document.body.appendChild(host);
+  host.classList.add('sak-music-portal');
+  const hostStyles={display:'block',visibility:'visible',opacity:'1',position:'fixed',inset:'0',top:'0',right:'0',bottom:'0',left:'0',width:'100vw',height:'100dvh',minWidth:'100vw',minHeight:'100dvh',maxWidth:'none',maxHeight:'none',margin:'0',transform:'none',overflow:'visible',pointerEvents:'none',zIndex:'2147483647'};
+  Object.entries(hostStyles).forEach(([property,value])=>host.style.setProperty(property.replace(/[A-Z]/g,letter=>'-'+letter.toLowerCase()),value,'important'));
+  panel.hidden=false;
+  panel.style.setProperty('display','flex','important');
+  panel.style.setProperty('visibility','visible','important');
+  panel.style.setProperty('opacity','1','important');
+  panel.style.setProperty('pointer-events','auto','important');
+  const modal=panel.querySelector('.emModal');
+  if(modal){modal.style.setProperty('display','flex','important');modal.style.setProperty('visibility','visible','important');modal.style.setProperty('opacity','1','important');modal.style.setProperty('pointer-events','auto','important')}
+  const box=panel.querySelector('.emBox');
+  if(box){box.style.setProperty('display','flex','important');box.style.setProperty('visibility','visible','important');box.style.setProperty('opacity','1','important');box.style.setProperty('pointer-events','auto','important');box.scrollTop=0}
+  return true;
+}
+
+function activateMusicStudio(panel){
+  if(!panel)return false;
+  document.body.classList.add('sakaker-music-open','sak-music-studio-open');
+  keepMusicStudioPortal(panel);
+  if(!panel._sakEntertainmentPortalTimer){
+    panel._sakEntertainmentPortalTimer=setInterval(()=>{
+      if(!panel.isConnected){clearInterval(panel._sakEntertainmentPortalTimer);panel._sakEntertainmentPortalTimer=0;return}
+      keepMusicStudioPortal(panel);
+    },120);
+  }
+  return true;
+}
+
+function releaseMusicStudio(panel){
+  if(panel?._sakEntertainmentPortalTimer){clearInterval(panel._sakEntertainmentPortalTimer);panel._sakEntertainmentPortalTimer=0}
+  document.body.classList.remove('sakaker-music-open','sak-music-studio-open');
+  const host=$('emeraldMusicHost');
+  if(!document.getElementById('emPanel')&&host){
+    host.classList.remove('sak-music-portal');
+    ['display','visibility','opacity','position','inset','top','right','bottom','left','width','height','min-width','min-height','max-width','max-height','margin','transform','overflow','pointer-events','z-index'].forEach(property=>host.style.removeProperty(property));
+  }
+}
+
+function decorateMusicStudio(panel){
+  if(!panel)return false;
+  activateMusicStudio(panel);
+  const title=en()?'Full Music Studio':'الاستديو الموسيقي الكامل';
+  panel.dataset.sakEntertainmentMusicStudio='1';
+  panel.setAttribute('role','dialog');
+  panel.setAttribute('aria-modal','true');
+  panel.setAttribute('aria-label',title);
+  const updateTitle=()=>{const name=$('sakMusicStudioName');if(name)name.textContent='♫ '+title};
+  updateTitle();requestAnimationFrame(updateTitle);
+  const close=panel.querySelector('.emClose');
+  if(close&&!close.dataset.sakEntertainmentFocusBound){
+    close.dataset.sakEntertainmentFocusBound='1';
+    close.addEventListener('click',()=>setTimeout(()=>{
+      releaseMusicStudio(panel);
+      stationButton?.focus();
+    },40),{once:true});
+  }
+  return true;
+}
+
+async function openMusicStudio(){
+  const existing=$('emPanel');
+  if(existing){decorateMusicStudio(existing);existing.querySelector('.emClose')?.focus();return true}
+  let trigger=$('emOpenBtn');
+  if(!trigger){await new Promise(resolve=>setTimeout(resolve,120));trigger=$('emOpenBtn')}
+  if(!trigger||!document.contains(trigger)){
+    alert(en()?'The full music studio is still loading. Try again in a moment.':'الاستديو الموسيقي الكامل لم يكتمل تحميله بعد. أعد المحاولة بعد لحظة.');return false;
+  }
+  trigger.click();
+  let panel=null;
+  for(let attempt=0;attempt<16&&!panel;attempt++){await new Promise(resolve=>setTimeout(resolve,25));panel=$('emPanel')}
+  if(!panel){alert(en()?'The full music studio could not open. Refresh the page and try again.':'تعذر فتح الاستديو الموسيقي الكامل. حدّث الصفحة ثم أعد المحاولة.');return false}
+  decorateMusicStudio(panel);panel.querySelector('.emClose')?.focus();return true;
+}
 async function openChess(){
   if(chessLoading)return;chessLoading=true;
   try{const module=await import('/assets/chess/chess-app.js?v=20260930-5');await module.openChess()}
@@ -533,6 +619,7 @@ function launch(action){
   if(action==='chess'){openChess();return}
   if(action==='checkers'){openCastleGame('openCheckers');return}
   if(action==='snake'){openCastleGame('openSnake');return}
+  if(action==='music'){openMusicStudio();return}
   if(action==='converter'){openAudioVideo();return}
   if(action==='creative'){clickTarget($('sakCreativeIcon'),'الاستديو الإبداعي لم يكتمل تحميله بعد. أعد المحاولة بعد لحظة.','Creative Studio is still loading. Try again in a moment.');return}
   if(action==='pong'){clickTarget($('pongGame-btn'),'لعبة البونج لم تكتمل بعد. أعد المحاولة بعد لحظة.','Pong is still loading. Try again in a moment.');return}

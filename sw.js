@@ -1,4 +1,4 @@
-const CACHE = 'sakaker-static-v6-piano-background';
+const CACHE = 'sakaker-static-v7-entertainment-music-studio';
 const CORE = [
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png',

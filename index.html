@@ -28834,8 +28834,8 @@ html body #emeraldMusicHost .emCredit{
     if(name){
       name.textContent =
         en
-          ? '♫ Music Studio'
-          : '♫ الاستديو الموسيقي';
+          ? '♫ Full Music Studio'
+          : '♫ الاستديو الموسيقي الكامل';
     }
 
     if(status){
@@ -38886,7 +38886,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    if(modal)return modal;
    modal=document.createElement('dialog');
    modal.id='sakEntertainmentStation';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','sakEntertainmentTitle');
-   modal.innerHTML='<div class="sak-ent-panel"><div class="sak-ent-head"><h2 id="sakEntertainmentTitle"></h2><button id="sakEntertainmentClose" type="button" aria-label="Close">×</button></div><div id="sakEntertainmentGrid"><button class="sak-ent-item" type="button" data-action="live"><span class="sak-ent-symbol">📺</span><span></span></button><button class="sak-ent-item" type="button" data-action="music"><span class="sak-ent-symbol">🎼</span><span></span></button><button class="sak-ent-item" type="button" data-action="creative"><span class="sak-ent-symbol">🎨</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="chat"><span class="sak-ent-symbol">💬</span><span></span></button><button class="sak-ent-item" type="button" data-action="chess"><span class="sak-ent-symbol">♞</span><span></span></button><button class="sak-ent-item" type="button" data-action="checkers"><span class="sak-ent-symbol">⚫</span><span></span></button><button class="sak-ent-item" type="button" data-action="snake"><span class="sak-ent-symbol">🐍</span><span></span></button></div></div>';
+   modal.innerHTML='<div class="sak-ent-panel"><div class="sak-ent-head"><h2 id="sakEntertainmentTitle"></h2><button id="sakEntertainmentClose" type="button" aria-label="Close">×</button></div><div id="sakEntertainmentGrid"><button class="sak-ent-item" type="button" data-action="live"><span class="sak-ent-symbol">📺</span><span></span></button><button class="sak-ent-item" type="button" data-action="music"><span class="sak-ent-symbol">🎹</span><span></span></button><button class="sak-ent-item" type="button" data-action="creative"><span class="sak-ent-symbol">🎨</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="chat"><span class="sak-ent-symbol">💬</span><span></span></button><button class="sak-ent-item" type="button" data-action="chess"><span class="sak-ent-symbol">♞</span><span></span></button><button class="sak-ent-item" type="button" data-action="checkers"><span class="sak-ent-symbol">⚫</span><span></span></button><button class="sak-ent-item" type="button" data-action="snake"><span class="sak-ent-symbol">🐍</span><span></span></button></div></div>';
    document.body.appendChild(modal);
    $('sakEntertainmentClose').addEventListener('click',closePanel);
    modal.addEventListener('click',e=>{if(e.target===modal)closePanel()});modal.addEventListener('cancel',e=>{e.preventDefault();closePanel()});
@@ -38899,8 +38899,15 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    modal.dir=en()?'ltr':'rtl';
    const title=$('sakEntertainmentTitle');if(title)title.textContent=en()?'Entertainment Station':'المحطة الترفيهية';
    const close=$('sakEntertainmentClose');if(close){close.title=en()?'Close':'إغلاق';close.setAttribute('aria-label',close.title)}
-   const names={live:en()?'Live Channels':'القنوات المباشرة',music:en()?'Music Studio':'استديو الموسيقى',creative:en()?'Creative Studio':'الاستديو الإبداعي',pong:en()?'Pong Game':'لعبة البونج',chat:en()?'Chat':'الشات',chess:en()?'Chess Game':'لعبة الشطرنج',checkers:en()?'Checkers':'لعبة الداما',snake:en()?'Snake':'لعبة الثعبان'};
+   const names={live:en()?'Live Channels':'القنوات المباشرة',music:en()?'Full Music Studio':'الاستديو الموسيقي الكامل',creative:en()?'Creative Studio':'الاستديو الإبداعي',pong:en()?'Pong Game':'لعبة البونج',chat:en()?'Chat':'الشات',chess:en()?'Chess Game':'لعبة الشطرنج',checkers:en()?'Checkers':'لعبة الداما',snake:en()?'Snake':'لعبة الثعبان'};
    modal.querySelectorAll('.sak-ent-item').forEach(item=>{const span=item.querySelector('span:last-child');if(span)span.textContent=names[item.dataset.action]||item.dataset.action;item.title=names[item.dataset.action]||'';item.setAttribute('aria-label',item.title)});
+   const musicPanel=$('emPanel');
+   if(musicPanel?.dataset.sakEntertainmentMusicStudio==='1'){
+     const musicTitle=names.music;
+     musicPanel.setAttribute('aria-label',musicTitle);
+     const studioName=$('sakMusicStudioName');
+     if(studioName)studioName.textContent='♫ '+musicTitle;
+   }
  }
  let previousOverflow='';
  function openPanel(){if(document.body.classList.contains('locked'))return;const modal=panel();if(modal.open)return;previousOverflow=document.body.style.overflow;modal.hidden=false;modal.showModal();document.body.style.overflow='hidden';$('sakEntertainmentClose')?.focus()}
@@ -38939,10 +38946,104 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    const target=$(id);if(target){target.click();return true}
    alert(en()?missingEn:missingAr);return false;
  }
+ function keepMusicStudioPortal(panel){
+   if(!panel)return false;
+   const host=$('emeraldMusicHost');
+   if(!host)return false;
+   if(host.parentElement!==document.body)document.body.appendChild(host);
+   host.classList.add('sak-music-portal');
+   const hostStyles={display:'block',visibility:'visible',opacity:'1',position:'fixed',inset:'0',top:'0',right:'0',bottom:'0',left:'0',width:'100vw',height:'100dvh',minWidth:'100vw',minHeight:'100dvh',maxWidth:'none',maxHeight:'none',margin:'0',transform:'none',overflow:'visible',pointerEvents:'none',zIndex:'2147483647'};
+   Object.entries(hostStyles).forEach(([property,value])=>host.style.setProperty(property.replace(/[A-Z]/g,letter=>'-'+letter.toLowerCase()),value,'important'));
+   panel.hidden=false;
+   panel.style.setProperty('display','flex','important');
+   panel.style.setProperty('visibility','visible','important');
+   panel.style.setProperty('opacity','1','important');
+   panel.style.setProperty('pointer-events','auto','important');
+   const modal=panel.querySelector('.emModal');
+   if(modal){
+     modal.style.setProperty('display','flex','important');
+     modal.style.setProperty('visibility','visible','important');
+     modal.style.setProperty('opacity','1','important');
+     modal.style.setProperty('pointer-events','auto','important');
+   }
+   const box=panel.querySelector('.emBox');
+   if(box){
+     box.style.setProperty('display','flex','important');
+     box.style.setProperty('visibility','visible','important');
+     box.style.setProperty('opacity','1','important');
+     box.style.setProperty('pointer-events','auto','important');
+     box.scrollTop=0;
+   }
+   return true;
+ }
+ function activateMusicStudio(panel){
+   if(!panel)return false;
+   document.body.classList.add('sakaker-music-open','sak-music-studio-open');
+   keepMusicStudioPortal(panel);
+   if(!panel._sakEntertainmentPortalTimer){
+     panel._sakEntertainmentPortalTimer=setInterval(()=>{
+       if(!panel.isConnected){clearInterval(panel._sakEntertainmentPortalTimer);panel._sakEntertainmentPortalTimer=0;return}
+       keepMusicStudioPortal(panel);
+     },120);
+   }
+   return true;
+ }
+ function releaseMusicStudio(panel){
+   if(panel?._sakEntertainmentPortalTimer){clearInterval(panel._sakEntertainmentPortalTimer);panel._sakEntertainmentPortalTimer=0}
+   document.body.classList.remove('sakaker-music-open','sak-music-studio-open');
+   const host=$('emeraldMusicHost');
+   if(!document.getElementById('emPanel')&&host){
+     host.classList.remove('sak-music-portal');
+     ['display','visibility','opacity','position','inset','top','right','bottom','left','width','height','min-width','min-height','max-width','max-height','margin','transform','overflow','pointer-events','z-index'].forEach(property=>host.style.removeProperty(property));
+   }
+ }
+ function decorateMusicStudio(panel){
+   if(!panel)return false;
+   activateMusicStudio(panel);
+   const title=en()?'Full Music Studio':'الاستديو الموسيقي الكامل';
+   panel.dataset.sakEntertainmentMusicStudio='1';
+   panel.setAttribute('role','dialog');
+   panel.setAttribute('aria-modal','true');
+   panel.setAttribute('aria-label',title);
+   const updateTitle=()=>{const name=$('sakMusicStudioName');if(name)name.textContent='♫ '+title};
+   updateTitle();requestAnimationFrame(updateTitle);
+   const close=panel.querySelector('.emClose');
+   if(close&&!close.dataset.sakEntertainmentFocusBound){
+     close.dataset.sakEntertainmentFocusBound='1';
+     close.addEventListener('click',()=>setTimeout(()=>{
+       releaseMusicStudio(panel);
+       button?.focus();
+     },40),{once:true});
+   }
+   return true;
+ }
+ async function openMusicStudio(){
+   const existing=$('emPanel');
+   if(existing){decorateMusicStudio(existing);existing.querySelector('.emClose')?.focus();return true}
+   let target=$('emOpenBtn');
+   if(!target){await new Promise(resolve=>setTimeout(resolve,120));target=$('emOpenBtn')}
+   if(!target||!document.contains(target)){
+     alert(en()?'The full music studio is still loading. Try again in a moment.':'الاستديو الموسيقي الكامل لم يكتمل تحميله بعد. أعد المحاولة بعد لحظة.');
+     return false;
+   }
+   target.click();
+   let panel=null;
+   for(let attempt=0;attempt<16&&!panel;attempt++){
+     await new Promise(resolve=>setTimeout(resolve,25));
+     panel=$('emPanel');
+   }
+   if(!panel){
+     alert(en()?'The full music studio could not open. Refresh the page and try again.':'تعذر فتح الاستديو الموسيقي الكامل. حدّث الصفحة ثم أعد المحاولة.');
+     return false;
+   }
+   decorateMusicStudio(panel);
+   panel.querySelector('.emClose')?.focus();
+   return true;
+ }
  function launch(action){
    closePanel();
    if(action==='live'){clickTarget('liveFlasher','القنوات المباشرة لم تكتمل جاهزيتها بعد. أعد المحاولة.','Live Channels are still loading. Please try again.');return}
-   if(action==='music'){clickTarget('emOpenBtn','استديو الموسيقى غير جاهز حاليًا. أعد تحميل الصفحة ثم حاول مرة أخرى.','Music Studio is not ready yet. Reload the page and try again.');return}
+   if(action==='music'){openMusicStudio();return}
    if(action==='chess'){openChess();return}
    if(action==='checkers'){openCastleGame('openCheckers');return}
    if(action==='snake'){openCastleGame('openSnake');return}
@@ -41661,7 +41762,7 @@ html body #sakGlobalPayment #sakakerBusinessIcon{
  'use strict';
  const dockId='sakakerAllIconsDock';
  const groupIds=['sakakerUtilityDock','sakakerCenterFeatureDock','sakUtilityRow'];
- const launcherIds=['emeraldLibraryButton','emeraldMusicHost','shipIcon_new','pongGame-btn','sakMapLauncher','sakShoppingIcon','sakCastleForumIcon','sakCreativeIcon','sakChatIcon','sakEmeraldChessIcon','sakakerMapPaymentDock','sakCastleIndexIcon','sakThoughtsStoriesDockIcon'];
+ const launcherIds=['emeraldLibraryButton','shipIcon_new','pongGame-btn','sakMapLauncher','sakShoppingIcon','sakCastleForumIcon','sakCreativeIcon','sakChatIcon','sakEmeraldChessIcon','sakakerMapPaymentDock','sakCastleIndexIcon','sakThoughtsStoriesDockIcon'];
  let queued=false;
  function collect(){
   queued=false;
@@ -42561,7 +42662,7 @@ html body :is(.video-top-container-fixed,#sakSecondStreamCorner)
 (()=>{
  'use strict';
  const dockId='sakakerAllIconsDock';
- const fixedLaunchers=['emeraldMusicHost','sakLearningDock'];
+ const fixedLaunchers=['sakLearningDock'];
  let queued=false;
  function collect(){
   queued=false;
@@ -44276,56 +44377,6 @@ html body:not(.locked) #sakSecondStreamCorner{
 
 
 
-<style id="sakaker-music-studio-piano-violin-only">
-/* Minimal music studio: show the website background through the panel. */
-html body #emeraldMusicHost #emOpenBtn{
-  position:fixed!important;right:20px!important;bottom:70px!important;left:auto!important;
-  width:62px!important;height:78px!important;min-width:0!important;min-height:0!important;
-  padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
-  outline:0!important;background:transparent!important;background-image:none!important;
-  box-shadow:none!important;filter:none!important;backdrop-filter:none!important;
-  animation:none!important;transition:transform .2s ease!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-}
-html body #emeraldMusicHost #emOpenBtn:hover{transform:scale(1.06)!important;box-shadow:none!important}
-html body #emeraldMusicHost #emOpenBtn .sak-violin-studio-icon{
-  display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;
-  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
-  filter:none!important;padding:0!important;margin:0!important;
-}
-html body #emeraldMusicHost #emOpenBtn .emJewelOuter,
-html body #emeraldMusicHost #emOpenBtn .emJewelRing,
-html body #emeraldMusicHost #emOpenBtn .emJewelCore,
-html body #emeraldMusicHost #emOpenBtn .emMusicNote,
-html body #emeraldMusicHost #emOpenBtn .emMusicNoteSmall,
-html body #emeraldMusicHost #emOpenBtn .emJewelShine,
-html body #emeraldMusicHost #emOpenBtn .emJewelSpark{display:none!important}
-html body #emeraldMusicHost #emPanel > .emModal{
-  background:rgba(0,0,0,.24)!important;background-image:none!important;
-  backdrop-filter:none!important;border:0!important;box-shadow:none!important;
-}
-html body #emeraldMusicHost #emPanel .emBox{
-  background:transparent!important;background-image:none!important;border:0!important;
-  border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;
-}
-html body #emeraldMusicHost #emPanel .emBox::before,
-html body #emeraldMusicHost #emPanel .emBox::after,
-html body #emeraldMusicHost #emPanel .emModal::before,
-html body #emeraldMusicHost #emPanel .emModal::after{display:none!important;content:none!important}
-/* Hide recording, preset-song and instrument-mixing rows; keep only piano/violin selection and piano keyboard. */
-html body #emeraldMusicHost #emPanel .emTopbar,
-html body #emeraldMusicHost #emPanel .emRow:has(#emCamRec),
-html body #emeraldMusicHost #emPanel .emRow:has(#emBeet),
-html body #emeraldMusicHost #emPanel .emRow:has([data-em-m]),
-html body #emeraldMusicHost #emPanel .emCamBox{display:none!important}
-html body #emeraldMusicHost #emPanel .emRow:has([data-em-i]){display:flex!important;justify-content:center!important;gap:14px!important}
-html body #emeraldMusicHost #emPanel [data-em-i]{min-width:112px!important;min-height:48px!important;font-size:16px!important}
-html body #emeraldMusicHost #emPanel .emKeysWrap{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important}
-@media(max-width:720px){
- html body #emeraldMusicHost #emOpenBtn{width:52px!important;height:68px!important;right:12px!important;bottom:66px!important}
- html body #emeraldMusicHost #emPanel .emBox{background:transparent!important}
-}
-</style>
 <script id="sakaker-music-studio-language-title">
 (()=>{const b=document.getElementById('emOpenBtn');if(!b)return;const sync=()=>{const en=document.documentElement.lang==='en';b.setAttribute('aria-label',en?'Music Studio':'استديو الموسيقى');b.title=en?'Music Studio':'استديو الموسيقى'};sync();new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});})();
 </script>
@@ -44590,6 +44641,29 @@ html body #sakGlobalLiveFilters .sak-global-channel-shortcut{display:none!import
  addEventListener('pageshow',purge);
 })();
 </script>
+
+
+<style id="sakaker-entertainment-full-music-studio-v1">
+html body #emeraldMusicHost #emOpenBtn{
+ display:none!important;visibility:hidden!important;opacity:0!important;
+ pointer-events:none!important;width:0!important;height:0!important;overflow:hidden!important
+}
+html body #emeraldMusicHost.sak-music-portal{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+ min-width:100vw!important;min-height:100vh!important;min-height:100dvh!important;
+ max-width:none!important;max-height:none!important;margin:0!important;transform:none!important;
+ overflow:visible!important;pointer-events:none!important;z-index:2147483647!important
+}
+html body #emeraldMusicHost.sak-music-portal #emPanel,
+html body #emeraldMusicHost.sak-music-portal #emPanel>.emModal{
+ display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important
+}
+html body #emeraldMusicHost.sak-music-portal #emPanel .emTopbar{display:grid!important}
+html body #emeraldMusicHost.sak-music-portal #emPanel .emRow{display:flex!important}
+html body #emeraldMusicHost.sak-music-portal #emPanel .emCamBox{display:block!important}
+html body #emeraldMusicHost.sak-music-portal #emPanel .emKeysWrap{display:block!important}
+</style>
 
 </body>
 </html>
