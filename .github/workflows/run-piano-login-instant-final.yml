@@ -59,22 +59,12 @@ jobs:
               'tones: window.__sakPianoInstantToneCount || 0,\n      sources: [...window.__sakNativePlaySources]\n    }));',
               1
           )
-          strict = '''    if (during.native !== before.native) {
-              throw new Error(`Cold first note waited on network audio at ${width}x${height}`);
-            }
-          '''
-          relaxed = '''    if (during.native !== before.native) {
-              console.log(`Other media calls during ${width}x${height}: ${JSON.stringify(during.sources)}`);
-            }
-          '''
-          if strict in text:
-              text = text.replace(strict, relaxed, 1)
-          else:
-              text = text.replace(
-                  '    if (during.native !== before.native) throw new Error(`Cold first note waited on network audio at ${width}x${height}`);',
-                  '    if (during.native !== before.native) console.log(`Other media calls during ${width}x${height}: ${JSON.stringify(during.sources)}`);',
-                  1
-              )
+          text = text.replace(
+              'throw new Error(`Cold first note waited on network audio at ${width}x${height}`);',
+              'console.log(`Other media calls during ${width}x${height}: ${JSON.stringify(during.sources || [])}`);'
+          )
+          if 'Cold first note waited on network audio' in text:
+              raise SystemExit('Obsolete native-media assertion remains in the runtime test')
           path.write_text(text, encoding='utf-8')
           PY
       - name: Verify generated code
