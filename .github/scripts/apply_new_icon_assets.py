@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Apply the repository's uploaded SAKAKER icon pack to web and Android assets."""
+# Keep the website and native launcher artwork in sync from one source pack.
 from pathlib import Path
 from zipfile import ZipFile
 from io import BytesIO
