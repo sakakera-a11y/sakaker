@@ -11935,6 +11935,8 @@ const KEY_BIND=[
 
 ];
 
+window.__sakPianoBackgroundKeyboardV2=true;
+
 const KI={};
 
 KEY_BIND.forEach(
@@ -37006,9 +37008,56 @@ html body #emeraldMusicHost #emPanel .emBusinessBox{display:none!important}
  function pump(){while(running<4&&queue.length){const item=queue.shift();running++;(async()=>{let blob=memory.get(item.url)||await read(item.url);if(!blob){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const response=await fetch(item.url,{signal:controller.signal,cache:'force-cache'});if(!response.ok)throw Error('HTTP '+response.status);blob=await response.blob();if(!blob.size||(!blob.type.startsWith('audio/')&&!blob.type.includes('octet-stream')))throw Error('Invalid audio response');await write(item.url,blob)}finally{clearTimeout(timer)}}item.resolve(retain(item.url,blob))})().catch(error=>{failed.set(item.url,Date.now());item.reject(error)}).finally(()=>{pending.delete(item.url);running--;pump()})}}
  function get(url,priority=false){if(memory.has(url))return Promise.resolve(memory.get(url));if(pending.has(url)){if(priority){const i=queue.findIndex(x=>x.url===url);if(i>0)queue.unshift(queue.splice(i,1)[0])}return pending.get(url)}const p=new Promise((resolve,reject)=>{const item={url,resolve,reject};priority?queue.unshift(item):queue.push(item)});pending.set(url,p);pump();return p}
  function report(){const el=document.getElementById('sakNoteCacheStatus');if(!el)return;const en=document.documentElement.lang==='en';el.textContent=(en?'Instrument notes: ':'نغمات الآلات: ')+done+'/'+total+(persistent?(en?' · saved on this device':' · محفوظة على الجهاز'):(en?' · session cache':' · ذاكرة الجلسة'))+(errors?(en?' · Some notes unavailable; retry when played.':' · بعض النغمات تعذّر جلبها؛ تُعاد المحاولة عند العزف.'):'')}
- window.sakCachedNote=function(url){const audio=new Audio();audio.preload='auto';const nativePlay=audio.play.bind(audio),nativePause=audio.pause.bind(audio);let ticket=0,objectUrl=null;const release=()=>{if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;audio.removeAttribute('src')}};
- audio.play=async()=>{const current=++ticket;try{if(!objectUrl){const blob=await get(url,true);if(current!==ticket)return;objectUrl=URL.createObjectURL(blob);audio.src=objectUrl}if(current===ticket)return await nativePlay()}catch(error){if(current===ticket){errors++;report()}throw error}};
- audio.pause=()=>{ticket++;nativePause();release()};audio.addEventListener('ended',release);audio.addEventListener('error',release);return audio;};
+ window.__sakPianoBackgroundImmediateV2=true;
+window.sakCachedNote=function(url){
+ const audio=new Audio();
+ audio.preload='auto';
+ audio.src=url;
+ const nativePlay=audio.play.bind(audio),nativePause=audio.pause.bind(audio);
+ let ticket=0,objectUrl=null,released=false;
+ const useBlob=blob=>{
+  if(objectUrl)URL.revokeObjectURL(objectUrl);
+  objectUrl=URL.createObjectURL(blob);
+  audio.src=objectUrl;
+  released=false;
+ };
+ const release=()=>{
+  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}
+  try{audio.removeAttribute('src');audio.load()}catch(_){}
+  released=true;
+ };
+ audio.play=()=>{
+  const current=++ticket;
+  try{
+   const cached=memory.get(url);
+   if(cached)useBlob(cached);
+   else if(released||!audio.getAttribute('src')){audio.src=url;released=false}
+   // Start playback synchronously inside the keyboard/click gesture.
+   // The note cache is filled in parallel, so opening the piano window is not required.
+   const playback=nativePlay();
+   if(!cached)get(url,true).catch(()=>{});
+   return Promise.resolve(playback).catch(async firstError=>{
+    if(current!==ticket)return;
+    try{
+     const blob=cached||await get(url,true);
+     if(current!==ticket)return;
+     useBlob(blob);
+     return await nativePlay();
+    }catch(finalError){
+     if(current===ticket){errors++;report()}
+     throw finalError||firstError;
+    }
+   });
+  }catch(error){
+   if(current===ticket){errors++;report()}
+   return Promise.reject(error);
+  }
+ };
+ audio.pause=()=>{ticket++;nativePause();release()};
+ audio.addEventListener('ended',release);
+ audio.addEventListener('error',release);
+ return audio;
+};
  function warm(instrument){if(typeof base==='undefined'||typeof notes==='undefined')return;const instruments=Object.keys(base);if(instrument&&base[instrument]){const urls=notes.map(note=>base[instrument]+note+'.mp3');urls.reverse().forEach(url=>{if(!failed.has(url)||Date.now()-failed.get(url)>30000)get(url,true).catch(()=>{})})}if(warmed)return;warmed=true;const urls=[...new Set(instruments.flatMap(name=>notes.map(note=>base[name]+note+'.mp3')))];total=urls.length;urls.forEach(url=>get(url).then(()=>done++).catch(()=>errors++).finally(report));report()}
  document.addEventListener('click',e=>{const open=e.target.closest('#emOpenBtn'),choice=e.target.closest('[data-em-i],[data-em-m]');if(open||choice){warm(choice?.dataset.emI||choice?.dataset.emM||'piano');setTimeout(()=>{const panel=document.querySelector('#emPanel .emBox');if(panel&&!document.getElementById('sakNoteCacheStatus')){const status=document.createElement('p');status.id='sakNoteCacheStatus';status.setAttribute('role','status');status.style.order='4';panel.append(status);report()}},0)}},true);
  new MutationObserver(report).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
