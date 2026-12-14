@@ -25,7 +25,8 @@ jobs:
           text=path.read_text(encoding='utf-8')
           start=text.index(" window.sakCachedNote=function(url){")
           end=text.index("\n function warm(instrument)",start)
-          replacement=r''' window.sakCachedNote=function(url){
+          replacement=r''' window.__sakPianoBackgroundImmediateV2=true;
+          window.sakCachedNote=function(url){
            const audio=new Audio();
            audio.preload='auto';
            audio.src=url;
@@ -72,12 +73,10 @@ jobs:
            audio.pause=()=>{ticket++;nativePause();release()};
            audio.addEventListener('ended',release);
            audio.addEventListener('error',release);
-           window.__sakPianoBackgroundImmediateV2=true;
            return audio;
           };'''
           text=text[:start]+replacement+text[end:]
 
-          # Expose an explicit runtime marker next to the existing global keyboard map.
           marker="const KI={};"
           if "window.__sakPianoBackgroundKeyboardV2=true;" not in text:
               if text.count(marker)!=1:
@@ -105,7 +104,7 @@ jobs:
             curl --fail --silent http://127.0.0.1:9001/index.html >/dev/null && break
             sleep 1
           done
-          cat > /tmp/piano-background-test.mjs <<'JS'
+          cat > tests/.piano-background-runtime.mjs <<'JS'
           import { chromium } from 'playwright';
           const browser=await chromium.launch({headless:true});
           const page=await browser.newPage({viewport:{width:1366,height:768}});
@@ -135,7 +134,8 @@ jobs:
           if(during.calls<=before.calls||second.calls<=during.calls)throw new Error('Background piano did not start audio for keyboard notes');
           console.log(JSON.stringify({before,during,second,passed:true},null,2));
           JS
-          node /tmp/piano-background-test.mjs
+          node tests/.piano-background-runtime.mjs
+          rm -f tests/.piano-background-runtime.mjs
       - name: Commit and publish piano background fix
         run: |
           git config user.name 'github-actions[bot]'
