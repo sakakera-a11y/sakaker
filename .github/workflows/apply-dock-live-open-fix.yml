@@ -17,68 +17,22 @@ jobs:
         run: |
           python3 <<'PY'
           from pathlib import Path
+          import base64
+
           path = Path('assets/main-dock-requested-icons.js')
           text = path.read_text(encoding='utf-8')
-          old = """  if(window.__sakLiveDelegationV16)return;
-  window.__sakLiveDelegationV16=true;
-  window.addEventListener('click',event=>{
-   const path=typeof event.composedPath==='function'?event.composedPath():[];
-   const target=path.find(node=>node instanceof Element&&node.matches?.('#liveFlasher,#loginLiveChannelsButton,#closePopup'))||
-    (event.target instanceof Element?event.target.closest('#liveFlasher,#loginLiveChannelsButton,#closePopup'):null);
-   if(!target)return;
-   if(target.id==='closePopup')setLiveOpen(false,event);
-   else openLivePopup(event);
-  },true);
-  window.addEventListener('keydown',event=>{
-   if(event.key==='Escape'&&document.body.classList.contains('sakaker-live-popup-open')){
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation();
-    setLiveOpen(false);
-   }
-  },true);"""
-          new = """  if(window.__sakLiveDelegationV16)return;
-  window.__sakLiveDelegationV16=true;
-  const liveEventTarget=event=>{
-   const path=typeof event.composedPath==='function'?event.composedPath():[];
-   return path.find(node=>node instanceof Element&&node.matches?.('#liveFlasher,#loginLiveChannelsButton,#closePopup'))||
-    (event.target instanceof Element?event.target.closest('#liveFlasher,#loginLiveChannelsButton,#closePopup'):null);
-  };
-  const settleLiveState=(open,event)=>{
-   if(event){
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation();
-   }
-   setTimeout(()=>{
-    setLiveOpen(open);
-    if(!open)$('liveFlasher')?.focus();
-   },0);
-  };
-  window.addEventListener('pointerup',event=>{
-   const target=liveEventTarget(event);
-   if(!target||('button' in event&&event.button!==0))return;
-   settleLiveState(target.id!=='closePopup',event);
-  },true);
-  window.addEventListener('click',event=>{
-   const target=liveEventTarget(event);
-   if(!target)return;
-   settleLiveState(target.id!=='closePopup',event);
-  },true);
-  window.addEventListener('keydown',event=>{
-   const target=liveEventTarget(event);
-   if(target&&(event.key==='Enter'||event.key===' ')){
-    settleLiveState(target.id!=='closePopup',event);
-    return;
-   }
-   if(event.key==='Escape'&&document.body.classList.contains('sakaker-live-popup-open')){
-    settleLiveState(false,event);
-   }
-  },true);"""
-          count = text.count(old)
-          if count != 1:
-              raise SystemExit(f'Expected one current live delegation block, found {count}')
-          path.write_text(text.replace(old, new, 1), encoding='utf-8')
+          start_marker = "  if(window.__sakLiveDelegationV16)return;"
+          end_marker = "\n }\n\n const entries={"
+          start = text.find(start_marker)
+          end = text.find(end_marker, start)
+          if start < 0 or end < 0:
+              raise SystemExit(f'Live delegation block not found: start={start}, end={end}')
+
+          replacement = base64.b64decode(
+              'ICBpZih3aW5kb3cuX19zYWtMaXZlRGVsZWdhdGlvblYxNilyZXR1cm47CiAgd2luZG93Ll9fc2FrTGl2ZURlbGVnYXRpb25WMTY9dHJ1ZTsKICBjb25zdCBsaXZlRXZlbnRUYXJnZXQ9ZXZlbnQ9PnsKICAgY29uc3QgcGF0aD10eXBlb2YgZXZlbnQuY29tcG9zZWRQYXRoPT09J2Z1bmN0aW9uJz9ldmVudC5jb21wb3NlZFBhdGgoKTpbXTsKICAgcmV0dXJuIHBhdGguZmluZChub2RlPT5ub2RlIGluc3RhbmNlb2YgRWxlbWVudCYmbm9kZS5tYXRjaGVzPy4oJyNsaXZlRmxhc2hlciwjbG9naW5MaXZlQ2hhbm5lbHNCdXR0b24sI2Nsb3NlUG9wdXAnKSl8fAogICAgKGV2ZW50LnRhcmdldCBpbnN0YW5jZW9mIEVsZW1lbnQ/ZXZlbnQudGFyZ2V0LmNsb3Nlc3QoJyNsaXZlRmxhc2hlciwjbG9naW5MaXZlQ2hhbm5lbHNCdXR0b24sI2Nsb3NlUG9wdXAnKTpudWxsKTsKICB9OwogIGNvbnN0IHNldHRsZUxpdmVTdGF0ZT0ob3BlbixldmVudCk9PnsKICAgaWYoZXZlbnQpewogICAgZXZlbnQucHJldmVudERlZmF1bHQoKTsKICAgIGV2ZW50LnN0b3BQcm9wYWdhdGlvbigpOwogICAgZXZlbnQuc3RvcEltbWVkaWF0ZVByb3BhZ2F0aW9uKCk7CiAgIH0KICAgc2V0VGltZW91dCgoKT0+ewogICAgc2V0TGl2ZU9wZW4ob3Blbik7CiAgICBpZighb3BlbikkKCdsaXZlRmxhc2hlcicpPy5mb2N1cygpOwogICB9LDApOwogIH07CiAgd2luZG93LmFkZEV2ZW50TGlzdGVuZXIoJ3BvaW50ZXJ1cCcsZXZlbnQ9PnsKICAgY29uc3QgdGFyZ2V0PWxpdmVFdmVudFRhcmdldChldmVudCk7CiAgIGlmKCF0YXJnZXR8fCgnYnV0dG9uJyBpbiBldmVudCYmZXZlbnQuYnV0dG9uIT09MCkpcmV0dXJuOwogICBzZXR0bGVMaXZlU3RhdGUodGFyZ2V0LmlkIT09J2Nsb3NlUG9wdXAnLGV2ZW50KTsKICB9LHRydWUpOwogIHdpbmRvdy5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsZXZlbnQ9PnsKICAgY29uc3QgdGFyZ2V0PWxpdmVFdmVudFRhcmdldChldmVudCk7CiAgIGlmKCF0YXJnZXQpcmV0dXJuOwogICBzZXR0bGVMaXZlU3RhdGUodGFyZ2V0LmlkIT09J2Nsb3NlUG9wdXAnLGV2ZW50KTsKICB9LHRydWUpOwogIHdpbmRvdy5hZGRFdmVudExpc3RlbmVyKCdrZXlkb3duJyxldmVudD0+ewogICBjb25zdCB0YXJnZXQ9bGl2ZUV2ZW50VGFyZ2V0KGV2ZW50KTsKICAgaWYodGFyZ2V0JiYoZXZlbnQua2V5PT09J0VudGVyJ3x8ZXZlbnQua2V5PT09JyAnKSl7CiAgICBzZXR0bGVMaXZlU3RhdGUodGFyZ2V0LmlkIT09J2Nsb3NlUG9wdXAnLGV2ZW50KTsKICAgIHJldHVybjsKICAgfQogICBpZihldmVudC5rZXk9PT0nRXNjYXBlJyYmZG9jdW1lbnQuYm9keS5jbGFzc0xpc3QuY29udGFpbnMoJ3Nha2FrZXItbGl2ZS1wb3B1cC1vcGVuJykpewogICAgc2V0dGxlTGl2ZVN0YXRlKGZhbHNlLGV2ZW50KTsKICAgfQogIH0sdHJ1ZSk7'
+          ).decode('utf-8')
+
+          path.write_text(text[:start] + replacement + text[end:], encoding='utf-8')
           PY
           node --check assets/main-dock-requested-icons.js
       - name: Commit patch
