@@ -120,6 +120,26 @@ jobs:
             fi
           done
 
+      - name: Verify the merged dock release is live
+        shell: bash
+        run: |
+          set -euo pipefail
+          release='613fe01447e16c4715ce6b54abb53b90032b8f11'
+          ua='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36'
+          curl --fail --silent --show-error --location --max-time 25 \
+            --user-agent "$ua" --header 'Cache-Control: no-cache' \
+            "https://sakaker.co/?release=$release" \
+            --output /tmp/sakaker-current-home.html
+          grep -Fq 'SAKAKER dock/live collision fix 2026-12-14' /tmp/sakaker-current-home.html
+
+          curl --fail --silent --show-error --location --max-time 25 \
+            --user-agent "$ua" --header 'Cache-Control: no-cache' \
+            "https://sakaker.co/assets/main-dock-requested-icons.js?release=$release" \
+            --output /tmp/sakaker-current-dock.js
+          grep -Fq 'recentlyFocused' /tmp/sakaker-current-dock.js
+          grep -Fq 'preserveFocus' /tmp/sakaker-current-dock.js
+          echo "Verified deployed dock release: $release"
+
   lighthouse-live:
     name: Lighthouse live domain
     runs-on: ubuntu-latest
@@ -176,3 +196,4 @@ jobs:
 # Final polish verification trigger: 2026-10-03.
 # Final runtime verification trigger: 2026-10-03-2.
 # Final merged dock, live media and keyboard-focus verification: 2026-12-14.
+# Exact deployed release verification added after final merge.
