@@ -10,7 +10,7 @@ The Android app opens https://sakaker.co/ in a branded **Chrome Custom Tab**, ma
 
 ## Version and compatibility
 - Package: `co.sakaker.official`
-- Version: `3.9.4` (version code `16`), a forward update from the emergency 3.9 / code 15 APK.
+- Version: `3.9.9` (version code `21`), a forward update from the emergency 3.9 / code 15 APK.
 - Minimum Android: API 26; target/compile SDK: 35.
 - Keep the existing release signing key, package ID, and update path unchanged.
 
