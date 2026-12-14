@@ -175,17 +175,18 @@
   bindCleanLiveControl('closePopup',event=>setLiveOpen(false,event));
   if(window.__sakLiveDelegationV16)return;
   window.__sakLiveDelegationV16=true;
-  document.addEventListener('click',event=>{
-   const target=event.target instanceof Element
-    ?event.target.closest('#liveFlasher,#loginLiveChannelsButton,#closePopup')
-    :null;
+  window.addEventListener('click',event=>{
+   const path=typeof event.composedPath==='function'?event.composedPath():[];
+   const target=path.find(node=>node instanceof Element&&node.matches?.('#liveFlasher,#loginLiveChannelsButton,#closePopup'))||
+    (event.target instanceof Element?event.target.closest('#liveFlasher,#loginLiveChannelsButton,#closePopup'):null);
    if(!target)return;
    if(target.id==='closePopup')setLiveOpen(false,event);
    else openLivePopup(event);
   },true);
-  document.addEventListener('keydown',event=>{
+  window.addEventListener('keydown',event=>{
    if(event.key==='Escape'&&document.body.classList.contains('sakaker-live-popup-open')){
     event.preventDefault();
+    event.stopPropagation();
     event.stopImmediatePropagation();
     setLiveOpen(false);
    }
