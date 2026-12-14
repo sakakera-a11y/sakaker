@@ -274,15 +274,36 @@
  function installVideoLibraryKeyboardBridge(){
   if(window.__sakVideoLibraryKeyboardBridgeV16)return;
   window.__sakVideoLibraryKeyboardBridgeV16=true;
+  let armedUntil=0;
+  window.addEventListener('focusin',event=>{
+   const target=event.target instanceof Element?event.target.closest('#emeraldLibraryButton'):null;
+   if(target)armedUntil=performance.now()+2000;
+  },true);
+  window.addEventListener('focusout',event=>{
+   const target=event.target instanceof Element?event.target.closest('#emeraldLibraryButton'):null;
+   if(!target)return;
+   setTimeout(()=>{
+    const active=document.activeElement;
+    if(active&&active!==document.body&&active!==document.documentElement&&active.id!=='emeraldLibraryButton')armedUntil=0;
+   },0);
+  },true);
   window.addEventListener('keydown',event=>{
    if(event.repeat||(event.key!=='Enter'&&event.key!==' '))return;
    const button=$('emeraldLibraryButton');
-   if(!button||!button.isConnected||document.activeElement!==button)return;
+   if(!button||!button.isConnected)return;
+   const dock=$(DOCK_ID);
+   if(dock&&!dock.classList.contains('sakaker-main-menu-open'))return;
+   const focused=document.activeElement===button||event.target===button;
+   const focusWasDisrupted=!focused&&performance.now()<=armedUntil&&
+    (document.activeElement===document.body||document.activeElement===document.documentElement);
+   if(!focused&&!focusWasDisrupted)return;
    event.preventDefault();
    event.stopPropagation();
    event.stopImmediatePropagation();
+   armedUntil=0;
    const overlay=$('sakVideoLibraryPageOverlay');
    if(overlay?.classList.contains('open'))return;
+   button.focus({preventScroll:true});
    button.click();
   },true);
  }
