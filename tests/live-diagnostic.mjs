@@ -8,19 +8,13 @@ page.on('console', message => { if (message.type() === 'error') consoleErrors.pu
 page.on('pageerror', error => pageErrors.push(error.message));
 
 await page.addInitScript(() => {
-  const liveSelector = '#liveFlasher,#loginLiveChannelsButton,#closePopup';
-  const trace = [];
-  const registrations = [];
-  const describeTarget = target => {
-    if (target === window) return 'window';
-    if (target === document) return 'document';
-    if (target instanceof Element) return `${target.tagName.toLowerCase()}#${target.id || ''}.${String(target.className || '').replace(/\s+/g, '.')}`;
-    return Object.prototype.toString.call(target);
-  };
-  const liveTargetFromEvent = event => {
-    const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
-    return path.find(node => node instanceof Element && node.matches?.(liveSelector)) ||
-      (event.target instanceof Element ? event.target.closest(liveSelector) : null);
+  window.__sakPointerTrace = [];
+  window.__sakTraceEnabled = false;
+  const describe = node => {
+    if (node === window) return 'window';
+    if (node === document) return 'document';
+    if (!(node instanceof Element)) return String(node);
+    return `${node.tagName.toLowerCase()}#${node.id || ''}.${String(node.className || '').replace(/\s+/g, '.')}`;
   };
   const state = () => {
     const trigger = document.getElementById('liveFlasher');
@@ -34,67 +28,27 @@ await page.addInitScript(() => {
       bodyClass: document.body?.className || null
     };
   };
-  const record = (kind, event, extra = {}) => {
-    const liveTarget = event ? liveTargetFromEvent(event) : null;
-    if (event && !liveTarget) return;
-    trace.push({
+  const record = (where, event) => {
+    if (!window.__sakTraceEnabled) return;
+    window.__sakPointerTrace.push({
       time: Number(performance.now().toFixed(2)),
-      kind,
-      type: event?.type || null,
-      phase: event?.eventPhase || null,
-      target: event ? describeTarget(event.target) : null,
-      currentTarget: event ? describeTarget(event.currentTarget) : null,
-      liveTarget: liveTarget?.id || null,
-      defaultPrevented: event?.defaultPrevented || false,
-      cancelBubble: event?.cancelBubble || false,
-      state: state(),
-      ...extra
+      where,
+      type: event.type,
+      phase: event.eventPhase,
+      target: describe(event.target),
+      currentTarget: describe(event.currentTarget),
+      path: (typeof event.composedPath === 'function' ? event.composedPath() : []).slice(0, 12).map(describe),
+      defaultPrevented: event.defaultPrevented,
+      cancelBubble: event.cancelBubble,
+      state: state()
     });
   };
-
-  const nativeAdd = EventTarget.prototype.addEventListener;
-  EventTarget.prototype.addEventListener = function(type, listener, options) {
-    const capture = typeof options === 'boolean' ? options : !!options?.capture;
-    if ((type === 'click' || type === 'pointerup' || type === 'keydown') &&
-        (this === window || this === document || (this instanceof Element && ['liveFlasher','loginLiveChannelsButton','closePopup'].includes(this.id)))) {
-      registrations.push({
-        time: Number(performance.now().toFixed(2)),
-        type,
-        capture,
-        target: describeTarget(this),
-        listener: typeof listener === 'function' ? String(listener).slice(0, 500) : String(listener?.handleEvent || listener).slice(0, 500),
-        stack: String(new Error().stack || '').split('\n').slice(1, 8).join('\n')
-      });
-    }
-    return nativeAdd.call(this, type, listener, options);
-  };
-
-  const nativeStop = Event.prototype.stopPropagation;
-  Event.prototype.stopPropagation = function() {
-    if (liveTargetFromEvent(this)) record('stopPropagation', this, { stack: String(new Error().stack || '').split('\n').slice(1, 9).join('\n') });
-    return nativeStop.call(this);
-  };
-  const nativeStopImmediate = Event.prototype.stopImmediatePropagation;
-  Event.prototype.stopImmediatePropagation = function() {
-    if (liveTargetFromEvent(this)) record('stopImmediatePropagation', this, { stack: String(new Error().stack || '').split('\n').slice(1, 9).join('\n') });
-    return nativeStopImmediate.call(this);
-  };
-  const nativePrevent = Event.prototype.preventDefault;
-  Event.prototype.preventDefault = function() {
-    if (liveTargetFromEvent(this)) record('preventDefault', this, { stack: String(new Error().stack || '').split('\n').slice(1, 9).join('\n') });
-    return nativePrevent.call(this);
-  };
-
-  nativeAdd.call(window, 'pointerdown', event => record('window-capture', event), true);
-  nativeAdd.call(window, 'pointerup', event => record('window-capture', event), true);
-  nativeAdd.call(window, 'click', event => record('window-capture', event), true);
-  nativeAdd.call(window, 'keydown', event => record('window-capture', event), true);
-  nativeAdd.call(window, 'click', event => record('window-bubble', event), false);
-  nativeAdd.call(document, 'click', event => record('document-capture', event), true);
-  nativeAdd.call(document, 'click', event => record('document-bubble', event), false);
-
-  window.__sakLiveTrace = trace;
-  window.__sakLiveRegistrations = registrations;
+  for (const type of ['pointerdown','pointerup','mousedown','mouseup','click']) {
+    window.addEventListener(type, event => record('window-capture', event), true);
+    document.addEventListener(type, event => record('document-capture', event), true);
+    document.addEventListener(type, event => record('document-bubble', event), false);
+    window.addEventListener(type, event => record('window-bubble', event), false);
+  }
 });
 
 function snapshot() {
@@ -103,32 +57,15 @@ function snapshot() {
   const close = document.getElementById('closePopup');
   const style = popup ? getComputedStyle(popup) : null;
   return {
-    url: location.href,
-    registryVersion: window.SakakerLauncherRegistry?.version || null,
-    triggerExists: !!trigger,
-    triggerConnected: !!trigger?.isConnected,
     triggerParent: trigger?.parentElement?.id || null,
     triggerExpanded: trigger?.getAttribute('aria-expanded') || null,
-    triggerOnclick: trigger?.onclick ? String(trigger.onclick).slice(0, 500) : null,
-    inlineOnclick: trigger?.getAttribute('onclick') || null,
-    cleanBinding: trigger?.dataset.sakCleanLiveControl || null,
-    toggleType: typeof window.toggleLivePopup,
-    closeType: typeof window.closeLivePopup,
-    delegationFlag: window.__sakLiveDelegationV16 || false,
-    popupExists: !!popup,
-    popupHiddenProperty: popup?.hidden ?? null,
+    triggerRect: trigger ? (() => { const r = trigger.getBoundingClientRect(); return { x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom }; })() : null,
+    triggerStyle: trigger ? (() => { const s=getComputedStyle(trigger); return { display:s.display,visibility:s.visibility,opacity:s.opacity,pointerEvents:s.pointerEvents,zIndex:s.zIndex,position:s.position }; })() : null,
     popupAriaHidden: popup?.getAttribute('aria-hidden') || null,
-    popupInlineStyle: popup?.getAttribute('style') || null,
     popupDisplay: style?.display || null,
     popupVisibility: style?.visibility || null,
-    popupOpacity: style?.opacity || null,
-    popupPointerEvents: style?.pointerEvents || null,
-    popupRect: popup ? { width: popup.getBoundingClientRect().width, height: popup.getBoundingClientRect().height } : null,
-    closeExists: !!close,
-    closeDisplay: close ? getComputedStyle(close).display : null,
-    closeVisibility: close ? getComputedStyle(close).visibility : null,
-    bodyClass: document.body.className,
-    bodyOverflow: document.body.style.overflow
+    closeVisible: close ? (() => { const r=close.getBoundingClientRect(),s=getComputedStyle(close); return !!(r.width&&r.height)&&s.display!=='none'&&s.visibility!=='hidden'; })() : false,
+    bodyClass: document.body.className
   };
 }
 
@@ -162,18 +99,44 @@ try {
     await page.waitForTimeout(150);
   }
 
-  await page.evaluate(() => { window.__sakLiveTrace.length = 0; });
   const before = await page.evaluate(snapshot);
-  const live = page.locator('#liveFlasher');
-  await live.click({ force: true });
+  const hitTest = await page.evaluate(() => {
+    const button = document.getElementById('liveFlasher');
+    if (!button) return null;
+    const r = button.getBoundingClientRect();
+    const x = Math.max(0, Math.min(innerWidth - 1, r.left + r.width / 2));
+    const y = Math.max(0, Math.min(innerHeight - 1, r.top + r.height / 2));
+    const describe = node => {
+      const s = getComputedStyle(node), q = node.getBoundingClientRect();
+      return {
+        tag: node.tagName.toLowerCase(), id: node.id || null, className: String(node.className || ''),
+        display:s.display, visibility:s.visibility, opacity:s.opacity, pointerEvents:s.pointerEvents,
+        position:s.position, zIndex:s.zIndex,
+        rect:{x:q.x,y:q.y,width:q.width,height:q.height}
+      };
+    };
+    return { x, y, stack: document.elementsFromPoint(x,y).slice(0,15).map(describe) };
+  });
+
+  await page.evaluate(() => { window.__sakPointerTrace.length = 0; window.__sakTraceEnabled = true; });
+  await page.mouse.click(hitTest.x, hitTest.y);
   await page.waitForTimeout(500);
-  const afterClick = await page.evaluate(snapshot);
-  const trace = await page.evaluate(() => window.__sakLiveTrace);
-  const registrations = await page.evaluate(() => window.__sakLiveRegistrations);
+  const afterPhysicalClick = await page.evaluate(snapshot);
+  const physicalTrace = await page.evaluate(() => { window.__sakTraceEnabled = false; return window.__sakPointerTrace; });
+
+  await page.evaluate(() => {
+    window.closeLivePopup?.();
+    window.__sakPointerTrace.length = 0;
+    window.__sakTraceEnabled = true;
+    document.getElementById('liveFlasher')?.click();
+  });
+  await page.waitForTimeout(500);
+  const afterDomClick = await page.evaluate(snapshot);
+  const domTrace = await page.evaluate(() => { window.__sakTraceEnabled = false; return window.__sakPointerTrace; });
 
   const directResult = await page.evaluate(() => {
-    let result;
-    let error = null;
+    window.closeLivePopup?.();
+    let result, error = null;
     try { result = window.SakakerLauncherRegistry.run('live'); }
     catch (e) { error = String(e?.stack || e); }
     return { result, error };
@@ -181,7 +144,7 @@ try {
   await page.waitForTimeout(300);
   const afterRegistry = await page.evaluate(snapshot);
 
-  console.log(JSON.stringify({ before, afterClick, trace, registrations, directResult, afterRegistry, consoleErrors, pageErrors }, null, 2));
+  console.log(JSON.stringify({ before, hitTest, afterPhysicalClick, physicalTrace, afterDomClick, domTrace, directResult, afterRegistry, consoleErrors, pageErrors }, null, 2));
 } finally {
   await browser.close();
 }
