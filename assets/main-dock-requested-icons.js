@@ -5,7 +5,7 @@
  window.__sakMainDockRequestedIconsV16=true;
 
  const DOCK_ID='sakakerAllIconsDock';
- const REGISTRY_VERSION='16.1';
+ const REGISTRY_VERSION='16.2';
  const $=id=>document.getElementById(id);
  const isEn=()=>String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
  const normalizeLabel=value=>String(value||'')
@@ -143,6 +143,18 @@
   `;
   (document.head||document.documentElement).appendChild(style);
  }
+ function bindCleanLiveControl(id,handler){
+  const old=$(id);
+  if(!old)return null;
+  if(old.dataset.sakCleanLiveControl==='1')return old;
+  const clean=old.cloneNode(true);
+  clean.removeAttribute('onclick');
+  clean.onclick=null;
+  clean.dataset.sakCleanLiveControl='1';
+  old.replaceWith(clean);
+  clean.addEventListener('click',handler,{capture:true});
+  return clean;
+ }
  function ensureLiveControls(){
   ensureLiveStyle();
   window.toggleLivePopup=toggleLivePopup;
@@ -157,15 +169,10 @@
    popup.style.setProperty('pointer-events','none','important');
    popup.setAttribute('aria-hidden','true');
   }
-  const live=$('liveFlasher');
-  if(live){
-   live.onclick=openLivePopup;
-   live.setAttribute('aria-expanded',String(!!popup&&popup.getAttribute('aria-hidden')==='false'));
-  }
-  const loginTrigger=$('loginLiveChannelsButton');
-  if(loginTrigger)loginTrigger.onclick=openLivePopup;
-  const close=$('closePopup');
-  if(close)close.onclick=event=>setLiveOpen(false,event);
+  const live=bindCleanLiveControl('liveFlasher',openLivePopup);
+  if(live)live.setAttribute('aria-expanded',String(!!popup&&popup.getAttribute('aria-hidden')==='false'));
+  bindCleanLiveControl('loginLiveChannelsButton',openLivePopup);
+  bindCleanLiveControl('closePopup',event=>setLiveOpen(false,event));
   if(window.__sakLiveDelegationV16)return;
   window.__sakLiveDelegationV16=true;
   document.addEventListener('click',event=>{
