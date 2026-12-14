@@ -1,4 +1,4 @@
-# Retry after portal and dock isolation fix
+# Publish tested feature files without modifying workflow files from GitHub Actions
 name: Apply Entertainment Station full music studio
 on:
   push:
@@ -65,13 +65,12 @@ jobs:
           exit 1
       - name: Test complete studio on mobile and desktop
         run: node tests/entertainment-music-studio.mjs
-      - name: Restore maintenance workflow, commit and publish
+      - name: Commit and publish tested feature files
         run: |
-          git show 5c8329ad3fd95f1286bc43959f84373d7be14a51:.github/workflows/apply-piano-background-fix.yml > .github/workflows/apply-piano-background-fix.yml
-          rm -f .github/workflows/apply-entertainment-full-music.yml .github/workflows/run-entertainment-full-music.yml .github/scripts/entertainment_music_patch.b64
+          rm -f .github/workflows/entertainment-music-studio.yml
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A index.html assets/entertainment-station.js sw.js tests/entertainment-music-studio.mjs .github/workflows/entertainment-music-studio.yml .github/workflows/apply-entertainment-full-music.yml .github/workflows/run-entertainment-full-music.yml .github/workflows/apply-piano-background-fix.yml .github/scripts/entertainment_music_patch.b64
+          git add index.html assets/entertainment-station.js sw.js tests/entertainment-music-studio.mjs
           git commit -m 'Open the full music studio from Entertainment Station'
           git pull --rebase origin main
           git push origin HEAD:main
