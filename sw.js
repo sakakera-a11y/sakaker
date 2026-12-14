@@ -1,8 +1,8 @@
-const CACHE = 'sakaker-static-v4';
+const CACHE = 'sakaker-static-v5-live-popup-final3';
 const CORE = [
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png',
-  '/assets/live-media-refresh.css', '/assets/responsive-compatibility.css'
+  '/assets/live-media-refresh.css', '/assets/live-media-refresh.js', '/assets/responsive-compatibility.css'
 ];
 
 self.addEventListener('install', event => {

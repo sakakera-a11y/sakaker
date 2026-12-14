@@ -4399,7 +4399,7 @@ html body .sak-text-library-card .icon-svg{stroke:#132337!important}
 @media(max-width:700px){html,body{max-width:100%;overflow-x:hidden}button,[role="button"],.icon-card{touch-action:manipulation}#shipPopup_new{border-radius:16px!important}#closeShip_new{position:sticky!important;top:0!important;float:inline-end!important;z-index:2!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
-<link rel="stylesheet" href="/assets/live-media-refresh.css?v=20261008-window-palette2">
+<link rel="stylesheet" href="/assets/live-media-refresh.css?v=20261214-live-popup-final3">
 
 <style>
   /* إخفاء أيقونة وفيسبوك والسفينة مهما كانت طريقة إنشاؤها */
@@ -22545,8 +22545,8 @@ html body #sakGlobalStreamDetails{
     if(title){
       title.textContent =
         isEn()
-          ? '🌸 Live Channels'
-          : '🌸 قنوات مباشرة';
+          ? 'Castle Radio & TV'
+          : 'راديو وتلفزيون القلعة';
     }
 
     if(input){
@@ -40042,7 +40042,7 @@ html body .sak-index-link span{font-size:22px!important}
 </style>
 
 <script type="module" src="assets/sakaker-live.js"></script>
-<script src="/assets/live-media-refresh.js?v=20261008-window-palette2" defer></script>
+<script src="/assets/live-media-refresh.js?v=20261214-live-popup-final3" defer></script>
 
 <style id="sakaker-castle-stories-icon-style">
 /* حكايات القلعة: البطاقة الأصلية المعتمدة ضمن شبكة الأيقونات الرئيسية */
@@ -44490,6 +44490,55 @@ html body #sakakerWatermarkClock .sak-device-digital-time .sak-clock-separator{a
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
  new MutationObserver(()=>boot()).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
+
+<!-- SAKAKER: final live-broadcast window hardening, 2026-12-14 -->
+<style id="sakaker-live-popup-final3-style">
+html body #livePopup #liveVideosContainer{
+  background:
+    radial-gradient(circle at 18% 12%,#f4f6f8 0 1px,transparent 2px) 0 0/29px 31px,
+    radial-gradient(circle at 72% 68%,#c9ced6 0 1px,transparent 2px) 0 0/43px 47px,
+    linear-gradient(135deg,#79500d,#513606 48%,#87601b 76%,#4c3208)!important;
+  border-color:#d5d8df!important;
+  box-shadow:0 24px 90px #0009,inset 0 1px #fff8,0 0 28px #d5d8df55!important;
+}
+html body #sakGlobalLiveFilters .sak-global-channel-shortcut{display:none!important;visibility:hidden!important;pointer-events:none!important}
+</style>
+<script id="sakaker-live-popup-final3-script">
+(()=>{'use strict';
+ const encyclopedia=/الموسوع(?:ة|ه)\s+(?:العربية\s+)?العالمي(?:ة|ه)|the\s+arab\s+world\s+encyclopedia/i;
+ const allowed='#sakDirectBooksShell,#sakBooksAppLayer,#sakCastleNewspaperDialog,#folderModal,#sakTextLibraryModal';
+ let queued=false;
+ function title(){
+  const node=document.getElementById('sakGlobalLiveTitle');
+  if(node)node.textContent=document.documentElement.lang==='en'?'Castle Radio & TV':'راديو وتلفزيون القلعة';
+ }
+ function purge(){
+  queued=false;
+  title();
+  document.querySelectorAll('.sak-global-channel-shortcut').forEach(node=>node.remove());
+  try{const cache=localStorage.getItem('sakMainNewsCache')||'';if(encyclopedia.test(cache))localStorage.removeItem('sakMainNewsCache')}catch(_){}
+  document.querySelectorAll('#sakakerWorldNews a,#sakakerNewsSlot .sak-news-item,[class*="flash" i] a,[id*="flash" i] a,[class*="ticker" i] a,[id*="ticker" i] a,[class*="marquee" i] a,[id*="marquee" i] a,marquee a').forEach(node=>{
+   if(node.closest(allowed))return;
+   if(encyclopedia.test(String(node.textContent||'').replace(/\s+/g,' ').trim()))node.remove();
+  });
+  document.querySelectorAll('#sakakerWorldNews span,#sakMainNewsLink,#sakakerNewsSlot span,[class*="flash" i],[id*="flash" i],[class*="ticker" i],[id*="ticker" i],[class*="marquee" i],[id*="marquee" i],marquee').forEach(node=>{
+   if(node.closest(allowed))return;
+   const direct=[...node.childNodes].filter(child=>child.nodeType===Node.TEXT_NODE).map(child=>child.nodeValue||'').join(' ').replace(/\s+/g,' ').trim();
+   if(direct&&encyclopedia.test(direct))node.remove();
+  });
+  const world=document.getElementById('sakakerWorldNews');
+  if(world&&encyclopedia.test(String(world.innerText||'').replace(/\s+/g,' ').trim()))world.remove();
+  const slot=document.getElementById('sakakerNewsSlot');
+  if(slot&&encyclopedia.test(String(slot.innerText||'').replace(/\s+/g,' ').trim()))slot.remove();
+ }
+ function schedule(){if(queued)return;queued=true;requestAnimationFrame(purge)}
+ purge();
+ new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['lang']});
+ document.addEventListener('click',event=>{if(event.target.closest?.('#liveFlasher,#closePopup'))setTimeout(purge,0)},true);
+ addEventListener('pageshow',purge);
 })();
 </script>
 
