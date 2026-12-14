@@ -73,6 +73,17 @@ jobs:
           APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner"
           test -x "$APKSIGNER"
           "$APKSIGNER" verify --verbose website-download/SAKAKER.apk
+      - name: Publish the signed APK at the website direct-download path
+        run: |
+          set -euo pipefail
+          cp website-download/SAKAKER.apk SAKAKER.apk
+          if ! git diff --quiet -- SAKAKER.apk; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add SAKAKER.apk
+            git commit -m "Publish latest SAKAKER Official APK for website downloads"
+            git push origin HEAD:main
+          fi
 
       - name: Read Android app version for release
         id: app-version
