@@ -171,7 +171,6 @@
   indexOnlySelectors.forEach(selector=>document.querySelectorAll(selector).forEach(node=>{
    const target=node.closest('.sakaker-utility-slot')||node;
    target.dataset.sakIndexOnly='1';
-   if(dock.contains(target)&&target.parentElement!==document.body)document.body.appendChild(target);
   }));
   styleDockLabels(dock);
  }
