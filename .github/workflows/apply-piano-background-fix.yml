@@ -1,0 +1,150 @@
+name: Restore piano background keyboard play
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/apply-piano-background-fix.yml'
+permissions:
+  contents: write
+jobs:
+  patch-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Restore immediate background piano playback
+        run: |
+          python3 <<'PY'
+          from pathlib import Path
+
+          path=Path('index.html')
+          text=path.read_text(encoding='utf-8')
+          start=text.index(" window.sakCachedNote=function(url){")
+          end=text.index("\n function warm(instrument)",start)
+          replacement=r''' window.sakCachedNote=function(url){
+           const audio=new Audio();
+           audio.preload='auto';
+           audio.src=url;
+           const nativePlay=audio.play.bind(audio),nativePause=audio.pause.bind(audio);
+           let ticket=0,objectUrl=null,released=false;
+           const useBlob=blob=>{
+            if(objectUrl)URL.revokeObjectURL(objectUrl);
+            objectUrl=URL.createObjectURL(blob);
+            audio.src=objectUrl;
+            released=false;
+           };
+           const release=()=>{
+            if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}
+            try{audio.removeAttribute('src');audio.load()}catch(_){}
+            released=true;
+           };
+           audio.play=()=>{
+            const current=++ticket;
+            try{
+             const cached=memory.get(url);
+             if(cached)useBlob(cached);
+             else if(released||!audio.getAttribute('src')){audio.src=url;released=false}
+             // Start playback synchronously inside the keyboard/click gesture.
+             // The note cache is filled in parallel, so opening the piano window is not required.
+             const playback=nativePlay();
+             if(!cached)get(url,true).catch(()=>{});
+             return Promise.resolve(playback).catch(async firstError=>{
+              if(current!==ticket)return;
+              try{
+               const blob=cached||await get(url,true);
+               if(current!==ticket)return;
+               useBlob(blob);
+               return await nativePlay();
+              }catch(finalError){
+               if(current===ticket){errors++;report()}
+               throw finalError||firstError;
+              }
+             });
+            }catch(error){
+             if(current===ticket){errors++;report()}
+             return Promise.reject(error);
+            }
+           };
+           audio.pause=()=>{ticket++;nativePause();release()};
+           audio.addEventListener('ended',release);
+           audio.addEventListener('error',release);
+           window.__sakPianoBackgroundImmediateV2=true;
+           return audio;
+          };'''
+          text=text[:start]+replacement+text[end:]
+
+          # Expose an explicit runtime marker next to the existing global keyboard map.
+          marker="const KI={};"
+          if "window.__sakPianoBackgroundKeyboardV2=true;" not in text:
+              if text.count(marker)!=1:
+                  raise SystemExit(f'Expected one piano keyboard map, found {text.count(marker)}')
+              text=text.replace(marker,"window.__sakPianoBackgroundKeyboardV2=true;\n\n"+marker,1)
+
+          path.write_text(text,encoding='utf-8')
+
+          sw_path=Path('sw.js')
+          sw=sw_path.read_text(encoding='utf-8')
+          sw=sw.replace("const CACHE = 'sakaker-static-v5-live-popup-final3';","const CACHE = 'sakaker-static-v6-piano-background';")
+          sw_path.write_text(sw,encoding='utf-8')
+          PY
+          node --check sw.js
+          grep -Fq 'window.__sakPianoBackgroundImmediateV2=true' index.html
+          grep -Fq 'window.__sakPianoBackgroundKeyboardV2=true' index.html
+          grep -Fq "const playback=nativePlay();" index.html
+      - name: Verify piano plays without opening its window
+        run: |
+          npm install --no-save playwright@1.52.0
+          npx playwright install --with-deps chromium
+          python3 -m http.server 9001 --bind 127.0.0.1 >/tmp/sakaker-piano-http.log 2>&1 &
+          echo $! >/tmp/sakaker-piano-http.pid
+          for attempt in {1..30}; do
+            curl --fail --silent http://127.0.0.1:9001/index.html >/dev/null && break
+            sleep 1
+          done
+          cat > /tmp/piano-background-test.mjs <<'JS'
+          import { chromium } from 'playwright';
+          const browser=await chromium.launch({headless:true});
+          const page=await browser.newPage({viewport:{width:1366,height:768}});
+          await page.addInitScript(()=>{
+            window.__sakPianoNativePlayCalls=0;
+            HTMLMediaElement.prototype.play=function(){window.__sakPianoNativePlayCalls++;return Promise.resolve()};
+            HTMLMediaElement.prototype.pause=function(){};
+          });
+          await page.route('**/*',route=>{
+            const url=route.request().url();
+            if(url.startsWith('http://127.0.0.1:9001/'))route.continue();
+            else route.abort();
+          });
+          await page.goto('http://127.0.0.1:9001/index.html',{waitUntil:'domcontentloaded',timeout:120000});
+          await page.waitForFunction(()=>window.__sakPianoBackgroundImmediateV2===true&&window.__sakPianoBackgroundKeyboardV2===true,{timeout:30000});
+          const before=await page.evaluate(()=>({panel:!!document.getElementById('emPanel'),calls:window.__sakPianoNativePlayCalls}));
+          await page.keyboard.down('1');
+          await page.waitForTimeout(80);
+          const during=await page.evaluate(()=>({panel:!!document.getElementById('emPanel'),calls:window.__sakPianoNativePlayCalls}));
+          await page.keyboard.up('1');
+          await page.keyboard.down('q');
+          await page.waitForTimeout(80);
+          const second=await page.evaluate(()=>({panel:!!document.getElementById('emPanel'),calls:window.__sakPianoNativePlayCalls}));
+          await page.keyboard.up('q');
+          await browser.close();
+          if(before.panel||during.panel||second.panel)throw new Error('Piano window opened during background keyboard play');
+          if(during.calls<=before.calls||second.calls<=during.calls)throw new Error('Background piano did not start audio for keyboard notes');
+          console.log(JSON.stringify({before,during,second,passed:true},null,2));
+          JS
+          node /tmp/piano-background-test.mjs
+      - name: Commit and publish piano background fix
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html sw.js
+          if git diff --cached --quiet; then
+            echo 'Piano background fix is already applied.'
+            exit 0
+          fi
+          git commit -m 'Restore piano keyboard playback without opening the window'
+          git pull --rebase origin main
+          git push origin HEAD:main
