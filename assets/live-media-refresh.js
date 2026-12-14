@@ -6,6 +6,7 @@ const STATIONS=[
  {ar:'نداء الإسلام',en:'Call of Islam',url:'https://radioplus.sba.sa/ar/live/1'}
 ];
 const CAIRO='https://stream.radiojar.com/8s5u5tpdtwzuv';
+let livePreviousOverflow=null;
 function isEn(){return document.documentElement.lang==='en'}
 function text(ar,en){return isEn()?en:ar}
 function enhance(){
@@ -90,36 +91,67 @@ function installDockPlacementGuard(){
  });
 }
 
-function openLiveFromLauncher(event){
- event.preventDefault();event.stopImmediatePropagation();
+function setLiveOpen(open,event){
+ if(event){event.preventDefault();event.stopImmediatePropagation()}
  const popup=document.getElementById('livePopup');
- if(!popup){location.assign('/live.html');return}
- const open=popup.getAttribute('aria-hidden')==='false'&&getComputedStyle(popup).display!=='none';
+ if(!popup){if(open)location.assign('/live.html');return false}
+ const body=document.body;
+ const launcher=document.getElementById('liveFlasher');
+ const loginTrigger=document.getElementById('loginLiveChannelsButton');
  if(open){
-  if(typeof window.closeLivePopup==='function')window.closeLivePopup(event);
-  else{popup.style.display='none';popup.setAttribute('aria-hidden','true');document.body.classList.remove('sakaker-live-popup-open')}
-  return;
+  const globalPlayer=document.getElementById('sakGlobalPlayerOverlay');
+  if(globalPlayer)globalPlayer.style.setProperty('display','none','important');
+  body.classList.remove('sak-global-player-open');
+  if(livePreviousOverflow===null)livePreviousOverflow=body.style.overflow;
+  popup.style.setProperty('display','flex','important');
+  popup.style.setProperty('visibility','visible','important');
+  popup.style.setProperty('opacity','1','important');
+  popup.style.setProperty('pointer-events','auto','important');
+  popup.setAttribute('aria-hidden','false');
+  body.classList.add('sakaker-live-popup-open');
+  body.style.overflow='hidden';
+  launcher?.setAttribute('aria-expanded','true');
+  loginTrigger?.setAttribute('aria-expanded','true');
+  requestAnimationFrame(()=>document.getElementById('closePopup')?.focus());
+ }else{
+  popup.style.setProperty('display','none','important');
+  popup.style.setProperty('visibility','hidden','important');
+  popup.style.setProperty('pointer-events','none','important');
+  popup.setAttribute('aria-hidden','true');
+  body.classList.remove('sakaker-live-popup-open');
+  if(livePreviousOverflow!==null){body.style.overflow=livePreviousOverflow;livePreviousOverflow=null}
+  launcher?.setAttribute('aria-expanded','false');
+  loginTrigger?.setAttribute('aria-expanded','false');
+  launcher?.focus();
  }
- popup.style.display='none';
- popup.setAttribute('aria-hidden','true');
- if(typeof window.toggleLivePopup==='function')window.toggleLivePopup(event);
- else{
-  const globalPlayer=document.getElementById('sakGlobalPlayerOverlay');if(globalPlayer)globalPlayer.style.display='none';
-  document.body.classList.remove('sak-global-player-open');
-  popup.style.display='flex';popup.setAttribute('aria-hidden','false');
-  document.body.classList.add('sakaker-live-popup-open');document.body.style.overflow='hidden';
-  document.getElementById('liveFlasher')?.setAttribute('aria-expanded','true');
-  document.getElementById('loginLiveChannelsButton')?.setAttribute('aria-expanded','true');
- }
+ return true;
+}
+function toggleLivePopup(event){
+ const popup=document.getElementById('livePopup');
+ const open=!!popup&&popup.getAttribute('aria-hidden')==='false'&&document.body.classList.contains('sakaker-live-popup-open');
+ return setLiveOpen(!open,event);
+}
+function installLiveDelegation(){
+ window.toggleLivePopup=toggleLivePopup;
+ window.closeLivePopup=event=>setLiveOpen(false,event);
+ if(window.__sakLiveDelegationInstalled)return;
+ window.__sakLiveDelegationInstalled=true;
+ document.addEventListener('click',event=>{
+  const target=event.target instanceof Element?event.target.closest('#liveFlasher,#loginLiveChannelsButton,#closePopup'):null;
+  if(!target)return;
+  if(target.id==='closePopup')setLiveOpen(false,event);else toggleLivePopup(event);
+ },true);
 }
 
 function repairLauncherEdges(){
  installDockPlacementGuard();
+ installLiveDelegation();
  const live=document.getElementById('liveFlasher');
- if(live&&live.dataset.sakRegistryLiveBound!=='1'){
-  live.dataset.sakRegistryLiveBound='1';
-  live.addEventListener('click',openLiveFromLauncher,true);
- }
+ if(live){live.onclick=toggleLivePopup;live.dataset.sakRegistryLiveBound='delegated'}
+ const loginTrigger=document.getElementById('loginLiveChannelsButton');
+ if(loginTrigger)loginTrigger.onclick=toggleLivePopup;
+ const liveClose=document.getElementById('closePopup');
+ if(liveClose)liveClose.onclick=event=>setLiveOpen(false,event);
  document.querySelectorAll('#castleStoriesIndexCard,#sakThoughtsStoriesDockIcon').forEach(node=>node.remove());
  ['facebookVideoIcon','shipIcon_new','sakTitanicShipLauncher','sakCreativeIcon'].forEach(id=>{
   const node=document.getElementById(id);if(!node)return;
