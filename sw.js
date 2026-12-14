@@ -1,4 +1,4 @@
-const CACHE = 'sakaker-static-v3';
+const CACHE = 'sakaker-static-v4';
 const CORE = [
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png',
@@ -54,9 +54,12 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(request);
-    // Explicitly versioned static assets can be reused without a network round trip.
-    if (cached && ['style', 'script', 'font'].includes(request.destination) && url.searchParams.get('v')) return cached;
     const fresh = fetch(request, {cache: 'no-cache'}).then(response => store(event, response));
+    // Versioned code must be checked online so a reused query string cannot pin an old script forever.
+    if (url.searchParams.get('v') && ['style', 'script', 'font'].includes(request.destination)) {
+      try { return await fresh; }
+      catch (_) { return cached || Response.error(); }
+    }
     if (cached) {
       event.waitUntil(fresh.catch(() => {}));
       return cached;
