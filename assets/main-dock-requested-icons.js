@@ -5,7 +5,7 @@
  window.__sakMainDockRequestedIconsV16=true;
 
  const DOCK_ID='sakakerAllIconsDock';
- const REGISTRY_VERSION='16.0';
+ const REGISTRY_VERSION='16.1';
  const $=id=>document.getElementById(id);
  const isEn=()=>String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
  const normalizeLabel=value=>String(value||'')
@@ -120,6 +120,7 @@
   }
   return true;
  }
+ function openLivePopup(event){return setLiveOpen(true,event)}
  function toggleLivePopup(event){
   const popup=$('livePopup');
   const open=!!popup&&popup.getAttribute('aria-hidden')==='false'&&document.body.classList.contains('sakaker-live-popup-open');
@@ -158,11 +159,11 @@
   }
   const live=$('liveFlasher');
   if(live){
-   live.onclick=toggleLivePopup;
+   live.onclick=openLivePopup;
    live.setAttribute('aria-expanded',String(!!popup&&popup.getAttribute('aria-hidden')==='false'));
   }
   const loginTrigger=$('loginLiveChannelsButton');
-  if(loginTrigger)loginTrigger.onclick=toggleLivePopup;
+  if(loginTrigger)loginTrigger.onclick=openLivePopup;
   const close=$('closePopup');
   if(close)close.onclick=event=>setLiveOpen(false,event);
   if(window.__sakLiveDelegationV16)return;
@@ -173,7 +174,7 @@
     :null;
    if(!target)return;
    if(target.id==='closePopup')setLiveOpen(false,event);
-   else toggleLivePopup(event);
+   else openLivePopup(event);
   },true);
   document.addEventListener('keydown',event=>{
    if(event.key==='Escape'&&document.body.classList.contains('sakaker-live-popup-open')){
@@ -191,7 +192,7 @@
   culture:{placement:'index',selectors:[],labels:['ثقافة عامة','general culture'],run:()=>callFirst(['openFolder'],[4])},
   fact:{placement:'index',selectors:[],labels:['معلومة اليوم','fact of the day'],run:()=>callFirst(['openTodayFact'])},
   wisdom:{placement:'index',selectors:[],labels:['حكم وأمثال','wisdom & proverbs','wisdom and proverbs'],run:()=>callFirst(['openWisdomLibrary'])},
-  live:{placement:'top',selectors:['#liveFlasher'],labels:['البث والإذاعة','live tv & radio','live tv and radio'],run:()=>toggleLivePopup()},
+  live:{placement:'top',selectors:['#liveFlasher'],labels:['البث والإذاعة','live tv & radio','live tv and radio'],run:()=>openLivePopup()},
   radio:{placement:'floating',selectors:['#sakSecondStreamCorner'],labels:[],run:()=>clickFirst(['#sakSecondStreamCircle','#sakSecondStreamCorner'],{allowHidden:true})},
   player:{placement:'index',selectors:[],labels:['المشغّل والمحوّل','المشغل والمحول','player & converter','player and converter'],run:()=>callFirst(['openSakMusicPlayer'])},
   chess:{placement:'dock',selectors:['#sakEmeraldChessIcon'],labels:['الشطرنج','chess'],run:()=>{void openChessDirect();return true}},
