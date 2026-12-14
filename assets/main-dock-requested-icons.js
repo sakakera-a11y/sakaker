@@ -175,20 +175,40 @@
   bindCleanLiveControl('closePopup',event=>setLiveOpen(false,event));
   if(window.__sakLiveDelegationV16)return;
   window.__sakLiveDelegationV16=true;
-  window.addEventListener('click',event=>{
+  const liveEventTarget=event=>{
    const path=typeof event.composedPath==='function'?event.composedPath():[];
-   const target=path.find(node=>node instanceof Element&&node.matches?.('#liveFlasher,#loginLiveChannelsButton,#closePopup'))||
+   return path.find(node=>node instanceof Element&&node.matches?.('#liveFlasher,#loginLiveChannelsButton,#closePopup'))||
     (event.target instanceof Element?event.target.closest('#liveFlasher,#loginLiveChannelsButton,#closePopup'):null);
-   if(!target)return;
-   if(target.id==='closePopup')setLiveOpen(false,event);
-   else openLivePopup(event);
-  },true);
-  window.addEventListener('keydown',event=>{
-   if(event.key==='Escape'&&document.body.classList.contains('sakaker-live-popup-open')){
+  };
+  const settleLiveState=(open,event)=>{
+   if(event){
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
-    setLiveOpen(false);
+   }
+   setTimeout(()=>{
+    setLiveOpen(open);
+    if(!open)$('liveFlasher')?.focus();
+   },0);
+  };
+  window.addEventListener('pointerup',event=>{
+   const target=liveEventTarget(event);
+   if(!target||('button' in event&&event.button!==0))return;
+   settleLiveState(target.id!=='closePopup',event);
+  },true);
+  window.addEventListener('click',event=>{
+   const target=liveEventTarget(event);
+   if(!target)return;
+   settleLiveState(target.id!=='closePopup',event);
+  },true);
+  window.addEventListener('keydown',event=>{
+   const target=liveEventTarget(event);
+   if(target&&(event.key==='Enter'||event.key===' ')){
+    settleLiveState(target.id!=='closePopup',event);
+    return;
+   }
+   if(event.key==='Escape'&&document.body.classList.contains('sakaker-live-popup-open')){
+    settleLiveState(false,event);
    }
   },true);
  }
