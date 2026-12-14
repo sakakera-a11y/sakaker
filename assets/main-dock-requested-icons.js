@@ -275,28 +275,23 @@
   if(window.__sakVideoLibraryKeyboardBridgeV16)return;
   window.__sakVideoLibraryKeyboardBridgeV16=true;
   let armedUntil=0;
+  const isLibraryTarget=node=>node instanceof Element&&!!node.closest('#emeraldLibraryButton');
   window.addEventListener('focusin',event=>{
-   const target=event.target instanceof Element?event.target.closest('#emeraldLibraryButton'):null;
-   if(target)armedUntil=performance.now()+2000;
+   if(isLibraryTarget(event.target))armedUntil=performance.now()+5000;
   },true);
-  window.addEventListener('focusout',event=>{
-   const target=event.target instanceof Element?event.target.closest('#emeraldLibraryButton'):null;
-   if(!target)return;
-   setTimeout(()=>{
-    const active=document.activeElement;
-    if(active&&active!==document.body&&active!==document.documentElement&&active.id!=='emeraldLibraryButton')armedUntil=0;
-   },0);
+  window.addEventListener('pointerdown',event=>{
+   if(!isLibraryTarget(event.target))armedUntil=0;
   },true);
   window.addEventListener('keydown',event=>{
+   if(event.key==='Tab'){armedUntil=0;return}
    if(event.repeat||(event.key!=='Enter'&&event.key!==' '))return;
    const button=$('emeraldLibraryButton');
    if(!button||!button.isConnected)return;
    const dock=$(DOCK_ID);
    if(dock&&!dock.classList.contains('sakaker-main-menu-open'))return;
    const focused=document.activeElement===button||event.target===button;
-   const focusWasDisrupted=!focused&&performance.now()<=armedUntil&&
-    (document.activeElement===document.body||document.activeElement===document.documentElement);
-   if(!focused&&!focusWasDisrupted)return;
+   const recentlyFocused=!focused&&performance.now()<=armedUntil;
+   if(!focused&&!recentlyFocused)return;
    event.preventDefault();
    event.stopPropagation();
    event.stopImmediatePropagation();
@@ -365,7 +360,12 @@
    document.querySelectorAll(selector).forEach(node=>{
     if(!node.isConnected||insideExcludedLayer(node))return;
     const target=normalizeDockNode(node);
-    if(target!==dock&&target.parentElement!==dock)dock.appendChild(target);
+    const active=document.activeElement;
+    const preserveFocus=active instanceof HTMLElement&&(active===target||target.contains(active));
+    if(target!==dock&&target.parentElement!==dock){
+     dock.appendChild(target);
+     if(preserveFocus)requestAnimationFrame(()=>{if(active.isConnected)active.focus({preventScroll:true})});
+    }
    });
   }
   document.querySelectorAll('#sakakerUtilityDock').forEach(wrapper=>{
@@ -373,7 +373,12 @@
    [...wrapper.children].forEach(child=>{
     if(dockSelectors.some(selector=>child.matches?.(selector)||child.querySelector?.(selector))){
      const target=normalizeDockNode(child);
-     if(target.parentElement!==dock)dock.appendChild(target);
+     const active=document.activeElement;
+     const preserveFocus=active instanceof HTMLElement&&(active===target||target.contains(active));
+     if(target.parentElement!==dock){
+      dock.appendChild(target);
+      if(preserveFocus)requestAnimationFrame(()=>{if(active.isConnected)active.focus({preventScroll:true})});
+     }
     }
    });
    if(!wrapper.children.length)wrapper.remove();
