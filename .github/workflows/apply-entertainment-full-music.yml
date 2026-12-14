@@ -1,0 +1,83 @@
+name: Apply Entertainment Station full music studio
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/apply-entertainment-full-music.yml'
+permissions:
+  contents: write
+concurrency:
+  group: apply-entertainment-full-music-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  patch-test-publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply complete music studio integration
+        run: |
+          printf '%s' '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' | base64 -d | gzip -d > /tmp/apply_entertainment_music.py
+          python3 -m py_compile /tmp/apply_entertainment_music.py
+          python3 /tmp/apply_entertainment_music.py
+      - name: Verify generated code and workflow
+        run: |
+          node --check assets/entertainment-station.js
+          node --check sw.js
+          node --check tests/entertainment-music-studio.mjs
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          text=Path('index.html').read_text(encoding='utf-8')
+          match=re.search(r'<script id="sakaker-chess-launcher-js">\s*(.*?)\s*</script>',text,re.S)
+          if not match:
+              raise SystemExit('Inline Entertainment Station script was not found')
+          Path('/tmp/sakaker-inline-entertainment.js').write_text(match.group(1),encoding='utf-8')
+          required=[
+              'data-action="music"><span class="sak-ent-symbol">🎹',
+              "music:en()?'Full Music Studio':'الاستديو الموسيقي الكامل'",
+              'async function openMusicStudio(){',
+              "if(action==='music'){openMusicStudio();return}",
+              "'♫ Full Music Studio'",
+              "'♫ الاستديو الموسيقي الكامل'",
+          ]
+          missing=[marker for marker in required if marker not in text]
+          if missing:
+              raise SystemExit('Missing full music studio markers: '+repr(missing))
+          PY
+          node --check /tmp/sakaker-inline-entertainment.js
+          grep -Fq "sakaker-static-v7-entertainment-music-studio" sw.js
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Start local site
+        run: |
+          python3 -m http.server 9001 --bind 127.0.0.1 >/tmp/sakaker-entertainment-full-music.log 2>&1 &
+          echo $! >/tmp/sakaker-entertainment-full-music.pid
+          for attempt in {1..30}; do
+            curl --fail --silent http://127.0.0.1:9001/index.html >/dev/null && exit 0
+            sleep 1
+          done
+          cat /tmp/sakaker-entertainment-full-music.log
+          exit 1
+      - name: Test full studio from Entertainment Station
+        run: node tests/entertainment-music-studio.mjs
+      - name: Commit and publish
+        run: |
+          rm -f .github/workflows/apply-entertainment-full-music.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A index.html assets/entertainment-station.js sw.js tests/entertainment-music-studio.mjs .github/workflows/entertainment-music-studio.yml .github/workflows/apply-entertainment-full-music.yml
+          if git diff --cached --quiet; then
+            echo 'The complete music studio integration is already applied.'
+            exit 0
+          fi
+          git commit -m 'Open the full music studio from Entertainment Station'
+          git pull --rebase origin main
+          git push origin HEAD:main
