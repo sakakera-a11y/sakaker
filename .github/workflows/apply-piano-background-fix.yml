@@ -1,3 +1,4 @@
+# Retry after portal and dock isolation fix
 name: Apply Entertainment Station full music studio
 on:
   push:
@@ -38,13 +39,17 @@ jobs:
           if not match:
               raise SystemExit('Inline Entertainment Station script was not found')
           Path('/tmp/sakaker-inline-entertainment.js').write_text(match.group(1),encoding='utf-8')
-          required=['data-action="music"><span class="sak-ent-symbol">🎹',"music:en()?'Full Music Studio':'الاستديو الموسيقي الكامل'",'function activateMusicStudio(panel){','async function openMusicStudio(){',"if(action==='music'){openMusicStudio();return}","'♫ Full Music Studio'","'♫ الاستديو الموسيقي الكامل'"]
+          required=['data-action="music"><span class="sak-ent-symbol">🎹',"music:en()?'Full Music Studio':'الاستديو الموسيقي الكامل'",'function keepMusicStudioPortal(panel){','function activateMusicStudio(panel){','async function openMusicStudio(){',"if(action==='music'){openMusicStudio();return}","'♫ Full Music Studio'","'♫ الاستديو الموسيقي الكامل'",'sakaker-entertainment-full-music-studio-v1']
           missing=[marker for marker in required if marker not in text]
           if missing:
               raise SystemExit('Missing markers: '+repr(missing))
           PY
           node --check /tmp/sakaker-inline-entertainment.js
           grep -Fq 'sakaker-static-v7-entertainment-music-studio' sw.js
+          if grep -Fq 'sakaker-music-studio-piano-violin-only' index.html; then
+            echo 'Obsolete minimal studio style remains'
+            exit 1
+          fi
       - name: Install Playwright Chromium
         run: |
           npm install --no-save playwright@1.52.0
