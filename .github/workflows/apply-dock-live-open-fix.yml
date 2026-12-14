@@ -17,28 +17,13 @@ jobs:
         run: |
           python3 <<'PY'
           from pathlib import Path
+          import base64
 
           path = Path('assets/main-dock-requested-icons.js')
           text = path.read_text(encoding='utf-8')
-
           marker = " function ensureDockStyle(){"
-          bridge = """ function installVideoLibraryKeyboardBridge(){
-  if(window.__sakVideoLibraryKeyboardBridgeV16)return;
-  window.__sakVideoLibraryKeyboardBridgeV16=true;
-  window.addEventListener('keydown',event=>{
-   if(event.repeat||(event.key!=='Enter'&&event.key!==' '))return;
-   const button=$('emeraldLibraryButton');
-   if(!button||!button.isConnected||document.activeElement!==button)return;
-   event.preventDefault();
-   event.stopPropagation();
-   event.stopImmediatePropagation();
-   const overlay=$('sakVideoLibraryPageOverlay');
-   if(overlay?.classList.contains('open'))return;
-   button.click();
-  },true);
- }
+          bridge = base64.b64decode('IGZ1bmN0aW9uIGluc3RhbGxWaWRlb0xpYnJhcnlLZXlib2FyZEJyaWRnZSgpewogIGlmKHdpbmRvdy5fX3Nha1ZpZGVvTGlicmFyeUtleWJvYXJkQnJpZGdlVjE2KXJldHVybjsKICB3aW5kb3cuX19zYWtWaWRlb0xpYnJhcnlLZXlib2FyZEJyaWRnZVYxNj10cnVlOwogIHdpbmRvdy5hZGRFdmVudExpc3RlbmVyKCdrZXlkb3duJyxldmVudD0+ewogICBpZihldmVudC5yZXBlYXR8fChldmVudC5rZXkhPT0nRW50ZXInJiZldmVudC5rZXkhPT0nICcpKXJldHVybjsKICAgY29uc3QgYnV0dG9uPSQoJ2VtZXJhbGRMaWJyYXJ5QnV0dG9uJyk7CiAgIGlmKCFidXR0b258fCFidXR0b24uaXNDb25uZWN0ZWR8fGRvY3VtZW50LmFjdGl2ZUVsZW1lbnQhPT1idXR0b24pcmV0dXJuOwogICBldmVudC5wcmV2ZW50RGVmYXVsdCgpOwogICBldmVudC5zdG9wUHJvcGFnYXRpb24oKTsKICAgZXZlbnQuc3RvcEltbWVkaWF0ZVByb3BhZ2F0aW9uKCk7CiAgIGNvbnN0IG92ZXJsYXk9JCgnc2FrVmlkZW9MaWJyYXJ5UGFnZU92ZXJsYXknKTsKICAgaWYob3ZlcmxheT8uY2xhc3NMaXN0LmNvbnRhaW5zKCdvcGVuJykpcmV0dXJuOwogICBidXR0b24uY2xpY2soKTsKICB9LHRydWUpOwogfQoK').decode('utf-8')
 
-"""
           if 'window.__sakVideoLibraryKeyboardBridgeV16' not in text:
               if text.count(marker) != 1:
                   raise SystemExit(f'Expected one dock style marker, found {text.count(marker)}')
