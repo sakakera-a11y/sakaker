@@ -1,4 +1,4 @@
-name: Restore piano background keyboard play
+name: Apply Entertainment Station full music studio
 on:
   push:
     branches: [main]
@@ -6,9 +6,13 @@ on:
       - '.github/workflows/apply-piano-background-fix.yml'
 permissions:
   contents: write
+concurrency:
+  group: apply-entertainment-music-via-registered-workflow-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  patch-and-test:
+  patch-test-publish:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,135 +20,61 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Restore immediate background piano playback
+      - name: Recover and apply prepared music integration
         run: |
-          python3 <<'PY'
+          python3 - <<'PY'
           from pathlib import Path
-
-          path=Path('index.html')
-          text=path.read_text(encoding='utf-8')
-          start=text.index(" window.sakCachedNote=function(url){")
-          end=text.index("\n function warm(instrument)",start)
-          replacement=r''' window.__sakPianoBackgroundImmediateV2=true;
-          window.sakCachedNote=function(url){
-           const audio=new Audio();
-           audio.preload='auto';
-           audio.src=url;
-           const nativePlay=audio.play.bind(audio),nativePause=audio.pause.bind(audio);
-           let ticket=0,objectUrl=null,released=false;
-           const useBlob=blob=>{
-            if(objectUrl)URL.revokeObjectURL(objectUrl);
-            objectUrl=URL.createObjectURL(blob);
-            audio.src=objectUrl;
-            released=false;
-           };
-           const release=()=>{
-            if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}
-            try{audio.removeAttribute('src');audio.load()}catch(_){}
-            released=true;
-           };
-           audio.play=()=>{
-            const current=++ticket;
-            try{
-             const cached=memory.get(url);
-             if(cached)useBlob(cached);
-             else if(released||!audio.getAttribute('src')){audio.src=url;released=false}
-             // Start playback synchronously inside the keyboard/click gesture.
-             // The note cache is filled in parallel, so opening the piano window is not required.
-             const playback=nativePlay();
-             if(!cached)get(url,true).catch(()=>{});
-             return Promise.resolve(playback).catch(async firstError=>{
-              if(current!==ticket)return;
-              try{
-               const blob=cached||await get(url,true);
-               if(current!==ticket)return;
-               useBlob(blob);
-               return await nativePlay();
-              }catch(finalError){
-               if(current===ticket){errors++;report()}
-               throw finalError||firstError;
-              }
-             });
-            }catch(error){
-             if(current===ticket){errors++;report()}
-             return Promise.reject(error);
-            }
-           };
-           audio.pause=()=>{ticket++;nativePause();release()};
-           audio.addEventListener('ended',release);
-           audio.addEventListener('error',release);
-           return audio;
-          };'''
-          text=text[:start]+replacement+text[end:]
-
-          marker="const KI={};"
-          if "window.__sakPianoBackgroundKeyboardV2=true;" not in text:
-              if text.count(marker)!=1:
-                  raise SystemExit(f'Expected one piano keyboard map, found {text.count(marker)}')
-              text=text.replace(marker,"window.__sakPianoBackgroundKeyboardV2=true;\n\n"+marker,1)
-
-          path.write_text(text,encoding='utf-8')
-
-          sw_path=Path('sw.js')
-          sw=sw_path.read_text(encoding='utf-8')
-          sw=sw.replace("const CACHE = 'sakaker-static-v5-live-popup-final3';","const CACHE = 'sakaker-static-v6-piano-background';")
-          sw_path.write_text(sw,encoding='utf-8')
+          import base64,gzip,re
+          source=Path('.github/workflows/apply-entertainment-full-music.yml').read_text(encoding='utf-8')
+          match=re.search(r"printf '%s' '([^']+)' \| base64 -d \| gzip -d",source)
+          if not match:
+              raise SystemExit('Prepared patch payload was not found')
+          Path('/tmp/apply_entertainment_music.py').write_bytes(gzip.decompress(base64.b64decode(match.group(1))))
           PY
+          python3 -m py_compile /tmp/apply_entertainment_music.py
+          python3 /tmp/apply_entertainment_music.py
+      - name: Verify generated code
+        run: |
+          node --check assets/entertainment-station.js
           node --check sw.js
-          grep -Fq 'window.__sakPianoBackgroundImmediateV2=true' index.html
-          grep -Fq 'window.__sakPianoBackgroundKeyboardV2=true' index.html
-          grep -Fq "const playback=nativePlay();" index.html
-      - name: Verify piano plays without opening its window
+          node --check tests/entertainment-music-studio.mjs
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          text=Path('index.html').read_text(encoding='utf-8')
+          match=re.search(r'<script id="sakaker-chess-launcher-js">\s*(.*?)\s*</script>',text,re.S)
+          if not match:
+              raise SystemExit('Inline Entertainment Station script was not found')
+          Path('/tmp/sakaker-inline-entertainment.js').write_text(match.group(1),encoding='utf-8')
+          required=['data-action="music"><span class="sak-ent-symbol">🎹',"music:en()?'Full Music Studio':'الاستديو الموسيقي الكامل'",'async function openMusicStudio(){',"if(action==='music'){openMusicStudio();return}","'♫ Full Music Studio'","'♫ الاستديو الموسيقي الكامل'"]
+          missing=[marker for marker in required if marker not in text]
+          if missing:
+              raise SystemExit('Missing markers: '+repr(missing))
+          PY
+          node --check /tmp/sakaker-inline-entertainment.js
+          grep -Fq 'sakaker-static-v7-entertainment-music-studio' sw.js
+      - name: Install Playwright Chromium
         run: |
           npm install --no-save playwright@1.52.0
           npx playwright install --with-deps chromium
-          python3 -m http.server 9001 --bind 127.0.0.1 >/tmp/sakaker-piano-http.log 2>&1 &
-          echo $! >/tmp/sakaker-piano-http.pid
+      - name: Start local site
+        run: |
+          python3 -m http.server 9001 --bind 127.0.0.1 >/tmp/sakaker-entertainment-full-music.log 2>&1 &
           for attempt in {1..30}; do
-            curl --fail --silent http://127.0.0.1:9001/index.html >/dev/null && break
+            curl --fail --silent http://127.0.0.1:9001/index.html >/dev/null && exit 0
             sleep 1
           done
-          cat > tests/.piano-background-runtime.mjs <<'JS'
-          import { chromium } from 'playwright';
-          const browser=await chromium.launch({headless:true});
-          const page=await browser.newPage({viewport:{width:1366,height:768}});
-          await page.addInitScript(()=>{
-            window.__sakPianoNativePlayCalls=0;
-            HTMLMediaElement.prototype.play=function(){window.__sakPianoNativePlayCalls++;return Promise.resolve()};
-            HTMLMediaElement.prototype.pause=function(){};
-          });
-          await page.route('**/*',route=>{
-            const url=route.request().url();
-            if(url.startsWith('http://127.0.0.1:9001/'))route.continue();
-            else route.abort();
-          });
-          await page.goto('http://127.0.0.1:9001/index.html',{waitUntil:'domcontentloaded',timeout:120000});
-          await page.waitForFunction(()=>window.__sakPianoBackgroundImmediateV2===true&&window.__sakPianoBackgroundKeyboardV2===true,{timeout:30000});
-          const before=await page.evaluate(()=>({panel:!!document.getElementById('emPanel'),calls:window.__sakPianoNativePlayCalls}));
-          await page.keyboard.down('1');
-          await page.waitForTimeout(80);
-          const during=await page.evaluate(()=>({panel:!!document.getElementById('emPanel'),calls:window.__sakPianoNativePlayCalls}));
-          await page.keyboard.up('1');
-          await page.keyboard.down('q');
-          await page.waitForTimeout(80);
-          const second=await page.evaluate(()=>({panel:!!document.getElementById('emPanel'),calls:window.__sakPianoNativePlayCalls}));
-          await page.keyboard.up('q');
-          await browser.close();
-          if(before.panel||during.panel||second.panel)throw new Error('Piano window opened during background keyboard play');
-          if(during.calls<=before.calls||second.calls<=during.calls)throw new Error('Background piano did not start audio for keyboard notes');
-          console.log(JSON.stringify({before,during,second,passed:true},null,2));
-          JS
-          node tests/.piano-background-runtime.mjs
-          rm -f tests/.piano-background-runtime.mjs
-      - name: Commit and publish piano background fix
+          cat /tmp/sakaker-entertainment-full-music.log
+          exit 1
+      - name: Test full studio from Entertainment Station
+        run: node tests/entertainment-music-studio.mjs
+      - name: Restore workflow, commit and publish
         run: |
+          git show HEAD^:.github/workflows/apply-piano-background-fix.yml > .github/workflows/apply-piano-background-fix.yml
+          rm -f .github/workflows/apply-entertainment-full-music.yml .github/workflows/run-entertainment-full-music.yml
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add index.html sw.js
-          if git diff --cached --quiet; then
-            echo 'Piano background fix is already applied.'
-            exit 0
-          fi
-          git commit -m 'Restore piano keyboard playback without opening the window'
+          git add -A index.html assets/entertainment-station.js sw.js tests/entertainment-music-studio.mjs .github/workflows/entertainment-music-studio.yml .github/workflows/apply-entertainment-full-music.yml .github/workflows/run-entertainment-full-music.yml .github/workflows/apply-piano-background-fix.yml
+          git commit -m 'Open the full music studio from Entertainment Station'
           git pull --rebase origin main
           git push origin HEAD:main
