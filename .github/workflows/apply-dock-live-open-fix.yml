@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Add deterministic video library keyboard handling
+      - name: Preserve video library keyboard intent through DOM moves
         run: |
           python3 <<'PY'
           from pathlib import Path
@@ -21,30 +21,22 @@ jobs:
 
           path = Path('assets/main-dock-requested-icons.js')
           text = path.read_text(encoding='utf-8')
-          marker = " function ensureDockStyle(){"
-          bridge = base64.b64decode('IGZ1bmN0aW9uIGluc3RhbGxWaWRlb0xpYnJhcnlLZXlib2FyZEJyaWRnZSgpewogIGlmKHdpbmRvdy5fX3Nha1ZpZGVvTGlicmFyeUtleWJvYXJkQnJpZGdlVjE2KXJldHVybjsKICB3aW5kb3cuX19zYWtWaWRlb0xpYnJhcnlLZXlib2FyZEJyaWRnZVYxNj10cnVlOwogIHdpbmRvdy5hZGRFdmVudExpc3RlbmVyKCdrZXlkb3duJyxldmVudD0+ewogICBpZihldmVudC5yZXBlYXR8fChldmVudC5rZXkhPT0nRW50ZXInJiZldmVudC5rZXkhPT0nICcpKXJldHVybjsKICAgY29uc3QgYnV0dG9uPSQoJ2VtZXJhbGRMaWJyYXJ5QnV0dG9uJyk7CiAgIGlmKCFidXR0b258fCFidXR0b24uaXNDb25uZWN0ZWR8fGRvY3VtZW50LmFjdGl2ZUVsZW1lbnQhPT1idXR0b24pcmV0dXJuOwogICBldmVudC5wcmV2ZW50RGVmYXVsdCgpOwogICBldmVudC5zdG9wUHJvcGFnYXRpb24oKTsKICAgZXZlbnQuc3RvcEltbWVkaWF0ZVByb3BhZ2F0aW9uKCk7CiAgIGNvbnN0IG92ZXJsYXk9JCgnc2FrVmlkZW9MaWJyYXJ5UGFnZU92ZXJsYXknKTsKICAgaWYob3ZlcmxheT8uY2xhc3NMaXN0LmNvbnRhaW5zKCdvcGVuJykpcmV0dXJuOwogICBidXR0b24uY2xpY2soKTsKICB9LHRydWUpOwogfQoK').decode('utf-8')
+          old = base64.b64decode('IGZ1bmN0aW9uIGluc3RhbGxWaWRlb0xpYnJhcnlLZXlib2FyZEJyaWRnZSgpewogIGlmKHdpbmRvdy5fX3Nha1ZpZGVvTGlicmFyeUtleWJvYXJkQnJpZGdlVjE2KXJldHVybjsKICB3aW5kb3cuX19zYWtWaWRlb0xpYnJhcnlLZXlib2FyZEJyaWRnZVYxNj10cnVlOwogIHdpbmRvdy5hZGRFdmVudExpc3RlbmVyKCdrZXlkb3duJyxldmVudD0+ewogICBpZihldmVudC5yZXBlYXR8fChldmVudC5rZXkhPT0nRW50ZXInJiZldmVudC5rZXkhPT0nICcpKXJldHVybjsKICAgY29uc3QgYnV0dG9uPSQoJ2VtZXJhbGRMaWJyYXJ5QnV0dG9uJyk7CiAgIGlmKCFidXR0b258fCFidXR0b24uaXNDb25uZWN0ZWR8fGRvY3VtZW50LmFjdGl2ZUVsZW1lbnQhPT1idXR0b24pcmV0dXJuOwogICBldmVudC5wcmV2ZW50RGVmYXVsdCgpOwogICBldmVudC5zdG9wUHJvcGFnYXRpb24oKTsKICAgZXZlbnQuc3RvcEltbWVkaWF0ZVByb3BhZ2F0aW9uKCk7CiAgIGNvbnN0IG92ZXJsYXk9JCgnc2FrVmlkZW9MaWJyYXJ5UGFnZU92ZXJsYXknKTsKICAgaWYob3ZlcmxheT8uY2xhc3NMaXN0LmNvbnRhaW5zKCdvcGVuJykpcmV0dXJuOwogICBidXR0b24uY2xpY2soKTsKICB9LHRydWUpOwogfQoK').decode('utf-8')
+          new = base64.b64decode('IGZ1bmN0aW9uIGluc3RhbGxWaWRlb0xpYnJhcnlLZXlib2FyZEJyaWRnZSgpewogIGlmKHdpbmRvdy5fX3Nha1ZpZGVvTGlicmFyeUtleWJvYXJkQnJpZGdlVjE2KXJldHVybjsKICB3aW5kb3cuX19zYWtWaWRlb0xpYnJhcnlLZXlib2FyZEJyaWRnZVYxNj10cnVlOwogIGxldCBhcm1lZFVudGlsPTA7CiAgd2luZG93LmFkZEV2ZW50TGlzdGVuZXIoJ2ZvY3VzaW4nLGV2ZW50PT57CiAgIGNvbnN0IHRhcmdldD1ldmVudC50YXJnZXQgaW5zdGFuY2VvZiBFbGVtZW50P2V2ZW50LnRhcmdldC5jbG9zZXN0KCcjZW1lcmFsZExpYnJhcnlCdXR0b24nKTpudWxsOwogICBpZih0YXJnZXQpYXJtZWRVbnRpbD1wZXJmb3JtYW5jZS5ub3coKSsyMDAwOwogIH0sdHJ1ZSk7CiAgd2luZG93LmFkZEV2ZW50TGlzdGVuZXIoJ2ZvY3Vzb3V0JyxldmVudD0+ewogICBjb25zdCB0YXJnZXQ9ZXZlbnQudGFyZ2V0IGluc3RhbmNlb2YgRWxlbWVudD9ldmVudC50YXJnZXQuY2xvc2VzdCgnI2VtZXJhbGRMaWJyYXJ5QnV0dG9uJyk6bnVsbDsKICAgaWYoIXRhcmdldClyZXR1cm47CiAgIHNldFRpbWVvdXQoKCk9PnsKICAgIGNvbnN0IGFjdGl2ZT1kb2N1bWVudC5hY3RpdmVFbGVtZW50OwogICAgaWYoYWN0aXZlJiZhY3RpdmUhPT1kb2N1bWVudC5ib2R5JiZhY3RpdmUhPT1kb2N1bWVudC5kb2N1bWVudEVsZW1lbnQmJmFjdGl2ZS5pZCE9PSdlbWVyYWxkTGlicmFyeUJ1dHRvbicpYXJtZWRVbnRpbD0wOwogICB9LDApOwogIH0sdHJ1ZSk7CiAgd2luZG93LmFkZEV2ZW50TGlzdGVuZXIoJ2tleWRvd24nLGV2ZW50PT57CiAgIGlmKGV2ZW50LnJlcGVhdHx8KGV2ZW50LmtleSE9PSdFbnRlcicmJmV2ZW50LmtleSE9PScgJykpcmV0dXJuOwogICBjb25zdCBidXR0b249JCgnZW1lcmFsZExpYnJhcnlCdXR0b24nKTsKICAgaWYoIWJ1dHRvbnx8IWJ1dHRvbi5pc0Nvbm5lY3RlZClyZXR1cm47CiAgIGNvbnN0IGRvY2s9JChET0NLX0lEKTsKICAgaWYoZG9jayYmIWRvY2suY2xhc3NMaXN0LmNvbnRhaW5zKCdzYWtha2VyLW1haW4tbWVudS1vcGVuJykpcmV0dXJuOwogICBjb25zdCBmb2N1c2VkPWRvY3VtZW50LmFjdGl2ZUVsZW1lbnQ9PT1idXR0b258fGV2ZW50LnRhcmdldD09PWJ1dHRvbjsKICAgY29uc3QgZm9jdXNXYXNEaXNydXB0ZWQ9IWZvY3VzZWQmJnBlcmZvcm1hbmNlLm5vdygpPD1hcm1lZFVudGlsJiYKICAgIChkb2N1bWVudC5hY3RpdmVFbGVtZW50PT09ZG9jdW1lbnQuYm9keXx8ZG9jdW1lbnQuYWN0aXZlRWxlbWVudD09PWRvY3VtZW50LmRvY3VtZW50RWxlbWVudCk7CiAgIGlmKCFmb2N1c2VkJiYhZm9jdXNXYXNEaXNydXB0ZWQpcmV0dXJuOwogICBldmVudC5wcmV2ZW50RGVmYXVsdCgpOwogICBldmVudC5zdG9wUHJvcGFnYXRpb24oKTsKICAgZXZlbnQuc3RvcEltbWVkaWF0ZVByb3BhZ2F0aW9uKCk7CiAgIGFybWVkVW50aWw9MDsKICAgY29uc3Qgb3ZlcmxheT0kKCdzYWtWaWRlb0xpYnJhcnlQYWdlT3ZlcmxheScpOwogICBpZihvdmVybGF5Py5jbGFzc0xpc3QuY29udGFpbnMoJ29wZW4nKSlyZXR1cm47CiAgIGJ1dHRvbi5mb2N1cyh7cHJldmVudFNjcm9sbDp0cnVlfSk7CiAgIGJ1dHRvbi5jbGljaygpOwogIH0sdHJ1ZSk7CiB9Cgo=').decode('utf-8')
 
-          if 'window.__sakVideoLibraryKeyboardBridgeV16' not in text:
-              if text.count(marker) != 1:
-                  raise SystemExit(f'Expected one dock style marker, found {text.count(marker)}')
-              text = text.replace(marker, bridge + marker, 1)
-
-          old_start = " function start(){\n  refresh();"
-          new_start = " function start(){\n  installVideoLibraryKeyboardBridge();\n  refresh();"
-          if new_start not in text:
-              if text.count(old_start) != 1:
-                  raise SystemExit(f'Expected one start block, found {text.count(old_start)}')
-              text = text.replace(old_start, new_start, 1)
-
+          if new not in text:
+              if text.count(old) != 1:
+                  raise SystemExit(f'Expected one old keyboard bridge, found {text.count(old)}')
+              text = text.replace(old, new, 1)
           path.write_text(text, encoding='utf-8')
           PY
           node --check assets/main-dock-requested-icons.js
-          grep -Fq 'window.__sakVideoLibraryKeyboardBridgeV16' assets/main-dock-requested-icons.js
-          grep -Fq 'installVideoLibraryKeyboardBridge();' assets/main-dock-requested-icons.js
-      - name: Commit and publish keyboard fix
+          grep -Fq 'let armedUntil=0' assets/main-dock-requested-icons.js
+          grep -Fq 'focusWasDisrupted' assets/main-dock-requested-icons.js
+      - name: Commit and publish focus-preserving fix
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add assets/main-dock-requested-icons.js
-          git commit -m 'Stabilize video library keyboard activation'
+          git commit -m 'Preserve video library keyboard intent during dock refresh'
           git push origin HEAD:main
