@@ -21,25 +21,24 @@ jobs:
           path = Path('index.html')
           text = path.read_text(encoding='utf-8')
 
-          old_css = """html body.locked #sakakerDockReopenButton{display:none!important}
-</style>"""
-          new_css = """html body.locked #sakakerDockReopenButton{display:none!important}
-html body:not(.locked) #sakakerTopCenterActions{pointer-events:auto!important;opacity:1!important;position:relative!important;z-index:2147483646!important}
-html body:not(.locked) #sakakerTopCenterActions #liveFlasher{opacity:1!important;visibility:visible!important;pointer-events:auto!important;position:relative!important;z-index:2147483647!important}
-</style>"""
+          old_css = "html body.locked #sakakerDockReopenButton{display:none!important}\n</style>"
+          new_css = "html body.locked #sakakerDockReopenButton{display:none!important}\nhtml body:not(.locked) #sakakerTopCenterActions{pointer-events:auto!important;opacity:1!important;position:relative!important;z-index:2147483646!important}\nhtml body:not(.locked) #sakakerTopCenterActions #liveFlasher{opacity:1!important;visibility:visible!important;pointer-events:auto!important;position:relative!important;z-index:2147483647!important}\n</style>"
           if text.count(old_css) != 1:
               raise SystemExit(f'Expected one dock CSS anchor, found {text.count(old_css)}')
           text = text.replace(old_css, new_css, 1)
 
-          old_js = """const w=reopen.offsetWidth||94;const left=Math.max(4,Math.min(innerWidth-w-4,r.left+(r.width-w)/2));const values={'--sak-dock-reopen-left':left+'px','--sak-dock-reopen-right':'auto','--sak-dock-reopen-top':(r.bottom+6)+'px'};"""
-          new_js = """const w=reopen.offsetWidth||94,h=reopen.offsetHeight||34,m=6;let left=Math.max(4,Math.min(innerWidth-w-4,r.left+(r.width-w)/2)),top=r.bottom+6;const blockers=[document.getElementById('sakakerTopCenterActions'),document.getElementById('liveFlasher'),document.getElementById('sakakerAIToolsLauncher')].filter(Boolean).map(el=>el.getBoundingClientRect()).filter(q=>q.width&&q.height);const overlaps=(x,y,q)=>x<q.right+m&&x+w>q.left-m&&y<q.bottom+m&&y+h>q.top-m;if(blockers.some(q=>overlaps(left,top,q)))top=Math.min(innerHeight-h-4,Math.max(r.bottom,...blockers.map(q=>q.bottom))+m);if(blockers.some(q=>overlaps(left,top,q))){const free=[4,innerWidth-w-4].find(x=>!blockers.some(q=>overlaps(x,top,q)));if(free!==undefined)left=free;}const values={'--sak-dock-reopen-left':left+'px','--sak-dock-reopen-right':'auto','--sak-dock-reopen-top':top+'px'};"""
+          old_js = "const w=reopen.offsetWidth||94;const left=Math.max(4,Math.min(innerWidth-w-4,r.left+(r.width-w)/2));const values={'--sak-dock-reopen-left':left+'px','--sak-dock-reopen-right':'auto','--sak-dock-reopen-top':(r.bottom+6)+'px'};"
+          new_js = "const w=reopen.offsetWidth||94,h=reopen.offsetHeight||34,m=6;let left=Math.max(4,Math.min(innerWidth-w-4,r.left+(r.width-w)/2)),top=r.bottom+6;const blockers=[document.getElementById('sakakerTopCenterActions'),document.getElementById('liveFlasher'),document.getElementById('sakakerAIToolsLauncher')].filter(Boolean).map(el=>el.getBoundingClientRect()).filter(q=>q.width&&q.height);const overlaps=(x,y,q)=>x<q.right+m&&x+w>q.left-m&&y<q.bottom+m&&y+h>q.top-m;if(blockers.some(q=>overlaps(left,top,q)))top=Math.min(innerHeight-h-4,Math.max(r.bottom,...blockers.map(q=>q.bottom))+m);if(blockers.some(q=>overlaps(left,top,q))){const free=[4,innerWidth-w-4].find(x=>!blockers.some(q=>overlaps(x,top,q)));if(free!==undefined)left=free;}const values={'--sak-dock-reopen-left':left+'px','--sak-dock-reopen-right':'auto','--sak-dock-reopen-top':top+'px'};"
           if text.count(old_js) != 1:
               raise SystemExit(f'Expected one dock position block, found {text.count(old_js)}')
           text = text.replace(old_js, new_js, 1)
 
           marker = '<!-- SAKAKER dock/live collision fix 2026-12-14 -->\n'
+          anchor = '<style id="sak-dock-reopen-under-logout">'
           if marker not in text:
-              text = text.replace('<style id="sak-dock-reopen-under-logout">', marker + '<style id="sak-dock-reopen-under-logout">', 1)
+              if text.count(anchor) != 1:
+                  raise SystemExit(f'Expected one marker anchor, found {text.count(anchor)}')
+              text = text.replace(anchor, marker + anchor, 1)
 
           path.write_text(text, encoding='utf-8')
           PY
