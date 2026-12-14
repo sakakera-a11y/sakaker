@@ -80,6 +80,32 @@ function enhanceGlobalChannelShortcuts(){
  filters.dataset.sakNewsShortcuts='1';
 }
 
+function repairLauncherEdges(){
+ const live=document.getElementById('liveFlasher');
+ if(live&&live.dataset.sakRegistryLiveBound!=='1'){
+  live.dataset.sakRegistryLiveBound='1';
+  live.addEventListener('click',event=>{
+   event.preventDefault();event.stopImmediatePropagation();
+   if(typeof window.toggleLivePopup==='function')window.toggleLivePopup(event);
+   else location.assign('/live.html');
+  },true);
+ }
+ ['castleStoriesIndexCard','sakThoughtsStoriesDockIcon'].forEach(id=>document.getElementById(id)?.remove());
+ ['facebookVideoIcon','shipIcon_new','sakTitanicShipLauncher','sakCreativeIcon'].forEach(id=>{
+  const node=document.getElementById(id);if(!node)return;
+  node.dataset.sakIndexOnly='1';
+  ['display','visibility','opacity','pointer-events','width','height','min-width','min-height','margin','padding','border','overflow','flex'].forEach(property=>{
+   const value=property==='display'?'none':property==='visibility'?'hidden':property==='opacity'?'0':property==='pointer-events'?'none':property==='overflow'?'hidden':property==='flex'?'0 0 0':'0';
+   node.style.setProperty(property,value,'important');
+  });
+ });
+ const close=document.getElementById('sakakerDockCloseButton');
+ if(close){
+  const styles={position:'relative',top:'auto',right:'auto',bottom:'auto',left:'auto',inset:'auto',transform:'none',gridColumn:'1 / -1',justifySelf:'end',alignSelf:'start',order:'-1000',margin:'0 0 8px auto',zIndex:'2147483647'};
+  for(const [property,value] of Object.entries(styles))close.style.setProperty(property.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important');
+ }
+}
+
 function boot(){
  const title=document.getElementById('sakGlobalLiveTitle');
  const label=text('راديو وتلفزيون القلعة','Castle Radio & TV');
@@ -87,6 +113,7 @@ function boot(){
  pinRefreshStyles();
  enhance();
  enhanceGlobalChannelShortcuts();
+ repairLauncherEdges();
  const root=document.getElementById('liveVideosContainer');
  if(root&&!root.dataset.sakSeaStyleObserver){
    root.dataset.sakSeaStyleObserver='1';
