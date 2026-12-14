@@ -4,27 +4,36 @@ import fs from "node:fs/promises";
 const cases = [[320,720],[360,800],[390,844],[430,932],[768,1024],[1024,768],[1366,768],[1920,1080]];
 const report = { generatedAt: new Date().toISOString(), cases: [], pageErrors: [], consoleErrors: [], notes: [] };
 const browser = await chromium.launch({ headless: true });
+
+function addFailure(row, message) {
+  row.failure = row.failure ? `${row.failure}; ${message}` : message;
+}
+
 try {
-  for (const [width,height] of cases) {
+  for (const [width, height] of cases) {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
-    page.on("pageerror", error => report.pageErrors.push({ viewport: width+"x"+height, message: error.message, stack: error.stack?.slice(0,1800) }));
+    page.on("pageerror", error => report.pageErrors.push({ viewport: `${width}x${height}`, message: error.message, stack: error.stack?.slice(0, 1800) }));
     page.on("console", message => {
-      if (message.type() === "error") report.consoleErrors.push({ viewport: width+"x"+height, message: message.text().slice(0,500) });
+      if (message.type() === "error") report.consoleErrors.push({ viewport: `${width}x${height}`, message: message.text().slice(0, 500) });
     });
-    const row = { viewport: width+"x"+height };
+    const row = { viewport: `${width}x${height}` };
     try {
       const response = await page.goto("http://127.0.0.1:9001/index.html", { waitUntil: "commit", timeout: 20000 });
-      // Do not wait for DOMContentLoaded: deferred/module scripts may await remote Firebase imports.
-      // The interactive state confirms HTML parsing is complete while keeping app behavior testable.
       await page.waitForFunction(() => document.readyState !== "loading", null, { timeout: 20000 });
       row.httpStatus = response?.status() ?? null;
       await page.waitForTimeout(1800);
       await page.evaluate(() => {
         document.body.classList.remove("locked");
         const login = document.getElementById("loginOverlay");
-        if (login) login.style.setProperty("display", "none", "important");
+        if (login) {
+          login.style.setProperty("display", "none", "important");
+          login.setAttribute("aria-hidden", "true");
+        }
       });
-      await page.waitForTimeout(700);
+      await page.waitForFunction(() => !!window.SakakerLauncherRegistry, null, { timeout: 10000 });
+      await page.evaluate(() => window.SakakerLauncherRegistry.refresh());
+      await page.waitForTimeout(800);
+
       row.layout = await page.evaluate(() => ({
         viewportWidth: innerWidth,
         documentWidth: document.documentElement.scrollWidth,
@@ -44,64 +53,79 @@ try {
           return s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0 || !r.width || !r.height;
         })()
       }));
+
+      row.registry = await page.evaluate(() => {
+        const registry = window.SakakerLauncherRegistry;
+        return {
+          exists: !!registry,
+          version: registry?.version || null,
+          live: registry?.entries?.live?.placement || null,
+          videoLibrary: registry?.entries?.videoLibrary?.placement || null,
+          creative: registry?.entries?.creative?.placement || null,
+          facebook: registry?.entries?.facebook?.placement || null,
+          ship: registry?.entries?.ship?.placement || null
+        };
+      });
+
       const reopen = page.locator("#sakakerDockReopenButton");
-      if (await reopen.count()) {
+      await reopen.waitFor({ state: "visible", timeout: 10000 });
+      row.dockReopenButtonVisible = await reopen.isVisible().catch(() => false);
+      await reopen.click({ timeout: 8000, force: true });
+      await page.waitForFunction(() => document.getElementById("sakakerAllIconsDock")?.classList.contains("sakaker-main-menu-open"));
+      row.menuOpened = true;
+
+      const dockClose = page.locator("#sakakerDockCloseButton");
+      row.dockCloseButtonVisible = await dockClose.isVisible().catch(() => false);
+      if (row.dockCloseButtonVisible) {
+        await dockClose.click({ timeout: 5000 });
+        await page.waitForFunction(() => document.getElementById("sakakerAllIconsDock")?.classList.contains("sakaker-main-menu-collapsed"));
+        row.dockClosedByButton = true;
         row.dockReopenButtonVisible = await reopen.isVisible().catch(() => false);
-        await reopen.click({ timeout: 8000, force: true });
-        await page.waitForTimeout(250);
-        row.menuOpened = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() > 0;
-        const dockClose = page.locator("#sakakerDockCloseButton");
-        row.dockCloseButtonVisible = await dockClose.isVisible().catch(() => false);
-        if (row.dockCloseButtonVisible) {
-          await dockClose.click({ timeout: 5000 });
-          await page.waitForTimeout(150);
-          row.dockClosedByButton = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-collapsed").count() > 0;
-          row.dockReopenButtonVisible = await reopen.isVisible().catch(() => false);
-          if (row.dockReopenButtonVisible) {
-            await reopen.click({ timeout: 5000 });
-            await page.waitForTimeout(200);
-            row.dockReopenedByButton = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() > 0;
-          }
-        }
-        await page.keyboard.press("Escape");
-        await page.waitForTimeout(100);
-        row.menuClosedByEscape = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() === 0;
-      } else {
-        row.menuOpened = false;
-        row.menuClosedByEscape = false;
-        row.dockReopenButtonVisible = false;
-      }
-      // Reopen the dock before inspecting or interacting with its icons.
-      if (await reopen.count() && !(await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count())) {
         await reopen.click({ timeout: 5000, force: true });
-        await page.waitForTimeout(200);
+        await page.waitForFunction(() => document.getElementById("sakakerAllIconsDock")?.classList.contains("sakaker-main-menu-open"));
+        row.dockReopenedByButton = true;
       }
-      row.dockOpenForTargetTests = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() > 0;
+
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(100);
+      row.menuClosedByEscape = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() === 0;
+      if (!(await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count())) {
+        await reopen.click({ timeout: 5000, force: true });
+        await page.waitForFunction(() => document.getElementById("sakakerAllIconsDock")?.classList.contains("sakaker-main-menu-open"));
+      }
+      row.dockOpenForTargetTests = true;
+
       row.dockTargets = await page.evaluate(() => {
         const dock = document.getElementById("sakakerAllIconsDock");
         if (!dock) return { count: 0, blocked: [] };
         const nodes = [...dock.querySelectorAll("button,a,[role='button'],.icon-card,.sak-shore-gull,.launcher")];
         const visible = nodes.filter(e => {
-          const r=e.getBoundingClientRect(),s=getComputedStyle(e);
-          return r.width>8 && r.height>8 && s.display!=="none" && s.visibility!=="hidden" && Number(s.opacity)>0;
+          const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+          return r.width > 8 && r.height > 8 && s.display !== "none" && s.visibility !== "hidden" && Number(s.opacity) > 0;
         });
-        // Shopping has a dedicated real-click assertion below; exclude it from this
-        // generic hit-test because its launcher is independently verified by opening
-        // #sakShoppingDialog (the generic center-point probe can hit BODY after scroll).
         const blocked = visible.filter(e => e.id !== "sakShoppingIcon").map(e => {
-          // The unified dock is horizontally scrollable; bring each target into
-          // the viewport before checking its real hit target (never clamp an
-          // off-screen center to the viewport edge).
           e.scrollIntoView({ block: "nearest", inline: "nearest" });
-          const r=e.getBoundingClientRect();
-          const inViewport=r.right>0 && r.left<innerWidth && r.bottom>0 && r.top<innerHeight;
-          if(!inViewport) return { id:e.id, label:(e.getAttribute("aria-label")||e.innerText||e.title||e.className||e.tagName).toString().slice(0,70), outOfViewport:true };
-          const x=Math.max(0,Math.min(innerWidth-1,r.left+r.width/2)), y=Math.max(0,Math.min(innerHeight-1,r.top+r.height/2));
-          const top=document.elementFromPoint(x,y);
-          return (top===e || e.contains(top)) ? null : { id:e.id, label:(e.getAttribute("aria-label")||e.innerText||e.title||e.className||e.tagName).toString().slice(0,70), coveredBy:top?.id||top?.className||top?.tagName };
+          const r = e.getBoundingClientRect();
+          if (!(r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight)) return { id: e.id, outOfViewport: true };
+          const x = Math.max(0, Math.min(innerWidth - 1, r.left + r.width / 2));
+          const y = Math.max(0, Math.min(innerHeight - 1, r.top + r.height / 2));
+          const top = document.elementFromPoint(x, y);
+          return top === e || e.contains(top) ? null : { id: e.id, coveredBy: top?.id || top?.className || top?.tagName };
         }).filter(Boolean);
-        return { count: visible.length, blocked: blocked.slice(0,30) };
+        return { count: visible.length, blocked: blocked.slice(0, 30) };
       });
+
+      row.retiredVisibleInDock = await page.evaluate(() => {
+        const dock = document.getElementById("sakakerAllIconsDock");
+        if (!dock) return [];
+        return ["facebookVideoIcon","shipIcon_new","sakTitanicShipLauncher","sakCreativeIcon","castleStoriesIndexCard","sakThoughtsStoriesDockIcon"].filter(id => {
+          const e = document.getElementById(id);
+          if (!e || !dock.contains(e)) return false;
+          const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+          return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden" && Number(s.opacity) > 0;
+        });
+      });
+
       const shoppingButton = page.locator("#sakShoppingIcon");
       row.shoppingLauncherFound = await shoppingButton.count() > 0;
       if (row.shoppingLauncherFound) {
@@ -109,56 +133,40 @@ try {
         await shoppingButton.click({ timeout: 8000 });
         await page.waitForTimeout(300);
         row.shoppingDialogOpened = await page.locator("#sakShoppingDialog").evaluate(el => el instanceof HTMLDialogElement && el.open).catch(() => false);
-        if (row.shoppingDialogOpened) {
-          await page.keyboard.press("Escape");
-          await page.waitForTimeout(150);
-        }
-      } else {
-        row.shoppingDialogOpened = false;
-      }
-      // The live-channel launcher is intentionally hidden while the unified dock is closed.
-      if (!(await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count())) {
-        await reopen.waitFor({ state: "visible" });
-        await reopen.click({ timeout: 5000, force: true });
-        await page.waitForFunction(() => document.getElementById("sakakerAllIconsDock")?.classList.contains("sakaker-main-menu-open"));
-      }
-      const liveButton = page.locator("#liveFlasher");
+        if (row.shoppingDialogOpened) await page.keyboard.press("Escape");
+      } else row.shoppingDialogOpened = false;
+
       row.liveChannelsButtonIndependent = await page.evaluate(() => {
         const dock = document.getElementById("sakakerAllIconsDock");
         const button = document.getElementById("liveFlasher");
-        // Live channels is a separate quick-action in the top-center action bar.
         return !!button && (!dock || !dock.contains(button)) && button.parentElement?.id === "sakakerTopCenterActions";
       });
+      const liveButton = page.locator("#liveFlasher");
       if (await liveButton.count()) {
         await liveButton.click({ timeout: 5000, force: true });
         await page.waitForTimeout(250);
         row.liveChannelsOpened = await page.evaluate(() => {
-          const trigger = document.getElementById("liveFlasher");
-          const popup = document.getElementById("livePopup");
-          return trigger?.getAttribute("aria-expanded") === "true" &&
-            !!popup && getComputedStyle(popup).display !== "none" &&
-            getComputedStyle(popup).visibility !== "hidden";
+          const trigger = document.getElementById("liveFlasher"), popup = document.getElementById("livePopup");
+          return trigger?.getAttribute("aria-expanded") === "true" && !!popup && getComputedStyle(popup).display !== "none" && getComputedStyle(popup).visibility !== "hidden";
         });
         const liveClose = page.locator("#closePopup");
         row.liveCloseButtonVisible = await liveClose.isVisible().catch(() => false);
         if (row.liveCloseButtonVisible) await liveClose.click({ timeout: 5000 });
         await page.waitForTimeout(100);
         row.liveChannelsClosed = await page.evaluate(() => {
-          const trigger = document.getElementById("liveFlasher");
-          const popup = document.getElementById("livePopup");
-          return trigger?.getAttribute("aria-expanded") === "false" &&
-            (!popup || getComputedStyle(popup).display === "none");
+          const trigger = document.getElementById("liveFlasher"), popup = document.getElementById("livePopup");
+          return trigger?.getAttribute("aria-expanded") === "false" && (!popup || getComputedStyle(popup).display === "none");
         });
       } else {
         row.liveChannelsOpened = false;
         row.liveChannelsClosed = false;
+        row.liveCloseButtonVisible = false;
       }
+
       row.videoLibraryButtonInDock = await page.evaluate(() => {
-        const dock = document.getElementById("sakakerAllIconsDock");
-        const button = document.getElementById("emeraldLibraryButton");
+        const dock = document.getElementById("sakakerAllIconsDock"), button = document.getElementById("emeraldLibraryButton");
         return !!dock && !!button && dock.contains(button);
       });
-      // Closing the shopping dialog with Escape may also collapse the dock; reopen it before keyboard-testing a dock icon.
       if (!(await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count())) {
         await reopen.waitFor({ state: "visible" });
         await reopen.click({ timeout: 5000, force: true });
@@ -170,8 +178,7 @@ try {
         await page.keyboard.press("Enter");
         await page.waitForTimeout(250);
         row.libraryOpenedByKeyboard = await page.evaluate(() => {
-          const trigger = document.getElementById("emeraldLibraryButton");
-          const overlay = document.getElementById("sakVideoLibraryPageOverlay");
+          const trigger = document.getElementById("emeraldLibraryButton"), overlay = document.getElementById("sakVideoLibraryPageOverlay");
           return trigger?.getAttribute("aria-expanded") === "true" && !!overlay?.classList.contains("open");
         });
         const libraryClose = page.locator("#sakVideoLibraryPageClose");
@@ -185,22 +192,32 @@ try {
         row.libraryOpenedByKeyboard = false;
         row.libraryClosedAndFocusRestored = false;
       }
-      await page.keyboard.press("Escape");
+
+      row.castleIndexBindings = await page.evaluate(() => {
+        window.SakakerLauncherRegistry.refresh();
+        const buttons = [...document.querySelectorAll("#sakCastleIndexGrid .sak-index-link")];
+        return { total: buttons.length, bound: buttons.filter(button => button.dataset.sakLauncherKey).length, keys: buttons.map(button => button.dataset.sakLauncherKey || null) };
+      });
       row.duplicateDomIds = await page.evaluate(() => {
         const ids = [...document.querySelectorAll("[id]")].map(e => e.id).filter(Boolean);
         return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
       });
-      if (width <= 430) await page.screenshot({ path: "artifacts/sakaker-"+width+"x"+height+".png", fullPage: true });
-      if (row.layout.documentWidth > width + 1) row.failure = "horizontal overflow";
-      if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape || !row.dockCloseButtonVisible || !row.dockClosedByButton || !row.dockReopenButtonVisible || !row.dockReopenedByButton || !row.dockOpenForTargetTests) row.failure = (row.failure ? row.failure+"; " : "") + "main dock close/reopen interaction failed";
-      if (!row.layout.paymentButtonHidden) row.failure = (row.failure ? row.failure+"; " : "") + "payment launcher is visible";
-      if (!row.liveChannelsButtonIndependent || !row.liveChannelsOpened || !row.liveChannelsClosed || !row.liveCloseButtonVisible) row.failure = (row.failure ? row.failure+"; " : "") + "live channels launcher open/close interaction failed";
-      if (!row.videoLibraryButtonInDock) row.failure = (row.failure ? row.failure+"; " : "") + "video library launcher is outside the unified dock";
-      if (!row.libraryOpenedByKeyboard || !row.libraryClosedAndFocusRestored) row.failure = (row.failure ? row.failure+"; " : "") + "video library keyboard/open/close interaction failed";
-      if (!row.layout.businessIcon.exists || !row.layout.businessIcon.visible) row.failure = (row.failure ? row.failure+"; " : "") + "Sakaker Business icon is missing/hidden";
-      if (!row.dockTargets.count) row.failure = (row.failure ? row.failure+"; " : "") + "no visible dock targets found";
-      if (row.dockTargets.blocked.length) row.failure = (row.failure ? row.failure+"; " : "") + "one or more dock targets are covered";
-      if (!row.shoppingDialogOpened) row.failure = (row.failure ? row.failure+"; " : "") + "shopping launcher did not open its dialog";
+
+      if (width <= 430) await page.screenshot({ path: `artifacts/sakaker-${width}x${height}.png`, fullPage: true });
+      if (row.layout.documentWidth > width + 1) addFailure(row, "horizontal overflow");
+      if (!row.registry.exists || row.registry.live !== "top" || row.registry.videoLibrary !== "dock" || row.registry.creative !== "index" || row.registry.facebook !== "index" || row.registry.ship !== "index") addFailure(row, "launcher registry is missing or misclassified");
+      if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape || !row.dockCloseButtonVisible || !row.dockClosedByButton || !row.dockReopenButtonVisible || !row.dockReopenedByButton || !row.dockOpenForTargetTests) addFailure(row, "main dock close/reopen interaction failed");
+      if (!row.layout.paymentButtonHidden) addFailure(row, "payment launcher is visible");
+      if (!row.liveChannelsButtonIndependent || !row.liveChannelsOpened || !row.liveChannelsClosed || !row.liveCloseButtonVisible) addFailure(row, "live channels launcher open/close interaction failed");
+      if (!row.videoLibraryButtonInDock) addFailure(row, "video library launcher is outside the unified dock");
+      if (!row.libraryOpenedByKeyboard || !row.libraryClosedAndFocusRestored) addFailure(row, "video library keyboard/open/close interaction failed");
+      if (!row.layout.businessIcon.exists || !row.layout.businessIcon.visible) addFailure(row, "Sakaker Business icon is missing/hidden");
+      if (!row.dockTargets.count) addFailure(row, "no visible dock targets found");
+      if (row.dockTargets.blocked.length) addFailure(row, "one or more dock targets are covered");
+      if (row.retiredVisibleInDock.length) addFailure(row, "retired index-only launchers are visible in the dock");
+      if (!row.shoppingDialogOpened) addFailure(row, "shopping launcher did not open its dialog");
+      if (row.castleIndexBindings.total && row.castleIndexBindings.bound !== row.castleIndexBindings.total) addFailure(row, "Castle Index contains unregistered actions");
+      if (row.duplicateDomIds.length) addFailure(row, "duplicate DOM ids remain");
     } catch (error) {
       row.failure = error.message;
     }
@@ -213,4 +230,4 @@ try {
   await fs.writeFile("artifacts/ui-smoke-report.json", JSON.stringify(report, null, 2));
 }
 console.log(JSON.stringify(report, null, 2));
-if (report.cases.some(x => x.failure) || report.pageErrors.length) process.exitCode = 1;
+if (report.cases.some(row => row.failure) || report.pageErrors.length) process.exitCode = 1;
