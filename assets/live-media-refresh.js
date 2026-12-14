@@ -47,12 +47,7 @@ function enhanceGlobalChannelShortcuts(){
  const filters=document.getElementById('sakGlobalLiveFilters');
  if(!filters||filters.dataset.sakNewsShortcuts==='1')return;
  const existingButtons=[...filters.querySelectorAll('button')];
- // The current index.html now renders the three named Arabic channels itself.
- // Do not inject the older duplicate shortcuts beside DW.
- if(existingButtons.some(b=>/الحدث|Al Hadath/i.test(b.textContent||''))){
-  filters.dataset.sakNewsShortcuts='1';
-  return;
- }
+ if(existingButtons.some(b=>/الحدث|Al Hadath/i.test(b.textContent||''))){filters.dataset.sakNewsShortcuts='1';return}
  const dw=existingButtons.find(b=>/DW/i.test(b.textContent||''));
  if(!dw)return;
  const input=document.getElementById('sakGlobalLiveSearch');
@@ -80,7 +75,23 @@ function enhanceGlobalChannelShortcuts(){
  filters.dataset.sakNewsShortcuts='1';
 }
 
+function installDockPlacementGuard(){
+ const dock=document.getElementById('sakakerAllIconsDock');
+ if(!dock||dock.dataset.sakPlacementGuard==='1')return;
+ dock.dataset.sakPlacementGuard='1';
+ const blocked=new Set(['liveFlasher','sakSecondStreamCorner','sakakerAIToolsLauncher','facebookVideoIcon','shipIcon_new','sakTitanicShipLauncher','sakCreativeIcon','castleStoriesIndexCard','sakThoughtsStoriesDockIcon']);
+ const forbidden=node=>!!node&&node.nodeType===1&&(blocked.has(node.id)||[...blocked].some(id=>node.querySelector?.('#'+id)));
+ const appendChild=dock.appendChild.bind(dock),insertBefore=dock.insertBefore.bind(dock),append=dock.append.bind(dock),prepend=dock.prepend.bind(dock);
+ Object.defineProperties(dock,{
+  appendChild:{configurable:true,value(node){return forbidden(node)?node:appendChild(node)}},
+  insertBefore:{configurable:true,value(node,reference){return forbidden(node)?node:insertBefore(node,reference)}},
+  append:{configurable:true,value(...nodes){return append(...nodes.filter(node=>!forbidden(node)))}},
+  prepend:{configurable:true,value(...nodes){return prepend(...nodes.filter(node=>!forbidden(node)))}}
+ });
+}
+
 function repairLauncherEdges(){
+ installDockPlacementGuard();
  const live=document.getElementById('liveFlasher');
  if(live&&live.dataset.sakRegistryLiveBound!=='1'){
   live.dataset.sakRegistryLiveBound='1';
