@@ -13,29 +13,53 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Preserve top actions placement while fixing the collision
+      - name: Add deterministic video library keyboard handling
         run: |
           python3 <<'PY'
           from pathlib import Path
 
-          path = Path('index.html')
+          path = Path('assets/main-dock-requested-icons.js')
           text = path.read_text(encoding='utf-8')
-          old = "html body:not(.locked) #sakakerTopCenterActions{pointer-events:auto!important;opacity:1!important;position:relative!important;z-index:2147483646!important}\nhtml body:not(.locked) #sakakerTopCenterActions #liveFlasher{opacity:1!important;visibility:visible!important;pointer-events:auto!important;position:relative!important;z-index:2147483647!important}"
-          new = "html body:not(.locked) #sakakerTopCenterActions #liveFlasher{opacity:1!important;visibility:visible!important;pointer-events:auto!important}"
-          if text.count(old) != 1:
-              raise SystemExit(f'Expected one temporary top-actions override, found {text.count(old)}')
-          text = text.replace(old, new, 1)
+
+          marker = " function ensureDockStyle(){"
+          bridge = """ function installVideoLibraryKeyboardBridge(){
+  if(window.__sakVideoLibraryKeyboardBridgeV16)return;
+  window.__sakVideoLibraryKeyboardBridgeV16=true;
+  window.addEventListener('keydown',event=>{
+   if(event.repeat||(event.key!=='Enter'&&event.key!==' '))return;
+   const button=$('emeraldLibraryButton');
+   if(!button||!button.isConnected||document.activeElement!==button)return;
+   event.preventDefault();
+   event.stopPropagation();
+   event.stopImmediatePropagation();
+   const overlay=$('sakVideoLibraryPageOverlay');
+   if(overlay?.classList.contains('open'))return;
+   button.click();
+  },true);
+ }
+
+"""
+          if 'window.__sakVideoLibraryKeyboardBridgeV16' not in text:
+              if text.count(marker) != 1:
+                  raise SystemExit(f'Expected one dock style marker, found {text.count(marker)}')
+              text = text.replace(marker, bridge + marker, 1)
+
+          old_start = " function start(){\n  refresh();"
+          new_start = " function start(){\n  installVideoLibraryKeyboardBridge();\n  refresh();"
+          if new_start not in text:
+              if text.count(old_start) != 1:
+                  raise SystemExit(f'Expected one start block, found {text.count(old_start)}')
+              text = text.replace(old_start, new_start, 1)
+
           path.write_text(text, encoding='utf-8')
           PY
-          grep -Fq "#sakakerTopCenterActions #liveFlasher{opacity:1!important;visibility:visible!important;pointer-events:auto!important}" index.html
-          if grep -Fq "#sakakerTopCenterActions{pointer-events:auto!important;opacity:1!important;position:relative!important" index.html; then
-            echo 'Temporary top-actions positioning override still present'
-            exit 1
-          fi
-      - name: Commit and publish refinement
+          node --check assets/main-dock-requested-icons.js
+          grep -Fq 'window.__sakVideoLibraryKeyboardBridgeV16' assets/main-dock-requested-icons.js
+          grep -Fq 'installVideoLibraryKeyboardBridge();' assets/main-dock-requested-icons.js
+      - name: Commit and publish keyboard fix
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add index.html
-          git commit -m 'Preserve live launcher position while resolving dock overlap'
+          git add assets/main-dock-requested-icons.js
+          git commit -m 'Stabilize video library keyboard activation'
           git push origin HEAD:main
