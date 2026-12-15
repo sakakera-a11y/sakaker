@@ -233,20 +233,23 @@ def main():
         rebuilt = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         new_html = html[:match.start(1)] + rebuilt + html[match.end(1):]
         checked_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-        new_html, count = re.subn(r'(<p\\b[^>]*\\bid="libraryUpdateDate"[^>]*\\bdata-updated-at=")[^"]*(")', lambda m: m.group(1) + checked_at + m.group(2), new_html, count=1)
+        new_html, count = re.subn(r'(<p\b[^>]*\bid="libraryUpdateDate"[^>]*\bdata-updated-at=")[^"]*(")', lambda m: m.group(1) + checked_at + m.group(2), new_html, count=1)
         if count != 1:
             raise RuntimeError("Missing refresh date")
-        load_data(new_html)
+        _, verified = load_data(new_html)
+        for key in data:
+            if verified[key] != data[key]:
+                raise RuntimeError(f"Final data validation failed: {key}")
         history.update(used_ids=sorted(used), updated_at=checked_at)
         HTML_PATH.write_text(new_html, encoding="utf-8")
-        history_path.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        history_path.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         pending_path.unlink()
         return
 
     playlist_ids = []
     for key in TARGETS:
-        # Keep source playlists separately from displayed videos. The daily
-        # refresh replaces seed entries, so playlist metadata must not live
+        # Keep source playlists separately from displayed videos. The weekly
+        # refresh appends seed entries, so playlist metadata must not live
         # only inside those replaceable entries.
         source_ids = data[key].get("sources") or [
             seed.get("list") for seed in data[key]["seeds"] if seed.get("list")
@@ -296,7 +299,7 @@ def main():
         local_seen = set()
         # The selected seed records intentionally contain only title and ID.
         # Read persistent source playlists from the category-level "sources"
-        # field so subsequent daily runs still know where to fetch fresh videos.
+        # field so subsequent weekly runs still know where to fetch fresh videos.
         source_order = list(dict.fromkeys(
             data[key].get("sources") or [
                 seed.get("list") for seed in data[key]["seeds"] if seed.get("list")
