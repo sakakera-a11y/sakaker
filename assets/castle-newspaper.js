@@ -449,6 +449,31 @@ function renderWeeklyActivity(p,type){
   const el=document.createElement(tag);el.textContent=value;cert.appendChild(el);
  }
  box.append(cert);
+ const download=button(en?'Download certificate':'تحميل الشهادة',async()=>{
+  download.disabled=true;
+  try{
+   const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=1100;
+   const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');
+   if(document.fonts?.ready)await document.fonts.ready;
+   ctx.fillStyle='#fff9e8';ctx.fillRect(0,0,1600,1100);
+   ctx.strokeStyle='#b79440';ctx.lineWidth=12;ctx.strokeRect(35,35,1530,1030);ctx.lineWidth=3;ctx.strokeRect(55,55,1490,990);
+   ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction=en?'ltr':'rtl';
+   const line=(value,y,size,color='#352b16',weight='normal')=>{ctx.font=weight+' '+size+'px Tahoma, Arial, sans-serif';ctx.fillStyle=color;ctx.fillText(value,800,y,1400);};
+   line(en?'SAKAKER':'موقع سكاكر',140,48,'#352b16','bold');
+   line(en?'Certificate of Achievement':'شهادة تهنئة',245,72,'#92701e','bold');
+   line(en?'Presented to':'تُمنح إلى',355,36);
+   line(safeName,445,64,'#352b16','bold');
+   line(title.textContent,545,44);
+   line(percent+'%',660,92,'#17633e','bold');
+   line((en?'Correct answers: ':'الإجابات الصحيحة: ')+state.score+' / '+count,755,38);
+   line((en?'Grade: ':'التقدير: ')+grade,825,44,'#92701e','bold');
+   line(en?'Congratulations from Sakaker!':'تهانينا من موقع سكاكر!',915,36);
+   line(new Intl.DateTimeFormat(en?'en-GB':'ar-SA',{dateStyle:'long',calendar:'gregory',timeZone:'Asia/Riyadh'}).format(new Date()),985,30);
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('Image unavailable');
+   const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='sakaker-'+type+'-certificate-'+date.toISOString().slice(0,10)+'-'+(en?'en':'ar')+'.png';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }catch(error){const status=document.createElement('p');status.setAttribute('role','alert');status.textContent=en?'Unable to download. Please try again.':'تعذر تحميل الشهادة، يرجى المحاولة مجدداً.';box.append(status);}
+  finally{download.disabled=false;}
+ });box.append(download);
  box.append(button(en?'Try again':'إعادة المحاولة',()=>{delete activityState[key];renderWeeklyActivity(p,type);}));p.replaceChildren(box);return;}
  const q=document.createElement('p');q.textContent=(state.index+1)+' / '+count+' · '+item[en?1:0];box.append(q);
  const level=document.createElement('p');level.textContent=(en?['Easy','Medium','Hard','Very hard','Expert']:['سهل','متوسط','صعب','صعب جداً','شبه مستحيل'])[Math.floor(state.index/2)];box.append(level);
