@@ -5,7 +5,7 @@
  window.__sakMainDockRequestedIconsV16=true;
 
  const DOCK_ID='sakakerAllIconsDock';
- const REGISTRY_VERSION='16.2';
+ const REGISTRY_VERSION='16.3';
  const $=id=>document.getElementById(id);
  const isEn=()=>String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
  const normalizeLabel=value=>String(value||'')
@@ -233,7 +233,8 @@
   facebook:{placement:'index',selectors:['#facebookVideoIcon'],labels:['فيسبوك','facebook'],run:()=>navigate('https://www.facebook.com/AbwAlqmrZmrd/',{newTab:true})},
   ship:{placement:'index',selectors:['#shipIcon_new','#sakTitanicShipLauncher'],labels:['السفينة','ship'],run:openShipDirect},
   siteNews:{placement:'dock',selectors:['#sakNewsLaunch'],labels:[],run:()=>clickFirst(['#sakNewsLaunch'],{allowHidden:true})},
-  visitorPosts:{placement:'dock',selectors:['#visitorPostsCard'],labels:[],run:()=>clickFirst(['#visitorPostsCard'],{allowHidden:true})},
+  visitorPosts:{placement:'dock',selectors:['#sakVisitorPostsDockLauncher'],labels:['مشاركات الزوار','visitor posts'],run:()=>callFirst(['sakakerOpenVisitorPostsWindow'])},
+  thoughtsStories:{placement:'dock',selectors:['#sakThoughtsStoriesLauncher'],labels:['خواطر وقصص','thoughts & stories','thoughts and stories'],run:()=>callFirst(['openFolder'],[1])},
   castleTour:{placement:'dock',selectors:['#sakCastleTourBtn'],labels:[],run:()=>clickFirst(['#sakCastleTourBtn'],{allowHidden:true})},
   forum:{placement:'dock',selectors:['#sakCastleForumIcon'],labels:[],run:()=>clickFirst(['#sakCastleForumIcon'],{allowHidden:true})},
   youtube:{placement:'dock',selectors:['#sakakerOfficialYoutubeCard'],labels:[],run:()=>clickFirst(['#sakakerOfficialYoutubeCard'],{allowHidden:true})},
@@ -352,10 +353,36 @@
   target.style.setProperty('margin','0','important');
   return target;
  }
+ function ensureRestoredLaunchers(dock){
+  if(document.body.classList.contains('locked'))return;
+  const en=isEn();
+  for(const [id,key,mark,ar,english] of [
+   ['sakThoughtsStoriesLauncher','thoughtsStories','📖','خواطر وقصص','Thoughts & Stories'],
+   ['sakVisitorPostsDockLauncher','visitorPosts','🕊️','مشاركات الزوار','Visitor Posts']
+  ]){
+   let button=$(id);
+   if(!button){
+    button=document.createElement('button');
+    button.id=id;button.type='button';
+    button.className='sak-ostrich-icon sakaker-dock-entry';
+    button.dataset.sakakerDockKey=key;
+    const art=document.createElement('span');art.className='sak-ostrich-art';art.setAttribute('aria-hidden','true');art.textContent=mark;
+    const label=document.createElement('span');label.className='sak-ostrich-name';
+    button.append(art,label);
+    button.addEventListener('click',()=>run(key));
+   }
+   const label=en?english:ar;
+   const name=button.querySelector('.sak-ostrich-name');
+   if(name.textContent!==label)name.textContent=label;
+   button.title=label;button.setAttribute('aria-label',label);
+   if(button.parentElement!==dock)dock.appendChild(button);
+  }
+ }
  function collectDock(){
   if(!document.body)return;
   $('sakakerMainIconsToggle')?.remove();
   const dock=host();
+  ensureRestoredLaunchers(dock);
   for(const selector of dockSelectors){
    document.querySelectorAll(selector).forEach(node=>{
     if(!node.isConnected||insideExcludedLayer(node))return;
