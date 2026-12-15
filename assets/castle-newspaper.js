@@ -5,11 +5,11 @@ window.__sakCastleNewspaperLoaded=true;window.__sakCastleNewspaperBuild=SAK_NEWS
 const $=id=>document.getElementById(id);
 let language=(()=>{try{const saved=localStorage.getItem('sakCastleNewspaperLang');if(saved==='en'||saved==='ar')return saved;}catch(_){}const page=String(document.documentElement.lang||'').toLowerCase();return page.startsWith('en')?'en':'ar';})();
 const enText={
-'صحيفة القلعة':'Castle Newspaper','الكلمات':'Words','الفروقات':'Differences','حظك':'Horoscope','الألغاز':'Riddles','اختبر معلوماتك':'Test Your Knowledge','ابدأ الألغاز':'Start riddles','ابدأ الاختبار':'Start quiz','أخبار القلعة':'Castle News','الأخبار':'News','الكلمات المتقاطعة':'Daily Crossword','الاختلافات اليومية':'Daily Differences','حظك اليوم':'Daily Horoscope','إغلاق':'Close','عاجل':'Ajel','BBC News · World':'BBC News · World','تعذر الاتصال بمصادر الأخبار الآن. حاول التحديث بعد قليل.':'Could not connect to news sources. Please try again shortly.','جارٍ فتح الصحيفة…':'Opening the newspaper…','مصدر الخبر':'News source',
+'صحيفة القلعة':'Castle Newspaper','الكلمات':'Words','الفروقات':'Differences','حظك':'Horoscope','الألغاز':'Riddles','اختبر معلوماتك':'Test Your Knowledge','ابدأ الألغاز':'Start riddles','ابدأ الاختبار':'Start quiz','أخبار القلعة':'Castle News','الأخبار':'News','الكلمات المتقاطعة':'Weekly Crossword','الاختلافات الأسبوعية':'Weekly Differences','حظك اليوم':'Daily Horoscope','إغلاق':'Close','عاجل':'Ajel','BBC News · World':'BBC News · World','تعذر الاتصال بمصادر الأخبار الآن. حاول التحديث بعد قليل.':'Could not connect to news sources. Please try again shortly.','جارٍ فتح الصحيفة…':'Opening the newspaper…','مصدر الخبر':'News source',
 'أخبار الموقع':'Site News','الكل':'All','السعودية':'Saudi Arabia','العالم':'World','الاقتصاد':'Business','الرياضة':'Sports','التقنية':'Technology','الثقافة والفنون':'Arts & Culture','العلوم':'Science','الترفيه':'Entertainment',
 'جارٍ التحديث…':'Updating…','تحديث الأخبار':'Refresh News','آخر تحديث: ':'Last updated: ','مصادر الصحيفة':'Newspaper sources',
 'جارٍ جلب الأخبار من المصادر…':'Loading headlines from sources…','لا توجد أخبار متاحة حالياً؛ حاول التحديث لاحقاً.':'No headlines are available right now. Please try again later.',
-'🧩 الكلمات المتقاطعة اليومية':'🧩 Daily Crossword','حل الكلمتين؛ تشتركان في الحرف الأول داخل المربع المشترك.':'Solve both words. They share the first letter in the intersecting square.',
+'🧩 الكلمات المتقاطعة الأسبوعية':'🧩 Weekly Crossword','حل الكلمتين؛ تشتركان في الحرف الأول داخل المربع المشترك.':'Solve both words. They share the first letter in the intersecting square.',
 'الإجابة الأفقية':'Across answer','الإجابة العمودية':'Down answer','أفقي: ':'Across: ','عمودي: ':'Down: ',
 'تحقق من الحل':'Check answers','أحسنت! إجابتك صحيحة.':'Excellent! Both answers are correct.','ليست الإجابة صحيحة بعد؛ حاول مرة أخرى.':'Not quite. Try again.',
 'لغز يوم':'Puzzle for ','حل الكلمتين؛ تشتركان في الحرف الأول داخل المربع المشترك.':'Solve both words; they share their first letter in the crossing square.','أفقي: ':'Across: ','عمودي: ':'Down: ','لغز يوم':'Puzzle for ','تحدي يوم':'Challenge for ','مشهد القلعة':'Daily adventure scene','تم العثور على 0 من 5':'Found 0 of 5','🔎 اكتشف الاختلافات الخمسة':'🔎 Find the five differences','قارن الصورتين، ثم اضغط على موضع الاختلاف في الصورة اليمنى.':'Compare the pictures, then tap a difference in the right-hand picture.','تم العثور على 0 من 15':'Found 0 of 5','🔎 اكتشف 15 اختلافًا':'🔎 Find the five differences','مغامرة فضائية جديدة كل يوم! قارن الصورتين واضغط على مواضع الاختلاف في الصورة اليمنى.':'A new space adventure every day! Compare the pictures and tap the differences in the right-hand image.','الصورة الأولى':'Picture 1','الصورة الثانية — اضغط هنا':'Picture 2 — tap here','رائع! اكتشفت الاختلافات الخمسة عشر كلها.':'Excellent! You found all 15 differences.',' من 15':' of 15',
@@ -446,10 +446,10 @@ function scene(alt){
 // Installer retry: synchronize with main before pushing extracted image assets.
 function differences(panel){
  found=new Set();
- const dateKey=day(),parts=dateKey.split('-').map(Number);
+ const release=new Date(day()+"T00:00:00Z");release.setUTCDate(release.getUTCDate()-(release.getUTCDay()+3)%7);const dateKey=release.toISOString().slice(0,10),parts=dateKey.split("-").map(Number);
  const todayUtc=Date.UTC(parts[0],parts[1]-1,parts[2]);
- const campaignStart=Date.UTC(2026,11,13);
- const elapsedDays=Math.max(0,Math.floor((todayUtc-campaignStart)/86400000));
+ const campaignStart=Date.UTC(2026,11,10);
+ const elapsedDays=Math.max(0,Math.floor((todayUtc-campaignStart)/604800000));
  const campaignDay=Math.max(1,Math.min(30,elapsedDays+1));
  const difficultyDay=elapsedDays+1;
  // Review-needed pairs are deliberately scheduled at the end of the 30-day sequence.
@@ -472,7 +472,7 @@ function differences(panel){
   const imagePair=['/assets/five-differences/day_'+dayFolder+'/original.jpg','/assets/five-differences/day_'+dayFolder+'/differences.jpg'];
   const w=document.createElement('div');w.className='cn-game cn-difference-game';
   const title=document.createElement('h3');title.textContent=language==='ar'?'🔎 اكتشف الفروقات الخمس':'🔎 Find the five differences';w.appendChild(title);
-  const intro=document.createElement('p');intro.textContent=language==='ar'?'قارن المشهدين واكتشف خمس فروقات؛ تتجدد المغامرة يومياً لمدة 30 يوماً.':'Compare both scenes and find five differences; a new daily challenge runs for 30 days.';w.appendChild(intro);
+  const intro=document.createElement('p');intro.textContent=language==='ar'?'قارن المشهدين واكتشف خمس فروقات؛ يتجدد التحدي أسبوعياً كل خميس.':'Compare both scenes and find five differences; a new challenge is released every Thursday.';w.appendChild(intro);
   const levelIndex=(difficultyDay-1)%3;
   const levels=language==='ar'?[{name:'صعب',desc:'تحدٍ يحتاج إلى تركيز وملاحظة تفاصيل دقيقة.',color:'#ff8b8b'},{name:'متوسط',desc:'فروقات متفاوتة الوضوح وتحتاج إلى مقارنة جيدة.',color:'#ffd36e'},{name:'سهل',desc:'فروقات واضحة ومناسبة للعب الهادئ.',color:'#8ce5b1'}]:[{name:'Hard',desc:'A challenge requiring focus and attention to fine details.',color:'#ff8b8b'},{name:'Medium',desc:'Differences vary in visibility and need careful comparison.',color:'#ffd36e'},{name:'Easy',desc:'Clearer differences for a relaxed round.',color:'#8ce5b1'}];
   const level=levels[levelIndex],levelBox=document.createElement('div');levelBox.className='cn-difficulty-level';levelBox.style.cssText='margin:10px 0 14px;padding:11px 14px;border:1px solid '+level.color+'88;border-radius:12px;background:'+level.color+'18;line-height:1.8;';
@@ -572,7 +572,7 @@ function differences(panel){
    refreshProgress();
   }
  });
- const meta=document.createElement('div');meta.className='cn-meta';meta.textContent=language==='ar'?'اليوم '+campaignDay+' من 30 • الصور 30 من 30 • '+dateKey:'Day '+campaignDay+' of 30 • 30 of 30 image pairs • '+dateKey;w.appendChild(meta);
+ const meta=document.createElement('div');meta.className='cn-meta';meta.textContent=language==='ar'?'الأسبوع '+campaignDay+' من 30 • الصور 30 من 30 • '+dateKey:'Week '+campaignDay+' of 30 • 30 of 30 image pairs • '+dateKey;w.appendChild(meta);
  panel.appendChild(w);
 }
 const signs=['الحمل','الثور','الجوزاء','السرطان','الأسد','العذراء','الميزان','العقرب','القوس','الجدي','الدلو','الحوت'];
