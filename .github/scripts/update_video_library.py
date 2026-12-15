@@ -16,8 +16,6 @@ import requests
 REPO = Path(__file__).resolve().parents[2]
 HTML_PATH = REPO / "videos.html"
 TARGETS = ("music", "doc", "cartoon", "movies", "sports", "education")
-TARGET_COUNT = 30
-PLAYLIST_LIMIT = 200
 DATA_RE = re.compile(r"const DATA=(\{.*?\});const I18N=", re.S)
 VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 SESSION = requests.Session()
@@ -37,7 +35,7 @@ def fetch_playlist(playlist_id: str):
     url = f"https://www.youtube.com/playlist?list={playlist_id}"
     cmd = [
         sys.executable, "-m", "yt_dlp", "--flat-playlist", "--dump-single-json",
-        "--playlist-end", str(PLAYLIST_LIMIT), "--no-warnings", "--ignore-errors", url,
+        "--no-warnings", "--ignore-errors", url,
     ]
     result = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
     if result.returncode != 0 and not result.stdout.strip():
@@ -259,8 +257,6 @@ def main():
 
         for pid in source_order:
             for entry in playlist_cache[pid]:
-                if len(chosen) >= TARGET_COUNT:
-                    break
                 if not entry:
                     continue
                 video_id = entry.get("id")
@@ -274,27 +270,10 @@ def main():
                 chosen.append({"ar": title, "en": title, "id": video_id})
                 newly_selected.append(video_id)
                 time.sleep(0.12)
-            if len(chosen) >= TARGET_COUNT:
-                break
 
-        # If YouTube does not provide enough fresh entries, automatically
-        # fill the remainder from openly licensed Archive.org videos.
-        if len(chosen) < TARGET_COUNT:
-            missing = TARGET_COUNT - len(chosen)
-            print(f"{key}: YouTube supplied {len(chosen)}; searching Archive.org for {missing} more", flush=True)
-            fallback = fetch_archive_fallback(key, used, missing)
-            chosen.extend(fallback)
-            newly_selected.extend(item["id"] for item in fallback)
-            missing = TARGET_COUNT - len(chosen)
-            if missing:
-                print(f"{key}: Archive.org supplied {len(fallback)}; searching Wikimedia Commons for {missing} more", flush=True)
-                commons = fetch_commons_fallback(key, used, missing)
-                chosen.extend(commons)
-                newly_selected.extend(item["id"] for item in commons)
-
-        # A shortfall in newly discovered videos must not block publication.
-        # Keep the current, already-published entries as fallbacks so the
-        # category remains populated while fresh items rotate in gradually.
+        # Keep every newly discovered unique item; there is deliberately no
+        # fixed per-category target. If a source has no fresh entries, retain
+        # the currently published entries rather than emptying the category.
         retained = []
         retained_ids = set(local_seen)
         for old_seed in data[key]["seeds"]:
@@ -303,9 +282,8 @@ def main():
                 continue
             retained.append(old_seed)
             retained_ids.add(old_id)
-            if len(chosen) + len(retained) >= TARGET_COUNT:
-                break
-        chosen.extend(retained[:max(0, TARGET_COUNT - len(chosen))])
+        if not chosen:
+            chosen = retained
         data[key]["seeds"] = chosen
         print(
             f"{key}: selected {len(newly_selected)} fresh videos; "
@@ -326,8 +304,6 @@ def main():
         ids = [item.get("id") for item in seeds]
         if len(set(ids)) != len(ids) or any(not x for x in ids):
             raise RuntimeError(f"Final validation failed for {key}: missing or duplicate IDs")
-        if len(ids) > TARGET_COUNT:
-            raise RuntimeError(f"Final validation failed for {key}: exceeds display cap")
         all_new.extend(ids)
     if len(all_new) != len(set(all_new)):
         raise RuntimeError("Duplicate video IDs found across target categories")
