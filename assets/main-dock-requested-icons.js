@@ -313,6 +313,50 @@
    #${DOCK_ID}:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}
    html body #${DOCK_ID}{gap:2px!important;column-gap:2px!important}
    html body #${DOCK_ID}>*{margin-inline:0!important}
+   /* Interactive dock: scoped to the open menu, with no continuous animation. */
+   html body #${DOCK_ID}.sakaker-main-menu-open{
+    gap:clamp(6px,1.2vw,12px)!important;
+    background:linear-gradient(145deg,rgba(9,48,48,.94),rgba(8,20,35,.96))!important;
+    border:1px solid rgba(224,190,105,.55)!important;
+    border-radius:20px!important;
+    box-shadow:0 16px 48px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12)!important;
+    animation:sakDockReveal 220ms ease-out both;
+    overscroll-behavior:contain;
+   }
+   html body #${DOCK_ID}.sakaker-main-menu-open>:not(#sakakerDockCloseButton){
+    transition:translate 160ms ease,scale 160ms ease,filter 160ms ease,box-shadow 160ms ease;
+    touch-action:manipulation;
+    animation:sakDockTileReveal 240ms ease-out both;
+   }
+   html body #${DOCK_ID}.sakaker-main-menu-open>:nth-child(3n+2){animation-delay:35ms}
+   html body #${DOCK_ID}.sakaker-main-menu-open>:nth-child(3n+3){animation-delay:70ms}
+   @keyframes sakDockReveal{from{opacity:0}to{opacity:1}}
+   @keyframes sakDockTileReveal{from{opacity:0;scale:.96}to{opacity:1;scale:1}}
+   @media(hover:hover) and (pointer:fine){
+    html body #${DOCK_ID}.sakaker-main-menu-open>:not(#sakakerDockCloseButton):hover{
+     translate:0 -3px!important;scale:1.035!important;
+     filter:brightness(1.12);box-shadow:0 0 0 1px #e5c16c,0 5px 18px rgba(45,220,175,.28)!important;
+     z-index:2;
+    }
+   }
+   html body #${DOCK_ID}.sakaker-main-menu-open>:not(#sakakerDockCloseButton):active{scale:.96!important}
+   html body #${DOCK_ID} :is(button,a,[tabindex]):focus-visible{outline:2px solid #ffe49a!important;outline-offset:3px}
+   html body #${DOCK_ID} :is(#sakThoughtsStoriesLauncher,#sakVisitorPostsDockLauncher){
+    display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    min-height:64px;min-width:0;padding:6px;border:1px solid rgba(224,190,105,.38);
+    border-radius:12px;background:rgba(255,255,255,.06);color:#fff;cursor:pointer;
+    font:700 12px/1.35 Tajawal,Tahoma,Arial,sans-serif;text-align:center;overflow-wrap:anywhere;
+   }
+   html body #${DOCK_ID} :is(#sakThoughtsStoriesLauncher,#sakVisitorPostsDockLauncher) .sak-ostrich-art{font-size:25px;line-height:1.2}
+   @media(max-width:600px){
+    html body #${DOCK_ID}.sakaker-main-menu-open{gap:6px!important;border-radius:14px!important}
+   }
+   @media(prefers-reduced-motion:reduce){
+    html body #${DOCK_ID}.sakaker-main-menu-open,html body #${DOCK_ID}.sakaker-main-menu-open>*{
+     animation:none!important;transition:none!important;translate:none!important;scale:none!important;
+    }
+   }
+
    html body #${DOCK_ID}>:empty,html body #${DOCK_ID}>[hidden],html body #${DOCK_ID}>[aria-hidden="true"]{display:none!important}
    html body #${DOCK_ID} .icon-card,html body #${DOCK_ID} .sakaker-utility-slot{margin-inline:0!important}
    html body :is(#facebookVideoIcon,#shipIcon_new,#sakTitanicShipLauncher,#sakCreativeIcon,#castleStoriesIndexCard,#sakThoughtsStoriesDockIcon)[data-sak-index-only="1"]{
