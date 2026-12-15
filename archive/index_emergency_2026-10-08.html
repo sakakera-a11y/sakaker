@@ -45311,8 +45311,11 @@ html body.locked #loginOverlay #loginBox #sakSecondStreamCorner :is(#sakSecondSt
 </style>
 
 
-<style id="sak-footer-cleanup-20261215">
-html body:not(.locked) #sakBottomHolidayCountdowns,html body:not(.locked) #sakHolidayCountdowns{display:none!important;visibility:hidden!important;opacity:0!important}
-html body:not(.locked) .sakaker-copyright{position:fixed!important;inset:auto!important;left:max(0px,env(safe-area-inset-left))!important;right:auto!important;bottom:max(4px,env(safe-area-inset-bottom))!important;transform:none!important;translate:none!important;margin:0!important;width:max-content!important;max-width:48vw!important;justify-content:flex-start!important}
-html body:not(.locked) .sakaker-copyright-inner{margin:0!important;transform:none!important;translate:none!important;justify-content:flex-start!important;max-width:100%!important}
+<style id="sak-footer-cleanup-20261215-v2">
+html body #sakBottomHolidayCountdowns,html body #sakHolidayCountdowns,html body #sakBottomHolidayCountdowns .sak-festival,html body #sakHolidayCountdowns .sak-festival{display:none!important;visibility:hidden!important;opacity:0!important}
+html body .sakaker-copyright{position:fixed!important;inset:auto!important;left:env(safe-area-inset-left,0px)!important;right:auto!important;bottom:max(4px,env(safe-area-inset-bottom))!important;transform:none!important;translate:none!important;margin:0!important;width:max-content!important;max-width:48vw!important;justify-content:flex-start!important}
+html body .sakaker-copyright-inner{margin:0!important;transform:none!important;translate:none!important;justify-content:flex-start!important;max-width:100%!important}
 </style>
+<script id="sak-footer-cleanup-enforce">
+(()=>{const selectors='#sakBottomHolidayCountdowns,#sakHolidayCountdowns';function apply(){document.querySelectorAll(selectors).forEach(el=>{if(el.style.getPropertyValue('display')!=='none'||el.style.getPropertyPriority('display')!=='important')el.style.setProperty('display','none','important');});const footer=document.querySelector('.sakaker-copyright');if(footer){for(const [k,v] of Object.entries({left:'env(safe-area-inset-left,0px)',right:'auto',bottom:'max(4px,env(safe-area-inset-bottom))',transform:'none',translate:'none'})){if(footer.style.getPropertyValue(k)!==v||footer.style.getPropertyPriority(k)!=='important')footer.style.setProperty(k,v,'important');}}}apply();new MutationObserver(apply).observe(document.body,{childList:true,subtree:true});window.addEventListener('load',apply,{once:true});})();
+</script>
