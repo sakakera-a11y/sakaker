@@ -80,19 +80,20 @@ function validDay(day) {
 }
 
 function scheduledPuzzleDay(day) {
-  // The Castle Newspaper now releases one fresh crossword every Riyadh day.
-  return day;
+  const date = new Date(day + "T00:00:00Z");
+  date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 3) % 7);
+  return date.toISOString().slice(0, 10);
 }
 
 function previousPuzzleDay(day) {
   const date = new Date(`${day}T00:00:00.000Z`);
-  date.setUTCDate(date.getUTCDate() - 1);
+  date.setUTCDate(date.getUTCDate() - 7);
   return date.toISOString().slice(0, 10);
 }
 
 function nextPuzzleDay(day) {
   const date = new Date(`${day}T00:00:00.000Z`);
-  date.setUTCDate(date.getUTCDate() + 1);
+  date.setUTCDate(date.getUTCDate() + 7);
   return date.toISOString().slice(0, 10);
 }
 
@@ -113,9 +114,9 @@ function hash(value) {
 
 function releaseIndex(day) {
   // Daily release index: each Riyadh calendar day receives a new word-square mix.
-  const anchor = Date.parse("2026-12-12T00:00:00Z");
+  const anchor = Date.parse("2026-12-10T00:00:00Z");
   const current = Date.parse(`${day}T00:00:00Z`);
-  return Math.max(0, Math.floor((current - anchor) / 86400000));
+  return Math.max(0, Math.floor((current - anchor) / 604800000));
 }
 
 function blockOrderForPuzzle(count, puzzleIndex) {
