@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -225,9 +226,17 @@ def main():
                 playlist_ids.append(pid)
 
     playlist_cache = {}
-    for pid in playlist_ids:
-        print(f"Reading source playlist {pid}", flush=True)
-        playlist_cache[pid] = fetch_playlist(pid)
+    # Fetch a small number of independent source playlists concurrently.
+    # This preserves every configured source while avoiding a long serial wait.
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        futures = {
+            executor.submit(fetch_playlist, pid): pid
+            for pid in playlist_ids
+        }
+        for future in as_completed(futures):
+            pid = futures[future]
+            print(f"Finished reading source playlist {pid}", flush=True)
+            playlist_cache[pid] = future.result()
 
     # Mark the currently displayed playlist entries as already used before
     # selecting replacements, preventing the first run from recycling them.
