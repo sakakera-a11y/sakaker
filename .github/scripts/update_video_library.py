@@ -236,14 +236,18 @@ def main():
         for future in as_completed(futures):
             pid = futures[future]
             print(f"Finished reading source playlist {pid}", flush=True)
-            playlist_cache[pid] = future.result()
+            try:
+                playlist_cache[pid] = future.result()
+            except (RuntimeError, subprocess.TimeoutExpired) as exc:
+                print(f"::warning::Source {pid} unavailable: {exc}", flush=True)
+                playlist_cache[pid] = []
 
     # Mark the currently displayed playlist entries as already used before
     # selecting replacements, preventing the first run from recycling them.
     for key in TARGETS:
         for seed in data[key]["seeds"]:
             pid, index = seed.get("list"), seed.get("index", 0)
-            if pid and isinstance(index, int) and 0 <= index < len(playlist_cache[pid]):
+            if pid and isinstance(index, int) and 0 <= index < len(playlist_cache.get(pid, [])):
                 entry = playlist_cache[pid][index] or {}
                 old_id = entry.get("id")
                 if old_id and VIDEO_ID_RE.fullmatch(old_id):
@@ -252,6 +256,7 @@ def main():
                 used.add(seed["id"])
 
     newly_selected = []
+    published_ids = set()
     for key in TARGETS:
         chosen = []
         local_seen = set()
@@ -265,7 +270,7 @@ def main():
         ))
 
         for pid in source_order:
-            for entry in playlist_cache[pid]:
+            for entry in playlist_cache.get(pid, []):
                 if not entry:
                     continue
                 video_id = entry.get("id")
@@ -280,6 +285,19 @@ def main():
                 newly_selected.append(video_id)
                 time.sleep(0.12)
 
+        if not chosen:
+            for fallback in (fetch_archive_fallback, fetch_commons_fallback):
+                try:
+                    fresh = fallback(key, used, 25)
+                except (requests.RequestException, ValueError) as exc:
+                    print(f"::warning::{key}: {fallback.__name__}: {exc}", flush=True)
+                    continue
+                chosen.extend(fresh)
+                local_seen.update(item["id"] for item in fresh)
+                newly_selected.extend(item["id"] for item in fresh)
+                if chosen:
+                    break
+
         # Keep every newly discovered unique item; there is deliberately no
         # fixed per-category target. If a source has no fresh entries, retain
         # the currently published entries rather than emptying the category.
@@ -287,12 +305,14 @@ def main():
         retained_ids = set(local_seen)
         for old_seed in data[key]["seeds"]:
             old_id = old_seed.get("id")
-            if not old_id or old_id in retained_ids:
+            if not old_id or old_id in retained_ids or old_id in published_ids:
                 continue
             retained.append(old_seed)
             retained_ids.add(old_id)
+        chosen.extend(retained)
         if not chosen:
-            chosen = retained
+            raise RuntimeError(f"No playable ID records available for {key}; preserving published library")
+        published_ids.update(item["id"] for item in chosen)
         data[key]["seeds"] = chosen
         print(
             f"{key}: selected {len(newly_selected)} fresh videos; "
@@ -300,6 +320,9 @@ def main():
             f"(total {len(chosen)})",
             flush=True,
         )
+
+    if not newly_selected and not any(playlist_cache.values()):
+        raise RuntimeError("All video sources unavailable; preserving published library and refresh date")
 
     # Ensure only the six requested seed arrays changed in the DATA structure.
     rebuilt = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
