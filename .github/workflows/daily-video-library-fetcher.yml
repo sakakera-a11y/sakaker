@@ -1,16 +1,16 @@
-name: Daily video library fetcher
+name: Weekly video library fetcher
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "videos.html"
-      - ".github/scripts/update_video_library.py"
-      - ".github/workflows/daily-video-library-fetcher.yml"
   schedule:
-    - cron: "0 5 * * *"
-    - cron: "0 17 * * *"
+    - cron: "0 5 * * 3"
+    - cron: "0 5 * * 4"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Prepare or publish
+        type: choice
+        options: [prepare, publish]
+        default: prepare
   pull_request:
     paths:
       - ".github/scripts/update_video_library.py"
@@ -21,7 +21,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: sakaker-daily-video-library
+  group: sakaker-weekly-video-library
   cancel-in-progress: false
 
 jobs:
@@ -47,19 +47,21 @@ jobs:
 
       - name: Fetch and validate unique video IDs
         if: github.event_name != 'pull_request'
-        run: python .github/scripts/update_video_library.py --history-file video-library-history.json
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (github.event.schedule == '0 5 * * 4' && 'publish' || 'prepare') }}
+        run: python .github/scripts/update_video_library.py --history-file video-library-history.json --mode "$MODE"
 
       - name: Commit and push only validated library updates
         if: github.event_name != 'pull_request'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add videos.html video-library-history.json
+          git add -A -- videos.html video-library-history.json video-library-pending.json
           if git diff --cached --quiet; then
             echo "No validated video-library changes to publish."
             exit 0
           fi
-          git commit -m "Refresh daily video library with unique videos"
+          git commit -m "Update weekly video library preparation or publication"
           # A user edit or another automation may have reached main while
           # this job was fetching. Rebase the validated data update first.
           git pull --rebase origin main
