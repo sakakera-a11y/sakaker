@@ -194,6 +194,7 @@ def fetch_commons_fallback(category: str, used: set[str], needed: int):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--history-file", default="video-library-history.json")
+    parser.add_argument("--mode", choices=("prepare", "publish"), required=True)
     args = parser.parse_args()
 
     html = HTML_PATH.read_text(encoding="utf-8")
@@ -208,6 +209,39 @@ def main():
     else:
         history = {"used_ids": []}
     used = set(history.get("used_ids", []))
+
+    pending_path = REPO / "video-library-pending.json"
+    if args.mode == "publish":
+        if not pending_path.exists():
+            raise RuntimeError("Wednesday preparation is missing")
+        pending = json.loads(pending_path.read_text(encoding="utf-8"))
+        from datetime import timedelta
+        prepared = datetime.fromisoformat(pending["prepared_at"])
+        if not timedelta(0) <= datetime.now(timezone.utc) - prepared <= timedelta(hours=48):
+            raise RuntimeError("Prepared videos are stale")
+        existing = {item.get("id") for key in TARGETS for item in data[key]["seeds"]}
+        for key in TARGETS:
+            fresh = []
+            for item in pending["categories"].get(key, [])[:100]:
+                vid = item.get("id")
+                if vid and available_video(vid) and vid not in existing and vid not in used:
+                    fresh.append(item)
+                    existing.add(vid)
+                    used.add(vid)
+            data[key]["seeds"] = fresh + data[key]["seeds"]
+            print(f"{key}: publishing {len(fresh)} new videos")
+        rebuilt = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+        new_html = html[:match.start(1)] + rebuilt + html[match.end(1):]
+        checked_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+        new_html, count = re.subn(r'(<p\\b[^>]*\\bid="libraryUpdateDate"[^>]*\\bdata-updated-at=")[^"]*(")', lambda m: m.group(1) + checked_at + m.group(2), new_html, count=1)
+        if count != 1:
+            raise RuntimeError("Missing refresh date")
+        load_data(new_html)
+        history.update(used_ids=sorted(used), updated_at=checked_at)
+        HTML_PATH.write_text(new_html, encoding="utf-8")
+        history_path.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        pending_path.unlink()
+        return
 
     playlist_ids = []
     for key in TARGETS:
@@ -256,7 +290,7 @@ def main():
                 used.add(seed["id"])
 
     newly_selected = []
-    published_ids = set()
+    prepared_categories = {}
     for key in TARGETS:
         chosen = []
         local_seen = set()
@@ -270,7 +304,11 @@ def main():
         ))
 
         for pid in source_order:
+            if len(chosen) >= 100:
+                break
             for entry in playlist_cache.get(pid, []):
+                if len(chosen) >= 100:
+                    break
                 if not entry:
                     continue
                 video_id = entry.get("id")
@@ -285,81 +323,25 @@ def main():
                 newly_selected.append(video_id)
                 time.sleep(0.12)
 
-        if not chosen:
+        if len(chosen) < 100:
             for fallback in (fetch_archive_fallback, fetch_commons_fallback):
                 try:
-                    fresh = fallback(key, used, 25)
+                    fresh = fallback(key, used, 100 - len(chosen))
                 except (requests.RequestException, ValueError) as exc:
                     print(f"::warning::{key}: {fallback.__name__}: {exc}", flush=True)
                     continue
                 chosen.extend(fresh)
                 local_seen.update(item["id"] for item in fresh)
                 newly_selected.extend(item["id"] for item in fresh)
-                if chosen:
+                if len(chosen) >= 100:
                     break
 
-        # Keep every newly discovered unique item; there is deliberately no
-        # fixed per-category target. If a source has no fresh entries, retain
-        # the currently published entries rather than emptying the category.
-        retained = []
-        retained_ids = set(local_seen)
-        for old_seed in data[key]["seeds"]:
-            old_id = old_seed.get("id")
-            if not old_id or old_id in retained_ids or old_id in published_ids:
-                continue
-            retained.append(old_seed)
-            retained_ids.add(old_id)
-        chosen.extend(retained)
-        if not chosen:
-            raise RuntimeError(f"No playable ID records available for {key}; preserving published library")
-        published_ids.update(item["id"] for item in chosen)
-        data[key]["seeds"] = chosen
-        print(
-            f"{key}: selected {len(newly_selected)} fresh videos; "
-            f"retained {len(chosen) - len(newly_selected)} existing entries "
-            f"(total {len(chosen)})",
-            flush=True,
-        )
+        prepared_categories[key] = chosen
+        print(f"{key}: prepared {len(chosen)} new videos", flush=True)
 
     if not newly_selected and not any(playlist_cache.values()):
-        raise RuntimeError("All video sources unavailable; preserving published library and refresh date")
-
-    # Ensure only the six requested seed arrays changed in the DATA structure.
-    rebuilt = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-    new_html = html[:match.start(1)] + rebuilt + html[match.end(1):]
-
-    # Re-parse and validate the final DATA block before writing anything.
-    _, verified = load_data(new_html)
-    all_new = []
-    for key in TARGETS:
-        seeds = verified[key]["seeds"]
-        ids = [item.get("id") for item in seeds]
-        if len(set(ids)) != len(ids) or any(not x for x in ids):
-            raise RuntimeError(f"Final validation failed for {key}: missing or duplicate IDs")
-        all_new.extend(ids)
-    if len(all_new) != len(set(all_new)):
-        raise RuntimeError("Duplicate video IDs found across target categories")
-
-    # Protected sections must remain byte-for-byte identical at the data level.
-    for key, original in json.loads(match.group(1)).items():
-        if key not in TARGETS and verified[key] != original:
-            raise RuntimeError(f"Protected category changed unexpectedly: {key}")
-
-    history["used_ids"] = sorted(used)
-    # Record the time of the latest fully successful daily check, even when
-    # every selected video is unchanged and there is no new content to publish.
-    checked_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-    date_pattern = r'(<p\b[^>]*\bid="libraryUpdateDate"[^>]*\bdata-updated-at=")[^"]*(")'
-    new_html, date_count = re.subn(date_pattern, lambda m: m.group(1) + checked_at + m.group(2), new_html, count=1)
-    if date_count != 1:
-        raise RuntimeError("Could not locate the video-library successful-refresh date marker")
-
-    history["used_ids"] = sorted(used)
-    history["updated_at"] = checked_at
-    HTML_PATH.write_text(new_html, encoding="utf-8")
-    history_path.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Updated videos.html with {len(newly_selected)} unique video IDs.")
-    print(f"History now contains {len(history['used_ids'])} IDs.")
+        raise RuntimeError("All video sources unavailable; preserving published library")
+    pending_path.write_text(json.dumps({"prepared_at": datetime.now(timezone.utc).isoformat(), "categories": prepared_categories}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 if __name__ == "__main__":
     main()
