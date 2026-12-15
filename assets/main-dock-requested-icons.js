@@ -1,4 +1,5 @@
 /* SAKAKER - unified launcher registry and homepage dock controller.
+   Production deployment refresh: 2026-12-15.
    One registry owns launcher placement, Castle Index actions, and live media controls. */
 (()=>{'use strict';
  if(window.__sakMainDockRequestedIconsV16)return;
