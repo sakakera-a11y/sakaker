@@ -1,0 +1,41 @@
+name: Weekly knowledge
+on:
+  schedule:
+    - cron: '0 5 * * 3'
+    - cron: '0 5 * * 4'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [prepare, publish]
+        default: prepare
+permissions:
+  contents: write
+concurrency:
+  group: weekly-knowledge
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate and refresh
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (github.event.schedule == '0 5 * * 4' && 'publish' || 'prepare') }}
+        run: |
+          python -m py_compile .github/scripts/update_knowledge.py
+          python .github/scripts/update_knowledge.py "$MODE"
+          node --check assets/castle-newspaper.js
+      - name: Commit validated content
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A -- assets/castle-newspaper.js .github/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Refresh weekly knowledge content'
+          git pull --rebase origin main
+          git push
