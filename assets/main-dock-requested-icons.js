@@ -290,7 +290,7 @@
    if(!button||!button.isConnected)return;
    const dock=$(DOCK_ID);
    if(dock&&!dock.classList.contains('sakaker-main-menu-open'))return;
-   const focused=document.activeElement===button||event.target===button;
+   const focused=isLibraryTarget(document.activeElement)||isLibraryTarget(event.target);
    const recentlyFocused=!focused&&performance.now()<=armedUntil;
    if(!focused&&!recentlyFocused)return;
    event.preventDefault();
@@ -316,6 +316,7 @@
    /* Interactive dock: scoped to the open menu, with no continuous animation. */
    html body #${DOCK_ID}.sakaker-main-menu-open{
     gap:clamp(6px,1.2vw,12px)!important;
+    box-sizing:border-box!important;max-height:calc(100dvh - 110px)!important;overflow-y:auto!important;overflow-x:hidden!important;z-index:2147482000!important;
     background:linear-gradient(145deg,rgba(9,48,48,.94),rgba(8,20,35,.96))!important;
     border:1px solid rgba(224,190,105,.55)!important;
     border-radius:20px!important;
@@ -349,7 +350,7 @@
    }
    html body #${DOCK_ID} :is(#sakThoughtsStoriesLauncher,#sakVisitorPostsDockLauncher) .sak-ostrich-art{font-size:25px;line-height:1.2}
    @media(max-width:600px){
-    html body #${DOCK_ID}.sakaker-main-menu-open{gap:6px!important;border-radius:14px!important}
+    html body #${DOCK_ID}.sakaker-main-menu-open{gap:3px!important;border-radius:14px!important;max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 110px)!important;align-content:start!important}
    }
    @media(prefers-reduced-motion:reduce){
     html body #${DOCK_ID}.sakaker-main-menu-open,html body #${DOCK_ID}.sakaker-main-menu-open>*{
