@@ -433,7 +433,7 @@ function renderWeeklyActivity(p,type){
  const key=type+':'+date.toISOString().slice(0,10);
  const state=activityState[key]||(activityState[key]={index:0,score:0,checked:false,correct:false});
  const count=10, item=bank[(week*count+state.index)%bank.length];
- const box=document.createElement('section');box.className='cn-game';
+ const box=document.createElement('section');box.className='cn-game';box.lang=en?'en':'ar';box.dir=en?'ltr':'rtl';
  const title=document.createElement('h3');title.textContent=type==='quiz'?(en?'Test Your Knowledge':'اختبر معلوماتك'):(en?'Riddles':'الألغاز');
  const meta=document.createElement('p');meta.textContent=(en?'New challenge every Thursday · Score: ':'تحدٍ جديد كل خميس · النقاط: ')+state.score+' / '+count;
  box.append(title,meta);
@@ -441,24 +441,24 @@ function renderWeeklyActivity(p,type){
  if(state.index>=count){const done=document.createElement('p');done.textContent=en?'Weekly challenge completed.':'أكملت تحدي الأسبوع.';box.append(done);
  const percent=state.score*10;
  const grade=(en?['Needs practice','Pass','Good','Very good','Excellent','Outstanding']:['يحتاج إلى تدريب','مقبول','جيد','جيد جداً','ممتاز','امتياز'])[percent===100?5:percent>=90?4:percent>=80?3:percent>=70?2:percent>=60?1:0];
- const cert=document.createElement('section');cert.style.cssText='text-align:center;border:3px double #d4af37;border-radius:16px;padding:24px;margin:16px 0;background:#fff9e8;color:#352b16;';
+ const cert=document.createElement('section');cert.lang=en?'en':'ar';cert.dir=en?'ltr':'rtl';cert.style.cssText='text-align:center;border:3px double #d4af37;border-radius:16px;padding:24px;margin:16px 0;background:#fff9e8;color:#352b16;';
  const user=window.firebaseAuth?.currentUser;
  const name=String(user?.displayName||'').trim();
  const safeName=name&&!name.includes('@')?name:(en?'Player':'اللاعب');
- for(const [tag,value] of [['h2',en?'Sakaker · Certificate of Achievement':'سكاكر · شهادة تهنئة'],['p',en?'Presented to':'تُمنح إلى'],['h3',safeName],['p',title.textContent],['p',percent+'% — '+grade],['p',date.toISOString().slice(0,10)]]){
+ for(const [tag,value] of [['h2',en?'Sakaker · Certificate of Achievement':'سكاكر · شهادة تهنئة'],['p',en?'Presented to':'تُمنح إلى'],['h3',safeName],['p',title.textContent],['p',(en?'Correct answers: ':'الإجابات الصحيحة: ')+state.score+' / '+count],['p',(en?'Score: ':'النسبة: ')+percent+'%'],['p',(en?'Grade: ':'التقدير: ')+grade],['p',en?'Congratulations from Sakaker!':'تهانينا من موقع سكاكر!'],['p',new Intl.DateTimeFormat(en?'en-GB':'ar-SA',{dateStyle:'long',calendar:'gregory',timeZone:'Asia/Riyadh'}).format(new Date())]]){
   const el=document.createElement(tag);el.textContent=value;cert.appendChild(el);
  }
  box.append(cert);
  box.append(button(en?'Try again':'إعادة المحاولة',()=>{delete activityState[key];renderWeeklyActivity(p,type);}));p.replaceChildren(box);return;}
  const q=document.createElement('p');q.textContent=(state.index+1)+' / '+count+' · '+item[en?1:0];box.append(q);
  const level=document.createElement('p');level.textContent=(en?['Easy','Medium','Hard','Very hard','Expert']:['سهل','متوسط','صعب','صعب جداً','شبه مستحيل'])[Math.floor(state.index/2)];box.append(level);
- const input=document.createElement('input');input.type='text';input.setAttribute('aria-label',en?'Your answer':'إجابتك');input.placeholder=en?'Your answer':'اكتب إجابتك';input.disabled=state.checked;box.append(input);
- const normalize=x=>String(x).normalize('NFC').toLowerCase().replace(/[أإآ]/g,'ا').replace(/[ً-ْ]/g,'').replace(/^(ال|a |an |the )/,'').trim();
- const check=()=>{if(state.checked||!input.value.trim())return;state.checked=true;state.correct=normalize(input.value)===normalize(item[en?3:2]);if(state.correct)state.score++;renderWeeklyActivity(p,type);};
+ const input=document.createElement('input');input.type='text';input.dir='auto';input.lang=en?'en':'ar';input.value=state.draft||'';input.addEventListener('input',()=>{state.draft=input.value;});input.setAttribute('aria-label',en?'Your answer':'إجابتك');input.placeholder=en?'Your answer':'اكتب إجابتك';input.disabled=state.checked;box.append(input);
+ const normalize=x=>String(x).normalize('NFKC').trim().replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).toLowerCase().replace(/[أإآ]/g,'ا').replace(/[ً-ْ]/g,'').replace(/^(ال|a |an |the )/,'').trim();
+ const check=()=>{if(state.checked||!input.value.trim())return;state.checked=true;state.correct=[item[2],item[3]].some(answer=>normalize(input.value)===normalize(answer));if(state.correct)state.score++;renderWeeklyActivity(p,type);};
  const submit=button(en?'Check':'تحقق',check);submit.disabled=state.checked;box.append(submit);
  input.addEventListener('keydown',e=>{if(e.key==='Enter')check();});
  const reveal=button(en?'Show answer':'إظهار الحل',()=>{state.checked=true;state.correct=false;renderWeeklyActivity(p,type);});reveal.disabled=state.checked;box.append(reveal);
- if(state.checked){const out=document.createElement('p');out.setAttribute('role','status');out.textContent=(state.correct?(en?'Correct! ':'صحيح! '):(en?'Answer: ':'الإجابة: '))+item[en?3:2];box.append(out,button(en?'Next':'التالي',()=>{state.index++;state.checked=false;state.correct=false;renderWeeklyActivity(p,type);}));}
+ if(state.checked){const out=document.createElement('p');out.setAttribute('role','status');out.textContent=(state.correct?(en?'Correct! ':'صحيح! '):(en?'Answer: ':'الإجابة: '))+item[en?3:2];box.append(out,button(en?'Next':'التالي',()=>{state.index++;state.draft='';state.checked=false;state.correct=false;renderWeeklyActivity(p,type);}));}
  p.replaceChildren(box);
 }
 function renderNewspaperRiddles(p){renderWeeklyActivity(p,'riddles');}
