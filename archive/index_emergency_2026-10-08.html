@@ -44705,6 +44705,37 @@ html body #sakakerBusinessAd:not(:has(#sakakerBusinessIcon))::after,
 html body #sakakerBusinessCenterHost:empty::before,
 html body #sakakerBusinessCenterHost:empty::after{content:none!important;display:none!important}
 </style>
+
+<!-- Sakaker media library: independent login entry and dialog -->
+<style id="sakMediaLibraryStyles">
+#sakMediaLibraryButton{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto;color:#ffe3a0;background:#18252c;border:1px solid #b99b56;border-radius:24px;padding:10px 18px;font:600 14px system-ui;cursor:pointer;max-width:100%;flex-shrink:0}
+#sakMediaLibraryDialog{box-sizing:border-box;width:min(680px,94vw);max-height:88dvh;overflow:auto;background:#17232c;color:#fff;border:1px solid #b99b56;border-radius:18px;padding:20px;font:16px system-ui;z-index:2147483647}
+#sakMediaLibraryDialog::backdrop{background:#000b}
+#sakMediaLibraryDialog button,#sakMediaLibraryDialog a{font:inherit;color:#ffe3a0;background:#263844;border:1px solid #b99b56;border-radius:10px;padding:10px;cursor:pointer;text-decoration:none}
+#sakMediaLibraryDialog header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#sakMediaLibraryTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+#sakMediaLibraryTabs button[aria-selected="true"]{background:#ffe3a0;color:#17232c}
+#sakMediaLibraryDialog p{line-height:1.6}
+#sakMediaLibraryDialog a{display:inline-block}
+</style>
+<script id="sakMediaLibraryEntry">
+(()=>{function init(){
+const box=document.getElementById('loginBox');if(!box||document.getElementById('sakMediaLibraryButton'))return;
+const btn=document.createElement('button');btn.id='sakMediaLibraryButton';btn.type='button';btn.setAttribute('aria-haspopup','dialog');
+const dlg=document.createElement('dialog');dlg.id='sakMediaLibraryDialog';dlg.setAttribute('aria-labelledby','sakMediaLibraryTitle');
+dlg.innerHTML='<header><h2 id="sakMediaLibraryTitle"></h2><button type="button" id="sakMediaLibraryClose" aria-label="Close">×</button></header><div id="sakMediaLibraryTabs" role="tablist"></div><section role="tabpanel" id="sakMediaLibraryPanel"><h3></h3><p role="status"></p><a target="_blank" rel="noopener noreferrer"></a></section>';
+document.body.append(dlg);box.append(btn);
+const tabs=dlg.querySelector('#sakMediaLibraryTabs'),panel=dlg.querySelector('#sakMediaLibraryPanel'),link=panel.querySelector('a');let selected='movies',config=null;
+const ar=()=>!/^en/i.test(document.documentElement.lang||'ar');
+function render(){const a=ar();btn.textContent=a?'🎬 مكتبة سكاكر الفنية':'🎬 Sakaker Media Library';dlg.dir=a?'rtl':'ltr';dlg.querySelector('h2').textContent=a?'مكتبة سكاكر الفنية':'Sakaker Media Library';dlg.querySelector('#sakMediaLibraryClose').setAttribute('aria-label',a?'إغلاق':'Close');tabs.replaceChildren();
+const sections=[{id:'movies',title:{ar:'الأفلام',en:'Movies'}},{id:'umm-kulthum',title:{ar:'أغاني أم كلثوم',en:'Umm Kulthum Songs'}}];
+for(const section of sections){const t=document.createElement('button');t.type='button';t.setAttribute('role','tab');t.id='sakMediaTab-'+section.id;t.setAttribute('aria-controls',panel.id);t.setAttribute('aria-selected',String(selected===section.id));t.textContent=(section.id==='movies'?'🎬 ':'🎵 ')+section.title[a?'ar':'en'];t.onclick=()=>{selected=section.id;render();document.getElementById(t.id)?.focus()};tabs.append(t);}
+panel.setAttribute('aria-labelledby','sakMediaTab-'+selected);panel.querySelector('h3').textContent=sections.find(x=>x.id===selected).title[a?'ar':'en'];panel.querySelector('p').textContent=a?'فهرسة الملفات والتشغيل الداخلي قيد الربط. يمكنك فتح المجلد المشترك لجميع الأفلام والأغاني حالياً.':'File indexing and in-site playback are pending integration. You can currently open the shared folder for all movies and songs.';
+const url=config?.source?.folderUrl;link.href=typeof url==='string'&&url.startsWith('https://drive.google.com/drive/folders/')?url:'https://drive.google.com/drive/folders/1uEqzF8fr0YSUIY8rMIt8e1E7gpJNB41h';link.textContent=a?'فتح المجلد في Google Drive':'Open folder in Google Drive';}
+btn.addEventListener('click',async()=>{render();if(!dlg.open)dlg.showModal();try{const res=await fetch('/media-library.json',{cache:'no-cache'});if(res.ok){config=await res.json();if(dlg.open)render();}}catch{}});
+dlg.querySelector('#sakMediaLibraryClose').onclick=()=>dlg.close();dlg.addEventListener('close',()=>btn.focus());new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});render();
+}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();})();
+</script>
 </body>
 </html>
 
