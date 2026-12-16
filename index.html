@@ -44720,11 +44720,11 @@ html body #sakakerBusinessCenterHost:empty::after{content:none!important;display
 </style>
 <script id="sakMediaLibraryEntry">
 (()=>{function init(){
-const box=document.getElementById('loginBox');if(!box||document.getElementById('sakMediaLibraryButton'))return;
+const box=document.getElementById('loginBox');if(!box||document.getElementById('sakMediaLibraryDialog'))return;
 const btn=document.createElement('button');btn.id='sakMediaLibraryButton';btn.type='button';btn.setAttribute('aria-haspopup','dialog');
 const dlg=document.createElement('dialog');dlg.id='sakMediaLibraryDialog';dlg.setAttribute('aria-labelledby','sakMediaLibraryTitle');
 dlg.innerHTML='<header><h2 id="sakMediaLibraryTitle"></h2><button type="button" id="sakMediaLibraryClose" aria-label="Close">×</button></header><div id="sakMediaLibraryTabs" role="tablist"></div><section role="tabpanel" id="sakMediaLibraryPanel"><h3></h3><p role="status"></p><a target="_blank" rel="noopener noreferrer"></a></section>';
-document.body.append(dlg);box.append(btn);
+document.body.append(dlg);box.insertAdjacentElement('afterend',btn);
 const tabs=dlg.querySelector('#sakMediaLibraryTabs'),panel=dlg.querySelector('#sakMediaLibraryPanel'),link=panel.querySelector('a');let selected='movies',config=null,media=null,failed=false;
 const ar=()=>!/^en/i.test(document.documentElement.lang||'ar');
 function render(){const a=ar();btn.textContent=a?'🎬 مكتبة سكاكر الفنية':'🎬 Sakaker Media Library';dlg.dir=a?'rtl':'ltr';dlg.querySelector('h2').textContent=a?'مكتبة سكاكر الفنية':'Sakaker Media Library';dlg.querySelector('#sakMediaLibraryClose').setAttribute('aria-label',a?'إغلاق':'Close');tabs.replaceChildren();
@@ -45285,3 +45285,8 @@ html body .sakaker-copyright-inner{margin:0!important;transform:none!important;t
 <script id="sak-footer-cleanup-enforce">
 (()=>{const selectors='#sakBottomHolidayCountdowns,#sakHolidayCountdowns';function apply(){document.querySelectorAll(selectors).forEach(el=>{if(document.body.classList.contains('locked')&&el.closest('#loginOverlay')&&el.id==='sakBottomHolidayCountdowns'){if(el.style.getPropertyValue('display')==='none')el.style.removeProperty('display');}else if(el.style.getPropertyValue('display')!=='none'||el.style.getPropertyPriority('display')!=='important')el.style.setProperty('display','none','important');});const footer=document.querySelector('.sakaker-copyright');if(footer){for(const [k,v] of Object.entries({left:'env(safe-area-inset-left,0px)',right:'auto',bottom:'max(4px,env(safe-area-inset-bottom))',transform:'none',translate:'none'})){if(footer.style.getPropertyValue(k)!==v||footer.style.getPropertyPriority(k)!=='important')footer.style.setProperty(k,v,'important');}}}apply();const observer=new MutationObserver(apply);observer.observe(document.body,{childList:true,subtree:true});observer.observe(document.body,{attributes:true,attributeFilter:['class']});window.addEventListener('load',apply,{once:true});})();
 </script>
+
+<style id="sakMediaLoginFinalOverride">
+html body #loginOverlay #loginPianoKeyboardHint,html body.locked #sakSecondStreamCorner,html body.locked #sakSecondStreamCircle,html body.locked #sakSecondStreamCircleSecure{display:none!important;visibility:hidden!important;pointer-events:none!important}
+html body #loginOverlay #sakMediaLibraryButton{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;inset:auto!important;transform:none!important;z-index:10!important;margin:12px auto!important;width:max-content!important;max-width:95%!important;pointer-events:auto!important}
+</style>
