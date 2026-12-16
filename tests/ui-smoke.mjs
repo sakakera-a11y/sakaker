@@ -32,13 +32,19 @@ try {
           controls:controls.every(id=>{const el=document.getElementById(id);if(!el)return false;const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=="none"&&s.visibility!=="hidden"}),
           lang:document.documentElement.lang};
       });
+      // Auth and legacy layout scripts can initialize before the locale listener is installed.
+      await page.waitForFunction(() => {
+        const button=document.getElementById("loginLanguageButton"),box=document.getElementById("loginBox");
+        const en=document.documentElement.lang==="en";
+        return typeof button?.onclick==="function"&&button.textContent.trim()===(en?"العربية":"English")&&box?.getAttribute("aria-label")===(en?"Login":"تسجيل الدخول");
+      },null,{timeout:15000});
       const initialTitleState=await titleState();
       const loginLang=page.locator("#loginLanguageButton");
       await loginLang.click({timeout:8000});
-      await page.waitForFunction(old=>document.documentElement.lang!==old,initialTitleState.lang,{timeout:5000});
+      await page.waitForFunction(old=>document.documentElement.lang!==old,initialTitleState.lang,{timeout:15000});
       const translatedTitleState=await titleState();
       await loginLang.click({timeout:8000});
-      await page.waitForFunction(old=>document.documentElement.lang===old,initialTitleState.lang,{timeout:5000});
+      await page.waitForFunction(old=>document.documentElement.lang===old,initialTitleState.lang,{timeout:15000});
       row.loginTitleRemoved=initialTitleState.hidden&&initialTitleState.controls&&translatedTitleState.hidden&&translatedTitleState.controls;
       row.natureBackground = await page.evaluate(async () => {
         const bg=document.getElementById("sakLoginNatureBackground");
