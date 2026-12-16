@@ -187,9 +187,15 @@
     event.stopPropagation();
     event.stopImmediatePropagation();
    }
+   // pointerup and click can both schedule this transition. A second close
+   // must not steal focus from a different launcher the user has selected.
    setTimeout(()=>{
+    const popup=$('livePopup');
+    const currentlyOpen=popup?.getAttribute('aria-hidden')==='false'&&document.body.classList.contains('sakaker-live-popup-open');
+    if(open===!!currentlyOpen)return;
+    const active=document.activeElement;
     setLiveOpen(open);
-    if(!open)$('liveFlasher')?.focus();
+    if(!open&&(active===document.body||active===$('closePopup')||popup?.contains(active)))$('liveFlasher')?.focus({preventScroll:true});
    },0);
   };
   window.addEventListener('pointerup',event=>{
@@ -324,6 +330,26 @@
     box-shadow:0 16px 48px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12)!important;
     animation:sakDockReveal 220ms ease-out both;
     overscroll-behavior:contain;
+   }
+   /* The old corner-sized dock clipped the last rows of icons on phones.
+      Keep the same centered layout, with enough columns and a scrollable panel. */
+   html body #${DOCK_ID}#${DOCK_ID}.sakaker-main-menu-open{
+    scroll-behavior:auto!important;
+    scroll-padding:12px!important;
+    overscroll-behavior:contain!important;
+   }
+   @media(max-width:600px){
+    html body #${DOCK_ID}#${DOCK_ID}.sakaker-main-menu-open{
+     width:min(360px,calc(100vw - 20px))!important;
+     max-width:calc(100vw - 20px)!important;
+     bottom:max(118px,var(--sak-dock-bottom,118px),env(safe-area-inset-bottom))!important;
+     max-height:min(56dvh,calc(100dvh - 190px))!important;
+     grid-template-columns:repeat(4,minmax(0,1fr))!important;
+     grid-auto-rows:70px!important;
+     gap:5px!important;padding:34px 8px 10px!important;
+     justify-items:center!important;align-content:start!important;
+    }
+    html body #${DOCK_ID} :is(#sakThoughtsStoriesLauncher,#sakVisitorPostsDockLauncher){width:100%;max-width:66px;min-height:64px;box-sizing:border-box}
    }
    html body #${DOCK_ID}.sakaker-main-menu-open>:not(#sakakerDockCloseButton){
     transition:translate 160ms ease,scale 160ms ease,filter 160ms ease,box-shadow 160ms ease;
