@@ -4600,7 +4600,13 @@ html body #emeraldMusicHost #emPanel .emBox{
 <body class="locked">
 
 <div id="loginOverlay">
-<video id="sakLoginBackgroundVideo" autoplay loop muted playsinline webkit-playsinline preload="none" aria-hidden="true" data-src="https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/%D8%B6%D8%B9_%D8%A7%D9%84%D8%A7%D9%85%D9%88%D8%A7%D8%AC_%D8%AA%D8%AA%D9%84%D8%A7%D8%B7%D9%85_%D9%88%D9%83%D8%B0%D9%84%D9%83_%D8%A7%D9%84%D8%B3%D9%81%D9%8A%D9%86.mp4"></video>
+<div id="sakLoginNatureBackground" aria-hidden="true">
+  <div class="sak-nature-scene sak-nature-lake"></div>
+  <div class="sak-nature-scene sak-nature-forest"></div>
+  <div class="sak-nature-scene sak-nature-coast"></div>
+  <div class="sak-nature-shade"></div>
+  <span class="sak-nature-signature" dir="ltr">sakaker.co</span>
+</div>
 
 <div id="bird-sound-btn" title="تشغيل/إيقاف صوت البحر والنوارس" style="
   position: fixed;
@@ -39322,18 +39328,11 @@ html body #sakakerAllIconsDock :is(#sakEmeraldChessIcon,#sakShoppingIcon,#sakAud
     const siteVideo=makeVideo('sakakerSiteBirdsVideo');
     if(!siteVideo.parentElement) document.body.insertBefore(siteVideo, document.body.firstChild);
 
-    const loginVideo=makeVideo('sakakerLoginBirdsVideo');
-    if(!loginVideo.parentElement) login.insertBefore(loginVideo, login.firstChild);
-
     const sync=function(){
       const locked=document.body.classList.contains('locked');
-      if(locked){
+      if(locked || document.hidden){
         siteVideo.pause();
-        loginVideo.style.display='block';
-        start(loginVideo);
       }else{
-        loginVideo.pause();
-        loginVideo.style.display='none';
         start(siteVideo);
       }
     };
@@ -45772,4 +45771,76 @@ html body.locked #loginOverlay #loginBox#loginBox button.loginAction.socialLogin
   margin-block:3px!important;min-height:44px!important;
 }
 html body.locked #loginOverlay#loginOverlay > #sakMediaLibraryButton{margin-block:4px 0!important}
+</style>
+
+<style id="sak-login-nature-rotation-20261216">
+/* Login only: bundled WebP scenes, compositor-based slow movement, 60-second rotation. */
+html body.locked #loginOverlay#loginOverlay{
+  background:#092c30!important;
+  isolation:isolate;
+}
+#loginOverlay #sakLoginNatureBackground{
+  display:none!important;
+  position:fixed!important;inset:0!important;
+  width:100%!important;height:100%!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  z-index:0!important;pointer-events:none!important;
+  background:#092c30!important;
+}
+html body.locked #loginOverlay #sakLoginNatureBackground{
+  display:block!important;visibility:visible!important;
+}
+#sakLoginNatureBackground .sak-nature-scene{
+  position:absolute;inset:0;overflow:hidden;
+  background-size:cover;background-position:center;background-repeat:no-repeat;
+  animation:sakNatureDrift 180s ease-in-out infinite alternate;
+  transform:scale(1.025);
+}
+#sakLoginNatureBackground .sak-nature-lake{
+  background-image:url("/assets/login-nature/mountain-lake.webp");
+}
+#sakLoginNatureBackground .sak-nature-forest{
+  background-image:url("/assets/login-nature/forest-waterfall.webp");
+  opacity:0;
+  animation:sakNatureDrift 180s ease-in-out infinite alternate,sakNatureForest 180s linear infinite;
+}
+#sakLoginNatureBackground .sak-nature-coast{
+  background-image:url("/assets/login-nature/coast-sunset.webp");
+  opacity:0;
+  animation:sakNatureDrift 180s ease-in-out infinite alternate,sakNatureCoast 180s linear infinite;
+}
+@keyframes sakNatureDrift{
+  from{transform:scale(1.025) translate(-.15%,0)}
+  to{transform:scale(1.09) translate(.8%,-.55%)}
+}
+/* At 60s and 120s the next scene is fully visible; at 180s return to lake. */
+@keyframes sakNatureForest{
+  0%,32.222%{opacity:0}
+  33.333%,66.667%{opacity:1}
+  67.778%,100%{opacity:0}
+}
+@keyframes sakNatureCoast{
+  0%,65.556%{opacity:0}
+  66.667%,98.889%{opacity:1}
+  100%{opacity:0}
+}
+#sakLoginNatureBackground .sak-nature-shade{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at center,rgba(0,16,22,.45) 0%,rgba(0,12,18,.20) 65%,rgba(0,12,18,.25) 100%);
+}
+#sakLoginNatureBackground .sak-nature-signature{
+  position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:max(16px,env(safe-area-inset-left));
+  font:700 clamp(13px,1.25vw,22px)/1.25 system-ui,sans-serif;
+  color:#fff;text-shadow:0 2px 4px #00151c,0 0 12px #00151c;
+  letter-spacing:.04em;white-space:nowrap;
+}
+@media(max-width:600px),(max-height:480px){
+  #sakLoginNatureBackground .sak-nature-signature{
+    top:max(12px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));bottom:auto;font-size:13px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #sakLoginNatureBackground .sak-nature-scene{animation:none!important;transform:none!important}
+  #sakLoginNatureBackground .sak-nature-forest,#sakLoginNatureBackground .sak-nature-coast{opacity:0!important}
+}
 </style>
