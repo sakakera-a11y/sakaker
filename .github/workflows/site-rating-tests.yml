@@ -1,0 +1,34 @@
+name: Sakaker visitor feedback tests
+on:
+  pull_request:
+    paths:
+      - 'assets/site-rating.js'
+      - 'assets/main-dock-requested-icons.js'
+      - 'functions/api/site-rating.js'
+      - 'migrations/0003_site_rating.sql'
+      - 'tests/site-rating*.mjs'
+      - '.github/workflows/site-rating-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'assets/site-rating.js'
+      - 'assets/main-dock-requested-icons.js'
+      - 'functions/api/site-rating.js'
+      - 'migrations/0003_site_rating.sql'
+      - 'tests/site-rating*.mjs'
+      - '.github/workflows/site-rating-tests.yml'
+permissions:
+  contents: read
+jobs:
+  visitor-feedback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/site-rating.test.mjs tests/castle-rating.test.mjs
+      - run: npm install --no-save playwright@1.52.0
+      - run: npx playwright install --with-deps chromium
+      - run: node --test tests/site-rating-ui.mjs
