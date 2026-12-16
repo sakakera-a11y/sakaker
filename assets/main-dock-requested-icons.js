@@ -6,7 +6,7 @@
  window.__sakMainDockRequestedIconsV16=true;
 
  const DOCK_ID='sakakerAllIconsDock';
- const REGISTRY_VERSION='16.6';
+ const REGISTRY_VERSION='16.7';
  const $=id=>document.getElementById(id);
  const isEn=()=>String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
  const normalizeLabel=value=>String(value||'')
@@ -241,6 +241,7 @@
   fact:{placement:'index',selectors:[],labels:['معلومة اليوم','fact of the day'],run:()=>callFirst(['openTodayFact'])},
   wisdom:{placement:'index',selectors:[],labels:['حكم وأمثال','wisdom & proverbs','wisdom and proverbs'],run:()=>callFirst(['openWisdomLibrary'])},
   live:{placement:'top',selectors:['#liveFlasher'],labels:['البث والإذاعة','live tv & radio','live tv and radio'],run:()=>openLivePopup()},
+  mediaLibrary:{placement:'dock',selectors:['#sakCastleMediaLibraryLauncher'],labels:['مكتبة الأغاني والأفلام','songs & film library'],run:()=>typeof window.sakakerOpenCastleMediaLibrary==='function'&&window.sakakerOpenCastleMediaLibrary()},
   radio:{placement:'floating',selectors:['#sakSecondStreamCorner'],labels:[],run:()=>clickFirst(['#sakSecondStreamCircleSecure','#sakSecondStreamCircle'],{allowHidden:true})||callFirst(['openUmmKulthumRadio'])},
   newspaper:{placement:'dock',selectors:['#sakCastleNewspaperLauncher'],labels:[],run:()=>openNewspaperTab()},
   crossword:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('crossword')},

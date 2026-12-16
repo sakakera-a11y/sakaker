@@ -28,6 +28,7 @@
     { ar:'الإعلام والترفيه', en:'Media & entertainment', items:[
       ['live','📺','البث والإذاعة','Live TV & radio'],
       ['radio','📻','إذاعة أم كلثوم','Umm Kulthum radio'],
+      ['mediaLibrary','🎞️','مكتبة الأغاني والأفلام','Songs & Film Library'],
       ['player','🎧','المشغّل والمحوّل','Player & converter'],
       ['musicStudio','🎹','استوديو الموسيقى','Music studio'],
       ['creative','🎨','الاستوديو الإبداعي','Creative studio'],
