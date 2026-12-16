@@ -44730,27 +44730,233 @@ html body #sakakerBusinessCenterHost:empty::after{content:none!important;display
 #sakMediaLibraryDialog a{display:inline-block}
 </style>
 <script id="sakMediaLibraryEntry">
-(()=>{function init(){
-const btn=document.getElementById('sakMediaLibraryButton'),overlay=document.getElementById('loginOverlay');if(!btn||!overlay||document.getElementById('sakMediaLibraryDialog'))return;
-const ar=()=>!/^en/i.test(document.documentElement.lang||'ar');
-const sections=[['movies','🎬 الأفلام','🎬 Movies'],['umm-kulthum','🎵 أغاني أم كلثوم','🎵 Umm Kulthum Songs']];
-const make=(id)=>{const d=document.createElement('dialog');d.id=id;d.className='sakCastleMediaWindow';overlay.append(d);return d;};
-const home=make('sakMediaLibraryDialog'),windows=new Map();
-function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b;}
-function open(d){if(!d.open)d.showModal();}
-function header(d,title,back){const h=document.createElement('header'),t=document.createElement('h2');t.textContent=title;h.append(t);if(back)h.append(button(ar()?'رجوع':'Back',()=>{d.close();open(home)}));h.append(button(ar()?'إغلاق ×':'Close ×',()=>d.close()));d.append(h);}
-function menu(){home.replaceChildren();home.dir=ar()?'rtl':'ltr';header(home,ar()?'أغاني وأفلام القلعة':'Castle Songs & Movies',false);for(const [id,a,e] of sections){const b=button(ar()?a:e,()=>{home.close();showSection(id)});b.className='sakCastleSectionButton';home.append(b);}}
-for(const [id] of sections){const d=make('sakCastleMedia-'+id);windows.set(id,d);d.addEventListener('close',()=>{d.querySelectorAll('iframe').forEach(f=>f.remove());});}
-async function showSection(id){const d=windows.get(id),section=sections.find(x=>x[0]===id);d.replaceChildren();d.dir=ar()?'rtl':'ltr';header(d,section[ar()?1:2],true);const status=document.createElement('p');status.setAttribute('role','status');status.textContent=ar()?'جاري جلب الملفات…':'Loading files…';const search=document.createElement('input');search.type='search';search.placeholder=ar()?'ابحث في المكتبة':'Search library';search.setAttribute('aria-label',search.placeholder);search.style.cssText='width:100%;padding:10px;margin:8px 0;box-sizing:border-box';const player=document.createElement('div'),list=document.createElement('div');d.append(status,search,player,list);open(d);
-let items=[];const key='sakCastleMediaCacheV1';function valid(v){return Array.isArray(v)?v.filter(f=>f&&typeof f.name==='string'&&/^[A-Za-z0-9_-]+$/.test(f.id)):[];}
-function draw(){list.replaceChildren();const q=search.value.trim().toLowerCase();for(const f of items.filter(f=>f.name.toLowerCase().includes(q))){const b=button('▶ '+f.name,()=>{player.replaceChildren();const frame=document.createElement('iframe');frame.src='https://drive.google.com/file/d/'+f.id+'/preview';frame.title=f.name;frame.allow='autoplay; fullscreen';frame.allowFullscreen=true;player.append(frame);});b.className='sakCastleSectionButton';list.append(b);}if(!list.children.length)list.textContent=ar()?'لا توجد نتائج':'No results';}
-search.oninput=draw;function apply(v){items=valid(v);draw();status.textContent=ar()?'الملفات المحفوظة: '+items.length:'Saved files: '+items.length;}
-try{const cached=JSON.parse(localStorage.getItem(key)||'null');if(cached&&Array.isArray(cached[id]))apply(cached[id]);}catch{}
-try{const res=await fetch('/media-library.json',{cache:'no-cache'});if(res.ok){const cfg=await res.json();if(!items.length&&Array.isArray(cfg.savedSections?.[id]))apply(cfg.savedSections[id]);}}catch{}
-try{const res=await fetch('/api/media-library',{cache:'no-store'});const data=await res.json();if(!res.ok||!Array.isArray(data.sections?.[id]))throw Error(data.error||'connection');if(!status.isConnected)return;const fresh=valid(data.sections[id]);if(fresh.length||!items.length)apply(fresh);try{const old=JSON.parse(localStorage.getItem(key)||'{}');for(const k of ['movies','umm-kulthum']){const v=valid(data.sections[k]);if(v.length||!Array.isArray(old[k]))old[k]=v;}localStorage.setItem(key,JSON.stringify(old));}catch{}status.textContent=ar()?'المحتوى المتاح: '+items.length:'Available files: '+items.length;}
-catch(e){if(!status.isConnected)return;status.textContent=items.length?(ar()?'عرض آخر فهرس محفوظ':'Showing last saved index'):(ar()?'لا يوجد فهرس محفوظ بعد؛ تعذر الاتصال بالمكتبة.':'No saved index yet; connection unavailable.');if(!items.length)draw();const retry=button(ar()?'إعادة المحاولة':'Retry',()=>showSection(id));d.append(retry);const link=document.createElement('a');link.href='https://drive.google.com/drive/folders/1uEqzF8fr0YSUIY8rMIt8e1E7gpJNB41h';link.target='_blank';link.rel='noopener noreferrer';link.textContent=ar()?'فتح المجلد المشترك':'Open shared folder';d.append(link);}}
-btn.addEventListener('click',()=>{menu();open(home)});home.addEventListener('close',()=>btn.focus());function language(){btn.textContent=ar()?'🎬 أغاني وأفلام القلعة':'🎬 Castle Songs & Movies';}new MutationObserver(language).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});language();
-}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();})();
+(()=>{'use strict';
+function init(){
+  const btn=document.getElementById('sakMediaLibraryButton'),overlay=document.getElementById('loginOverlay');
+  if(!btn||!overlay||document.getElementById('sakMediaLibraryDialog'))return;
+  const ar=()=>!/^en/i.test(document.documentElement.lang||'ar');
+  const t=(a,e)=>ar()?a:e;
+  const sections=[['movies','🎬 الأفلام','🎬 Movies'],['umm-kulthum','🎵 أغاني أم كلثوم','🎵 Umm Kulthum Songs']];
+  const windows=new Map(),states=new Map();
+  const make=id=>{
+    const d=document.createElement('dialog');d.id=id;d.className='sakCastleMediaWindow';
+    d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');overlay.append(d);return d;
+  };
+  const home=make('sakMediaLibraryDialog');
+  btn.setAttribute('aria-controls',home.id);
+  function isOpen(d){return d.hasAttribute('open');}
+  function focus(el){if(!el)return;try{el.focus({preventScroll:true});}catch(_){el.focus();}}
+  function open(d){
+    if(isOpen(d))return;
+    if(typeof d.showModal==='function'){
+      try{d.showModal();return;}catch(_){}
+    }
+    d.classList.add('sakCastleMediaFallback');d.setAttribute('open','');
+    focus(d.querySelector('button,a,input'));
+  }
+  function close(d){
+    if(!isOpen(d))return;
+    if(d.classList.contains('sakCastleMediaFallback')){
+      d.removeAttribute('open');d.classList.remove('sakCastleMediaFallback');
+      d.dispatchEvent(new Event('close'));
+    }else if(typeof d.close==='function')d.close();
+    else d.removeAttribute('open');
+  }
+  function anyOpen(){return isOpen(home)||Array.from(windows.values()).some(isOpen);}
+  function restoreLauncher(){if(!anyOpen())focus(btn);}
+  function button(label,fn,cls){
+    const b=document.createElement('button');b.type='button';b.textContent=label;
+    if(cls)b.className=cls;b.addEventListener('click',fn);return b;
+  }
+  function header(title){
+    const h=document.createElement('header'),name=document.createElement('h2');
+    name.textContent=title;h.append(name);return h;
+  }
+  function menu(){
+    home.replaceChildren();home.dir=ar()?'rtl':'ltr';
+    const title=t('أغاني وأفلام القلعة','Castle Songs & Movies'),h=header(title);
+    home.setAttribute('aria-label',title);h.append(button(t('إغلاق ×','Close ×'),()=>close(home)));
+    home.append(h);
+    for(const [id,a,e] of sections){
+      home.append(button(ar()?a:e,()=>{close(home);showSection(id);},'sakCastleSectionButton'));
+    }
+  }
+  function fullscreenElement(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
+  function leaveNative(player){
+    if(fullscreenElement()!==player)return;
+    const exit=document.exitFullscreen||document.webkitExitFullscreen;
+    if(exit)try{Promise.resolve(exit.call(document)).catch(()=>{});}catch(_){}
+  }
+  function expanded(state,enabled){
+    if(enabled)state.d.setAttribute('data-sak-expanded','');else state.d.removeAttribute('data-sak-expanded');
+    state.full.textContent=enabled?t('إنهاء ملء الشاشة','Exit full screen'):t('⛶ ملء الشاشة','⛶ Full screen');
+    state.full.setAttribute('aria-pressed',String(enabled));
+  }
+  function toggleFullscreen(state){
+    if(state.d.hasAttribute('data-sak-expanded')||fullscreenElement()===state.player){
+      leaveNative(state.player);expanded(state,false);return;
+    }
+    expanded(state,true);
+    const request=state.player.requestFullscreen||state.player.webkitRequestFullscreen;
+    if(request)try{Promise.resolve(request.call(state.player)).catch(()=>{});}catch(_){}
+    // The expanded dialog remains usable when native fullscreen is not supported.
+  }
+  function syncFullscreen(){
+    for(const state of states.values()){
+      if(fullscreenElement()===state.player){state.nativeActive=true;expanded(state,true);}
+      else if(state.nativeActive){state.nativeActive=false;expanded(state,false);}
+    }
+  }
+  document.addEventListener('fullscreenchange',syncFullscreen);
+  document.addEventListener('webkitfullscreenchange',syncFullscreen);
+  function clearFrame(state){
+    if(state.timer){clearTimeout(state.timer);state.timer=0;}
+    leaveNative(state.player);state.nativeActive=false;expanded(state,false);
+    state.stage.querySelectorAll('iframe').forEach(f=>f.remove());
+    state.frameStatus.hidden=true;
+  }
+  function backToList(state,restore=true){
+    clearFrame(state);
+    state.d.removeAttribute('data-sak-view');state.player.hidden=true;
+    state.library.hidden=false;state.sectionHead.hidden=false;state.d.setAttribute('aria-label',state.title);
+    if(restore&&isOpen(state.d)){
+      state.d.scrollTop=state.listScroll;
+      const previous=Array.from(state.list.querySelectorAll('[data-sak-file-id]')).find(b=>b.dataset.sakFileId===state.fileId);
+      focus(previous||state.search);
+    }
+  }
+  function playFile(state,file){
+    clearFrame(state);state.fileId=file.id;state.listScroll=state.d.scrollTop;
+    state.fileTitle.textContent=file.name;state.d.setAttribute('aria-label',file.name);
+    state.direct.href='https://drive.google.com/file/d/'+encodeURIComponent(file.id)+'/view';
+    state.sectionHead.hidden=true;state.library.hidden=true;state.player.hidden=false;
+    state.d.setAttribute('data-sak-view','player');state.d.scrollTop=0;
+    const frame=document.createElement('iframe');
+    frame.src='https://drive.google.com/file/d/'+encodeURIComponent(file.id)+'/preview';
+    frame.title=file.name;frame.allow='autoplay; fullscreen; picture-in-picture';
+    frame.allowFullscreen=true;frame.setAttribute('allowfullscreen','');
+    frame.setAttribute('webkitallowfullscreen','');frame.setAttribute('tabindex','0');
+    state.frameStatus.textContent=t('جاري تحميل المشغّل…','Loading player…');state.frameStatus.hidden=false;
+    const clearTimer=()=>{if(state.timer){clearTimeout(state.timer);state.timer=0;}};
+    frame.addEventListener('load',()=>{if(!frame.isConnected)return;clearTimer();state.frameStatus.hidden=true;});
+    frame.addEventListener('error',()=>{if(!frame.isConnected)return;clearTimer();state.frameStatus.textContent=t('تعذر تحميل المعاينة. استخدم فتح في Drive.','Preview unavailable. Use Open in Drive.');});
+    state.timer=setTimeout(()=>{
+      if(frame.isConnected)state.frameStatus.textContent=t('إذا لم يظهر المشغّل، استخدم فتح في Drive.','If the player does not appear, use Open in Drive.');
+    },18000);
+    state.stage.append(frame);focus(state.returnButton);
+  }
+  function goHome(d){close(d);open(home);}
+  function backAction(d){
+    const state=states.get(d.id);
+    if(state&&d.getAttribute('data-sak-view')==='player'){
+      if(d.hasAttribute('data-sak-expanded')){leaveNative(state.player);expanded(state,false);}
+      else backToList(state);
+    }else if(d===home)close(home);
+    else goHome(d);
+  }
+  function bindNavigation(d){
+    d.addEventListener('cancel',event=>{event.preventDefault();backAction(d);});
+    d.addEventListener('keydown',event=>{
+      if(!isOpen(d))return;
+      const key=event.key,active=document.activeElement;
+      if(key==='BrowserBack'||key==='GoBack'||event.keyCode===10009||(key==='Escape'&&d.classList.contains('sakCastleMediaFallback'))){
+        event.preventDefault();event.stopPropagation();backAction(d);return;
+      }
+      if(active&&active.matches&&active.matches('textarea,select,iframe'))return;
+      if(active&&active.matches&&active.matches('input')&&key!=='ArrowDown'&&key!=='ArrowUp')return;
+      const options=Array.from(d.querySelectorAll('button:not([disabled]),a[href],input,iframe')).filter(el=>el.getClientRects().length);
+      if(!options.length)return;
+      const index=options.indexOf(active);
+      let next=-1;
+      if(key==='ArrowDown')next=Math.min(options.length-1,index+1);
+      else if(key==='ArrowUp')next=Math.max(0,index-1);
+      else if(key==='ArrowRight')next=Math.max(0,Math.min(options.length-1,index+(d.dir==='rtl'?-1:1)));
+      else if(key==='ArrowLeft')next=Math.max(0,Math.min(options.length-1,index+(d.dir==='rtl'?1:-1)));
+      else if(key==='Tab'&&d.classList.contains('sakCastleMediaFallback')){
+        if(event.shiftKey&&index<=0)next=options.length-1;
+        else if(!event.shiftKey&&index===options.length-1)next=0;
+      }
+      if(next>=0){event.preventDefault();event.stopPropagation();focus(options[next]);try{options[next].scrollIntoView({block:'nearest',inline:'nearest'});}catch(_){}}
+    });
+  }
+  bindNavigation(home);
+  for(const [id] of sections){
+    const d=make('sakCastleMedia-'+id);windows.set(id,d);bindNavigation(d);
+    d.addEventListener('close',()=>{
+      // Ignore a stale close event after this dialog has already reopened.
+      if(isOpen(d))return;
+      const state=states.get(d.id);if(state)backToList(state,false);
+      restoreLauncher();
+    });
+  }
+  async function showSection(id){
+    const d=windows.get(id),section=sections.find(x=>x[0]===id);
+    const oldState=states.get(d.id);if(oldState)clearFrame(oldState);
+    d.replaceChildren();d.removeAttribute('data-sak-view');d.dir=ar()?'rtl':'ltr';
+    const title=section[ar()?1:2];d.setAttribute('aria-label',title);
+    const sectionHead=header(title);
+    sectionHead.append(button(t('رجوع','Back'),()=>goHome(d)),button(t('إغلاق ×','Close ×'),()=>close(d)));
+    const library=document.createElement('div');library.className='sakCastleMediaList';
+    const status=document.createElement('p');status.setAttribute('role','status');status.textContent=t('جاري جلب الملفات…','Loading files…');
+    const search=document.createElement('input');search.type='search';search.placeholder=t('ابحث في المكتبة','Search library');search.setAttribute('aria-label',search.placeholder);
+    search.className='sakCastleMediaSearch';
+    const list=document.createElement('div');list.className='sakCastleMediaFiles';
+    library.append(status,search,list);
+    const player=document.createElement('section');player.className='sakCastleMediaPlayer';player.hidden=true;
+    const playerHead=document.createElement('header');playerHead.className='sakCastlePlayerHeader';
+    const fileTitle=document.createElement('h2');fileTitle.className='sakCastlePlayerTitle';
+    const controls=document.createElement('div');controls.className='sakCastlePlayerControls';
+    const stage=document.createElement('div');stage.className='sakCastleMediaStage';
+    const frameStatus=document.createElement('p');frameStatus.className='sakMediaFrameStatus';frameStatus.setAttribute('role','status');frameStatus.hidden=true;stage.append(frameStatus);
+    const state={d,title,sectionHead,library,search,list,player,fileTitle,stage,frameStatus,timer:0,nativeActive:false,listScroll:0,fileId:''};
+    state.returnButton=button(t('↩ قائمة الملفات','↩ File list'),()=>backToList(state));
+    state.full=button(t('⛶ ملء الشاشة','⛶ Full screen'),()=>toggleFullscreen(state));
+    state.full.setAttribute('aria-pressed','false');
+    state.direct=document.createElement('a');state.direct.target='_blank';state.direct.rel='noopener noreferrer';state.direct.textContent=t('فتح في Drive ↗','Open in Drive ↗');
+    controls.append(state.returnButton,state.full,state.direct,button(t('إغلاق ×','Close ×'),()=>{clearFrame(state);close(d);}));
+    playerHead.append(fileTitle,controls);player.append(playerHead,stage);d.append(sectionHead,library,player);states.set(d.id,state);open(d);
+    let items=[];const key='sakCastleMediaCacheV1';
+    function valid(v){return Array.isArray(v)?v.filter(f=>f&&typeof f.name==='string'&&/^[A-Za-z0-9_-]+$/.test(f.id)):[];}
+    function draw(){
+      const selected=document.activeElement?.dataset?.sakFileId;
+      list.replaceChildren();
+      const q=search.value.trim().toLowerCase();
+      for(const f of items.filter(f=>f.name.toLowerCase().includes(q))){
+        const b=button('▶ '+f.name,()=>playFile(state,f),'sakCastleSectionButton');
+        b.dataset.sakFileId=f.id;list.append(b);
+        if(selected===f.id&&!library.hidden)focus(b);
+      }
+      if(!list.children.length)list.textContent=t('لا توجد نتائج','No results');
+    }
+    search.addEventListener('input',draw);
+    function current(){return states.get(d.id)===state&&status.isConnected;}
+    function apply(v){items=valid(v);draw();status.textContent=t('الملفات المحفوظة: ','Saved files: ')+items.length;}
+    try{const cached=JSON.parse(localStorage.getItem(key)||'null');if(cached&&Array.isArray(cached[id]))apply(cached[id]);}catch(_){}
+    try{const res=await fetch('/media-library.json',{cache:'no-cache'});if(res.ok){const cfg=await res.json();if(current()&&!items.length&&Array.isArray(cfg.savedSections?.[id]))apply(cfg.savedSections[id]);}}catch(_){}
+    try{
+      const res=await fetch('/api/media-library',{cache:'no-store'}),data=await res.json();
+      if(!res.ok||!Array.isArray(data.sections?.[id]))throw Error(data.error||'connection');
+      if(!current())return;
+      const fresh=valid(data.sections[id]);if(fresh.length||!items.length)apply(fresh);
+      try{const saved=JSON.parse(localStorage.getItem(key)||'{}');for(const k of ['movies','umm-kulthum']){const v=valid(data.sections[k]);if(v.length||!Array.isArray(saved[k]))saved[k]=v;}localStorage.setItem(key,JSON.stringify(saved));}catch(_){}
+      status.textContent=t('المحتوى المتاح: ','Available files: ')+items.length;
+    }catch(e){
+      if(!current())return;
+      status.textContent=items.length?t('عرض آخر فهرس محفوظ','Showing last saved index'):t('لا يوجد فهرس محفوظ بعد؛ تعذر الاتصال بالمكتبة.','No saved index yet; connection unavailable.');
+      if(!items.length)draw();
+      const retry=button(t('إعادة المحاولة','Retry'),()=>showSection(id));library.append(retry);
+      const link=document.createElement('a');link.href='https://drive.google.com/drive/folders/1uEqzF8fr0YSUIY8rMIt8e1E7gpJNB41h';link.target='_blank';link.rel='noopener noreferrer';link.textContent=t('فتح المجلد المشترك','Open shared folder');library.append(link);
+    }
+  }
+  btn.addEventListener('click',()=>{menu();open(home);});
+  home.addEventListener('close',restoreLauncher);
+  function language(){
+    btn.textContent=t('🎬 أغاني وأفلام القلعة','🎬 Castle Songs & Movies');
+  }
+  new MutationObserver(language).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});language();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
 </script>
 </body>
 </html>
@@ -45321,12 +45527,143 @@ html body.locked #loginOverlay > #sakMediaLibraryButton{position:relative!import
 </script>
 
 <style id="sakCastleIndependentWindows">
-html body #loginOverlay dialog.sakCastleMediaWindow[open]{display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;inset:0!important;margin:auto!important;width:min(680px,94vw)!important;max-height:85dvh!important;height:auto!important;overflow:auto!important;box-sizing:border-box!important;background:#17232c!important;color:#fff!important;border:1px solid #b99b56!important;border-radius:18px!important;padding:18px!important;pointer-events:auto!important;z-index:2147483647!important}
-.sakCastleMediaWindow::backdrop{background:#000b}
-.sakCastleMediaWindow header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sakCastleMediaWindow header h2{flex:1;font-size:18px}
-html body #loginOverlay .sakCastleMediaWindow button,html body #loginOverlay .sakCastleMediaWindow a{display:inline-block!important;visibility:visible!important;opacity:1!important;position:relative!important;inset:auto!important;transform:none!important;color:#ffe3a0!important;background:#263844!important;border:1px solid #b99b56!important;border-radius:10px!important;padding:10px!important;cursor:pointer!important;pointer-events:auto!important;white-space:normal!important}
-html body #loginOverlay .sakCastleMediaWindow .sakCastleSectionButton{display:block!important;width:100%!important;margin:10px 0!important;text-align:start!important;overflow-wrap:anywhere!important}
-.sakCastleMediaWindow iframe{width:100%;height:min(42vh,360px);border:0}
+/* Responsive login media windows: list and playback use the same Drive files. */
+html body #loginOverlay dialog.sakCastleMediaWindow:not([open]){display:none!important}
+html body #loginOverlay dialog.sakCastleMediaWindow[open]{
+  display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;
+  top:0!important;right:0!important;bottom:0!important;left:0!important;inset:0!important;margin:auto!important;width:94vw!important;width:min(1100px,94vw)!important;
+  max-width:calc(100vw - 12px)!important;max-height:85vh!important;max-height:85dvh!important;
+  height:auto!important;overflow:auto!important;overscroll-behavior:contain;
+  box-sizing:border-box!important;background:#17232c!important;color:#fff!important;
+  border:1px solid #b99b56!important;border-radius:18px!important;padding:16px!important;
+  pointer-events:auto!important;z-index:2147483647!important;
+  font:400 17px/1.45 system-ui,Tahoma,Arial,sans-serif!important;
+  font-size:clamp(16px,1.15vw,25px)!important;
+}
+html body #loginOverlay dialog.sakCastleMediaWindow.sakCastleMediaFallback[open]{box-shadow:0 0 0 100vmax #000d!important}
+.sakCastleMediaWindow::backdrop{background:#000c}
+html body #loginOverlay .sakCastleMediaWindow [hidden]{display:none!important}
+html body #loginOverlay .sakCastleMediaWindow header{
+  display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:wrap!important;
+  margin:0 0 12px!important;color:#fff!important;position:relative!important;inset:auto!important;
+}
+html body #loginOverlay .sakCastleMediaWindow header[hidden]{display:none!important}
+html body #loginOverlay .sakCastleMediaWindow h2{
+  flex:1 1 180px!important;min-width:0!important;margin:0!important;font-size:1.25em!important;
+  line-height:1.35!important;color:#fff!important;overflow-wrap:anywhere!important;
+}
+html body #loginOverlay .sakCastleMediaWindow button,
+html body #loginOverlay .sakCastleMediaWindow a{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  visibility:visible!important;opacity:1!important;position:relative!important;inset:auto!important;
+  transform:none!important;color:#ffe3a0!important;-webkit-text-fill-color:#ffe3a0!important;
+  background:#263844!important;border:1px solid #b99b56!important;border-radius:10px!important;
+  padding:10px 14px!important;cursor:pointer!important;pointer-events:auto!important;
+  white-space:normal!important;box-sizing:border-box!important;min-height:44px!important;
+  max-width:100%!important;min-width:0!important;height:auto!important;max-height:none!important;font:inherit!important;text-decoration:none!important;touch-action:manipulation;
+}
+html body #loginOverlay .sakCastleMediaWindow button:focus,
+html body #loginOverlay .sakCastleMediaWindow a:focus,
+html body #loginOverlay .sakCastleMediaWindow input:focus,
+html body #loginOverlay .sakCastleMediaWindow iframe:focus{
+  outline:3px solid #ffe3a0!important;outline-offset:3px!important;
+}
+html body #loginOverlay .sakCastleMediaWindow .sakCastleSectionButton{
+  display:block!important;width:100%!important;margin:8px 0!important;text-align:start!important;overflow-wrap:anywhere!important;
+}
+html body #loginOverlay .sakCastleMediaWindow .sakCastleMediaSearch{
+  display:block!important;width:100%!important;max-width:100%!important;min-height:46px!important;
+  padding:10px 12px!important;margin:8px 0 14px!important;box-sizing:border-box!important;
+  border:1px solid #b99b56!important;border-radius:10px!important;background:#0f1a21!important;
+  color:#fff!important;font:inherit!important;
+}
+html body #loginOverlay .sakCastleMediaWindow .sakCastleMediaSearch::placeholder{color:#bfced7!important}
+html body #loginOverlay dialog.sakCastleMediaWindow[open][data-sak-view="player"]{
+  display:block!important;width:calc(100vw - 16px)!important;max-width:none!important;
+  height:calc(100vh - 16px)!important;height:calc(100dvh - 16px)!important;
+  max-height:calc(100vh - 16px)!important;max-height:calc(100dvh - 16px)!important;
+  padding:12px!important;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;
+  overflow:hidden!important;background:#0e171e!important;
+}
+html body #loginOverlay dialog.sakCastleMediaWindow[open][data-sak-view="player"][data-sak-expanded]{
+  width:100vw!important;height:100vh!important;height:100dvh!important;
+  max-width:100vw!important;max-height:100vh!important;max-height:100dvh!important;
+  border:0!important;border-radius:0!important;
+}
+html body #loginOverlay .sakCastleMediaPlayer:not([hidden]){
+  display:flex!important;flex-direction:column!important;gap:10px!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  background:#0e171e!important;color:#fff!important;box-sizing:border-box!important;
+}
+html body #loginOverlay .sakCastleMediaPlayer:fullscreen{
+  width:100vw!important;height:100vh!important;height:100dvh!important;padding:12px!important;
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;
+}
+html body #loginOverlay .sakCastleMediaPlayer:-webkit-full-screen{
+  width:100vw!important;height:100vh!important;padding:12px!important;
+}
+html body #loginOverlay .sakCastleMediaPlayer .sakCastlePlayerHeader{
+  flex:0 0 auto!important;margin:0!important;gap:8px!important;
+}
+html body #loginOverlay .sakCastleMediaPlayer .sakCastlePlayerTitle{
+  flex:1 1 220px!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+}
+html body #loginOverlay .sakCastlePlayerControls{
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+  gap:6px!important;min-width:0!important;max-width:100%!important;
+}
+html body #loginOverlay .sakCastleMediaStage{
+  display:flex!important;position:relative!important;flex:1 1 0!important;min-width:0!important;min-height:0!important;
+  width:100%!important;overflow:hidden!important;background:#000!important;border-radius:10px!important;
+}
+html body #loginOverlay .sakCastleMediaStage iframe{
+  display:block!important;position:relative!important;inset:auto!important;flex:1 1 100%!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  max-width:none!important;max-height:none!important;border:0!important;background:#000!important;
+}
+html body #loginOverlay .sakMediaFrameStatus:not([hidden]){
+  position:absolute!important;z-index:2;inset:10px 10px auto!important;
+  margin:0 auto!important;padding:8px 12px!important;width:fit-content!important;max-width:90%!important;
+  border-radius:8px!important;background:#17232ce8!important;color:#fff!important;
+  text-align:center!important;pointer-events:none!important;font-size:.9em!important;
+}
+@media(max-width:650px){
+  html body #loginOverlay dialog.sakCastleMediaWindow[open]{padding:12px!important;border-radius:14px!important}
+  html body #loginOverlay dialog.sakCastleMediaWindow[open][data-sak-view="player"]{
+    width:calc(100vw - 8px)!important;height:calc(100vh - 8px)!important;height:calc(100dvh - 8px)!important;
+    max-height:calc(100vh - 8px)!important;max-height:calc(100dvh - 8px)!important;padding:8px!important;
+    padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;
+  }
+  html body #loginOverlay .sakCastleMediaPlayer .sakCastlePlayerTitle{flex-basis:100%!important;font-size:1em!important}
+  html body #loginOverlay .sakCastlePlayerControls{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%!important}
+  html body #loginOverlay .sakCastlePlayerControls button,
+  html body #loginOverlay .sakCastlePlayerControls a{width:100%!important;padding:8px!important;font-size:14px!important}
+  html body #loginOverlay dialog.sakCastleMediaWindow[open][data-sak-view="player"][data-sak-expanded]{
+    width:100vw!important;height:100vh!important;height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;
+    border-radius:0!important;
+  }
+}
+@media(max-height:480px) and (orientation:landscape){
+  html body #loginOverlay dialog.sakCastleMediaWindow[open][data-sak-view="player"]{padding:5px 8px!important}
+  html body #loginOverlay .sakCastleMediaPlayer:not([hidden]){gap:5px!important}
+  html body #loginOverlay .sakCastleMediaPlayer .sakCastlePlayerTitle{font-size:14px!important;flex:1 1 100px!important;-webkit-line-clamp:1}
+  html body #loginOverlay .sakCastlePlayerControls{display:flex!important;width:auto!important;gap:5px!important}
+  html body #loginOverlay .sakCastlePlayerControls button,
+  html body #loginOverlay .sakCastlePlayerControls a{width:auto!important;padding:5px 8px!important;min-height:42px!important;font-size:13px!important}
+}
+@media(min-width:1600px){
+  html body #loginOverlay .sakCastleMediaWindow button,
+html body #loginOverlay .sakCastleMediaWindow a{min-height:56px!important;padding:12px 20px!important}
+  html body #loginOverlay .sakCastleMediaPlayer:not([hidden]){gap:14px!important}
+  html body #loginOverlay .sakCastlePlayerControls{gap:10px!important}
+}
+@media(min-width:2500px){
+  html body #loginOverlay dialog.sakCastleMediaWindow[open]:not([data-sak-view="player"]){width:1500px!important}
+  html body #loginOverlay dialog.sakCastleMediaWindow[open]{font-size:30px!important}
+  html body #loginOverlay .sakCastleMediaWindow button,
+html body #loginOverlay .sakCastleMediaWindow a{min-height:68px!important}
+}
 </style>
 
 <style id="sakCastleMediaColorCycle">html body.locked #loginOverlay > #sakMediaLibraryButton{background:var(--sak-media-bg,#ff69b4)!important;color:var(--sak-media-fg,#111)!important;-webkit-text-fill-color:var(--sak-media-fg,#111)!important;border-color:var(--sak-media-fg,#111)!important;max-width:calc(100vw - 24px)!important;transition:background-color .3s,color .3s}html body.locked #loginOverlay > #sakMediaLibraryButton *{color:inherit!important;-webkit-text-fill-color:inherit!important}</style>
