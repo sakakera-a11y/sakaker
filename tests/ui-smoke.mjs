@@ -24,6 +24,28 @@ try {
       // Wait until the initial auth check has set the login state before
       // simulating the signed-in presentation for this browser-only test.
       await page.waitForFunction(() => document.getElementById("loginOverlay")?.style.getPropertyPriority("display") === "important", null, { timeout: 15000 });
+      // The decorative lock/title is removed in both locales without moving the login controls.
+      const titleState = () => page.evaluate(() => {
+        const title=document.getElementById("loginTitle");
+        const controls=["loginLanguageButton","googleButton","microsoftButton","facebookLoginButton"];
+        return {hidden:!!title&&getComputedStyle(title).display==="none"&&!title.textContent.trim()&&title.getBoundingClientRect().height===0,
+          controls:controls.every(id=>{const el=document.getElementById(id);if(!el)return false;const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=="none"&&s.visibility!=="hidden"}),
+          lang:document.documentElement.lang};
+      });
+      // Auth and legacy layout scripts can initialize before the locale listener is installed.
+      await page.waitForFunction(() => {
+        const button=document.getElementById("loginLanguageButton"),box=document.getElementById("loginBox");
+        const en=document.documentElement.lang==="en";
+        return typeof button?.onclick==="function"&&button.textContent.trim()===(en?"العربية":"English")&&box?.getAttribute("aria-label")===(en?"Login":"تسجيل الدخول");
+      },null,{timeout:15000});
+      const initialTitleState=await titleState();
+      const loginLang=page.locator("#loginLanguageButton");
+      await loginLang.click({timeout:8000});
+      await page.waitForFunction(old=>document.documentElement.lang!==old,initialTitleState.lang,{timeout:15000});
+      const translatedTitleState=await titleState();
+      await loginLang.click({timeout:8000});
+      await page.waitForFunction(old=>document.documentElement.lang===old,initialTitleState.lang,{timeout:15000});
+      row.loginTitleRemoved=initialTitleState.hidden&&initialTitleState.controls&&translatedTitleState.hidden&&translatedTitleState.controls;
       row.natureBackground = await page.evaluate(async () => {
         const bg=document.getElementById("sakLoginNatureBackground");
         if(!bg)return {ok:false};
@@ -33,15 +55,15 @@ try {
           const img=new Image();img.onload=()=>resolve(img.naturalWidth>1000);img.onerror=()=>resolve(false);if(url)img.src=url;else resolve(false);
         })));
         const clocks=bg.getAnimations({subtree:true});
-        const fades=clocks.filter(a=>["sakNatureForest","sakNatureCoast"].includes(a.animationName));
+        const fades=clocks.filter(a=>["sakNatureForest","sakNatureCoast","sakNatureGarden","sakNatureWoodland","sakNatureDesert"].includes(a.animationName));
         const activeAt=ms=>{fades.forEach(a=>{a.pause();a.currentTime=ms});return scenes.map(el=>Number(getComputedStyle(el).opacity))};
-        const phases=[activeAt(1000),activeAt(61000),activeAt(121000),activeAt(181000)];
+        const phases=[1000,63000,123000,183000,243000,303000,361000].map(activeAt);
         fades.forEach(a=>{a.currentTime=0;a.play()});
         const r=bg.getBoundingClientRect(),signature=bg.querySelector(".sak-nature-signature");
         const sr=signature.getBoundingClientRect();
-        const ok=images.length===3&&images.every(Boolean)&&fades.length===2&&
-          phases[0][1]<.05&&phases[0][2]<.05&&phases[1][1]>.95&&phases[1][2]<.05&&
-          phases[2][2]>.95&&phases[3][1]<.05&&phases[3][2]<.05&&
+        const expected=[0,1,2,3,4,5,0];
+        const correctPhases=phases.every((phase,i)=>phase.length===6&&phase[0]>.95&&phase.slice(1).every((opacity,j)=>expected[i]===j+1?opacity>.95:opacity<.05));
+        const ok=images.length===6&&images.every(Boolean)&&fades.length===5&&correctPhases&&
           r.width>=innerWidth-1&&r.height>=innerHeight-1&&getComputedStyle(bg).pointerEvents==="none"&&
           signature.textContent==="sakaker.co"&&sr.left>=0&&sr.right<=innerWidth+1&&sr.top>=0&&sr.bottom<=innerHeight+1;
         return {ok,images,phases,clockCount:clocks.length,signature:signature.textContent,viewport:[r.width,r.height]};
@@ -350,6 +372,7 @@ try {
       });
 
       if (width <= 430) await page.screenshot({ path: `artifacts/sakaker-${width}x${height}.png`, fullPage: true });
+      if (!row.loginTitleRemoved) addFailure(row,"login lock/title remains visible or controls are missing");
       if (!row.natureBackground?.ok) addFailure(row,"login nature background rotation or sizing failed");
       if (row.layout.documentWidth > width + 1) addFailure(row, "horizontal overflow");
       if (!row.registry.exists || row.registry.live !== "top" || row.registry.videoLibrary !== "dock" || row.registry.creative !== "index" || row.registry.facebook !== "index" || row.registry.ship !== "index") addFailure(row, "launcher registry is missing or misclassified");
