@@ -36956,7 +36956,7 @@ html body #emeraldMusicHost #emPanel .emBusinessBox{display:none!important}
 <script id="sak-note-cache">
 (()=>{'use strict';
  const memory=new Map(),buffers=new Map(),pending=new Map(),queue=[],decodePending=new Map(),decodeQueue=[],failed=new Map(),progress=new Map();
- let memoryBytes=0,bufferBytes=0,running=0,backgroundRunning=0,decoding=0,persistent=false,warmed=false,lastWarm='';
+ let memoryBytes=0,bufferBytes=0,running=0,backgroundRunning=0,decoding=0,persistent=false,lastWarm='';
  const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
  const light=!!connection&&(connection.saveData||/2g/i.test(connection.effectiveType||''));
  const maxFetch=light?2:6,maxBackground=light?1:4;
@@ -37018,7 +37018,7 @@ html body #emeraldMusicHost #emPanel .emBusinessBox{display:none!important}
  function currentUrls(instrument){if(typeof base==='undefined'||typeof notes==='undefined'||!base[instrument])return [];return [...new Set(notes.map(note=>base[instrument]+noteWithOctShift(note)+'.mp3'))]}
  function prime(){if(window.__sakPianoLoginPrimeStarted)return;if(typeof base==='undefined'||typeof notes==='undefined'||!base.piano){setTimeout(prime,80);return}window.__sakPianoLoginPrimeStarted=true;const urls=currentUrls('piano').slice(0,light?4:12);window.__sakPianoLoginPrimeRequested=urls.length;urls.slice(0,4).forEach(url=>schedule(url,1,true));const rest=()=>urls.slice(4).forEach(url=>schedule(url,0,true));if('requestIdleCallback'in window)requestIdleCallback(rest,{timeout:1000});else setTimeout(rest,300)}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',prime,{once:true});else setTimeout(prime,0);
- function warm(instrument){if(typeof base==='undefined'||!base[instrument])return;const urls=currentUrls(instrument),key=instrument+'|'+urls[0];if(key!==lastWarm){lastWarm=key;urls.forEach((url,i)=>schedule(url,i<12?1:0,i<12||!light))}if(!warmed&&!light){warmed=true;const other=()=>Object.keys(base).filter(name=>name!==instrument).forEach(name=>currentUrls(name).forEach(url=>schedule(url,0,false)));if('requestIdleCallback'in window)requestIdleCallback(other,{timeout:2500});else setTimeout(other,1000)}report()}
+ function warm(instrument){if(typeof base==='undefined'||!base[instrument])return;const names=[...new Set([instrument,typeof mix!=='undefined'&&mix!=='none'?mix:null].filter(name=>name&&base[name]))],key=names.map(name=>name+'|'+currentUrls(name)[0]).join(';');if(key!==lastWarm){lastWarm=key;names.forEach(name=>currentUrls(name).forEach((url,i)=>schedule(url,i<12?1:0,i<12||!light)))}report()}
  document.addEventListener('click',e=>{const open=e.target.closest('#emOpenBtn'),choice=e.target.closest('[data-em-i],[data-em-m]'),oct=e.target.closest('#emOctUp,#emOctDown');if(open||choice||oct){const name=choice?.dataset.emI||choice?.dataset.emM||(typeof inst!=='undefined'?inst:'piano');setTimeout(()=>{warm(name==='none'?(typeof inst!=='undefined'?inst:'piano'):name);const panel=document.querySelector('#emPanel .emBox');if(panel&&!document.getElementById('sakNoteCacheStatus')){const status=document.createElement('p');status.id='sakNoteCacheStatus';status.setAttribute('role','status');status.style.order='4';panel.append(status);report()}},0)}},true);
  new MutationObserver(report).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();

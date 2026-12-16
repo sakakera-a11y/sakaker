@@ -50,14 +50,23 @@ try{
   const reopen=page.locator("#sakakerDockReopenButton");if(await reopen.isVisible())await reopen.click({force:true});
   await page.locator("#sakEmeraldChessIcon").click({force:true});
   await page.locator('#sakEntertainmentGrid .sak-ent-item[data-action="music"]').click();
-  await page.waitForSelector("#emPanel .emKey",{state:"visible",timeout:10000});
-  const key=page.locator("#emPanel .emKey").first();await key.scrollIntoViewIfNeeded();
-  const r=await key.boundingBox();assert.ok(r);
-  await page.mouse.move(r.x+r.width/2,r.y+r.height/2);
-  const keyBefore=await page.evaluate(()=>window.__sakNoteEngineStats.instantPlays+window.__sakNoteEngineStats.samplePlays);
+  await page.waitForSelector('#emPanel[data-sak-entertainment-music-studio="1"] .emKey',{state:"visible",timeout:10000});
+  await page.waitForSelector("#sakPianoScroll",{state:"attached",timeout:10000});
+  await page.waitForTimeout(300);
+  const key=page.locator("#emPanel .emKey").first();
+  await key.hover({timeout:10000}); // actionability checks stable geometry and receives-events
+  const keyBefore=await page.evaluate(()=>{
+    window.__tonePointerTrace=null;
+    const before=window.__sakNoteEngineStats.instantPlays+window.__sakNoteEngineStats.samplePlays;
+    document.addEventListener("pointerdown",e=>{
+      const el=e.target.closest(".emKey"),s=window.__sakNoteEngineStats;
+      window.__tonePointerTrace={hit:!!el,handler:typeof el?.onpointerdown,after:s.instantPlays+s.samplePlays,before,ms:s.lastStartMs,target:e.target?.outerHTML?.slice(0,160)};
+    },{once:true});
+    return before;
+  });
   await page.mouse.down();
-  const keyAfter=await page.evaluate(()=>window.__sakNoteEngineStats.instantPlays+window.__sakNoteEngineStats.samplePlays);
-  assert.ok(keyAfter>keyBefore,"Studio note did not start on pointerdown");
+  const keyAfter=await page.evaluate(()=>({count:window.__sakNoteEngineStats.instantPlays+window.__sakNoteEngineStats.samplePlays,trace:window.__tonePointerTrace}));
+  assert.ok(keyAfter.count>keyBefore&&keyAfter.trace?.hit&&keyAfter.trace.after>keyBefore,"Studio note did not start on pointerdown: "+JSON.stringify(keyAfter));
   await page.mouse.up();
   report.push({viewport:`${width}x${height}`,loginAttackMs:login.stats.lastStartMs,coldAttackMs:first.after.lastStartMs,repeatAttackMs:repeat.after.lastStartMs,coldDownloads:requests.get(cold),sustain:true,pointerDown:true,peakFetch:repeat.after.peakFetch});
   await page.close();
