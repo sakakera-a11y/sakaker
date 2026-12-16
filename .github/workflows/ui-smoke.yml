@@ -36,6 +36,7 @@ jobs:
           npm install --no-save playwright@1.52.0
           npx playwright install --with-deps chromium
       - name: Start local site
+        id: local_site
         run: |
           python3 -m http.server 9001 --bind 127.0.0.1 > /tmp/sakaker-http.log 2>&1 &
           echo $! > /tmp/sakaker-http.pid
@@ -50,6 +51,7 @@ jobs:
           mkdir -p artifacts
           node tests/ui-smoke.mjs
       - name: Verify immediate note attack, sustain and cache reuse
+        if: ${{ !cancelled() && steps.local_site.outcome == 'success' }}
         run: node tests/instrument-note-performance.mjs
       - name: Upload browser diagnostics and mobile screenshots
         if: always()
