@@ -4686,7 +4686,7 @@ birdBtn.addEventListener('click',async e=>{
 
 </div>
 <button id="sakMediaLibraryButton" type="button" aria-haspopup="dialog">🎬 أغاني وأفلام القلعة</button>
-<p id="loginPianoKeyboardHint" data-ar="يمكنك الآن العزف على البيانو باستخدام لوحة المفاتيح. وداخل الموقع توجد قنوات وأفلام وألعاب ومنتدى والكثير من المفاجآت." data-en="You can now play the piano using your keyboard. Inside the site, you will find channels, movies, games, a forum, and much more.">يمكنك الآن العزف على البيانو باستخدام لوحة المفاتيح. وداخل الموقع توجد قنوات وأفلام وألعاب ومنتدى والكثير من المفاجآت.</p>
+<p id="sakLoginPianoFooter" data-ar="استمتع الآن بالعزف على البيانو في الخلفية باستخدام لوحة المفاتيح." data-en="Enjoy playing the piano in the background using your keyboard.">استمتع الآن بالعزف على البيانو في الخلفية باستخدام لوحة المفاتيح.</p>
 </div>
 
 <div id="loginCopyright" aria-label="هوية الموقع">
@@ -6149,7 +6149,7 @@ const translations = {
 
         facebook:"🔷 الدخول بواسطة Facebook",
 
-        pianoKeyboardHint:"يمكنك الآن العزف على البيانو باستخدام لوحة المفاتيح. وداخل الموقع توجد قنوات وأفلام وألعاب ومنتدى والكثير من المفاجآت.",
+        pianoKeyboardHint:"استمتع الآن بالعزف على البيانو في الخلفية باستخدام لوحة المفاتيح.",
 
         logout:"خروج"
 
@@ -6169,7 +6169,7 @@ const translations = {
 
         facebook:"🔷 Sign in with Facebook",
 
-        pianoKeyboardHint:"You can now play the piano using your keyboard. Inside the site, you will find channels, movies, games, a forum, and much more.",
+        pianoKeyboardHint:"Enjoy playing the piano in the background using your keyboard.",
 
         logout:"Logout"
 
@@ -6209,7 +6209,7 @@ function updateLoginLanguage(lang){
     setText("googleButton", t.google);
     setText("microsoftButton", t.microsoft);
     setText("facebookLoginButton", t.facebook);
-    setText("loginPianoKeyboardHint", t.pianoKeyboardHint);
+    setText("sakLoginPianoFooter", t.pianoKeyboardHint);
     setText("logoutText", t.logout);
 
     const liveChannelsButton = document.getElementById("loginLiveChannelsButton");
@@ -45717,5 +45717,49 @@ html body.locked #loginOverlay #sakLoginNatureBackground{
 @media(prefers-reduced-motion:reduce){
   #sakLoginNatureBackground .sak-nature-scene{animation:none!important;transform:none!important}
   #sakLoginNatureBackground .sak-nature-scene:not(.sak-nature-lake){opacity:0!important}
+}
+</style>
+
+<style id="sak-login-piano-footer-20261216">
+/* Login-only bilingual piano reminder. Each of the five colours holds for 30 seconds. */
+#sakLoginPianoFooter{display:none}
+html body.locked #loginOverlay > #sakLoginPianoFooter{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  position:fixed!important;inset:auto!important;left:50%!important;
+  bottom:max(12px,env(safe-area-inset-bottom))!important;
+  transform:translateX(-50%)!important;translate:none!important;
+  width:min(570px,calc(100vw - 640px))!important;max-width:calc(100vw - 24px)!important;
+  box-sizing:border-box!important;margin:0!important;padding:3px 6px!important;
+  z-index:21!important;pointer-events:none!important;text-align:center!important;
+  font:700 clamp(13px,1.3vw,19px)/1.55 "Noto Kufi Arabic",Tahoma,Arial,sans-serif!important;
+  overflow-wrap:anywhere;white-space:normal!important;
+  color:#fff;text-shadow:0 1px 3px #000,0 0 5px #000,0 0 8px #000;
+  animation:sakPianoFooterColors 150s steps(1,end) infinite!important;
+}
+@keyframes sakPianoFooterColors{
+  0%,100%{color:#fff;text-shadow:0 1px 3px #000,0 0 5px #000,0 0 8px #000}
+  20%{color:#000;text-shadow:0 1px 2px #fff,0 0 4px #fff,0 0 8px #fff}
+  40%{color:#89c7ff;text-shadow:0 1px 3px #000,0 0 5px #000,0 0 8px #000}
+  60%{color:#ff9191;text-shadow:0 1px 3px #000,0 0 5px #000,0 0 8px #000}
+  80%{color:#ffeb68;text-shadow:0 1px 3px #000,0 0 5px #000,0 0 8px #000}
+}
+/* On narrow displays reserve the lower-left holiday cards their own row. */
+@media(max-width:1000px){
+  html body.locked #loginOverlay > #sakLoginPianoFooter{
+    bottom:calc(78px + env(safe-area-inset-bottom))!important;width:min(560px,calc(100vw - 24px))!important;
+  }
+}
+/* On very short displays, place it at the end of the scrollable login content,
+   below the media button, instead of covering the sign-in controls. */
+@media(max-height:620px){
+  html body.locked #loginOverlay{padding-bottom:max(90px,env(safe-area-inset-bottom))!important}
+  html body.locked #loginOverlay > #sakLoginPianoFooter{
+    position:relative!important;inset:auto!important;transform:none!important;
+    flex:0 0 auto!important;order:12!important;align-self:center!important;
+    margin:64px auto 4px!important;width:min(570px,calc(100vw - 24px))!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html body.locked #loginOverlay > #sakLoginPianoFooter{animation:none!important}
 }
 </style>

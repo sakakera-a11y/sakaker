@@ -30,6 +30,7 @@ try {
         const controls=["loginLanguageButton","googleButton","microsoftButton","facebookLoginButton"];
         return {hidden:!!title&&getComputedStyle(title).display==="none"&&!title.textContent.trim()&&title.getBoundingClientRect().height===0,
           controls:controls.every(id=>{const el=document.getElementById(id);if(!el)return false;const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=="none"&&s.visibility!=="hidden"}),
+          hint:document.getElementById("sakLoginPianoFooter")?.textContent.trim(),
           lang:document.documentElement.lang};
       });
       // Auth and legacy layout scripts can initialize before the locale listener is installed.
@@ -46,6 +47,28 @@ try {
       await loginLang.click({timeout:8000});
       await page.waitForFunction(old=>document.documentElement.lang===old,initialTitleState.lang,{timeout:15000});
       row.loginTitleRemoved=initialTitleState.hidden&&initialTitleState.controls&&translatedTitleState.hidden&&translatedTitleState.controls;
+      const hintMatches = state => state.hint === (state.lang==="en"?"Enjoy playing the piano in the background using your keyboard.":"استمتع الآن بالعزف على البيانو في الخلفية باستخدام لوحة المفاتيح.");
+      row.pianoFooter = await page.evaluate(() => {
+        const el=document.getElementById("sakLoginPianoFooter");
+        if(!el)return {ok:false};
+        const style=getComputedStyle(el),r=el.getBoundingClientRect();
+        const animation=el.getAnimations().find(a=>a.animationName==="sakPianoFooterColors");
+        if(!animation)return {ok:false};
+        animation.pause();
+        const colors=[1000,31000,61000,91000,121000,151000].map(ms=>{animation.currentTime=ms;return getComputedStyle(el).color});
+        animation.currentTime=0;animation.play();
+        const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+        const blockers=["loginBox","sakMediaLibraryButton","sakBottomHolidayCountdowns"].map(id=>document.getElementById(id)).filter(e=>e&&getComputedStyle(e).display!=="none").map(e=>({id:e.id,rect:e.getBoundingClientRect()}));
+        const collisions=blockers.filter(b=>overlaps(r,b.rect)).map(b=>b.id);
+        const flow=innerHeight<=620;
+        const centered=Math.abs((r.left+r.right)/2-innerWidth/2)<=3;
+        const timing=colors.slice(0,5).every((c,i)=>i===0||c!==colors[i-1])&&new Set(colors.slice(0,5)).size===5&&colors[0]===colors[5];
+        const ok=style.display!=="none"&&style.visibility==="visible"&&r.width>0&&r.height>0&&centered&&r.left>=0&&r.right<=innerWidth+1&&
+          (flow?style.position==="relative"&&r.top>=document.getElementById("loginBox").getBoundingClientRect().bottom:style.position==="fixed"&&r.bottom<=innerHeight&&r.top>=innerHeight-170)&&
+          (flow?!collisions.includes("loginBox"):collisions.length===0)&&timing;
+        return {ok,colors,centered,collisions,flow,rect:[r.left,r.top,r.width,r.height]};
+      });
+      row.pianoFooter.translated=hintMatches(initialTitleState)&&hintMatches(translatedTitleState);
       row.natureBackground = await page.evaluate(async () => {
         const bg=document.getElementById("sakLoginNatureBackground");
         if(!bg)return {ok:false};
@@ -372,6 +395,7 @@ try {
       });
 
       if (width <= 430) await page.screenshot({ path: `artifacts/sakaker-${width}x${height}.png`, fullPage: true });
+      if (!row.pianoFooter?.ok||!row.pianoFooter.translated) addFailure(row,"piano footer language, colour cadence or placement failed");
       if (!row.loginTitleRemoved) addFailure(row,"login lock/title remains visible or controls are missing");
       if (!row.natureBackground?.ok) addFailure(row,"login nature background rotation or sizing failed");
       if (row.layout.documentWidth > width + 1) addFailure(row, "horizontal overflow");
