@@ -6,7 +6,7 @@
  window.__sakMainDockRequestedIconsV16=true;
 
  const DOCK_ID='sakakerAllIconsDock';
- const REGISTRY_VERSION='16.3';
+ const REGISTRY_VERSION='16.4';
  const $=id=>document.getElementById(id);
  const isEn=()=>String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
  const normalizeLabel=value=>String(value||'')
@@ -472,6 +472,44 @@
    if(node){node.setAttribute('aria-label',label);node.title=label}
   }
  }
+ // Independent site-feedback button: never place it in the collapsible dock.
+ function ensureSiteRatingLauncher(){
+  const id='sakSiteRatingLauncher', en=isEn();
+  if(!$('sak-site-rating-launcher-style')){
+   const style=document.createElement('style');
+   style.id='sak-site-rating-launcher-style';
+   style.textContent=`
+    html body #${id}{position:fixed!important;left:max(8px,env(safe-area-inset-left))!important;bottom:calc(52px + env(safe-area-inset-bottom,0px))!important;right:auto!important;top:auto!important;transform:none!important;translate:none!important;margin:0!important;z-index:800700!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;box-sizing:border-box!important;width:80px!important;min-width:80px!important;height:58px!important;padding:5px!important;border:1px solid #dabd71!important;border-radius:14px!important;background:linear-gradient(145deg,#074b43,#102b36)!important;color:#fff6db!important;box-shadow:0 3px 12px #0007!important;font:700 11px/1.3 Tajawal,Tahoma,Arial,sans-serif!important;text-align:center!important;cursor:pointer;touch-action:manipulation}
+    html body #${id} .sak-rating-art{font-size:23px!important;line-height:1!important}
+    html body #${id}:focus-visible{outline:2px solid #fff0aa!important;outline-offset:3px}
+    html body.locked #${id}{display:none!important;visibility:hidden!important;pointer-events:none!important}
+   `;
+   document.head.appendChild(style);
+  }
+  let button=$(id);
+  if(!button){
+   button=document.createElement('button');button.id=id;button.type='button';
+   button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','sakSiteRatingDialog');
+   const art=document.createElement('span');art.className='sak-rating-art';art.setAttribute('aria-hidden','true');art.textContent='💬';
+   const label=document.createElement('span');label.className='sak-rating-label';button.append(art,label);
+   button.addEventListener('click',async()=>{
+    if(button.disabled||document.body.classList.contains('locked'))return;
+    button.disabled=true;
+    try{
+     const rating=await import('/assets/site-rating.js?v=20261216-1');
+     if(!document.body.classList.contains('locked'))rating.openSiteRating(button);
+    }catch(error){
+     console.error('[SAKAKER] Site rating could not open',error);
+     window.alert(isEn()?'Could not open visitor feedback. Please try again.':'تعذر فتح آراء الزوار. حاول مرة أخرى.');
+    }finally{button.disabled=false}
+   });
+   document.body.appendChild(button);
+  }
+  const label=en?'Visitor Feedback':'آراء الزوار';
+  if(button.querySelector('.sak-rating-label').textContent!==label)button.querySelector('.sak-rating-label').textContent=label;
+  if(button.title!==label)button.title=label;
+  if(button.getAttribute('aria-label')!==label)button.setAttribute('aria-label',label);
+ }
  function ensureExternalPlacement(){
   const live=$('liveFlasher');
   if(live&&!insideExcludedLayer(live)){
@@ -639,6 +677,7 @@
   refreshQueued=false;
   collectDock();
   ensureAITools();
+  ensureSiteRatingLauncher();
   ensureExternalPlacement();
   ensureLiveControls();
   patchCastleIndex();
