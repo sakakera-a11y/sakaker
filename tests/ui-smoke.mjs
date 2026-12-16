@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import fs from "node:fs/promises";
 
-const cases = [[320,720],[360,800],[390,844],[430,932],[768,1024],[1024,768],[1366,768],[1920,1080]];
+const cases = [[320,720],[360,800],[390,844],[430,932],[844,390],[768,1024],[1024,768],[1366,768],[1920,1080],[2560,1440]];
 const report = { generatedAt: new Date().toISOString(), cases: [], pageErrors: [], consoleErrors: [], notes: [] };
 const browser = await chromium.launch({ headless: true });
 
@@ -123,6 +123,32 @@ try {
         return { count: visible.length, blocked: blocked.slice(0, 30) };
       });
 
+
+      row.compactDock = await page.evaluate(() => {
+        const d=document.getElementById("sakakerAllIconsDock"), s=getComputedStyle(d);
+        const r=d.getBoundingClientRect();
+        const columns=s.gridTemplateColumns.split(/\s+/).filter(x=>parseFloat(x)>0);
+        return {columns:columns.length,gap:parseFloat(s.columnGap),rowGap:parseFloat(s.rowGap),
+          inViewport:r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1};
+      });
+      // The real entertainment launcher must open a tightly packed three-column grid.
+      const entertainment=page.locator("#sakEmeraldChessIcon");
+      if(await entertainment.isVisible()){
+        await entertainment.scrollIntoViewIfNeeded();
+        await entertainment.click({timeout:5000});
+        const station=page.locator("#sakEntertainmentStation");
+        await station.waitFor({state:"visible",timeout:5000});
+        row.entertainmentLayout=await station.evaluate(el=>{
+          const grid=el.querySelector("#sakEntertainmentGrid"), style=getComputedStyle(grid);
+          const cards=[...grid.querySelectorAll(".sak-ent-item")];
+          const rows=new Set(cards.map(c=>Math.round(c.getBoundingClientRect().top)));
+          return {count:cards.length,columns:style.gridTemplateColumns.split(/\s+/).length,rows:rows.size,gap:parseFloat(style.columnGap),
+            allInside:cards.every(c=>{const r=c.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.width>=44&&r.height>=44})};
+        });
+        await station.locator("#sakEntertainmentClose").click();
+        await station.waitFor({state:"hidden"});
+      }
+
       row.retiredVisibleInDock = await page.evaluate(() => {
         const dock = document.getElementById("sakakerAllIconsDock");
         if (!dock) return [];
@@ -223,6 +249,16 @@ try {
       });
       await indexButton.click();
       await indexModal.waitFor({state:"visible",timeout:5000});
+
+      row.indexCompact=await indexModal.evaluate(el=>{
+        const groups=[...el.querySelectorAll(".sak-index-tiles")];
+        return groups.length===5&&groups.every(g=>{
+          const s=getComputedStyle(g),r=g.getBoundingClientRect();
+          return parseFloat(s.columnGap)<=6&&r.left>=-1&&r.right<=innerWidth+1&&
+            [...g.querySelectorAll(".sak-index-link")].every(b=>{const t=b.getBoundingClientRect();return t.width>=44&&t.height>=44&&t.left>=r.left-1&&t.right<=r.right+1});
+        });
+      });
+
       row.castleIndexBindings = await page.evaluate(() => {
         const buttons = [...document.querySelectorAll("#sakCastleIndexGrid .sak-index-link")];
         const keys=buttons.map(button=>button.dataset.sakLauncherKey);
@@ -301,6 +337,9 @@ try {
       if (!row.libraryOpenedByKeyboard || !row.libraryClosedAndFocusRestored) addFailure(row, "video library keyboard/open/close interaction failed");
       if (!row.layout.businessIcon.exists || !row.layout.businessIcon.visible) addFailure(row, "Sakaker Business icon is missing/hidden");
       if (!row.dockTargets.count) addFailure(row, "no visible dock targets found");
+      if (!row.compactDock?.inViewport || row.compactDock.columns<3 || row.compactDock.gap>6 || row.compactDock.rowGap>6) addFailure(row,"compact dock layout failed");
+      if (!row.indexCompact) addFailure(row,"compact index layout failed");
+      if (row.entertainmentLayout && (row.entertainmentLayout.count!==9 || row.entertainmentLayout.columns!==3 || row.entertainmentLayout.rows!==3 || row.entertainmentLayout.gap>6 || !row.entertainmentLayout.allInside)) addFailure(row,"compact entertainment layout failed");
       if (row.dockTargets.blocked.length) addFailure(row, "one or more dock targets are covered");
       if (row.retiredVisibleInDock.length) addFailure(row, "retired index-only launchers are visible in the dock");
       if (!row.shoppingDialogOpened) addFailure(row, "shopping launcher did not open its dialog");
