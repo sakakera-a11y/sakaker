@@ -35,11 +35,11 @@ try {
     await page.waitForTimeout(900);
     await page.evaluate(() => document.body.classList.remove("locked"));
 
-    const before = await page.evaluate(() => ({ calls: window.__sakMusicNativePlayCalls, panel: !!document.getElementById("emPanel") }));
+    const before = await page.evaluate(() => ({ calls: window.__sakMusicNativePlayCalls, voices: (window.__sakNoteEngineStats?.samplePlays||0)+(window.__sakNoteEngineStats?.instantPlays||0), panel: !!document.getElementById("emPanel") }));
     await page.keyboard.press("1");
     await page.waitForTimeout(120);
-    const background = await page.evaluate(() => ({ calls: window.__sakMusicNativePlayCalls, panel: !!document.getElementById("emPanel") }));
-    if (background.calls <= before.calls || background.panel) throw new Error(`Background piano regression at ${width}x${height}`);
+    const background = await page.evaluate(() => ({ calls: window.__sakMusicNativePlayCalls, voices: (window.__sakNoteEngineStats?.samplePlays||0)+(window.__sakNoteEngineStats?.instantPlays||0), panel: !!document.getElementById("emPanel") }));
+    if ((background.calls <= before.calls && background.voices <= before.voices) || background.panel) throw new Error(`Background piano regression at ${width}x${height}`);
 
     const reopen = page.locator("#sakakerDockReopenButton");
     if (await reopen.isVisible().catch(() => false)) {
