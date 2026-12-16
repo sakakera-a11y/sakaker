@@ -266,6 +266,12 @@ try {
             throw new Error(error.message+" newspaper diagnostics "+JSON.stringify(debug));
           });
           row.castleIndexDestinations[key]=await paper.locator('[data-tab="'+tab+'"]').getAttribute("aria-pressed")==="true"&&!(await indexModal.isVisible());
+          if(key==="riddles"){
+            const before=await paper.getAttribute("dir");
+            await paper.locator("#cnLangToggle").click();
+            row.castleIndexDestinations.newspaperLanguage=await paper.getAttribute("dir")!==before&&await paper.locator('[data-tab="riddles"]').getAttribute("aria-pressed")==="true";
+            await paper.locator("#cnLangToggle").click();
+          }
           await paper.locator(".cn-head .cn-close").last().click();
           await paper.waitFor({state:"hidden"});
         }
