@@ -45668,3 +45668,108 @@ html body #loginOverlay .sakCastleMediaWindow a{min-height:68px!important}
 
 <style id="sakCastleMediaColorCycle">html body.locked #loginOverlay > #sakMediaLibraryButton{background:var(--sak-media-bg,#ff69b4)!important;color:var(--sak-media-fg,#111)!important;-webkit-text-fill-color:var(--sak-media-fg,#111)!important;border-color:var(--sak-media-fg,#111)!important;max-width:calc(100vw - 24px)!important;transition:background-color .3s,color .3s}html body.locked #loginOverlay > #sakMediaLibraryButton *{color:inherit!important;-webkit-text-fill-color:inherit!important}</style>
 <script id="sakCastleMediaColorTimer">(()=>{const colors=[['#ff69b4','#111'],['#ffeb00','#111'],['#008000','#fff'],['#ffffff','#111'],['#d00000','#fff'],['#0050d0','#fff'],['#000000','#fff']];function init(){const b=document.getElementById('sakMediaLibraryButton');if(!b)return;const start=Date.now();function paint(){const [bg,fg]=colors[Math.floor((Date.now()-start)/60000)%colors.length];b.style.setProperty('--sak-media-bg',bg);b.style.setProperty('--sak-media-fg',fg)}paint();setInterval(paint,1000);document.addEventListener('visibilitychange',paint)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
+
+<style id="sakaker-compact-responsive-icon-layout-20261216">
+/* Layout only: preserve all launchers, click handlers, approved colours and separate previews.
+   Small touch-safe gutters; fixed grid tracks prevent stretching between icons. */
+html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-main-menu-open{
+  --sak-compact-cell:72px;
+  --sak-compact-gap:6px;
+  display:grid!important;
+  width:min(560px,calc(100vw - 24px))!important;
+  max-width:calc(100vw - 24px)!important;
+  grid-template-columns:repeat(auto-fit,var(--sak-compact-cell))!important;
+  grid-auto-rows:minmax(74px,auto)!important;
+  gap:var(--sak-compact-gap)!important;
+  justify-content:center!important;justify-items:center!important;
+  align-content:start!important;align-items:center!important;
+  padding-inline:10px!important;
+  max-height:min(62dvh,calc(100dvh - 132px))!important;
+  scrollbar-gutter:auto;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-main-menu-open > :is(.sakaker-utility-slot:empty,[hidden],[data-sak-index-only="1"]){
+  display:none!important;
+}
+@media(max-width:600px){
+  html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-main-menu-open{
+    --sak-compact-cell:66px;
+    --sak-compact-gap:4px;
+    width:min(410px,calc(100vw - 20px))!important;
+    max-width:calc(100vw - 20px)!important;
+    grid-auto-rows:minmax(72px,auto)!important;
+    padding-inline:6px!important;
+  }
+}
+@media(max-width:300px){
+  html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-main-menu-open{
+    --sak-compact-cell:62px;
+  }
+}
+@media(min-width:1600px) and (min-height:820px){
+  html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-main-menu-open{
+    --sak-compact-cell:78px;
+    width:min(620px,calc(100vw - 24px))!important;
+    grid-auto-rows:minmax(80px,auto)!important;
+  }
+}
+/* The three independent quick actions stay centred and easily reachable. */
+html body #sakakerTopCenterActions#sakakerTopCenterActions{
+  gap:6px!important;justify-content:center!important;align-items:center!important;
+}
+@media(max-width:600px){
+  html body #sakakerTopCenterActions#sakakerTopCenterActions{gap:4px!important}
+}
+/* Castle index: rows fill in order and section headings remain intact. */
+html body #sakCastleIndexModal#sakCastleIndexModal #sakCastleIndexGrid{gap:12px!important}
+html body #sakCastleIndexModal#sakCastleIndexModal .sak-index-group h3{margin-bottom:6px!important;padding-bottom:5px!important}
+html body #sakCastleIndexModal#sakCastleIndexModal #sakCastleIndexSearch{margin-bottom:12px!important}
+html body #sakCastleIndexModal#sakCastleIndexModal .sak-index-tiles{
+  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,154px),1fr))!important;
+  gap:6px!important;align-items:stretch!important;
+}
+html body #sakCastleIndexModal#sakCastleIndexModal .sak-index-link{
+  min-height:56px!important;padding:7px!important;gap:6px!important;
+}
+@media(max-width:700px){
+  html body #sakCastleIndexModal#sakCastleIndexModal .sak-index-tiles{
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr))!important;gap:5px!important;
+  }
+}
+/* Nine game cards form a complete 3 by 3 grid instead of a long single column
+   or a special full-width chess row. Keep its distinct artwork and colour. */
+html body #sakEntertainmentStation#sakEntertainmentStation #sakEntertainmentGrid,
+html body #sakEntertainmentStationRuntime#sakEntertainmentStationRuntime #sakEntertainmentGridRuntime{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:6px!important;align-items:stretch!important;
+}
+html body #sakEntertainmentStation#sakEntertainmentStation .sak-ent-head{margin-bottom:10px!important}
+html body #sakEntertainmentStation#sakEntertainmentStation .sak-ent-item,
+html body #sakEntertainmentStationRuntime#sakEntertainmentStationRuntime .sak-ent-item{
+  grid-column:auto!important;min-width:0!important;min-height:76px!important;
+  padding:8px 5px!important;gap:5px!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;text-align:center!important;
+  overflow-wrap:anywhere!important;
+}
+@media(max-width:700px){
+  html body #sakEntertainmentStation#sakEntertainmentStation .sak-ent-item,
+  html body #sakEntertainmentStationRuntime#sakEntertainmentStationRuntime .sak-ent-item{
+    min-height:72px!important;font-size:12px!important;
+  }
+  html body #sakEntertainmentStation#sakEntertainmentStation .sak-ent-symbol{font-size:26px!important}
+}
+@media(max-width:300px){
+  html body #sakEntertainmentStation#sakEntertainmentStation #sakEntertainmentGrid,
+  html body #sakEntertainmentStationRuntime#sakEntertainmentStationRuntime #sakEntertainmentGridRuntime{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+}
+/* Compact the existing login stack without hiding or moving any controls. */
+html body.locked #loginOverlay#loginOverlay{gap:6px!important}
+html body.locked #loginOverlay #loginBox#loginBox #loginTitle{margin-block:4px 8px!important}
+html body.locked #loginOverlay #loginBox#loginBox button.loginAction.socialLoginButton{
+  margin-block:3px!important;min-height:44px!important;
+}
+html body.locked #loginOverlay#loginOverlay > #sakMediaLibraryButton{margin-block:4px 0!important}
+</style>
