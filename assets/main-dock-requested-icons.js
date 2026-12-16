@@ -6,7 +6,7 @@
  window.__sakMainDockRequestedIconsV16=true;
 
  const DOCK_ID='sakakerAllIconsDock';
- const REGISTRY_VERSION='16.5';
+ const REGISTRY_VERSION='16.6';
  const $=id=>document.getElementById(id);
  const isEn=()=>String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
  const normalizeLabel=value=>String(value||'')
@@ -18,8 +18,9 @@
 
  function closeCastleIndex(){
   const modal=$('sakCastleIndexModal');
-  if(modal)modal.classList.remove('is-open');
-  document.documentElement.style.overflow='';
+  if(!modal?.classList.contains('is-open'))return;
+  if(typeof window.sakakerCloseCastleIndex==='function')window.sakakerCloseCastleIndex(false);
+  else {modal.classList.remove('is-open');document.documentElement.style.overflow='';}
  }
  function callFirst(names,args=[]){
   for(const name of names){
@@ -220,15 +221,36 @@
   },true);
  }
 
+ function openNewspaperTab(tab){
+  const launcher=$('sakCastleNewspaperLauncher');
+  if(!launcher)return false;
+  if(!$('sakCastleNewspaperDialog')?.open)launcher.click();
+  if(!tab)return true;
+  const target=$('sakCastleNewspaperDialog')?.querySelector('[data-tab="'+tab+'"]');
+  if(!target)return false;
+  target.click();
+  return true;
+ }
  const entries={
-  videoLibrary:{placement:'dock',selectors:['#emeraldLibraryButton'],labels:['مكتبة الفيديو','video library'],run:()=>clickFirst(['#emeraldLibraryButton'])||navigate('/videos.html')},
+  videoLibrary:{placement:'dock',selectors:['#emeraldLibraryButton'],labels:['مكتبة الفيديو','video library'],run:()=>clickFirst(['#emeraldLibraryButton'],{allowHidden:true})||navigate('/videos.html')},
+  about:{placement:'index',selectors:[],labels:[],run:()=>callFirst(['openFolder'],[5])},
   textLibrary:{placement:'index',selectors:[],labels:['المكتبة النصية','text library'],run:()=>callFirst(['openSakakerTextLibrary'])||navigate('/books.html')},
   ebooks:{placement:'index',selectors:[],labels:['الكتب الإلكترونية','e-books','ebooks'],run:()=>callFirst(['openSakakerEbooks'])||navigate('/books.html')},
   culture:{placement:'index',selectors:[],labels:['ثقافة عامة','general culture'],run:()=>callFirst(['openFolder'],[4])},
   fact:{placement:'index',selectors:[],labels:['معلومة اليوم','fact of the day'],run:()=>callFirst(['openTodayFact'])},
   wisdom:{placement:'index',selectors:[],labels:['حكم وأمثال','wisdom & proverbs','wisdom and proverbs'],run:()=>callFirst(['openWisdomLibrary'])},
   live:{placement:'top',selectors:['#liveFlasher'],labels:['البث والإذاعة','live tv & radio','live tv and radio'],run:()=>openLivePopup()},
-  radio:{placement:'floating',selectors:['#sakSecondStreamCorner'],labels:[],run:()=>clickFirst(['#sakSecondStreamCircle','#sakSecondStreamCorner'],{allowHidden:true})},
+  radio:{placement:'floating',selectors:['#sakSecondStreamCorner'],labels:[],run:()=>clickFirst(['#sakSecondStreamCircleSecure','#sakSecondStreamCircle'],{allowHidden:true})||callFirst(['openUmmKulthumRadio'])},
+  newspaper:{placement:'dock',selectors:['#sakCastleNewspaperLauncher'],labels:[],run:()=>openNewspaperTab()},
+  newspaperNews:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('news')},
+  crossword:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('crossword')},
+  differences:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('differences')},
+  knowledge:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('knowledge')},
+  riddles:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('riddles')},
+  quiz:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('quiz')},
+  musicStudio:{placement:'floating',selectors:['#emOpenBtn'],labels:[],run:()=>clickFirst(['#emOpenBtn'],{allowHidden:true})},
+  feedback:{placement:'floating',selectors:['#sakSiteRatingLauncher'],labels:[],run:()=>clickFirst(['#sakSiteRatingLauncher'],{allowHidden:true})},
+  manuscripts:{placement:'dock',selectors:['#sakCastleManuscriptsLauncher'],labels:[],run:()=>navigate('/download-app.html')},
   player:{placement:'index',selectors:[],labels:['المشغّل والمحوّل','المشغل والمحول','player & converter','player and converter'],run:()=>callFirst(['openSakMusicPlayer'])},
   chess:{placement:'dock',selectors:['#sakEmeraldChessIcon'],labels:['الشطرنج','chess'],run:()=>{void openChessDirect();return true}},
   pong:{placement:'dock',selectors:['#pongGame-btn'],labels:['بونج','pong'],run:()=>clickFirst(['#pongGame-btn'])||navigate('/pong.html')},
@@ -242,14 +264,14 @@
   siteNews:{placement:'dock',selectors:['#sakNewsLaunch'],labels:[],run:()=>clickFirst(['#sakNewsLaunch'],{allowHidden:true})},
   visitorPosts:{placement:'dock',selectors:['#sakVisitorPostsDockLauncher'],labels:['مشاركات الزوار','visitor posts'],run:()=>callFirst(['sakakerOpenVisitorPostsWindow'])},
   thoughtsStories:{placement:'dock',selectors:['#sakThoughtsStoriesLauncher'],labels:['خواطر وقصص','thoughts & stories','thoughts and stories'],run:()=>callFirst(['openFolder'],[1])},
-  castleTour:{placement:'dock',selectors:['#sakCastleTourBtn'],labels:[],run:()=>clickFirst(['#sakCastleTourBtn'],{allowHidden:true})},
-  forum:{placement:'dock',selectors:['#sakCastleForumIcon'],labels:[],run:()=>clickFirst(['#sakCastleForumIcon'],{allowHidden:true})},
-  youtube:{placement:'dock',selectors:['#sakakerOfficialYoutubeCard'],labels:[],run:()=>clickFirst(['#sakakerOfficialYoutubeCard'],{allowHidden:true})},
+  castleTour:{placement:'dock',selectors:['#sakCastleTourBtn'],labels:[],run:()=>clickFirst(['#sakCastleTourBtn'],{allowHidden:true})||navigate('/castle-tour.html')},
+  forum:{placement:'dock',selectors:['#sakCastleForumIcon'],labels:[],run:()=>clickFirst(['#sakCastleForumIcon'],{allowHidden:true})||navigate('/castle-forum.html')},
+  youtube:{placement:'dock',selectors:['#sakakerOfficialYoutubeCard'],labels:[],run:()=>callFirst(['openSakakerOfficialYoutubeStation'])||clickFirst(['#sakakerOfficialYoutubeCard'],{allowHidden:true})},
   age:{placement:'dock',selectors:['#sakAgeCard'],labels:[],run:()=>clickFirst(['#sakAgeCard'],{allowHidden:true})},
   audioVideo:{placement:'dock',selectors:['#sakAudioVideoIcon'],labels:[],run:()=>clickFirst(['#sakAudioVideoIcon'],{allowHidden:true})},
   ai:{placement:'top',selectors:['#sakakerAIToolsLauncher'],labels:[],run:()=>openAITools()},
   castleStories:{placement:'external',selectors:['#sakCastleStoriesBtn'],labels:[],run:()=>navigate('/abwalqmrzmrd-book.html')},
-  castleIndex:{placement:'external',selectors:['#sakCastleIndexIcon'],labels:[],run:()=>clickFirst(['#sakCastleIndexIcon'],{allowHidden:true})},
+  castleIndex:{placement:'top',selectors:['#sakCastleIndexIcon'],labels:[],run:()=>clickFirst(['#sakCastleIndexIcon'],{allowHidden:true})},
   retiredStories:{placement:'retired',selectors:['#castleStoriesIndexCard','#sakThoughtsStoriesDockIcon'],labels:[],run:()=>callFirst(['openFolder'],[1])}
  };
 
@@ -568,6 +590,8 @@
   const grid=$('sakCastleIndexGrid');
   if(!grid)return;
   grid.querySelectorAll('button.sak-index-link,button').forEach(button=>{
+   // The modern catalogue binds stable keys itself, rather than translated labels.
+   if(button.dataset.sakLauncherKey&&entries[button.dataset.sakLauncherKey])return;
    const label=normalizeLabel(button.textContent);
    let key=labelToKey.get(label);
    if(!key){

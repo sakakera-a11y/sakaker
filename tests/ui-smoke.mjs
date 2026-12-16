@@ -207,11 +207,74 @@ try {
         row.libraryClosedAndFocusRestored = false;
       }
 
-      row.castleIndexBindings = await page.evaluate(() => {
-        window.SakakerLauncherRegistry.refresh();
-        const buttons = [...document.querySelectorAll("#sakCastleIndexGrid .sak-index-link")];
-        return { total: buttons.length, bound: buttons.filter(button => button.dataset.sakLauncherKey).length, keys: buttons.map(button => button.dataset.sakLauncherKey || null) };
+      // The index is a permanent toolbar shortcut, not a dock tile.
+      const indexButton=page.locator("#sakCastleIndexIcon");
+      const indexModal=page.locator("#sakCastleIndexModal");
+      const languageButton=page.locator("#siteLangToggle");
+      if(await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count()){
+        await page.locator("#sakakerDockCloseButton").click();
+        await page.waitForFunction(()=>!document.getElementById("sakakerAllIconsDock")?.classList.contains("sakaker-main-menu-open"));
+      }
+      await indexButton.waitFor({state:"visible",timeout:5000});
+      row.castleIndexPlacement=await indexButton.evaluate(el=>{
+        const lang=document.getElementById("siteLangToggle"),a=lang.getBoundingClientRect(),b=el.getBoundingClientRect();
+        const top=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
+        return {outsideDock:!el.closest("#sakakerAllIconsDock"),sameToolbar:el.parentElement===lang.parentElement,below:b.top>=a.bottom-1,aligned:Math.abs(a.x+a.width/2-b.x-b.width/2)<=3,insideViewport:b.left>=0&&b.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight,hit:top===el||el.contains(top),langBox:{x:a.x,y:a.y,w:a.width,h:a.height},indexBox:{x:b.x,y:b.y,w:b.width,h:b.height},coveredBy:top?.id||top?.className||top?.tagName};
       });
+      await indexButton.click();
+      await indexModal.waitFor({state:"visible",timeout:5000});
+      row.castleIndexBindings = await page.evaluate(() => {
+        const buttons = [...document.querySelectorAll("#sakCastleIndexGrid .sak-index-link")];
+        const keys=buttons.map(button=>button.dataset.sakLauncherKey);
+        const entries=window.SakakerLauncherRegistry.entries;
+        return { total: buttons.length, bound: keys.filter(key=>!!entries[key]).length, keys, unique:new Set(keys).size===keys.length, groups:document.querySelectorAll("#sakCastleIndexGrid .sak-index-group").length };
+      });
+      const startLang=await page.evaluate(()=>document.documentElement.lang);
+      const currentEnglish=startLang.startsWith("en");
+      row.castleIndexIntro=await indexModal.locator("#sakCastleIndexIntro").textContent();
+      const indexSearch=page.locator("#sakCastleIndexSearch");
+      await indexSearch.fill(currentEnglish?"Riddles":"الألغاز");
+      row.castleIndexSearch=await page.locator("#sakCastleIndexGrid .sak-index-link:visible").count()===1&&await page.locator('#sakCastleIndexGrid [data-sak-launcher-key="riddles"]').isVisible();
+      await page.keyboard.press("Escape");
+      await indexModal.waitFor({state:"hidden"});
+      row.indexEscapeFocus=await indexButton.evaluate(el=>document.activeElement===el);
+      await languageButton.click();
+      await page.waitForFunction(old=>document.documentElement.lang!==old,startLang,{timeout:5000});
+      await indexButton.click();
+      await indexModal.waitFor({state:"visible"});
+      row.castleIndexTranslated=await indexModal.evaluate((el,wasEnglish)=>{
+        const text=el.querySelector("#sakCastleIndexIntro").textContent;
+        const label=el.querySelector('[data-sak-launcher-key="riddles"]').textContent;
+        return wasEnglish?el.dir==="rtl"&&text.includes("تسهيلًا")&&label.includes("الألغاز"):el.dir==="ltr"&&text.includes("explore the castle")&&label.includes("Riddles");
+      },currentEnglish);
+      await page.locator("#sakCastleIndexClose").click();
+      await indexModal.waitFor({state:"hidden"});
+      await languageButton.click();
+      await page.waitForFunction(old=>document.documentElement.lang===old,startLang,{timeout:5000});
+      // Exercise several real destinations without using the dock. Include the
+      // individual newspaper activities and make sure the index closes first.
+      if(width===390||width===1366){
+        row.castleIndexDestinations={};
+        for(const [key,tab] of [["riddles","riddles"],["quiz","quiz"],["crossword","crossword"],["differences","differences"],["knowledge","knowledge"],["newspaperNews","news"]]){
+          await indexButton.click();
+          await indexModal.locator('[data-sak-launcher-key="'+key+'"]').click();
+          const paper=page.locator("#sakCastleNewspaperDialog");
+          await paper.waitFor({state:"visible",timeout:5000});
+          row.castleIndexDestinations[key]=await paper.locator('[data-tab="'+tab+'"]').getAttribute("aria-pressed")==="true"&&!(await indexModal.isVisible());
+          await paper.locator(".cn-head .cn-close").last().click();
+          await paper.waitFor({state:"hidden"});
+        }
+        await indexButton.click();
+        await indexModal.locator('[data-sak-launcher-key="videoLibrary"]').click();
+        row.castleIndexDestinations.videoLibrary=await page.waitForFunction(()=>document.getElementById("sakVideoLibraryPageOverlay")?.classList.contains("open"),null,{timeout:5000}).then(()=>true).catch(()=>false);
+        if(row.castleIndexDestinations.videoLibrary)await page.locator("#sakVideoLibraryPageClose").click({force:true});
+        await indexButton.click();
+        await indexModal.locator('[data-sak-launcher-key="feedback"]').click();
+        const feedback=page.locator("#sakSiteRatingDialog");
+        await feedback.waitFor({state:"visible",timeout:5000});
+        row.castleIndexDestinations.feedback=!(await indexModal.isVisible());
+        await feedback.locator(".sr-close").click();
+      }
       row.duplicateDomIds = await page.evaluate(() => {
         const ids = [...document.querySelectorAll("[id]")].map(e => e.id).filter(Boolean);
         return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
@@ -230,7 +293,10 @@ try {
       if (row.dockTargets.blocked.length) addFailure(row, "one or more dock targets are covered");
       if (row.retiredVisibleInDock.length) addFailure(row, "retired index-only launchers are visible in the dock");
       if (!row.shoppingDialogOpened) addFailure(row, "shopping launcher did not open its dialog");
-      if (row.castleIndexBindings.total && row.castleIndexBindings.bound !== row.castleIndexBindings.total) addFailure(row, "Castle Index contains unregistered actions");
+      if (!row.castleIndexPlacement||!["outsideDock","sameToolbar","below","aligned","insideViewport","hit"].every(k=>row.castleIndexPlacement[k])) addFailure(row,"Castle Index is not reachable directly below language switch");
+      if (!row.castleIndexBindings||row.castleIndexBindings.total!==37||row.castleIndexBindings.bound!==37||!row.castleIndexBindings.unique||row.castleIndexBindings.groups!==5) addFailure(row,"Castle Index catalogue is incomplete or has unregistered actions");
+      if (!row.castleIndexSearch||!row.castleIndexTranslated||!row.indexEscapeFocus) addFailure(row,"Castle Index search, translation or focus failed");
+      if(row.castleIndexDestinations&&Object.values(row.castleIndexDestinations).some(v=>!v))addFailure(row,"Castle Index destination failed");
       if (row.duplicateDomIds.length) addFailure(row, "duplicate DOM ids remain");
     } catch (error) {
       row.failure = error.message;
