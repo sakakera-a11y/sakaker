@@ -504,7 +504,7 @@
     if(opening||document.body.classList.contains('locked'))return;
     opening=true; button.setAttribute('aria-busy','true');
     try{
-     const rating=await import('/assets/site-rating.js?v=20261216-2');
+     const rating=await import('/assets/site-rating.js?v=20261216-3');
      if(!document.body.classList.contains('locked')){
       // Keep the trigger focusable so dialog.close can restore focus natively.
       button.focus({preventScroll:true});

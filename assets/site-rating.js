@@ -75,10 +75,6 @@ function install() {
     <button class="sr-retry" type="button" data-text="retry" hidden></button>
   `;
   dialog.querySelector('.sr-close').addEventListener('click', dismiss);
-  // Do not let Escape also collapse an unrelated dock behind this dialog.
-  dialog.addEventListener('keydown', event => {
-    if(event.key === 'Escape'){event.preventDefault();event.stopPropagation();dismiss();}
-  });
   dialog.addEventListener('cancel', event => {event.preventDefault();dismiss();});
   dialog.querySelector('.sr-retry').addEventListener('click', () => authFailed ? bindAuth() : load());
   dialog.querySelectorAll('[data-choice]').forEach(button => button.addEventListener('click', () => vote(button.dataset.choice)));
@@ -171,6 +167,13 @@ function bindAuth() {
     if (user) load(); else set('signIn');
   }, () => { if(dialog.open){ cancelPending(); authFailed = true; set('unavailable'); } });
 }
+// A vote disables the active button; focus may then fall back to BODY.
+// Capture Escape at WINDOW while the modal is open, rather than relying on
+// the event originating inside the dialog.
+function modalKeydown(event) {
+  if(event.key !== 'Escape' || !dialog?.open) return;
+  event.preventDefault();event.stopImmediatePropagation();dismiss();
+}
 function dismiss() {
   if(dialog?.open) dialog.close();
   close();
@@ -178,6 +181,7 @@ function dismiss() {
 function close() {
   cancelPending(); unsubscribe?.(); unsubscribe = null;
   languageObserver?.disconnect(); lockObserver?.disconnect();
+  window.removeEventListener('keydown', modalKeydown, true);
   user = null; counts = null; mine = null;
   const previous = trigger; trigger = null;
   if (!document.body.classList.contains('locked') && previous?.isConnected) previous.focus({preventScroll:true});
@@ -190,6 +194,7 @@ export function openSiteRating(source) {
   user = null; counts = null; mine = null; status = 'loading';
   render();
   dialog.showModal();
+  window.addEventListener('keydown', modalKeydown, true);
   languageObserver = new MutationObserver(render);
   languageObserver.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   lockObserver = new MutationObserver(() => { if(document.body.classList.contains('locked') && dialog.open) dismiss(); });
