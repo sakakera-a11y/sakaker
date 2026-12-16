@@ -4604,6 +4604,9 @@ html body #emeraldMusicHost #emPanel .emBox{
   <div class="sak-nature-scene sak-nature-lake"></div>
   <div class="sak-nature-scene sak-nature-forest"></div>
   <div class="sak-nature-scene sak-nature-coast"></div>
+  <div class="sak-nature-scene sak-nature-garden"></div>
+  <div class="sak-nature-scene sak-nature-woodland"></div>
+  <div class="sak-nature-scene sak-nature-desert"></div>
   <div class="sak-nature-shade"></div>
   <span class="sak-nature-signature" dir="ltr">sakaker.co</span>
 </div>
@@ -45644,26 +45647,56 @@ html body.locked #loginOverlay #sakLoginNatureBackground{
 #sakLoginNatureBackground .sak-nature-forest{
   background-image:url("/assets/login-nature/forest-waterfall.webp");
   opacity:0;
-  animation:sakNatureDrift 180s ease-in-out infinite alternate,sakNatureForest 180s linear infinite;
+  animation:sakNatureDrift 180s ease-in-out infinite alternate,sakNatureForest 360s linear infinite;
 }
 #sakLoginNatureBackground .sak-nature-coast{
   background-image:url("/assets/login-nature/coast-sunset.webp");
   opacity:0;
-  animation:sakNatureDrift 180s ease-in-out infinite alternate,sakNatureCoast 180s linear infinite;
+  animation:sakNatureDrift 180s ease-in-out infinite alternate,sakNatureCoast 360s linear infinite;
+}
+#sakLoginNatureBackground .sak-nature-garden{
+  background-image:url("/assets/login-nature/botanical-garden.webp");
+  opacity:0;
+  animation:sakNatureDrift 180s ease-in-out infinite alternate,sakNatureGarden 360s linear infinite;
+}
+#sakLoginNatureBackground .sak-nature-woodland{
+  background-image:url("/assets/login-nature/green-woodland.webp");
+  opacity:0;
+  animation:sakNatureDrift 180s ease-in-out infinite alternate,sakNatureWoodland 360s linear infinite;
+}
+#sakLoginNatureBackground .sak-nature-desert{
+  background-image:url("/assets/login-nature/desert-dunes.webp");
+  opacity:0;
+  animation:sakNatureDrift 180s ease-in-out infinite alternate,sakNatureDesert 360s linear infinite;
 }
 @keyframes sakNatureDrift{
   from{transform:scale(1.025) translate(-.15%,0)}
   to{transform:scale(1.09) translate(.8%,-.55%)}
 }
-/* At 60s and 120s the next scene is fully visible; at 180s return to lake. */
+/* Every scene takes one minute, with two-second crossfades and a six-minute loop. */
 @keyframes sakNatureForest{
-  0%,32.222%{opacity:0}
-  33.333%,66.667%{opacity:1}
-  67.778%,100%{opacity:0}
+  0%,16.1111%{opacity:0}
+  16.6667%,33.3333%{opacity:1}
+  33.8889%,100%{opacity:0}
 }
 @keyframes sakNatureCoast{
-  0%,65.556%{opacity:0}
-  66.667%,98.889%{opacity:1}
+  0%,32.7778%{opacity:0}
+  33.3333%,50%{opacity:1}
+  50.5556%,100%{opacity:0}
+}
+@keyframes sakNatureGarden{
+  0%,49.4444%{opacity:0}
+  50%,66.6667%{opacity:1}
+  67.2222%,100%{opacity:0}
+}
+@keyframes sakNatureWoodland{
+  0%,66.1111%{opacity:0}
+  66.6667%,83.3333%{opacity:1}
+  83.8889%,100%{opacity:0}
+}
+@keyframes sakNatureDesert{
+  0%,82.7778%{opacity:0}
+  83.3333%,99.4444%{opacity:1}
   100%{opacity:0}
 }
 #sakLoginNatureBackground .sak-nature-shade{
@@ -45683,6 +45716,6 @@ html body.locked #loginOverlay #sakLoginNatureBackground{
 }
 @media(prefers-reduced-motion:reduce){
   #sakLoginNatureBackground .sak-nature-scene{animation:none!important;transform:none!important}
-  #sakLoginNatureBackground .sak-nature-forest,#sakLoginNatureBackground .sak-nature-coast{opacity:0!important}
+  #sakLoginNatureBackground .sak-nature-scene:not(.sak-nature-lake){opacity:0!important}
 }
 </style>

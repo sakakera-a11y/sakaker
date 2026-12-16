@@ -55,15 +55,15 @@ try {
           const img=new Image();img.onload=()=>resolve(img.naturalWidth>1000);img.onerror=()=>resolve(false);if(url)img.src=url;else resolve(false);
         })));
         const clocks=bg.getAnimations({subtree:true});
-        const fades=clocks.filter(a=>["sakNatureForest","sakNatureCoast"].includes(a.animationName));
+        const fades=clocks.filter(a=>["sakNatureForest","sakNatureCoast","sakNatureGarden","sakNatureWoodland","sakNatureDesert"].includes(a.animationName));
         const activeAt=ms=>{fades.forEach(a=>{a.pause();a.currentTime=ms});return scenes.map(el=>Number(getComputedStyle(el).opacity))};
-        const phases=[activeAt(1000),activeAt(61000),activeAt(121000),activeAt(181000)];
+        const phases=[1000,63000,123000,183000,243000,303000,361000].map(activeAt);
         fades.forEach(a=>{a.currentTime=0;a.play()});
         const r=bg.getBoundingClientRect(),signature=bg.querySelector(".sak-nature-signature");
         const sr=signature.getBoundingClientRect();
-        const ok=images.length===3&&images.every(Boolean)&&fades.length===2&&
-          phases[0][1]<.05&&phases[0][2]<.05&&phases[1][1]>.95&&phases[1][2]<.05&&
-          phases[2][2]>.95&&phases[3][1]<.05&&phases[3][2]<.05&&
+        const expected=[0,1,2,3,4,5,0];
+        const correctPhases=phases.every((phase,i)=>phase.length===6&&phase[0]>.95&&phase.slice(1).every((opacity,j)=>expected[i]===j+1?opacity>.95:opacity<.05));
+        const ok=images.length===6&&images.every(Boolean)&&fades.length===5&&correctPhases&&
           r.width>=innerWidth-1&&r.height>=innerHeight-1&&getComputedStyle(bg).pointerEvents==="none"&&
           signature.textContent==="sakaker.co"&&sr.left>=0&&sr.right<=innerWidth+1&&sr.top>=0&&sr.bottom<=innerHeight+1;
         return {ok,images,phases,clockCount:clocks.length,signature:signature.textContent,viewport:[r.width,r.height]};
