@@ -4674,9 +4674,10 @@ birdBtn.addEventListener('click',async e=>{
 
 
 <div id="loginError"></div>
-<button id="sakMediaLibraryButton" type="button" aria-haspopup="dialog">🎬 أغاني وأفلام القلعة</button>
+
 
 </div>
+<button id="sakMediaLibraryButton" type="button" aria-haspopup="dialog">🎬 أغاني وأفلام القلعة</button>
 <p id="loginPianoKeyboardHint" data-ar="يمكنك الآن العزف على البيانو باستخدام لوحة المفاتيح. وداخل الموقع توجد قنوات وأفلام وألعاب ومنتدى والكثير من المفاجآت." data-en="You can now play the piano using your keyboard. Inside the site, you will find channels, movies, games, a forum, and much more.">يمكنك الآن العزف على البيانو باستخدام لوحة المفاتيح. وداخل الموقع توجد قنوات وأفلام وألعاب ومنتدى والكثير من المفاجآت.</p>
 </div>
 
@@ -44725,7 +44726,7 @@ const box=document.getElementById('loginBox');if(!box||document.getElementById('
 const btn=document.getElementById('sakMediaLibraryButton')||document.createElement('button');btn.id='sakMediaLibraryButton';btn.type='button';btn.setAttribute('aria-haspopup','dialog');
 const dlg=document.createElement('dialog');dlg.id='sakMediaLibraryDialog';dlg.setAttribute('aria-labelledby','sakMediaLibraryTitle');
 dlg.innerHTML='<header><h2 id="sakMediaLibraryTitle"></h2><button type="button" id="sakMediaLibraryClose" aria-label="Close">×</button></header><div id="sakMediaLibraryTabs" role="tablist"></div><section role="tabpanel" id="sakMediaLibraryPanel"><h3></h3><p role="status"></p><a target="_blank" rel="noopener noreferrer"></a></section>';
-document.getElementById('loginOverlay').append(dlg);box.append(btn);
+document.getElementById('loginOverlay').append(dlg);box.insertAdjacentElement('afterend',btn);
 const tabs=dlg.querySelector('#sakMediaLibraryTabs'),panel=dlg.querySelector('#sakMediaLibraryPanel'),link=panel.querySelector('a');let selected='movies',config=null,media=null,failed=false;
 const ar=()=>!/^en/i.test(document.documentElement.lang||'ar');
 function render(){const a=ar();btn.textContent=a?'🎬 أغاني وأفلام القلعة':'🎬 Castle Songs & Movies';dlg.dir=a?'rtl':'ltr';dlg.querySelector('h2').textContent=a?'أغاني وأفلام القلعة':'Castle Songs & Movies';dlg.querySelector('#sakMediaLibraryClose').setAttribute('aria-label',a?'إغلاق':'Close');tabs.replaceChildren();
@@ -45296,4 +45297,8 @@ html body #loginOverlay #sakMediaLibraryButton{display:flex!important;visibility
 html body.locked #loginOverlay #loginBox #sakSecondStreamCorner,html body.locked #loginOverlay #loginBox #sakSecondStreamCorner :is(#sakSecondStreamCircle,#sakSecondStreamCircleSecure),html body.locked #loginOverlay .sak-umm-kulthum-photo{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 html body.locked #loginOverlay #loginBox #sakMediaLibraryButton{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;order:999!important;align-self:center!important;z-index:100!important;min-height:40px!important;height:auto!important;overflow:visible!important;flex-shrink:0!important}
 html body.locked #loginOverlay #sakMediaLibraryDialog[open]{display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;inset:0!important;margin:auto!important;pointer-events:auto!important}
+</style>
+
+<style id="sakMediaLoginPlacementV3">
+html body.locked #loginOverlay > #sakMediaLibraryButton{display:flex!important;visibility:visible!important;opacity:1!important;position:fixed!important;inset:auto!important;left:50%!important;right:auto!important;bottom:max(24px,env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;translate:none!important;z-index:2147483646!important;align-items:center!important;justify-content:center!important;min-height:44px!important;width:max-content!important;max-width:90vw!important;margin:0!important;padding:10px 18px!important;background:#18252c!important;color:#ffe3a0!important;-webkit-text-fill-color:#ffe3a0!important;border:1px solid #b99b56!important;border-radius:24px!important;pointer-events:auto!important;clip-path:none!important}
 </style>
