@@ -86,7 +86,7 @@ function render() {
   dialog.querySelectorAll('[data-text]').forEach(n => { if(n.textContent !== t(n.dataset.text)) n.textContent = t(n.dataset.text); });
   dialog.querySelector('.sr-close').setAttribute('aria-label', t('close'));
   for (const key of ['likes','dislikes','total']) {
-    dialog.querySelector('[data-count="' + key + '"]').textContent = counts ? new Intl.NumberFormat(english() ? 'en' : 'ar').format(counts[key]) : '—';
+    dialog.querySelector('[data-count="' + key + '"]').textContent = counts ? new Intl.NumberFormat(english() ? 'en-US' : 'ar-SA-u-nu-arab').format(counts[key]) : '—';
   }
   dialog.querySelectorAll('[data-choice]').forEach(button => {
     button.disabled = status !== 'ready';
