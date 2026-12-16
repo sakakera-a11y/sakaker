@@ -24,6 +24,28 @@ try {
       // Wait until the initial auth check has set the login state before
       // simulating the signed-in presentation for this browser-only test.
       await page.waitForFunction(() => document.getElementById("loginOverlay")?.style.getPropertyPriority("display") === "important", null, { timeout: 15000 });
+      row.natureBackground = await page.evaluate(async () => {
+        const bg=document.getElementById("sakLoginNatureBackground");
+        if(!bg)return {ok:false};
+        const scenes=[...bg.querySelectorAll(".sak-nature-scene")];
+        const urls=scenes.map(el=>getComputedStyle(el).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]);
+        const images=await Promise.all(urls.map(url=>new Promise(resolve=>{
+          const img=new Image();img.onload=()=>resolve(img.naturalWidth>1000);img.onerror=()=>resolve(false);if(url)img.src=url;else resolve(false);
+        })));
+        const clocks=bg.getAnimations({subtree:true});
+        const fades=clocks.filter(a=>["sakNatureForest","sakNatureCoast"].includes(a.animationName));
+        const activeAt=ms=>{fades.forEach(a=>{a.pause();a.currentTime=ms});return scenes.map(el=>Number(getComputedStyle(el).opacity))};
+        const phases=[activeAt(1000),activeAt(61000),activeAt(121000),activeAt(181000)];
+        fades.forEach(a=>{a.currentTime=0;a.play()});
+        const r=bg.getBoundingClientRect(),signature=bg.querySelector(".sak-nature-signature");
+        const sr=signature.getBoundingClientRect();
+        const ok=images.length===3&&images.every(Boolean)&&fades.length===2&&
+          phases[0][1]<.05&&phases[0][2]<.05&&phases[1][1]>.95&&phases[1][2]<.05&&
+          phases[2][2]>.95&&phases[3][1]<.05&&phases[3][2]<.05&&
+          r.width>=innerWidth-1&&r.height>=innerHeight-1&&getComputedStyle(bg).pointerEvents==="none"&&
+          signature.textContent==="sakaker.co"&&sr.left>=0&&sr.right<=innerWidth+1&&sr.top>=0&&sr.bottom<=innerHeight+1;
+        return {ok,images,phases,clockCount:clocks.length,signature:signature.textContent,viewport:[r.width,r.height]};
+      });
       await page.evaluate(() => {
         document.body.classList.remove("locked");
         const login = document.getElementById("loginOverlay");
@@ -328,6 +350,7 @@ try {
       });
 
       if (width <= 430) await page.screenshot({ path: `artifacts/sakaker-${width}x${height}.png`, fullPage: true });
+      if (!row.natureBackground?.ok) addFailure(row,"login nature background rotation or sizing failed");
       if (row.layout.documentWidth > width + 1) addFailure(row, "horizontal overflow");
       if (!row.registry.exists || row.registry.live !== "top" || row.registry.videoLibrary !== "dock" || row.registry.creative !== "index" || row.registry.facebook !== "index" || row.registry.ship !== "index") addFailure(row, "launcher registry is missing or misclassified");
       if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape || !row.dockCloseButtonVisible || !row.dockClosedByButton || !row.dockReopenButtonVisible || !row.dockReopenedByButton || !row.dockOpenForTargetTests) addFailure(row, "main dock close/reopen interaction failed");
