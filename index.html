@@ -4656,15 +4656,14 @@ birdBtn.addEventListener('click',async e=>{
 });
 </script>
 
-<div id="loginBox">
+<div id="loginBox" role="group" aria-label="تسجيل الدخول">
 
 <button id="loginLanguageButton" type="button">
             English
         </button>
 
-<h2 id="loginTitle">
-            🔐 تسجيل الدخول
-        </h2>
+<!-- Keep a hidden insertion anchor for the existing login controls. -->
+<span id="loginTitle" hidden aria-hidden="true" style="display:none!important"></span>
 
 <button class="loginAction socialLoginButton" id="googleButton" type="button">
             🔵 الدخول بواسطة Google
@@ -6139,7 +6138,7 @@ const translations = {
 
         languageButton:"English",
 
-        title:"🔐 تسجيل الدخول",
+        title:"تسجيل الدخول",
 
         google:"🔵 الدخول بواسطة Google",
 
@@ -6159,7 +6158,7 @@ const translations = {
 
         languageButton:"العربية",
 
-        title:"🔐 Login",
+        title:"Login",
 
         google:"🔵 Sign in with Google",
 
@@ -6203,7 +6202,7 @@ function updateLoginLanguage(lang){
     };
 
     setText("loginLanguageButton", t.languageButton);
-    setText("loginTitle", t.title);
+    if(boxEl) boxEl.setAttribute("aria-label", t.title);
     setText("googleButton", t.google);
     setText("microsoftButton", t.microsoft);
     setText("facebookLoginButton", t.facebook);
