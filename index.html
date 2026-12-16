@@ -10528,26 +10528,12 @@ function stopHold(
 
 function shortPress(
   note,
-  alsoEl=null
+  alsoEl=null,
+  skipAttack=false
 ){
-
-  playOnce(
-    note,
-    inst,
-    1
-  );
-
-  if(
-    mix!=="none" &&
-    mix!==inst
-  ){
-
-    playOnce(
-      note,
-      mix,
-      1
-    );
-
+  if(!skipAttack){
+    playOnce(note,inst,1);
+    if(mix!=="none"&&mix!==inst)playOnce(note,mix,1);
   }
 
   const e=
@@ -11810,84 +11796,31 @@ emOpenBtn.onclick=()=>{
 
       keyElByNote[n]=d;
 
-      let downAt=0;
-
-      let didHold=false;
-
-      d.onpointerdown=
-        ev=>{
-
-          ev.preventDefault();
-
-          downAt=
-            Date.now();
-
-          didHold=false;
-
-          const localDownAt=
-            downAt;
-
-          setTimeout(
-            ()=>{
-
-              if(
-                downAt===
-                localDownAt
-              ){
-
-                didHold=true;
-
-                startHold(
-                  n,
-                  id,
-                  d
-                );
-
-              }
-
-            },
-            180
-          );
-
-        };
-
-      const endPointer=()=>{
-
-        if(
-          activeHold[id]
-        ){
-
-          stopHold(
-            id,
-            d
-          );
-
-        }
-
-        downAt=0;
-
+      // Start the key attack on contact, not on click/release or after a hold timer.
+      let press=null,serial=0;
+      d.onpointerdown=ev=>{
+        if(press||ev.button>0)return;
+        ev.preventDefault();
+        const holdId=id+"-"+(++serial);
+        press={holdId,pointer:ev.pointerId,at:performance.now()};
+        try{d.setPointerCapture(ev.pointerId)}catch(_){}
+        startHold(n,holdId,d);
       };
-
-      d.onpointerup=
-        endPointer;
-
-      d.onpointerleave=
-        endPointer;
-
-      d.onpointercancel=
-        endPointer;
-
-      d.onclick=()=>{
-
-        if(didHold)
-          return;
-
-        shortPress(
-          n,
-          d
-        );
-
-      };
+      function endPointer(ev,cancelled=false){
+        if(!press||ev.pointerId!==press.pointer)return;
+        const current=press;press=null;
+        const elapsed=performance.now()-current.at;
+        if(!cancelled&&elapsed<180){
+          // Let quick taps ring briefly, with the original echo but no second attack.
+          setTimeout(()=>stopHold(current.holdId,press?null:d),Math.max(0,120-elapsed));
+          shortPress(n,d,true);
+        }else stopHold(current.holdId,d);
+      }
+      d.onpointerup=ev=>endPointer(ev);
+      d.onpointercancel=ev=>endPointer(ev,true);
+      d.onlostpointercapture=ev=>endPointer(ev,true);
+      d.onpointerleave=ev=>{if(!d.hasPointerCapture?.(ev.pointerId))endPointer(ev,true)};
+      d.onclick=ev=>{if(ev.detail===0)shortPress(n,d)};
 
       (
         i<18
@@ -12012,6 +11945,10 @@ window.addEventListener(
 
   }
 );
+
+function releaseInstrumentHolds(){Object.keys(activeHold).forEach(id=>stopHold(id));Object.values(keyElByNote).forEach(el=>el.classList.remove("emKeyActive"))}
+window.addEventListener("blur",releaseInstrumentHolds);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)releaseInstrumentHolds()});
 
 </script>
 
@@ -37018,166 +36955,71 @@ html body #emeraldMusicHost #emPanel .emBusinessBox{display:none!important}
 </script>
 <script id="sak-note-cache">
 (()=>{'use strict';
- const memory=new Map(),pending=new Map(),queue=[],failed=new Map();let running=0,warmed=false,done=0,total=0,errors=0,persistent=false;
- const database=new Promise(resolve=>{if(!window.indexedDB){resolve(null);return}let settled=false;const finish=db=>{if(settled){db?.close();return}settled=true;resolve(db)};const timeout=setTimeout(()=>finish(null),650);try{const req=indexedDB.open('sakaker-instrument-notes-v1',1);req.onupgradeneeded=()=>req.result.createObjectStore('notes',{keyPath:'url'});req.onsuccess=()=>{clearTimeout(timeout);persistent=true;finish(req.result)};req.onerror=req.onblocked=()=>{clearTimeout(timeout);finish(null)}}catch(_){finish(null)}});
- async function read(url){const db=await database;if(!db)return null;return new Promise(resolve=>{try{const req=db.transaction('notes').objectStore('notes').get(url);req.onsuccess=()=>resolve(req.result?.blob||null);req.onerror=()=>resolve(null)}catch(_){resolve(null)}})}
- async function write(url,blob){const db=await database;if(!db)return;try{const tx=db.transaction('notes','readwrite'),store=tx.objectStore('notes');store.put({url,blob,time:Date.now()});const count=store.count();count.onsuccess=()=>{if(count.result>1000){let n=count.result-900;store.openCursor().onsuccess=e=>{const c=e.target.result;if(c&&n-->0){c.delete();c.continue()}}}};tx.onerror=()=>{persistent=false}}catch(_){persistent=false}}
- function retain(url,blob){memory.delete(url);memory.set(url,blob);if(memory.size>600)memory.delete(memory.keys().next().value);return blob}
- function pump(){while(running<4&&queue.length){const item=queue.shift();running++;(async()=>{let blob=memory.get(item.url)||await read(item.url);if(!blob){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const response=await fetch(item.url,{signal:controller.signal,cache:'force-cache'});if(!response.ok)throw Error('HTTP '+response.status);blob=await response.blob();if(!blob.size||(!blob.type.startsWith('audio/')&&!blob.type.includes('octet-stream')))throw Error('Invalid audio response');await write(item.url,blob)}finally{clearTimeout(timer)}}item.resolve(retain(item.url,blob))})().catch(error=>{failed.set(item.url,Date.now());item.reject(error)}).finally(()=>{pending.delete(item.url);running--;pump()})}}
- function get(url,priority=false){if(memory.has(url))return Promise.resolve(memory.get(url));if(pending.has(url)){if(priority){const i=queue.findIndex(x=>x.url===url);if(i>0)queue.unshift(queue.splice(i,1)[0])}return pending.get(url)}const p=new Promise((resolve,reject)=>{const item={url,resolve,reject};priority?queue.unshift(item):queue.push(item)});pending.set(url,p);pump();return p}
- function report(){const el=document.getElementById('sakNoteCacheStatus');if(!el)return;const en=document.documentElement.lang==='en';el.textContent=(en?'Instrument notes: ':'نغمات الآلات: ')+done+'/'+total+(persistent?(en?' · saved on this device':' · محفوظة على الجهاز'):(en?' · session cache':' · ذاكرة الجلسة'))+(errors?(en?' · Some notes unavailable; retry when played.':' · بعض النغمات تعذّر جلبها؛ تُعاد المحاولة عند العزف.'):'')}
+ const memory=new Map(),buffers=new Map(),pending=new Map(),queue=[],decodePending=new Map(),decodeQueue=[],failed=new Map(),progress=new Map();
+ let memoryBytes=0,bufferBytes=0,running=0,backgroundRunning=0,decoding=0,persistent=false,warmed=false,lastWarm='';
+ const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+ const light=!!connection&&(connection.saveData||/2g/i.test(connection.effectiveType||''));
+ const maxFetch=light?2:6,maxBackground=light?1:4;
+ const stats=window.__sakNoteEngineStats={network:0,cacheHits:0,decoded:0,samplePlays:0,instantPlays:0,activeVoices:0,lastStartMs:0,peakFetch:0};
  window.__sakPianoBackgroundImmediateV2=true;
-window.__sakPianoLoginInstantV3=true;
- let sakInstantAudioContext=null;
- function sakEnsureInstantAudioContext(){
-  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-  if(!AudioContextClass)return null;
-  if(!sakInstantAudioContext){
-   try{sakInstantAudioContext=new AudioContextClass({latencyHint:'interactive'})}
-   catch(_){try{sakInstantAudioContext=new AudioContextClass()}catch(__){return null}}
-  }
-  if(sakInstantAudioContext.state==='suspended')sakInstantAudioContext.resume().catch(()=>{});
-  return sakInstantAudioContext;
- }
- function sakFrequencyFromNoteUrl(url){
-  const match=String(url||'').match(/(?:^|\/)([A-Ga-g])([#b]?)(\d+)\.mp3(?:[?#]|$)/);
-  if(!match)return 440;
-  const semitones={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
-  let pitch=semitones[match[1].toUpperCase()];
-  if(match[2]==='#')pitch+=1;
-  else if(match[2]==='b')pitch-=1;
-  const midi=(Number(match[3])+1)*12+pitch;
-  return 440*Math.pow(2,(midi-69)/12);
- }
- function sakPlayInstantTone(url,volume){
-  const context=sakEnsureInstantAudioContext();
-  if(!context)return null;
-  try{
-   const now=context.currentTime;
-   const frequency=sakFrequencyFromNoteUrl(url);
-   const output=context.createGain();
-   const filter=context.createBiquadFilter();
-   const fundamental=context.createOscillator();
-   const overtone=context.createOscillator();
-   const overtoneGain=context.createGain();
-   const level=Math.max(.006,Math.min(.16,(Number(volume)||1)*.12));
-   filter.type='lowpass';
-   filter.frequency.setValueAtTime(Math.min(5200,Math.max(1500,frequency*6)),now);
-   output.gain.setValueAtTime(.0001,now);
-   output.gain.exponentialRampToValueAtTime(level,now+.008);
-   output.gain.exponentialRampToValueAtTime(.0001,now+1.15);
-   fundamental.type='triangle';
-   fundamental.frequency.setValueAtTime(frequency,now);
-   overtone.type='sine';
-   overtone.frequency.setValueAtTime(frequency*2,now);
-   overtoneGain.gain.setValueAtTime(.18,now);
-   fundamental.connect(filter);
-   overtone.connect(overtoneGain);
-   overtoneGain.connect(filter);
-   filter.connect(output);
-   output.connect(context.destination);
-   fundamental.start(now);
-   overtone.start(now);
-   fundamental.stop(now+1.2);
-   overtone.stop(now+1.2);
-   window.__sakPianoInstantToneCount=(window.__sakPianoInstantToneCount||0)+1;
-   let stopped=false;
-   return ()=>{
-    if(stopped)return;
-    stopped=true;
-    try{
-     const stopAt=context.currentTime;
-     output.gain.cancelScheduledValues(stopAt);
-     output.gain.setTargetAtTime(.0001,stopAt,.018);
-     fundamental.stop(stopAt+.08);
-     overtone.stop(stopAt+.08);
-    }catch(_){}
-   };
-  }catch(_){return null}
- }
+ window.__sakPianoLoginInstantV3=true;
+ window.__sakNoteEngineV4=true;
+ const database=new Promise(resolve=>{if(!window.indexedDB){resolve(null);return}let settled=false;const finish=db=>{if(settled){db?.close();return}settled=true;persistent=!!db;resolve(db)};const timer=setTimeout(()=>finish(null),500);try{const req=indexedDB.open('sakaker-instrument-notes-v1',1);req.onupgradeneeded=()=>req.result.createObjectStore('notes',{keyPath:'url'});req.onsuccess=()=>{clearTimeout(timer);finish(req.result)};req.onerror=req.onblocked=()=>{clearTimeout(timer);finish(null)}}catch(_){finish(null)}});
+ async function read(url){const db=await database;if(!db)return null;return new Promise(resolve=>{let settled=false;const finish=v=>{if(!settled){settled=true;clearTimeout(timer);resolve(v)}};const timer=setTimeout(()=>finish(null),350);try{const req=db.transaction('notes').objectStore('notes').get(url);req.onsuccess=()=>finish(req.result?.blob||null);req.onerror=()=>finish(null)}catch(_){finish(null)}})}
+ async function write(url,blob){const db=await database;if(!db)return;try{const tx=db.transaction('notes','readwrite'),store=tx.objectStore('notes');store.put({url,blob,time:Date.now()});const count=store.count();count.onsuccess=()=>{if(count.result>1000){let n=count.result-900;store.openCursor().onsuccess=e=>{const c=e.target.result;if(c&&n-->0){c.delete();c.continue()}}}};tx.onerror=()=>{persistent=false}}catch(_){persistent=false}}
+ const touch=(map,url)=>{const item=map.get(url);if(item){map.delete(url);map.set(url,item)}return item};
+ function retain(url,blob){if(memory.has(url))memoryBytes-=memory.get(url).size;memory.delete(url);memory.set(url,blob);memoryBytes+=blob.size;while(memoryBytes>24*1024*1024&&memory.size>1){const key=memory.keys().next().value;memoryBytes-=memory.get(key).size;memory.delete(key)}return blob}
+ const bufferSize=b=>b.length*b.numberOfChannels*4;
+ function retainBuffer(url,buf){if(buffers.has(url))bufferBytes-=bufferSize(buffers.get(url));buffers.delete(url);buffers.set(url,buf);bufferBytes+=bufferSize(buf);while((bufferBytes>32*1024*1024||buffers.size>48)&&buffers.size>1){const key=buffers.keys().next().value;bufferBytes-=bufferSize(buffers.get(key));buffers.delete(key)}return buf}
+ function pump(){while(running<maxFetch&&queue.length){queue.sort((a,b)=>b.priority-a.priority);const index=queue.findIndex(x=>x.priority===2||backgroundRunning<maxBackground);if(index<0)return;const item=queue.splice(index,1)[0],background=item.priority<2;running++;if(background)backgroundRunning++;stats.peakFetch=Math.max(stats.peakFetch,running);
+ (async()=>{let blob=touch(memory,item.url)||await read(item.url);if(blob)stats.cacheHits++;else{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);try{stats.network++;const response=await fetch(item.url,{signal:controller.signal,cache:'force-cache'});if(!response.ok)throw Error('HTTP '+response.status);blob=await response.blob();if(!blob.size||(!blob.type.startsWith('audio/')&&!blob.type.includes('octet-stream')))throw Error('Invalid audio response');write(item.url,blob).catch(()=>{})}finally{clearTimeout(timer)}}failed.delete(item.url);item.resolve(retain(item.url,blob))})().catch(error=>{failed.set(item.url,Date.now());item.reject(error)}).finally(()=>{pending.delete(item.url);running--;if(background)backgroundRunning--;pump()})}}
+ function get(url,priority=0){const cached=touch(memory,url);if(cached){stats.cacheHits++;return Promise.resolve(cached)}const existing=pending.get(url);if(existing){existing.priority=Math.max(existing.priority,priority);pump();return existing.promise}if(priority<2&&failed.has(url)&&Date.now()-failed.get(url)<15000)return Promise.reject(Error('Retry deferred'));const item={url,priority};item.promise=new Promise((resolve,reject)=>Object.assign(item,{resolve,reject}));pending.set(url,item);queue.push(item);pump();return item.promise}
+ let liveContext=null,offlineContext=null;
+ function context(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!liveContext){try{liveContext=new C({latencyHint:'interactive'})}catch(_){try{liveContext=new C()}catch(__){return null}}}if(liveContext.state==='suspended')liveContext.resume().catch(()=>{});return liveContext}
+ function decoder(){if(offlineContext)return offlineContext;const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(C){try{offlineContext=new C(1,1,44100);return offlineContext}catch(_){}}return liveContext}
+ function decodePump(){while(decoding<2&&decodeQueue.length){decodeQueue.sort((a,b)=>b.priority-a.priority);const item=decodeQueue.shift();decoding++;(async()=>{const ctx=decoder();if(!ctx||!ctx.decodeAudioData)throw Error('Decoder unavailable');const raw=await item.blob.arrayBuffer();const buf=await ctx.decodeAudioData(raw);stats.decoded++;item.resolve(retainBuffer(item.url,buf))})().catch(item.reject).finally(()=>{decodePending.delete(item.url);decoding--;decodePump()})}}
+ function decode(url,blob,priority){const cached=touch(buffers,url);if(cached)return Promise.resolve(cached);const entry=decodePending.get(url);if(entry){entry.priority=Math.max(entry.priority,priority);return entry.promise}const item={url,blob,priority};item.promise=new Promise((resolve,reject)=>Object.assign(item,{resolve,reject}));decodePending.set(url,item);decodeQueue.push(item);decodePump();return item.promise}
+ function prepare(url,priority=0,shouldDecode=true){return get(url,priority).then(blob=>shouldDecode&&decoder()?decode(url,blob,priority):blob)}
+ function frequency(url){const m=String(url).match(/(?:^|\/)([A-Ga-g])([#b]?)(\d+)\.mp3(?:[?#]|$)/);if(!m)return 440;let pitch={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1].toUpperCase()]+(m[2]==='#'?1:m[2]==='b'?-1:0);return 440*Math.pow(2,((Number(m[3])+1)*12+pitch-69)/12)}
+ const levelFor=v=>Math.max(0,Math.min(1,Number(v)||0));
+ function finishVoice(nodes){nodes.forEach(n=>{try{n.disconnect()}catch(_){}});stats.activeVoices=Math.max(0,stats.activeVoices-1)}
+ function sampleVoice(ctx,buf,volume,loop){if(!ctx?.createBufferSource)return null;try{const now=ctx.currentTime,source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buf;source.loop=loop;gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(levelFor(volume)*.8,now+.008);source.connect(gain);gain.connect(ctx.destination);let stopped=false;stats.samplePlays++;stats.activeVoices++;source.onended=()=>finishVoice([source,gain]);source.start(now);return ()=>{if(stopped)return;stopped=true;try{const t=ctx.currentTime;gain.gain.cancelScheduledValues(t);gain.gain.setTargetAtTime(0,t,.012);source.stop(t+.055)}catch(_){}}}catch(_){return null}}
+ function instantVoice(ctx,url,volume,loop){if(!ctx)return null;try{const now=ctx.currentTime,f=frequency(url),violin=/violin-mp3/i.test(url),output=ctx.createGain(),filter=ctx.createBiquadFilter(),fundamental=ctx.createOscillator(),overtone=ctx.createOscillator(),overtoneGain=ctx.createGain(),level=levelFor(volume)*.12;
+ filter.type='lowpass';filter.frequency.setValueAtTime(Math.min(5200,Math.max(1600,f*(violin?9:6))),now);
+ output.gain.setValueAtTime(0,now);
+ if(output.gain.linearRampToValueAtTime)output.gain.linearRampToValueAtTime(level,now+.008);else output.gain.setValueAtTime(level,now+.008);
+ if(!loop){output.gain.setTargetAtTime(0,now+(violin?.23:.06),violin?.28:.24)}
+ fundamental.type=violin?'sawtooth':'triangle';fundamental.frequency.setValueAtTime(f,now);overtone.type='sine';overtone.frequency.setValueAtTime(f*2,now);overtoneGain.gain.setValueAtTime(violin?.1:.18,now);
+ fundamental.connect(filter);overtone.connect(overtoneGain);overtoneGain.connect(filter);filter.connect(output);output.connect(ctx.destination);
+ stats.instantPlays++;stats.activeVoices++;window.__sakPianoInstantToneCount=(window.__sakPianoInstantToneCount||0)+1;fundamental.onended=()=>finishVoice([fundamental,overtone,overtoneGain,filter,output]);fundamental.start(now);overtone.start(now);if(!loop){fundamental.stop(now+1.15);overtone.stop(now+1.15)}
+ let stopped=false;return ()=>{if(stopped)return;stopped=true;try{const t=ctx.currentTime;output.gain.cancelScheduledValues(t);output.gain.setTargetAtTime(0,t,.013);fundamental.stop(t+.07);overtone.stop(t+.07)}catch(_){}};
+ }catch(_){return null}}
  window.sakCachedNote=function(url){
-  const audio=new Audio();
-  audio.preload='auto';
-  audio.src=url;
-  const nativePlay=audio.play.bind(audio),nativePause=audio.pause.bind(audio);
-  let ticket=0,objectUrl=null,released=false,stopInstant=null;
-  const useBlob=blob=>{
-   if(objectUrl)URL.revokeObjectURL(objectUrl);
-   objectUrl=URL.createObjectURL(blob);
-   audio.src=objectUrl;
-   released=false;
-  };
-  const release=()=>{
-   if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}
-   try{audio.removeAttribute('src');audio.load()}catch(_){}
-   released=true;
-  };
-  const playNativeWithRetry=(current,cached,firstError)=>Promise.resolve().then(async()=>{
-   try{
-    const blob=cached||await get(url,true);
-    if(current!==ticket)return;
-    useBlob(blob);
-    return await nativePlay();
-   }catch(finalError){
-    if(current===ticket){errors++;report()}
-    throw finalError||firstError;
-   }
-  });
-  audio.play=()=>{
-   const current=++ticket;
-   try{
-    if(stopInstant){stopInstant();stopInstant=null}
-    const cached=memory.get(url);
-    if(cached){
-     useBlob(cached);
-     return Promise.resolve(nativePlay()).catch(error=>{
-      if(current!==ticket)return;
-      stopInstant=sakPlayInstantTone(url,audio.volume);
-      if(stopInstant)return;
-      return playNativeWithRetry(current,cached,error);
-     });
-    }
-    if(released||!audio.getAttribute('src')){audio.src=url;released=false}
-    stopInstant=sakPlayInstantTone(url,audio.volume);
-    get(url,true).catch(()=>{});
-    if(stopInstant)return Promise.resolve();
-    return Promise.resolve(nativePlay()).catch(error=>playNativeWithRetry(current,null,error));
-   }catch(error){
-    if(current===ticket){errors++;report()}
-    return Promise.reject(error);
-   }
-  };
-  audio.pause=()=>{
-   ticket++;
-   if(stopInstant){stopInstant();stopInstant=null}
-   nativePause();
-   release();
-  };
-  audio.addEventListener('ended',release);
-  audio.addEventListener('error',release);
-  return audio;
- };
- function sakPrimeLoginPiano(){
-  if(window.__sakPianoLoginPrimeStarted)return;
-  const run=()=>{
-   if(typeof base==='undefined'||typeof notes==='undefined'||!base.piano){setTimeout(run,80);return}
-   window.__sakPianoLoginPrimeStarted=true;
-   const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
-   const reduced=!!connection&&(connection.saveData||/2g/i.test(connection.effectiveType||''));
-   const count=Math.min(reduced?4:12,notes.length);
-   const urls=notes.slice(0,count).map(note=>base.piano+note+'.mp3');
-   window.__sakPianoLoginPrimeRequested=urls.length;
-   urls.slice(0,4).reverse().forEach(url=>get(url,true).catch(()=>{}));
-   const rest=()=>urls.slice(4).forEach(url=>get(url).catch(()=>{}));
-   if('requestIdleCallback' in window)requestIdleCallback(rest,{timeout:900});
-   else setTimeout(rest,280);
-  };
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(run,0),{once:true});
-  else setTimeout(run,0);
+ const audio=new Audio();audio.preload='none';
+ const nativePlay=audio.play.bind(audio),nativePause=audio.pause.bind(audio);
+ let ticket=0,objectUrl=null,stopVoice=null,nativeActive=false;
+ const release=()=>{if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}if(nativeActive){nativeActive=false;try{audio.removeAttribute('src');audio.load()}catch(_){}}};
+ const stop=()=>{if(stopVoice){stopVoice();stopVoice=null}if(nativeActive)nativePause();release()};
+ audio.play=()=>{const started=performance.now(),current=++ticket;stop();const ctx=context(),cached=touch(buffers,url);
+ if(cached)stopVoice=sampleVoice(ctx,cached,audio.volume,audio.loop);
+ if(!stopVoice)stopVoice=instantVoice(ctx,url,audio.volume,audio.loop);
+ if(stopVoice){stats.lastStartMs=performance.now()-started;
+ if(!cached)prepare(url,2,true).then(buf=>{if(current!==ticket||!audio.loop||!buf?.getChannelData)return;const next=sampleVoice(ctx,buf,audio.volume,true);if(next){stopVoice?.();stopVoice=next}}).catch(()=>{});
+ return Promise.resolve();
  }
- sakPrimeLoginPiano();
- function warm(instrument){if(typeof base==='undefined'||typeof notes==='undefined')return;const instruments=Object.keys(base);if(instrument&&base[instrument]){const urls=notes.map(note=>base[instrument]+note+'.mp3');urls.reverse().forEach(url=>{if(!failed.has(url)||Date.now()-failed.get(url)>30000)get(url,true).catch(()=>{})})}if(warmed)return;warmed=true;const urls=[...new Set(instruments.flatMap(name=>notes.map(note=>base[name]+note+'.mp3')))];total=urls.length;urls.forEach(url=>get(url).then(()=>done++).catch(()=>errors++).finally(report));report()}
- document.addEventListener('click',e=>{const open=e.target.closest('#emOpenBtn'),choice=e.target.closest('[data-em-i],[data-em-m]');if(open||choice){warm(choice?.dataset.emI||choice?.dataset.emM||'piano');setTimeout(()=>{const panel=document.querySelector('#emPanel .emBox');if(panel&&!document.getElementById('sakNoteCacheStatus')){const status=document.createElement('p');status.id='sakNoteCacheStatus';status.setAttribute('role','status');status.style.order='4';panel.append(status);report()}},0)}},true);
+ return get(url,2).then(blob=>{if(current!==ticket)return;objectUrl=URL.createObjectURL(blob);audio.src=objectUrl;nativeActive=true;return nativePlay()}).catch(error=>{if(current===ticket)report();throw error});
+ };
+ audio.pause=()=>{ticket++;stop()};
+ audio.addEventListener('ended',release);audio.addEventListener('error',release);
+ return audio;
+ };
+ function report(){const el=document.getElementById('sakNoteCacheStatus');if(!el)return;const en=document.documentElement.lang==='en',values=[...progress.values()],done=values.filter(x=>x==='ready').length,errors=values.filter(x=>x==='error').length;el.textContent=(en?'Instrument notes: ':'نغمات الآلات: ')+done+'/'+values.length+(persistent?(en?' · saved on this device':' · محفوظة على الجهاز'):(en?' · session cache':' · ذاكرة الجلسة'))+(errors?(en?' · Some notes unavailable; retry when played.':' · بعض النغمات تعذّر جلبها؛ تُعاد المحاولة عند العزف.'):'')}
+ function schedule(url,priority,decodeNow){if(progress.get(url)==='ready'&&!decodeNow)return;if(!progress.has(url))progress.set(url,'pending');prepare(url,priority,decodeNow).then(()=>progress.set(url,'ready')).catch(()=>{if(progress.get(url)!=='ready')progress.set(url,'error')}).finally(report)}
+ function currentUrls(instrument){if(typeof base==='undefined'||typeof notes==='undefined'||!base[instrument])return [];return [...new Set(notes.map(note=>base[instrument]+noteWithOctShift(note)+'.mp3'))]}
+ function prime(){if(window.__sakPianoLoginPrimeStarted)return;if(typeof base==='undefined'||typeof notes==='undefined'||!base.piano){setTimeout(prime,80);return}window.__sakPianoLoginPrimeStarted=true;const urls=currentUrls('piano').slice(0,light?4:12);window.__sakPianoLoginPrimeRequested=urls.length;urls.slice(0,4).forEach(url=>schedule(url,1,true));const rest=()=>urls.slice(4).forEach(url=>schedule(url,0,true));if('requestIdleCallback'in window)requestIdleCallback(rest,{timeout:1000});else setTimeout(rest,300)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',prime,{once:true});else setTimeout(prime,0);
+ function warm(instrument){if(typeof base==='undefined'||!base[instrument])return;const urls=currentUrls(instrument),key=instrument+'|'+urls[0];if(key!==lastWarm){lastWarm=key;urls.forEach((url,i)=>schedule(url,i<12?1:0,i<12||!light))}if(!warmed&&!light){warmed=true;const other=()=>Object.keys(base).filter(name=>name!==instrument).forEach(name=>currentUrls(name).forEach(url=>schedule(url,0,false)));if('requestIdleCallback'in window)requestIdleCallback(other,{timeout:2500});else setTimeout(other,1000)}report()}
+ document.addEventListener('click',e=>{const open=e.target.closest('#emOpenBtn'),choice=e.target.closest('[data-em-i],[data-em-m]'),oct=e.target.closest('#emOctUp,#emOctDown');if(open||choice||oct){const name=choice?.dataset.emI||choice?.dataset.emM||'piano';setTimeout(()=>{warm(name==='none'?'piano':name);const panel=document.querySelector('#emPanel .emBox');if(panel&&!document.getElementById('sakNoteCacheStatus')){const status=document.createElement('p');status.id='sakNoteCacheStatus';status.setAttribute('role','status');status.style.order='4';panel.append(status);report()}},0)}},true);
  new MutationObserver(report).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
