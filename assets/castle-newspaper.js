@@ -221,7 +221,7 @@ function styles(){
 function dialog(){
  let d=$('sakCastleNewspaperDialog');if(d)return d;
  d=document.createElement('dialog');d.id='sakCastleNewspaperDialog';d.dir='rtl';
- d.innerHTML='<div class="cn-head"><h2>📰 صحيفة القلعة</h2><div style="display:flex;gap:8px;align-items:center"><button id="cnLangToggle" class="cn-close" type="button">English</button><button class="cn-close" type="button" aria-label="إغلاق">×</button></div></div><div class="cn-body"><div class="cn-tabs" id="cnMainTabs"><button data-tab="news" aria-pressed="true">الأخبار</button><button data-tab="crossword" aria-pressed="false">الكلمات</button><button data-tab="differences" aria-pressed="false">الفروقات</button><button data-tab="knowledge" aria-pressed="false">هل تعلم؟</button><button data-tab="riddles" aria-pressed="false">الألغاز</button><button data-tab="quiz" aria-pressed="false">اختبر معلوماتك</button></div><section id="cnPanel"></section></div>';
+ d.innerHTML='<div class="cn-head"><h2>📰 صحيفة القلعة</h2><div style="display:flex;gap:8px;align-items:center"><button id="cnLangToggle" class="cn-close" type="button">English</button><button class="cn-close" type="button" aria-label="إغلاق">×</button></div></div><div class="cn-body"><div class="cn-tabs" id="cnMainTabs"><button data-tab="crossword" aria-pressed="true">الكلمات</button><button data-tab="differences" aria-pressed="false">الفروقات</button><button data-tab="knowledge" aria-pressed="false">هل تعلم؟</button><button data-tab="riddles" aria-pressed="false">الألغاز</button><button data-tab="quiz" aria-pressed="false">اختبر معلوماتك</button></div><section id="cnPanel"></section></div>';
  document.body.appendChild(d);d.querySelector('.cn-close[aria-label="إغلاق"]').addEventListener('click',()=>d.close());d.querySelector('#cnLangToggle').addEventListener('click',()=>setLanguage(language==='ar'?'en':'ar'));d.addEventListener('click',e=>{if(e.target===d)d.close();});
  d.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));applyLanguage(d);setLanguage(language);return d;
 }
@@ -252,7 +252,7 @@ function open(){styles();const d=dialog();applyNewspaperPalette(d);if(!d.open){t
    or legacy launcher mount timing. Use the same tab controls as the user. */
 window.sakakerOpenCastleNewspaper=function(tab='crossword'){
  if(document.body.classList.contains('locked'))return false;
- if(!['news','crossword','differences','knowledge','riddles','quiz'].includes(tab))return false;
+ if(!['crossword','differences','knowledge','riddles','quiz'].includes(tab))return false;
  open();
  if(tab!=='crossword'){
   const target=$('sakCastleNewspaperDialog')?.querySelector('[data-tab="'+tab+'"]');

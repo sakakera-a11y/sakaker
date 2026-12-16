@@ -255,7 +255,7 @@ try {
       // individual newspaper activities and make sure the index closes first.
       if(width===390||width===1366){
         row.castleIndexDestinations={};
-        for(const [key,tab] of [["riddles","riddles"],["quiz","quiz"],["crossword","crossword"],["differences","differences"],["knowledge","knowledge"],["newspaperNews","news"]]){
+        for(const [key,tab] of [["riddles","riddles"],["quiz","quiz"],["crossword","crossword"],["differences","differences"],["knowledge","knowledge"]]){
           await indexButton.click();
           await indexModal.locator('[data-sak-launcher-key="'+key+'"]').click();
           const paper=page.locator("#sakCastleNewspaperDialog");
@@ -305,7 +305,7 @@ try {
       if (row.retiredVisibleInDock.length) addFailure(row, "retired index-only launchers are visible in the dock");
       if (!row.shoppingDialogOpened) addFailure(row, "shopping launcher did not open its dialog");
       if (!row.castleIndexPlacement||!["outsideDock","sameToolbar","below","aligned","insideViewport","hit"].every(k=>row.castleIndexPlacement[k])) addFailure(row,"Castle Index is not reachable directly below language switch");
-      if (!row.castleIndexBindings||row.castleIndexBindings.total!==37||row.castleIndexBindings.bound!==37||!row.castleIndexBindings.unique||row.castleIndexBindings.groups!==5) addFailure(row,"Castle Index catalogue is incomplete or has unregistered actions");
+      if (!row.castleIndexBindings||row.castleIndexBindings.total!==36||row.castleIndexBindings.bound!==36||!row.castleIndexBindings.unique||row.castleIndexBindings.groups!==5) addFailure(row,"Castle Index catalogue is incomplete or has unregistered actions");
       if (!row.castleIndexSearch||!row.castleIndexTranslated||!row.indexEscapeFocus) addFailure(row,"Castle Index search, translation or focus failed");
       if(row.castleIndexDestinations&&Object.values(row.castleIndexDestinations).some(v=>!v))addFailure(row,"Castle Index destination failed");
       if (row.duplicateDomIds.length) addFailure(row, "duplicate DOM ids remain");

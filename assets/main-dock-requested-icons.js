@@ -243,7 +243,6 @@
   live:{placement:'top',selectors:['#liveFlasher'],labels:['البث والإذاعة','live tv & radio','live tv and radio'],run:()=>openLivePopup()},
   radio:{placement:'floating',selectors:['#sakSecondStreamCorner'],labels:[],run:()=>clickFirst(['#sakSecondStreamCircleSecure','#sakSecondStreamCircle'],{allowHidden:true})||callFirst(['openUmmKulthumRadio'])},
   newspaper:{placement:'dock',selectors:['#sakCastleNewspaperLauncher'],labels:[],run:()=>openNewspaperTab()},
-  newspaperNews:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('news')},
   crossword:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('crossword')},
   differences:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('differences')},
   knowledge:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('knowledge')},

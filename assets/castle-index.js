@@ -19,7 +19,6 @@
     ]},
     { ar:'صحيفة القلعة والتحديات', en:'Castle newspaper & challenges', items:[
       ['newspaper','📰','صحيفة القلعة','Castle newspaper'],
-      ['newspaperNews','🌐','الأخبار','News'],
       ['crossword','🔠','الكلمات المتقاطعة','Crosswords'],
       ['differences','🧩','الفروقات','Spot the differences'],
       ['knowledge','💡','هل تعلم؟','Did you know?'],
@@ -101,7 +100,7 @@
     event.preventDefault();event.stopImmediatePropagation();
     select(tile.dataset.sakLauncherKey);
   }
-  const newspaperTabs={newspaper:'crossword',newspaperNews:'news',crossword:'crossword',differences:'differences',knowledge:'knowledge',riddles:'riddles',quiz:'quiz'};
+  const newspaperTabs={newspaper:'crossword',crossword:'crossword',differences:'differences',knowledge:'knowledge',riddles:'riddles',quiz:'quiz'};
   function select(key) {
     const registry=window.SakakerLauncherRegistry;
     // Restore the previous scroll state before opening another tool.
