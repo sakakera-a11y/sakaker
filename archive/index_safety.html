@@ -4674,6 +4674,7 @@ birdBtn.addEventListener('click',async e=>{
 
 
 <div id="loginError"></div>
+<button id="sakMediaLibraryButton" type="button" aria-haspopup="dialog">🎬 أغاني وأفلام القلعة</button>
 
 </div>
 <p id="loginPianoKeyboardHint" data-ar="يمكنك الآن العزف على البيانو باستخدام لوحة المفاتيح. وداخل الموقع توجد قنوات وأفلام وألعاب ومنتدى والكثير من المفاجآت." data-en="You can now play the piano using your keyboard. Inside the site, you will find channels, movies, games, a forum, and much more.">يمكنك الآن العزف على البيانو باستخدام لوحة المفاتيح. وداخل الموقع توجد قنوات وأفلام وألعاب ومنتدى والكثير من المفاجآت.</p>
@@ -44721,13 +44722,13 @@ html body #sakakerBusinessCenterHost:empty::after{content:none!important;display
 <script id="sakMediaLibraryEntry">
 (()=>{function init(){
 const box=document.getElementById('loginBox');if(!box||document.getElementById('sakMediaLibraryDialog'))return;
-const btn=document.createElement('button');btn.id='sakMediaLibraryButton';btn.type='button';btn.setAttribute('aria-haspopup','dialog');
+const btn=document.getElementById('sakMediaLibraryButton')||document.createElement('button');btn.id='sakMediaLibraryButton';btn.type='button';btn.setAttribute('aria-haspopup','dialog');
 const dlg=document.createElement('dialog');dlg.id='sakMediaLibraryDialog';dlg.setAttribute('aria-labelledby','sakMediaLibraryTitle');
 dlg.innerHTML='<header><h2 id="sakMediaLibraryTitle"></h2><button type="button" id="sakMediaLibraryClose" aria-label="Close">×</button></header><div id="sakMediaLibraryTabs" role="tablist"></div><section role="tabpanel" id="sakMediaLibraryPanel"><h3></h3><p role="status"></p><a target="_blank" rel="noopener noreferrer"></a></section>';
-document.body.append(dlg);box.insertAdjacentElement('afterend',btn);
+document.getElementById('loginOverlay').append(dlg);box.append(btn);
 const tabs=dlg.querySelector('#sakMediaLibraryTabs'),panel=dlg.querySelector('#sakMediaLibraryPanel'),link=panel.querySelector('a');let selected='movies',config=null,media=null,failed=false;
 const ar=()=>!/^en/i.test(document.documentElement.lang||'ar');
-function render(){const a=ar();btn.textContent=a?'🎬 مكتبة سكاكر الفنية':'🎬 Sakaker Media Library';dlg.dir=a?'rtl':'ltr';dlg.querySelector('h2').textContent=a?'مكتبة سكاكر الفنية':'Sakaker Media Library';dlg.querySelector('#sakMediaLibraryClose').setAttribute('aria-label',a?'إغلاق':'Close');tabs.replaceChildren();
+function render(){const a=ar();btn.textContent=a?'🎬 أغاني وأفلام القلعة':'🎬 Castle Songs & Movies';dlg.dir=a?'rtl':'ltr';dlg.querySelector('h2').textContent=a?'أغاني وأفلام القلعة':'Castle Songs & Movies';dlg.querySelector('#sakMediaLibraryClose').setAttribute('aria-label',a?'إغلاق':'Close');tabs.replaceChildren();
 const sections=[{id:'movies',title:{ar:'الأفلام',en:'Movies'}},{id:'umm-kulthum',title:{ar:'أغاني أم كلثوم',en:'Umm Kulthum Songs'}}];
 for(const section of sections){const t=document.createElement('button');t.type='button';t.setAttribute('role','tab');t.id='sakMediaTab-'+section.id;t.setAttribute('aria-controls',panel.id);t.setAttribute('aria-selected',String(selected===section.id));t.textContent=(section.id==='movies'?'🎬 ':'🎵 ')+section.title[a?'ar':'en'];t.onclick=()=>{selected=section.id;render();document.getElementById(t.id)?.focus()};tabs.append(t);}
 panel.setAttribute('aria-labelledby','sakMediaTab-'+selected);panel.querySelector('h3').textContent=sections.find(x=>x.id===selected).title[a?'ar':'en'];panel.querySelector('p').textContent=a?'فهرسة الملفات والتشغيل الداخلي قيد الربط. يمكنك فتح المجلد المشترك لجميع الأفلام والأغاني حالياً.':'File indexing and in-site playback are pending integration. You can currently open the shared folder for all movies and songs.';
@@ -45289,4 +45290,10 @@ html body .sakaker-copyright-inner{margin:0!important;transform:none!important;t
 <style id="sakMediaLoginFinalOverride">
 html body #loginOverlay #loginPianoKeyboardHint,html body.locked #sakSecondStreamCorner,html body.locked #sakSecondStreamCircle,html body.locked #sakSecondStreamCircleSecure{display:none!important;visibility:hidden!important;pointer-events:none!important}
 html body #loginOverlay #sakMediaLibraryButton{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;inset:auto!important;transform:none!important;z-index:10!important;margin:12px auto!important;width:max-content!important;max-width:95%!important;pointer-events:auto!important}
+</style>
+
+<style id="sakMediaLoginFinalV2">
+html body.locked #loginOverlay #loginBox #sakSecondStreamCorner,html body.locked #loginOverlay #loginBox #sakSecondStreamCorner :is(#sakSecondStreamCircle,#sakSecondStreamCircleSecure),html body.locked #loginOverlay .sak-umm-kulthum-photo{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html body.locked #loginOverlay #loginBox #sakMediaLibraryButton{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;order:999!important;align-self:center!important;z-index:100!important;min-height:40px!important;height:auto!important;overflow:visible!important;flex-shrink:0!important}
+html body.locked #loginOverlay #sakMediaLibraryDialog[open]{display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;inset:0!important;margin:auto!important;pointer-events:auto!important}
 </style>
