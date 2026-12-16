@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const SAK_NEWSPAPER_BUILD='20261213-content30-v1';
+const SAK_NEWSPAPER_BUILD='20261216-index-language-v2';
 if(window.__sakCastleNewspaperBuild===SAK_NEWSPAPER_BUILD)return;
 window.__sakCastleNewspaperLoaded=true;window.__sakCastleNewspaperBuild=SAK_NEWSPAPER_BUILD;
 const $=id=>document.getElementById(id);
@@ -20,8 +20,9 @@ const enText={
 'يوم مناسب لترتيب الأولويات وإنجاز خطوة مؤجلة.':'A good day to set priorities and complete a postponed task.','امنح نفسك وقتاً للتفكير قبل اتخاذ قرار جديد.':'Take time to think before making a new decision.','قد يحمل اليوم فرصة لحوار لطيف أو فكرة مفيدة.':'Today may bring a pleasant conversation or a useful idea.','حافظ على هدوئك ووزع وقتك بين العمل والراحة.':'Stay calm and balance work with rest.','ركز على هدف واحد وستشعر بتقدم أوضح.':'Focus on one goal and you may notice clearer progress.','التفاصيل الصغيرة تستحق الانتباه اليوم.':'Small details deserve your attention today.','وازن بين رغباتك والتزاماتك ولا تتعجل.':'Balance your wishes with your commitments; do not rush.','اجعل الصراحة واللطف أساس تعاملاتك.':'Let honesty and kindness guide your interactions.','جرب طريقة جديدة في التعلم أو العمل.':'Try a new approach to learning or work.','التخطيط الهادئ أفضل من الاستعجال.':'Calm planning is better than rushing.','استمع لوجهة نظر مختلفة فقد تلهمك.':'Listen to a different point of view; it may inspire you.','خصص وقتاً للراحة وتجديد النشاط.':'Make time to rest and recharge.'
 };
 const originalText=new WeakMap();
+const originalAttributes=new WeakMap();
 function translateTextNode(n){if(!originalText.has(n))originalText.set(n,n.nodeValue);const original=originalText.get(n);let value=original;if(language==='en'){for(const [ar,en] of Object.entries(enText)){if(value===ar){value=en;break;}if(value.startsWith(ar)&&ar.endsWith(' ')){value=en+value.slice(ar.length);break;}}}if(n.nodeValue!==value)n.nodeValue=value;}
-function applyLanguage(root=document){const d=$('sakCastleNewspaperDialog');if(d){const dir=language==='ar'?'rtl':'ltr';if(d.dir!==dir)d.dir=dir;if(d.lang!==language)d.lang=language;}const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(walker.nextNode())translateTextNode(walker.currentNode);if(d){d.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>{for(const attr of ['placeholder','aria-label','title'])if(el.hasAttribute(attr)){const key='__cn_'+attr;if(!el.dataset[key])el.dataset[key]=el.getAttribute(attr);const v=el.dataset[key];const translated=language==='en'?(enText[v]||v):v;if(el.getAttribute(attr)!==translated)el.setAttribute(attr,translated);}});}}
+function applyLanguage(root=document){const d=$('sakCastleNewspaperDialog');if(d){const dir=language==='ar'?'rtl':'ltr';if(d.dir!==dir)d.dir=dir;if(d.lang!==language)d.lang=language;}const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(walker.nextNode())translateTextNode(walker.currentNode);if(d){d.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>{for(const attr of ['placeholder','aria-label','title'])if(el.hasAttribute(attr)){let originals=originalAttributes.get(el);if(!originals){originals=new Map();originalAttributes.set(el,originals);}if(!originals.has(attr))originals.set(attr,el.getAttribute(attr));const v=originals.get(attr);const translated=language==='en'?(enText[v]||v):v;if(el.getAttribute(attr)!==translated)el.setAttribute(attr,translated);}});}}
 function setLanguage(next){
  language=next==='en'?'en':'ar';
  try{localStorage.setItem('sakCastleNewspaperLang',language);}catch(_){}
@@ -66,7 +67,7 @@ function mount(){
  // creates another mutation and can trap the page in an observer loop.
  const previousLauncher=$('sakCastleNewspaperLauncher');
  if(previousLauncher&&previousLauncher.isConnected)return;
- const dock=$('sakakerUtilityDock');if(!dock)return;
+ const dock=$('sakakerAllIconsDock')||$('sakakerUtilityDock');if(!dock)return;
  const b=document.createElement('button');b.id='sakCastleNewspaperLauncher';b.type='button';b.className='sak-ostrich-icon sakaker-dock-entry';b.dataset.sakakerDockKey='newspaper';const pageEn=String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');const launchLabel=pageEn?'Castle Newspaper':'صحيفة القلعة';b.title=launchLabel;b.setAttribute('aria-label',launchLabel);b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls','sakCastleNewspaperDialog');
  const art=document.createElement('span');art.className='sak-ostrich-art';const src=document.querySelector('#sakakerAllIconsDock .sak-ostrich-art svg');
  if(src)art.append(src.cloneNode(true));else art.innerHTML='<svg viewBox="0 0 160 100" aria-hidden="true"><path d="M12 55 Q58 5 82 45 Q110 5 148 38 Q110 32 88 61 Q56 25 12 55Z" fill="#f4d7ff" stroke="#fff" stroke-width="3"/></svg>';
@@ -220,7 +221,7 @@ function styles(){
 function dialog(){
  let d=$('sakCastleNewspaperDialog');if(d)return d;
  d=document.createElement('dialog');d.id='sakCastleNewspaperDialog';d.dir='rtl';
- d.innerHTML='<div class="cn-head"><h2>📰 صحيفة القلعة</h2><div style="display:flex;gap:8px;align-items:center"><button id="cnLangToggle" class="cn-close" type="button">English</button><button class="cn-close" type="button" aria-label="إغلاق">×</button></div></div><div class="cn-body"><div class="cn-tabs" id="cnMainTabs"><button data-tab="news" aria-pressed="true">الأخبار</button><button data-tab="crossword" aria-pressed="false">الكلمات</button><button data-tab="differences" aria-pressed="false">الفروقات</button><button data-tab="knowledge" aria-pressed="false">هل تعلم؟</button><button data-tab="riddles" aria-pressed="false">الألغاز</button><button data-tab="quiz" aria-pressed="false">اختبر معلوماتك</button></div><section id="cnPanel"></section></div>';
+ d.innerHTML='<div class="cn-head"><h2>📰 صحيفة القلعة</h2><div style="display:flex;gap:8px;align-items:center"><button id="cnLangToggle" class="cn-close" type="button">English</button><button class="cn-close" type="button" aria-label="إغلاق">×</button></div></div><div class="cn-body"><div class="cn-tabs" id="cnMainTabs"><button data-tab="crossword" aria-pressed="true">الكلمات</button><button data-tab="differences" aria-pressed="false">الفروقات</button><button data-tab="knowledge" aria-pressed="false">هل تعلم؟</button><button data-tab="riddles" aria-pressed="false">الألغاز</button><button data-tab="quiz" aria-pressed="false">اختبر معلوماتك</button></div><section id="cnPanel"></section></div>';
  document.body.appendChild(d);d.querySelector('.cn-close[aria-label="إغلاق"]').addEventListener('click',()=>d.close());d.querySelector('#cnLangToggle').addEventListener('click',()=>setLanguage(language==='ar'?'en':'ar'));d.addEventListener('click',e=>{if(e.target===d)d.close();});
  d.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));applyLanguage(d);setLanguage(language);return d;
 }
@@ -247,6 +248,19 @@ function applyNewspaperPalette(d){
  });
 }
 function open(){styles();const d=dialog();applyNewspaperPalette(d);if(!d.open){try{d.showModal();}catch(_){d.setAttribute('open','');}}showTab('crossword');applyNewspaperPalette(d);}
+/* Direct entry from the Castle Index; independent of the dock's visibility
+   or legacy launcher mount timing. Use the same tab controls as the user. */
+window.sakakerOpenCastleNewspaper=function(tab='crossword'){
+ if(document.body.classList.contains('locked'))return false;
+ if(!['crossword','differences','knowledge','riddles','quiz'].includes(tab))return false;
+ open();
+ if(tab!=='crossword'){
+  const target=$('sakCastleNewspaperDialog')?.querySelector('[data-tab="'+tab+'"]');
+  if(!target)return false;
+  target.click();
+ }
+ return true;
+};
 function safeUrl(v){try{const u=new URL(v,location.href);return u.protocol==='https:'?u.href:'';}catch(_){return '';}}
 async function fetchWithTimeout(url,options={},timeoutMs=7000){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeoutMs);try{return await fetch(url,{...options,signal:c.signal});}finally{clearTimeout(t);}}
 async function fetchText(url){const r=await fetchWithTimeout(url,{cache:'no-store'},4000);if(!r.ok)throw Error();return await r.text();}
@@ -672,7 +686,7 @@ function start(){
   for(const x of m){
    for(const n of x.addedNodes){
     if(n.nodeType!==Node.ELEMENT_NODE)continue;
-    if(n.id==='sakakerUtilityDock'||n.querySelector?.('#sakakerUtilityDock'))shouldMount=true;
+    if(n.id==='sakakerUtilityDock'||n.id==='sakakerAllIconsDock'||n.querySelector?.('#sakakerUtilityDock,#sakakerAllIconsDock'))shouldMount=true;
     const d=$('sakCastleNewspaperDialog');
     if(d&&(d.contains(n)||n.contains?.(d)))applyLanguage(n);
    }

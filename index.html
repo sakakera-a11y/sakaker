@@ -40176,69 +40176,8 @@ html body .sak-index-link span{font-size:22px!important}
  html body .sak-index-link{font-size:10.5px!important;min-height:62px!important}
 }
 </style>
-<script id="sak-castle-index-simple-js">
-(()=>{
- 'use strict';
- const $=id=>document.getElementById(id), isEn=()=>document.documentElement.lang==='en';
- const entries=[
-  ['🎥','مكتبة الفيديو','Video Library',()=>click('emeraldLibraryButton')],
-  ['📚','المكتبة النصية','Text Library',()=>call('openSakakerTextLibrary')],
-  ['📖','الكتب الإلكترونية','E-Books',()=>call('openSakakerEbooks')],
-  ['🌍','ثقافة عامة','General Culture',()=>folder(4)],
-  ['💡','معلومة اليوم','Fact of the Day',()=>call('openTodayFact')],
-  ['📜','حكم وأمثال','Wisdom & Proverbs',()=>call('openWisdomLibrary')],
-  ['📺','البث والإذاعة','Live TV & Radio',()=>click('liveFlasher')],
-  ['⭐','المشغّل والمحوّل','Player & Converter',()=>call('openSakMusicPlayer')],
-  ['♟️','الشطرنج','Chess',()=>click('sakEmeraldChessIcon')],
-  ['🏓','بونج','Pong',()=>click('pongGame-btn')],
-  ['💬','الدردشة','Chat',()=>click('sakChatIcon')],
-  ['🗺️','الخرائط','Maps',()=>call('openMap')],
-  ['🛍️','التسوق','Shopping',()=>click('sakShoppingIcon')],
-  ['🎨','الاستديو الإبداعي','Creative Studio',()=>click('sakCreativeIcon')],
-  ['💼','الأعمال','Business',()=>clickFirst(['sakakerBusinessIcon','sakakerBusinessAd'])],
-  ['📘','فيسبوك','Facebook',()=>click('facebookVideoIcon')],
-  ['🚢','السفينة','Ship',()=>click('shipIcon_new')],
- ];
- function click(id){const el=$(id);if(el){close();el.click()}}
- function clickFirst(ids){for(const id of ids){if($(id)){close();$(id).click();return}}}
- function call(name){if(typeof window[name]==='function'){close();window[name]()}}
- function folder(n){if(typeof window.openFolder==='function'){close();window.openFolder(n)}}
- function ensure(){
-  let m=$('sakCastleIndexModal');
-  if(m)return m;
-  m=document.createElement('div');m.id='sakCastleIndexModal';
-  m.innerHTML='<div class="sak-index-box" role="dialog" aria-modal="true"><button id="sakCastleIndexClose" type="button">×</button><h2 id="sakCastleIndexTitle"></h2><div id="sakCastleIndexGrid"></div></div>';
-  document.body.append(m);
-  $('sakCastleIndexClose').onclick=close;
-  m.addEventListener('click',e=>{if(e.target===m)close()});
-  render();return m;
- }
- function render(){
-  const m=ensure(),g=$('sakCastleIndexGrid'),t=$('sakCastleIndexTitle'),b=$('sakCastleIndexIcon');
-  t.textContent=isEn()?'🧭 Castle Index':'🧭 فهرس القلعة';
-  g.replaceChildren();
-  entries.forEach(([ico,ar,enText,run])=>{
-   const x=document.createElement('button');x.type='button';x.className='sak-index-link';
-   x.innerHTML='<span aria-hidden="true">'+ico+'</span><b>'+(isEn()?enText:ar)+'</b>';
-   x.onclick=run;g.append(x);
-  });
-  if(b){b.querySelector('small').textContent=isEn()?'Index':'الفهرس';b.title=isEn()?'Castle Index':'فهرس القلعة';b.setAttribute('aria-label',b.title)}
- }
- function open(){const m=ensure();render();m.classList.add('is-open');document.documentElement.style.overflow='hidden';$('sakCastleIndexClose').focus()}
- function close(){const m=$('sakCastleIndexModal');if(m)m.classList.remove('is-open');document.documentElement.style.overflow=''}
- function mount(){
-  if($('sakCastleIndexIcon'))return;
-  const host=document.body;if(!host)return;
-  const b=document.createElement('button');b.id='sakCastleIndexIcon';b.type='button';
-  b.innerHTML='<span class="sak-index-orb" aria-hidden="true">🧭</span><small></small>';
-  b.onclick=open;host.append(b);render();
- }
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sakCastleIndexModal')?.classList.contains('is-open')){e.preventDefault();close()}});
- new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
- setTimeout(mount,800);setTimeout(mount,2500);
-})();
-</script>
+<link rel="stylesheet" href="/assets/castle-index.css?v=20261216-1">
+<script defer src="/assets/castle-index.js?v=20261216-3"></script>
 
 
 
@@ -40673,7 +40612,7 @@ html body #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!im
 
 
 
-<script defer src="/assets/castle-newspaper.js?v=20261215-newspaper-certificates-v4"></script>
+<script defer src="/assets/castle-newspaper.js?v=20261216-index-direct-v7"></script>
 <script defer src="/assets/crossword-ui.js?v=20261213-daily30-v2"></script>
 <script defer src="/assets/age-calculator.js?v=20261204-age2"></script>
 
@@ -40755,13 +40694,6 @@ html body #sakHolidayCountdowns #sakCastleIndexIcon .sak-index-orb{
 (()=> {
  'use strict';
  const $=s=>document.querySelector(s);
- function placeCastle(){
-  const castle=$('#sakCastleIndexIcon'),dock=$('#sakakerAllIconsDock');
-  if(!castle)return;
-  if(castle.style.display!=='flex')castle.style.display='flex';
-  castle.setAttribute('aria-label',document.documentElement.lang==='en'?'Castle manuscripts':'مخطوطات القلعة');
-  if(dock && castle.parentElement!==dock) dock.append(castle);
- }
  function placeMap(){
   const map=$('#sakMapLauncher'),forum=$('#sakCastleForumIcon'),dock=$('#sakakerAllIconsDock');
   if(!map||!dock)return;
@@ -40776,10 +40708,10 @@ html body #sakHolidayCountdowns #sakCastleIndexIcon .sak-index-orb{
   map.setAttribute('aria-label',document.documentElement.lang==='en'?'Maps':'الخرائط');
   map.setAttribute('title',document.documentElement.lang==='en'?'Open maps':'فتح الخرائط');
  }
- function apply(){placeCastle();placeMap();}
+ function apply(){placeMap();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});else apply();
  let queued=false;
- const selector='#sakCastleIndexIcon,#sakakerAllIconsDock,#sakMapLauncher,#sakCastleForumIcon,#sakShoppingIcon,#sakakerMapPaymentDock';
+ const selector='#sakakerAllIconsDock,#sakMapLauncher,#sakCastleForumIcon,#sakShoppingIcon,#sakakerMapPaymentDock';
  function schedule(){if(queued||document.hidden)return;queued=true;requestAnimationFrame(()=>{queued=false;apply();});}
  const relevant=node=>node.nodeType===1&&(node.matches(selector)||node.querySelector(selector));
  const observer=new MutationObserver(records=>{if(records.some(r=>r.target.nodeType===1&&r.target.matches('#sakakerAllIconsDock')||Array.from(r.addedNodes).some(relevant)||Array.from(r.removedNodes).some(relevant)))schedule();});
@@ -41012,7 +40944,7 @@ html body #emeraldMusicHost #emPanel .emBlack{
 
 
 <style id="sakaker-main-dock-closed-by-default-v8">html body #sakakerAllIconsDock:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
-<script defer src="/assets/main-dock-requested-icons.js?v=20261216-stable-dock-v4"></script>
+<script defer src="/assets/main-dock-requested-icons.js?v=20261216-index-v7"></script>
 
 
 
@@ -41864,7 +41796,7 @@ html body #sakGlobalPayment #sakakerBusinessIcon{
  'use strict';
  const dockId='sakakerAllIconsDock';
  const groupIds=['sakakerUtilityDock','sakakerCenterFeatureDock','sakUtilityRow'];
- const launcherIds=['emeraldLibraryButton','shipIcon_new','pongGame-btn','sakMapLauncher','sakShoppingIcon','sakCastleForumIcon','sakCreativeIcon','sakChatIcon','sakEmeraldChessIcon','sakakerMapPaymentDock','sakCastleIndexIcon','sakThoughtsStoriesDockIcon'];
+ const launcherIds=['emeraldLibraryButton','shipIcon_new','pongGame-btn','sakMapLauncher','sakShoppingIcon','sakCastleForumIcon','sakCreativeIcon','sakChatIcon','sakEmeraldChessIcon','sakakerMapPaymentDock','sakThoughtsStoriesDockIcon'];
  let queued=false;
  function collect(){
   queued=false;
@@ -44554,8 +44486,6 @@ html body #sakakerAllIconsDock.sakaker-main-menu-collapsed #sakThoughtsStoriesDo
    const small=b.querySelector('small');
    const label=lang?'Stories':'خواطر وقصص';
    if(small && small.textContent!==label)small.textContent=label;
-  const castle=document.getElementById('sakCastleIndexIcon');
-  if(castle && castle.parentElement!==dock)dock.appendChild(castle);
   return true;
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
@@ -44564,8 +44494,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-collapsed #sakThoughtsStoriesDo
    const dock=document.getElementById('sakakerAllIconsDock');
    if(dock){
     const b=document.getElementById('sakThoughtsStoriesDockIcon');
-    const castle=document.getElementById('sakCastleIndexIcon');
-    if(!b || b.parentElement!==dock || (castle && castle.parentElement!==dock))mount();
+    if(!b || b.parentElement!==dock)mount();
    }
   });
   observer.observe(document.documentElement,{childList:true,subtree:true});
