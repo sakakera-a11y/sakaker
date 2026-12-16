@@ -222,6 +222,7 @@
  }
 
  function openNewspaperTab(tab){
+  if(typeof window.sakakerOpenCastleNewspaper==='function')return window.sakakerOpenCastleNewspaper(tab||'crossword');
   const launcher=$('sakCastleNewspaperLauncher');
   if(!launcher)return false;
   if(!$('sakCastleNewspaperDialog')?.open)launcher.click();

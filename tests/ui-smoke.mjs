@@ -259,7 +259,10 @@ try {
           await indexButton.click();
           await indexModal.locator('[data-sak-launcher-key="'+key+'"]').click();
           const paper=page.locator("#sakCastleNewspaperDialog");
-          await paper.waitFor({state:"visible",timeout:5000});
+          await paper.waitFor({state:"visible",timeout:5000}).catch(async error=>{
+            const debug=await page.evaluate(()=>({locked:document.body.classList.contains("locked"),direct:typeof window.sakakerOpenCastleNewspaper,launcher:!!document.getElementById("sakCastleNewspaperLauncher"),dialog:!!document.getElementById("sakCastleNewspaperDialog"),open:document.getElementById("sakCastleNewspaperDialog")?.open,indexOpen:document.getElementById("sakCastleIndexModal")?.classList.contains("is-open")}));
+            throw new Error(error.message+" newspaper diagnostics "+JSON.stringify(debug));
+          });
           row.castleIndexDestinations[key]=await paper.locator('[data-tab="'+tab+'"]').getAttribute("aria-pressed")==="true"&&!(await indexModal.isVisible());
           await paper.locator(".cn-head .cn-close").last().click();
           await paper.waitFor({state:"hidden"});

@@ -66,7 +66,7 @@ function mount(){
  // creates another mutation and can trap the page in an observer loop.
  const previousLauncher=$('sakCastleNewspaperLauncher');
  if(previousLauncher&&previousLauncher.isConnected)return;
- const dock=$('sakakerUtilityDock');if(!dock)return;
+ const dock=$('sakakerAllIconsDock')||$('sakakerUtilityDock');if(!dock)return;
  const b=document.createElement('button');b.id='sakCastleNewspaperLauncher';b.type='button';b.className='sak-ostrich-icon sakaker-dock-entry';b.dataset.sakakerDockKey='newspaper';const pageEn=String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');const launchLabel=pageEn?'Castle Newspaper':'صحيفة القلعة';b.title=launchLabel;b.setAttribute('aria-label',launchLabel);b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls','sakCastleNewspaperDialog');
  const art=document.createElement('span');art.className='sak-ostrich-art';const src=document.querySelector('#sakakerAllIconsDock .sak-ostrich-art svg');
  if(src)art.append(src.cloneNode(true));else art.innerHTML='<svg viewBox="0 0 160 100" aria-hidden="true"><path d="M12 55 Q58 5 82 45 Q110 5 148 38 Q110 32 88 61 Q56 25 12 55Z" fill="#f4d7ff" stroke="#fff" stroke-width="3"/></svg>';
@@ -247,6 +247,19 @@ function applyNewspaperPalette(d){
  });
 }
 function open(){styles();const d=dialog();applyNewspaperPalette(d);if(!d.open){try{d.showModal();}catch(_){d.setAttribute('open','');}}showTab('crossword');applyNewspaperPalette(d);}
+/* Direct entry from the Castle Index; independent of the dock's visibility
+   or legacy launcher mount timing. Use the same tab controls as the user. */
+window.sakakerOpenCastleNewspaper=function(tab='crossword'){
+ if(document.body.classList.contains('locked'))return false;
+ if(!['news','crossword','differences','knowledge','riddles','quiz'].includes(tab))return false;
+ open();
+ if(tab!=='crossword'){
+  const target=$('sakCastleNewspaperDialog')?.querySelector('[data-tab="'+tab+'"]');
+  if(!target)return false;
+  target.click();
+ }
+ return true;
+};
 function safeUrl(v){try{const u=new URL(v,location.href);return u.protocol==='https:'?u.href:'';}catch(_){return '';}}
 async function fetchWithTimeout(url,options={},timeoutMs=7000){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeoutMs);try{return await fetch(url,{...options,signal:c.signal});}finally{clearTimeout(t);}}
 async function fetchText(url){const r=await fetchWithTimeout(url,{cache:'no-store'},4000);if(!r.ok)throw Error();return await r.text();}
@@ -672,7 +685,7 @@ function start(){
   for(const x of m){
    for(const n of x.addedNodes){
     if(n.nodeType!==Node.ELEMENT_NODE)continue;
-    if(n.id==='sakakerUtilityDock'||n.querySelector?.('#sakakerUtilityDock'))shouldMount=true;
+    if(n.id==='sakakerUtilityDock'||n.id==='sakakerAllIconsDock'||n.querySelector?.('#sakakerUtilityDock,#sakakerAllIconsDock'))shouldMount=true;
     const d=$('sakCastleNewspaperDialog');
     if(d&&(d.contains(n)||n.contains?.(d)))applyLanguage(n);
    }
