@@ -67,6 +67,7 @@
     modal.classList.remove('is-open'); modal.setAttribute('aria-hidden','true');
     button.setAttribute('aria-expanded','false');
     window.removeEventListener('keydown',onKey,true);
+    window.removeEventListener('click',onIndexClick,true);
     if (previousOverflow !== null) document.documentElement.style.overflow = previousOverflow;
     previousOverflow = null;
     if (restoreFocus && !document.body.classList.contains('locked')) button.focus({preventScroll:true});
@@ -91,13 +92,29 @@
     modal.classList.add('is-open'); modal.setAttribute('aria-hidden','false');
     button.setAttribute('aria-expanded','true');
     window.addEventListener('keydown',onKey,true);
+    window.addEventListener('click',onIndexClick,true);
     $('sakCastleIndexClose').focus({preventScroll:true});
   }
+  function onIndexClick(event) {
+    const tile=event.target instanceof Element?event.target.closest('.sak-index-link[data-sak-launcher-key]'):null;
+    if(!tile||!modal.classList.contains('is-open')||!modal.contains(tile))return;
+    event.preventDefault();event.stopImmediatePropagation();
+    select(tile.dataset.sakLauncherKey);
+  }
+  const newspaperTabs={newspaper:'crossword',newspaperNews:'news',crossword:'crossword',differences:'differences',knowledge:'knowledge',riddles:'riddles',quiz:'quiz'};
   function select(key) {
     const registry=window.SakakerLauncherRegistry;
     // Restore the previous scroll state before opening another tool.
     close(false); button.focus({preventScroll:true});
-    if (registry?.run(key)) return;
+    let opened=false;
+    try{
+      if(Object.hasOwn(newspaperTabs,key)&&typeof window.sakakerOpenCastleNewspaper==='function'){
+        opened=window.sakakerOpenCastleNewspaper(newspaperTabs[key])===true;
+      }else{
+        opened=registry?.run(key)===true;
+      }
+    }catch(error){console.error('[SAKAKER index] Could not launch '+key,error);}
+    if(opened)return;
     open(); message.textContent=en()?'This tool could not be opened. Please try again.':'تعذر فتح هذه الأداة. يرجى المحاولة مرة أخرى.';
     message.hidden=false;
   }
@@ -142,7 +159,7 @@
         tile.dataset.search=(ar+' '+englishName+' '+key).toLocaleLowerCase();
         const mark=document.createElement('span'); mark.setAttribute('aria-hidden','true'); mark.textContent=icon;
         const label=document.createElement('b'); label.textContent=english?englishName:ar;
-        tile.append(mark,label); tile.addEventListener('click',()=>select(key)); tiles.append(tile);
+        tile.append(mark,label); tiles.append(tile);
       });
       group.append(heading,tiles); grid.append(group);
     });

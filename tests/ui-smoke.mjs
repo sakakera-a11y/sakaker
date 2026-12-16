@@ -260,7 +260,9 @@ try {
           await indexModal.locator('[data-sak-launcher-key="'+key+'"]').click();
           const paper=page.locator("#sakCastleNewspaperDialog");
           await paper.waitFor({state:"visible",timeout:5000}).catch(async error=>{
-            const debug=await page.evaluate(()=>({locked:document.body.classList.contains("locked"),direct:typeof window.sakakerOpenCastleNewspaper,launcher:!!document.getElementById("sakCastleNewspaperLauncher"),dialog:!!document.getElementById("sakCastleNewspaperDialog"),open:document.getElementById("sakCastleNewspaperDialog")?.open,indexOpen:document.getElementById("sakCastleIndexModal")?.classList.contains("is-open")}));
+            const debug=await page.evaluate(()=>({locked:document.body.classList.contains("locked"),direct:typeof window.sakakerOpenCastleNewspaper,launcher:!!document.getElementById("sakCastleNewspaperLauncher"),dialog:!!document.getElementById("sakCastleNewspaperDialog"),open:document.getElementById("sakCastleNewspaperDialog")?.open,indexOpen:document.getElementById("sakCastleIndexModal")?.classList.contains("is-open"),status:document.getElementById("sakCastleIndexStatus")?.hidden?"hidden":document.getElementById("sakCastleIndexStatus")?.textContent,focus:document.activeElement?.outerHTML?.slice(0,250)})); 
+            const directTest=await page.evaluate(()=>{try{return {returned:window.sakakerOpenCastleNewspaper('riddles'),open:document.getElementById("sakCastleNewspaperDialog")?.open}}catch(error){return {error:String(error),stack:error.stack}}});
+            debug.directTest=directTest;
             throw new Error(error.message+" newspaper diagnostics "+JSON.stringify(debug));
           });
           row.castleIndexDestinations[key]=await paper.locator('[data-tab="'+tab+'"]').getAttribute("aria-pressed")==="true"&&!(await indexModal.isVisible());
