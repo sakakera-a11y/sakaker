@@ -21,7 +21,9 @@ try {
       const response = await page.goto("http://127.0.0.1:9001/index.html", { waitUntil: "commit", timeout: 20000 });
       await page.waitForFunction(() => document.readyState !== "loading", null, { timeout: 20000 });
       row.httpStatus = response?.status() ?? null;
-      await page.waitForTimeout(1800);
+      // Wait until the initial auth check has set the login state before
+      // simulating the signed-in presentation for this browser-only test.
+      await page.waitForFunction(() => document.getElementById("loginOverlay")?.style.getPropertyPriority("display") === "important", null, { timeout: 15000 });
       await page.evaluate(() => {
         document.body.classList.remove("locked");
         const login = document.getElementById("loginOverlay");
@@ -95,7 +97,7 @@ try {
       }
       row.dockOpenForTargetTests = true;
 
-      row.dockTargets = await page.evaluate(() => {
+      row.dockTargets = await page.evaluate(async () => {
         const dock = document.getElementById("sakakerAllIconsDock");
         if (!dock) return { count: 0, blocked: [] };
         const nodes = [...dock.querySelectorAll("button,a,[role='button'],.icon-card,.sak-shore-gull,.launcher")];
@@ -103,15 +105,21 @@ try {
           const r = e.getBoundingClientRect(), s = getComputedStyle(e);
           return r.width > 8 && r.height > 8 && s.display !== "none" && s.visibility !== "hidden" && Number(s.opacity) > 0;
         });
-        const blocked = visible.filter(e => e.id !== "sakShoppingIcon").map(e => {
-          e.scrollIntoView({ block: "nearest", inline: "nearest" });
+        const blocked = [];
+        for (const e of visible) {
+          if (e.id === "sakShoppingIcon") continue;
+          e.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+          // Wait for layout to settle before hit-testing after a scroll.
+          await new Promise(requestAnimationFrame);
           const r = e.getBoundingClientRect();
-          if (!(r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight)) return { id: e.id, outOfViewport: true };
+          if (!(r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight)) {
+            blocked.push({ id: e.id, outOfViewport: true }); continue;
+          }
           const x = Math.max(0, Math.min(innerWidth - 1, r.left + r.width / 2));
           const y = Math.max(0, Math.min(innerHeight - 1, r.top + r.height / 2));
           const top = document.elementFromPoint(x, y);
-          return top === e || e.contains(top) ? null : { id: e.id, coveredBy: top?.id || top?.className || top?.tagName };
-        }).filter(Boolean);
+          if (top !== e && !e.contains(top)) blocked.push({ id: e.id, coveredBy: top?.id || top?.className || top?.tagName, rect: {x:r.x,y:r.y,width:r.width,height:r.height}, dockScroll: dock.scrollTop, dockHeight: dock.clientHeight, dockScrollHeight: dock.scrollHeight });
+        }
         return { count: visible.length, blocked: blocked.slice(0, 30) };
       });
 
@@ -174,7 +182,9 @@ try {
       }
       const libraryButton = page.locator("#emeraldLibraryButton");
       if (await libraryButton.count()) {
+        await libraryButton.waitFor({ state: "visible", timeout: 5000 });
         await libraryButton.focus();
+        row.libraryFocusBeforeEnter = await libraryButton.evaluate(el => ({ focused: document.activeElement === el, activeId: document.activeElement?.id || document.activeElement?.tagName, tabindex: el.getAttribute("tabindex"), visibility: getComputedStyle(el).visibility, locked: document.body.classList.contains("locked"), dock: document.getElementById("sakakerAllIconsDock")?.className }));
         await page.keyboard.press("Enter");
         row.libraryOpenedByKeyboard = await page.waitForFunction(() => {
           const trigger = document.getElementById("emeraldLibraryButton"), overlay = document.getElementById("sakVideoLibraryPageOverlay");

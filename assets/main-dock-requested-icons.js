@@ -6,7 +6,7 @@
  window.__sakMainDockRequestedIconsV16=true;
 
  const DOCK_ID='sakakerAllIconsDock';
- const REGISTRY_VERSION='16.4';
+ const REGISTRY_VERSION='16.5';
  const $=id=>document.getElementById(id);
  const isEn=()=>String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
  const normalizeLabel=value=>String(value||'')
@@ -187,9 +187,15 @@
     event.stopPropagation();
     event.stopImmediatePropagation();
    }
+   // pointerup and click can both schedule this transition. A second close
+   // must not steal focus from a different launcher the user has selected.
    setTimeout(()=>{
+    const popup=$('livePopup');
+    const currentlyOpen=popup?.getAttribute('aria-hidden')==='false'&&document.body.classList.contains('sakaker-live-popup-open');
+    if(open===!!currentlyOpen)return;
+    const active=document.activeElement;
     setLiveOpen(open);
-    if(!open)$('liveFlasher')?.focus();
+    if(!open&&(active===document.body||active===$('closePopup')||popup?.contains(active)))$('liveFlasher')?.focus({preventScroll:true});
    },0);
   };
   window.addEventListener('pointerup',event=>{
@@ -325,6 +331,26 @@
     animation:sakDockReveal 220ms ease-out both;
     overscroll-behavior:contain;
    }
+   /* The old corner-sized dock clipped the last rows of icons on phones.
+      Keep the same centered layout, with enough columns and a scrollable panel. */
+   html body #${DOCK_ID}#${DOCK_ID}.sakaker-main-menu-open{
+    scroll-behavior:auto!important;
+    scroll-padding:12px!important;
+    overscroll-behavior:contain!important;
+   }
+   @media(max-width:600px){
+    html body #${DOCK_ID}#${DOCK_ID}.sakaker-main-menu-open{
+     width:min(360px,calc(100vw - 20px))!important;
+     max-width:calc(100vw - 20px)!important;
+     bottom:max(118px,var(--sak-dock-bottom,118px),env(safe-area-inset-bottom))!important;
+     max-height:min(56dvh,calc(100dvh - 190px))!important;
+     grid-template-columns:repeat(4,minmax(0,1fr))!important;
+     grid-auto-rows:70px!important;
+     gap:5px!important;padding:34px 8px 10px!important;
+     justify-items:center!important;align-content:start!important;
+    }
+    html body #${DOCK_ID} :is(#sakThoughtsStoriesLauncher,#sakVisitorPostsDockLauncher){width:100%;max-width:66px;min-height:64px;box-sizing:border-box}
+   }
    html body #${DOCK_ID}.sakaker-main-menu-open>:not(#sakakerDockCloseButton){
     transition:translate 160ms ease,scale 160ms ease,filter 160ms ease,box-shadow 160ms ease;
     touch-action:manipulation;
@@ -389,14 +415,15 @@
  }
  function normalizeDockNode(node){
   const target=node.closest('.sakaker-utility-slot')||node;
-  for(const property of ['position','inset','top','right','bottom','left','transform','translate','margin']){
-   target.style.removeProperty(property);
+  // Only write changed declarations; repeated remove/set operations wake the
+  // legacy layout observers and can disturb an already-focused launcher.
+  for(const [property,value] of Object.entries({
+   position:'relative',inset:'auto',transform:'none',translate:'none',margin:'0px'
+  })){
+   if(target.style.getPropertyValue(property)!==value||target.style.getPropertyPriority(property)!=='important'){
+    target.style.setProperty(property,value,'important');
+   }
   }
-  target.style.setProperty('position','relative','important');
-  target.style.setProperty('inset','auto','important');
-  target.style.setProperty('transform','none','important');
-  target.style.setProperty('translate','none','important');
-  target.style.setProperty('margin','0','important');
   return target;
  }
  function ensureRestoredLaunchers(dock){
@@ -459,6 +486,12 @@
   indexOnlySelectors.forEach(selector=>document.querySelectorAll(selector).forEach(node=>{
    (node.closest('.sakaker-utility-slot')||node).dataset.sakIndexOnly='1';
   }));
+  // Remove abandoned empty slots only before the unified dock becomes
+  // interactive; afterwards its actual tiles and controls retain identity.
+  if(!dock.dataset.sakDockSlotsReady){
+   dock.querySelectorAll('.sakaker-utility-slot:empty').forEach(slot=>slot.remove());
+   dock.dataset.sakDockSlotsReady='1';
+  }
   styleDockLabels(dock);
  }
  function styleDockLabels(dock){
@@ -492,16 +525,21 @@
    button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','sakSiteRatingDialog');
    const art=document.createElement('span');art.className='sak-rating-art';art.setAttribute('aria-hidden','true');art.textContent='💬';
    const label=document.createElement('span');label.className='sak-rating-label';button.append(art,label);
+   let opening=false;
    button.addEventListener('click',async()=>{
-    if(button.disabled||document.body.classList.contains('locked'))return;
-    button.disabled=true;
+    if(opening||document.body.classList.contains('locked'))return;
+    opening=true; button.setAttribute('aria-busy','true');
     try{
-     const rating=await import('/assets/site-rating.js?v=20261216-1');
-     if(!document.body.classList.contains('locked'))rating.openSiteRating(button);
+     const rating=await import('/assets/site-rating.js?v=20261216-3');
+     if(!document.body.classList.contains('locked')){
+      // Keep the trigger focusable so dialog.close can restore focus natively.
+      button.focus({preventScroll:true});
+      rating.openSiteRating(button);
+     }
     }catch(error){
      console.error('[SAKAKER] Site rating could not open',error);
      window.alert(isEn()?'Could not open visitor feedback. Please try again.':'تعذر فتح آراء الزوار. حاول مرة أخرى.');
-    }finally{button.disabled=false}
+    }finally{opening=false;button.removeAttribute('aria-busy')}
    });
    document.body.appendChild(button);
   }
@@ -582,7 +620,11 @@
    tile.addEventListener('click',openAITools);
   }
   const en=isEn();
-  tile.innerHTML='<span class="sakaker-ai-tools-symbol" aria-hidden="true">👤</span><span class="sakaker-ai-tools-label">'+(en?'AI World':'عالم الذكاء الاصطناعي')+'</span>';
+  if(!tile.querySelector('.sakaker-ai-tools-label')){
+   tile.innerHTML='<span class="sakaker-ai-tools-symbol" aria-hidden="true">👤</span><span class="sakaker-ai-tools-label"></span>';
+  }
+  const tileLabel=tile.querySelector('.sakaker-ai-tools-label'),tileText=en?'AI World':'عالم الذكاء الاصطناعي';
+  if(tileLabel.textContent!==tileText)tileLabel.textContent=tileText;
   tile.setAttribute('aria-label',en?'Open AI tools':'فتح أدوات الذكاء الاصطناعي');
   tile.title=en?'AI World':'عالم الذكاء الاصطناعي';
   tile.setAttribute('aria-expanded',String(!!$('sakakerAIToolsModal')?.classList.contains('is-open')));
@@ -630,13 +672,20 @@
    });
    document.body.appendChild(modal);
   }
-  modal.dir=en?'ltr':'rtl';
-  modal.querySelector('#sakakerAIToolsTitle').textContent=en?'AI World':'عالم الذكاء الاصطناعي';
-  modal.querySelector('.sakaker-ai-tools-note').textContent=en
+  const dir=en?'ltr':'rtl';
+  if(modal.dir!==dir)modal.dir=dir;
+  const heading=modal.querySelector('#sakakerAIToolsTitle'),note=modal.querySelector('.sakaker-ai-tools-note');
+  const headingText=en?'AI World':'عالم الذكاء الاصطناعي',noteText=en
    ?'Choose an official AI service. Some services may require an account or subscription.'
    :'اختر الأداة من موقعها الرسمي. قد تتطلب بعض الخدمات حساباً أو اشتراكاً.';
-  modal.querySelector('.sakaker-ai-tools-close').setAttribute('aria-label',en?'Close':'إغلاق');
+  if(heading.textContent!==headingText)heading.textContent=headingText;
+  if(note.textContent!==noteText)note.textContent=noteText;
+  const closeButton=modal.querySelector('.sakaker-ai-tools-close'),closeLabel=en?'Close':'إغلاق';
+  if(closeButton.getAttribute('aria-label')!==closeLabel)closeButton.setAttribute('aria-label',closeLabel);
   const grid=modal.querySelector('.sakaker-ai-tools-grid');
+  const gridLang=en?'en':'ar';
+  if(grid.dataset.sakLanguage===gridLang&&grid.childElementCount===aiTools.length)return;
+  grid.dataset.sakLanguage=gridLang;
   grid.replaceChildren();
   aiTools.forEach(tool=>{
    const link=document.createElement('a');
@@ -709,6 +758,11 @@
   });
   observer.observe(document.body,{childList:true,subtree:true});
   new MutationObserver(()=>scheduleRefresh()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  let wasLocked=document.body.classList.contains('locked');
+  new MutationObserver(()=>{
+   const locked=document.body.classList.contains('locked');
+   if(locked!==wasLocked){wasLocked=locked;scheduleRefresh()}
+  }).observe(document.body,{attributes:true,attributeFilter:['class']});
   document.addEventListener('click',event=>{
    if(event.target.closest?.('#siteLangToggle'))setTimeout(scheduleRefresh,60);
   },true);

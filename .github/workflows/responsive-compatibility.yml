@@ -205,9 +205,11 @@ jobs:
               const now = [...el.querySelectorAll('button,a,[role="button"],.icon-card,.launcher,.sakaker-utility-slot,.sakaker-dock-entry')]
                 .filter(node => node.id !== 'sakakerDockCloseButton');
               const original = window.__sakakerDockInitialNodes || [];
+              const keys = [...el.querySelectorAll('.sakaker-utility-slot[data-sakaker-util]')].map(node => node.dataset.sakakerUtil);
               return {
                 originalCount: original.length,
                 currentCount: now.length,
+                duplicateUtilityKeys: keys.filter((key, index) => keys.indexOf(key) !== index),
                 allOriginalNodesPreserved: original.every(node => node instanceof Node && el.contains(node)),
                 missingOriginal: original.filter(node => !(node instanceof Node) || !el.contains(node)).map(node => ({
                   id: node?.id || '',
@@ -220,6 +222,7 @@ jobs:
             if (!identity.allOriginalNodesPreserved || identity.currentCount < identity.originalCount) {
               failures.push('one or more original dock icon nodes were removed during close/reopen: ' + JSON.stringify(identity));
             }
+            if (identity.duplicateUtilityKeys.length) failures.push('duplicate utility slots: ' + JSON.stringify(identity.duplicateUtilityKeys));
             if (failures.length) throw new Error(failures.join('; '));
             console.log('PASS dock closes/reopens; original icon nodes and handlers stay on the same DOM elements; map opens/closes; no uncaught page errors', JSON.stringify(identity.ids));
             await browser.close();

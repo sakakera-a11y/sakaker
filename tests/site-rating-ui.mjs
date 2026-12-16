@@ -11,22 +11,28 @@ test('independent bottom-left feedback, bilingual responsive dialog, server voti
   const browser = await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}),args:['--no-sandbox']});
   try {
     const page = await browser.newPage({viewport:{width:375,height:667}});
-    let mine=null, likes=2, dislikes=1, postCount=0, failRead=false;
+    const choices = new Map();
+    let likes=2, dislikes=1, postCount=0, failRead=false, failPostAfterSave=false;
     await page.route('https://sakaker.co/**',async route=>{
       const url=new URL(route.request().url());
       if(url.pathname==='/assets/main-dock-requested-icons.js')return route.fulfill({contentType:'application/javascript',body:launcher});
       if(url.pathname==='/assets/site-rating.js')return route.fulfill({contentType:'application/javascript',body:module});
       if(url.pathname==='/api/site-rating'){
-        assert.equal(route.request().headers().authorization,'Bearer test-token');
+        const token=route.request().headers().authorization;
+        assert.ok(['Bearer test-token','Bearer second-token'].includes(token));
         if(failRead){failRead=false;return route.fulfill({status:503,json:{error:'rating_unavailable'}})}
         if(route.request().method()==='POST'){
           postCount++;
-          if(!mine){mine=route.request().postDataJSON().choice;if(mine==='like')likes++;else dislikes++}
+          if(!choices.has(token)){
+            const choice=route.request().postDataJSON().choice;
+            choices.set(token,choice);if(choice==='like')likes++;else dislikes++;
+          }
+          if(failPostAfterSave){failPostAfterSave=false;return route.fulfill({status:503,json:{error:'rating_unavailable'}})}
         }
-        return route.fulfill({json:{mine,counts:{likes,dislikes,total:likes+dislikes}}});
+        return route.fulfill({json:{mine:choices.get(token)||null,counts:{likes,dislikes,total:likes+dislikes}}});
       }
       return route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="ar" dir="rtl"><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body class="locked"><div id="sakakerAllIconsDock"></div><footer class="sakaker-copyright" style="position:fixed;bottom:4px;left:0;height:38px">سكاكر</footer>
-      <script>const user={getIdToken:async()=>'test-token'};window.firebaseAuth={onAuthStateChanged(cb){queueMicrotask(()=>cb(user));return ()=>{}}}</script>
+      <script>window.mockUserToken='test-token';window.firebaseAuth={onAuthStateChanged(cb){const token=window.mockUserToken;queueMicrotask(()=>cb({getIdToken:async()=>token}));return ()=>{}}};document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('sakakerAllIconsDock').classList.remove('sakaker-main-menu-open')});</script>
       <script defer src="/assets/main-dock-requested-icons.js"></script></body></html>`});
     });
     await page.goto('https://sakaker.co/');
@@ -52,9 +58,14 @@ test('independent bottom-left feedback, bilingual responsive dialog, server voti
     assert.equal(await dialog.locator('[data-count="dislikes"]').textContent(),'2');
     assert.equal(await dialog.locator('[data-choice="like"]').isDisabled(),true);
     assert.equal(postCount,1);
+    // The actual site also uses Escape to close the dock. The rating dialog
+    // must keep that unrelated dock state and restore its own opener's focus.
+    await page.evaluate(()=>document.getElementById('sakakerAllIconsDock').classList.add('sakaker-main-menu-open'));
     await page.keyboard.press('Escape');
     await dialog.waitFor({state:'hidden'});
-    assert.equal(await button.evaluate(e=>document.activeElement===e),true);
+    await page.waitForFunction(()=>document.activeElement?.id==='sakSiteRatingLauncher');
+    assert.equal(await page.locator('#sakakerAllIconsDock').evaluate(e=>e.classList.contains('sakaker-main-menu-open')),true);
+    await page.evaluate(()=>document.getElementById('sakakerAllIconsDock').classList.remove('sakaker-main-menu-open'));
     failRead=true;
     await button.click();
     await dialog.locator('.sr-retry').waitFor({state:'visible'});
@@ -71,5 +82,28 @@ test('independent bottom-left feedback, bilingual responsive dialog, server voti
     await button.click();await dialog.locator('[data-choice="dislike"][aria-pressed="true"]').waitFor();
     assert.equal(await dialog.getAttribute('dir'),'rtl');
     assert.equal(postCount,1);
+    await dialog.locator('.sr-close').click();
+    await page.waitForFunction(()=>document.activeElement?.id==='sakSiteRatingLauncher');
+    // Another account can like. If the server stores a vote but the response
+    // fails, Retry reads the saved choice without making a second POST.
+    await page.evaluate(()=>{window.mockUserToken='second-token';document.documentElement.lang='en'});
+    failPostAfterSave=true;
+    await button.click();
+    await dialog.locator('[data-choice="like"]:enabled').waitFor();
+    await dialog.locator('[data-choice="like"]').click();
+    await dialog.locator('.sr-retry').waitFor({state:'visible'});
+    await dialog.locator('.sr-retry').click();
+    await dialog.locator('[data-choice="like"][aria-pressed="true"]').waitFor();
+    assert.equal(await dialog.locator('[data-count="likes"]').textContent(),'3');
+    assert.equal(await dialog.locator('[data-count="total"]').textContent(),'5');
+    assert.equal(await dialog.locator('[data-choice="dislike"]').isDisabled(),true);
+    assert.equal(postCount,2);
+    for(let i=0;i<3;i++){
+      await dialog.locator('.sr-close').click();
+      await page.waitForFunction(()=>document.activeElement?.id==='sakSiteRatingLauncher');
+      await button.click();
+      await dialog.locator('[data-choice="like"][aria-pressed="true"]').waitFor();
+    }
+    assert.equal(postCount,2);
   } finally { await browser.close(); }
 });

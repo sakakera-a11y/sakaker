@@ -74,10 +74,13 @@ function install() {
     <p class="sr-status" role="status" aria-live="polite"></p>
     <button class="sr-retry" type="button" data-text="retry" hidden></button>
   `;
-  dialog.querySelector('.sr-close').addEventListener('click', () => dialog.close());
+  dialog.querySelector('.sr-close').addEventListener('click', dismiss);
+  dialog.addEventListener('cancel', event => {event.preventDefault();dismiss();});
   dialog.querySelector('.sr-retry').addEventListener('click', () => authFailed ? bindAuth() : load());
   dialog.querySelectorAll('[data-choice]').forEach(button => button.addEventListener('click', () => vote(button.dataset.choice)));
-  dialog.addEventListener('close', close);
+  // Native close events are queued. Dismiss synchronously, and also handle
+  // any externally closed dialog without touching a subsequently opened one.
+  dialog.addEventListener('close', () => {if(!dialog.open) close();});
   document.body.appendChild(dialog);
 }
 function render() {
@@ -164,12 +167,24 @@ function bindAuth() {
     if (user) load(); else set('signIn');
   }, () => { if(dialog.open){ cancelPending(); authFailed = true; set('unavailable'); } });
 }
+// A vote disables the active button; focus may then fall back to BODY.
+// Capture Escape at WINDOW while the modal is open, rather than relying on
+// the event originating inside the dialog.
+function modalKeydown(event) {
+  if(event.key !== 'Escape' || !dialog?.open) return;
+  event.preventDefault();event.stopImmediatePropagation();dismiss();
+}
+function dismiss() {
+  if(dialog?.open) dialog.close();
+  close();
+}
 function close() {
   cancelPending(); unsubscribe?.(); unsubscribe = null;
   languageObserver?.disconnect(); lockObserver?.disconnect();
+  window.removeEventListener('keydown', modalKeydown, true);
   user = null; counts = null; mine = null;
   const previous = trigger; trigger = null;
-  if (!document.body.classList.contains('locked')) previous?.focus({preventScroll:true});
+  if (!document.body.classList.contains('locked') && previous?.isConnected) previous.focus({preventScroll:true});
 }
 export function openSiteRating(source) {
   if (document.body.classList.contains('locked')) return;
@@ -179,9 +194,10 @@ export function openSiteRating(source) {
   user = null; counts = null; mine = null; status = 'loading';
   render();
   dialog.showModal();
+  window.addEventListener('keydown', modalKeydown, true);
   languageObserver = new MutationObserver(render);
   languageObserver.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  lockObserver = new MutationObserver(() => { if(document.body.classList.contains('locked') && dialog.open) dialog.close(); });
+  lockObserver = new MutationObserver(() => { if(document.body.classList.contains('locked') && dialog.open) dismiss(); });
   lockObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
   bindAuth();
 }
