@@ -91,6 +91,27 @@ try {
     if (studio.title !== "♫ الاستديو الموسيقي الكامل" || studio.aria !== "الاستديو الموسيقي الكامل") throw new Error(`Studio title mismatch at ${width}x${height}`);
     if (!studio.boxInsideViewport || !studio.documentFits) throw new Error(`Studio overflow at ${width}x${height}`);
 
+    // Native vertical scrolling should survive the 120ms portal maintenance timer.
+    const getScroll = () => page.evaluate(() => {
+      const panel=document.getElementById("emPanel"), box=panel.querySelector(".emBox");
+      const describe=node=>({background:getComputedStyle(node).backgroundColor,image:getComputedStyle(node).backgroundImage});
+      return {top:box.scrollTop,max:box.scrollHeight-box.clientHeight,backgrounds:[panel,panel.querySelector(".emModal"),box].map(describe)};
+    });
+    const start=await getScroll();
+    if (!start.backgrounds.every(s=>s.background==="rgba(0, 0, 0, 0)"&&s.image==="none")) throw new Error("Studio window is not transparent");
+    if (width===390 && start.max<100) throw new Error("Mobile studio must have scrollable content");
+    if (start.max>100) {
+      const point=await page.evaluate(()=>{const r=document.querySelector("#emPanel .emBox").getBoundingClientRect(); return {x:r.left+Math.min(45,r.width/3),y:r.top+r.height*.55}});
+      await page.mouse.move(point.x,point.y);
+      await page.mouse.wheel(0,Math.min(start.max,300));
+      await page.waitForTimeout(750);
+      const down=await getScroll();
+      if(down.top<=start.top+15) throw new Error("Wheel down did not hold: "+JSON.stringify(down));
+      await page.mouse.wheel(0,-Math.min(start.max,150));
+      await page.waitForTimeout(750);
+      const up=await getScroll();
+      if(up.top>=down.top-15) throw new Error("Wheel up did not move: "+JSON.stringify(up));
+    }
     await page.evaluate(() => document.documentElement.setAttribute("lang","en"));
     await page.waitForFunction(() => document.getElementById("sakMusicStudioName")?.textContent === "♫ Full Music Studio");
     await page.locator("#emPanel .emClose").click();
