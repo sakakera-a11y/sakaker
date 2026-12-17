@@ -24,7 +24,7 @@ try{
    const circle=g('sakSiteVideoPreview').querySelector('.video-circle'),frame=circle.querySelector('iframe'),style=getComputedStyle(circle),fs=getComputedStyle(frame);
    const blockers=['sakakerTopTools','logoutButton','sakakerDockReopenButton'].map(id=>g(id)?.getBoundingClientRect()).filter(r=>r?.width&&r?.height);
    const overlap=blockers.some(r=>v.left<r.right&&v.right>r.left&&v.top<r.bottom&&v.bottom>r.top);
-   return {rectangle:Math.abs(v.width/v.height-16/9)<.035&&style.clipPath==='none'&&style.borderRadius==='12px'&&fs.clipPath==='none'&&fs.borderRadius==='0px'&&!overlap,
+   return {diagnostic:{clip:style.clipPath,radius:style.borderRadius,frameClip:fs.clipPath,frameRadius:fs.borderRadius,overlap,blockers:blockers.map(r=>[r.x,r.y,r.width,r.height]),circle:[circle.offsetWidth,circle.offsetHeight],frame:[frame.offsetWidth,frame.offsetHeight],inline:circle.getAttribute('style'),frameInline:frame.getAttribute('style')},rectangle:Math.abs(v.width/v.height-16/9)<.035&&style.clipPath==='none'&&style.borderRadius==='12px'&&fs.clipPath==='none'&&fs.borderRadius==='0px'&&!overlap,
     media:visible('sakMediaLibraryButton')&&g('sakMediaLibraryButton').parentElement?.id==='sakakerTopTools'&&m.top>=Math.max(i.bottom,a.bottom)-1,
     video:visible('sakSiteVideoPreview')&&v.top>=Math.max(ai.bottom,b.bottom)-1,
     countdowns:visible('sakBottomHolidayCountdowns')&&h.left<=12&&h.bottom>=innerHeight-100&&g('sakBottomHolidayCountdowns').querySelectorAll('.sak-festival').length===2,
