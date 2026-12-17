@@ -1,4 +1,4 @@
-import {cleanProgress,mergeProgress} from './curriculum.js';
+import {cleanProgress,mergeProgress} from './curriculum.js?v=20261217-l4';
 const FILE='sakaker-english-academy-v1.json';
 const API='https://www.googleapis.com/drive/v3/files',UPLOAD='https://www.googleapis.com/upload/drive/v3/files';
 const SCOPE='https://www.googleapis.com/auth/drive.appdata';

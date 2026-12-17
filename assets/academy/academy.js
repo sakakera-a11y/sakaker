@@ -1,6 +1,6 @@
-import {levels,unlocked,grade,cleanProgress,recordResult,makeAttempt,isEnglishName,saudiDate,mergeProgress} from './curriculum.js';
-import {paintCertificateSeal,drawCertificate,certificateDetails} from './certificate.js';
-import {academyDrive} from './drive-sync.js';
+import {levels,unlocked,grade,cleanProgress,recordResult,makeAttempt,isEnglishName,saudiDate,mergeProgress} from './curriculum.js?v=20261217-l4';
+import {paintCertificateSeal,drawCertificate,certificateDetails} from './certificate.js?v=20261217-l4';
+import {academyDrive} from './drive-sync.js?v=20261217-l4';
 const $=id=>document.getElementById(id);
 const el=(tag,text='',className='')=>{const e=document.createElement(tag);if(text)e.textContent=text;if(className)e.className=className;return e;};
 const button=(text,fn,cls='secondary')=>{const e=el('button',text,cls);e.type='button';e.addEventListener('click',fn);return e;};
