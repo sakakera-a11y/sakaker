@@ -31117,61 +31117,8 @@ body.sakaker-music-open #sakSecondStreamCorner{
   /* =======================================================
      إنشاء دائرة البث
   ======================================================= */
-  function createStreamCircle(){
-    if(
-      document.getElementById(
-        'sakSecondStreamCorner'
-      )
-    ){
-      return;
-    }
-
-    const host =
-      document.createElement(
-        'div'
-      );
-
-    host.id =
-      'sakSecondStreamCorner';
-
-    host.innerHTML = `
-      <div id="sakSecondStreamCircle"
-           role="button"
-           tabindex="0"
-           aria-label="إذاعة أم كلثوم">
-        <span class="sak-dazn-preview">📻<br><small>إذاعة أم كلثوم</small></span>
-        <div id="sakSecondStreamPlay">▶</div>
-        <div id="sakSecondStreamBadge">RADIO</div>
-      </div>
-    `;
-
-    document.body.appendChild(host);
-
-    const circle =
-      document.getElementById(
-        'sakSecondStreamCircle'
-      );
-
-    circle.addEventListener(
-      'click',
-      openSecondStream
-    );
-
-    circle.addEventListener(
-      'keydown',
-      function(e){
-        if(
-          e.key === 'Enter' ||
-          e.key === ' '
-        ){
-          e.preventDefault();
-          openSecondStream();
-        }
-      }
-    );
-
-    /* المعاينة الحية أوقفت لتخفيف الحمل؛ البث يبدأ عند الضغط فقط */
-  }
+  // The standalone radio launcher is retired in both login and signed-in views.
+  // Keep the radio player and catalogue action available without a floating icon.
 
   /* =======================================================
      معاينة صامتة داخل الدائرة
@@ -31542,7 +31489,6 @@ body.sakaker-music-open #sakSecondStreamCorner{
   }
 
   function apply(){
-    createStreamCircle();
     centerBusiness();
   }
 
@@ -31560,7 +31506,7 @@ body.sakaker-music-open #sakSecondStreamCorner{
 
   /*
     لأن الموقع يحتوي أكواد ترتيب قديمة مؤجلة،
-    نعيد تثبيت مكان بزنس والدائرة الجديدة بعد انتهائها.
+    نعيد تثبيت مكان بزنس بعد انتهائها.
   */
   [300,900,1800,3300,5200].forEach(
     function(ms){
@@ -40034,8 +39980,8 @@ html body .sak-index-link span{font-size:22px!important}
  html body .sak-index-link{font-size:10.5px!important;min-height:62px!important}
 }
 </style>
-<link rel="stylesheet" href="/assets/castle-index.css?v=20261216-1">
-<script defer src="/assets/castle-index.js?v=20261216-3"></script>
+<link rel="stylesheet" href="/assets/castle-index.css?v=20261217-academy">
+<script defer src="/assets/castle-index.js?v=20261217-academy"></script>
 
 
 
@@ -40802,7 +40748,7 @@ html body #emeraldMusicHost #emPanel .emBlack{
 
 
 <style id="sakaker-main-dock-closed-by-default-v8">html body #sakakerAllIconsDock:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
-<script defer src="/assets/main-dock-requested-icons.js?v=20261216-index-v7"></script>
+<script defer src="/assets/main-dock-requested-icons.js?v=20261217-radio-retired"></script>
 
 
 
