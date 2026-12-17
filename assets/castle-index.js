@@ -57,7 +57,7 @@
     ar:'تسهيلًا للاطلاع على محتوى القلعة وما تضمه من تنوّع، أضفنا هذا الفهرس ليجمع أدوات الموقع وأقسامه الأساسية ويسهّل الوصول إليها.',
     en:'To make it easier to explore the castle and its diverse content, we have added this index to bring together the site’s main tools and sections for quick access.'
   };
-  let button, modal, search, grid, message, previousOverflow = null, lastLang = null;
+  let button, academyButton, modal, search, grid, message, previousOverflow = null, lastLang = null;
   const lang = () => en() ? 'en' : 'ar';
   const setText = (node, text) => { if (node.textContent !== text) node.textContent = text; };
   function setAttr(node, key, value) { if (node.getAttribute(key) !== value) node.setAttribute(key,value); }
@@ -165,6 +165,12 @@
     filter();
     if(selected && modal.classList.contains('is-open')) grid.querySelector('[data-sak-launcher-key="'+selected+'"]')?.focus({preventScroll:true});
   }
+  function updateAcademyLauncher(){
+    if(!academyButton)return;
+    const title=en()?'Abu Alqamar Zumurrud Academy':'أكاديمية أبو القمر زمرد';
+    academyButton.title=title;academyButton.setAttribute('aria-label',title);
+    setText(academyButton.querySelector('small'),en()?'Abu Alqamar Academy':'أكاديمية أبو القمر زمرد');
+  }
   function mount() {
     const toolbar=$('sakakerTopTools'), toggle=$('siteLangToggle');
     if(!toolbar || !toggle || toggle.parentElement!==toolbar) return false;
@@ -182,6 +188,21 @@
       modal.addEventListener('click',event=>{if(event.target===modal)close();});
       render();
     }
+    if (!academyButton) {
+      academyButton=document.createElement('button'); academyButton.type='button'; academyButton.id='sakAcademyLauncher';
+      academyButton.innerHTML='<span class="sak-academy-emblem" aria-hidden="true">Aa<i></i></span><small></small>';
+      academyButton.addEventListener('click',()=>{
+        if(document.body.classList.contains('locked'))return;
+        try{
+          const user=window.firebaseAuth?.currentUser;
+          const name=String(user?.displayName||'').trim();
+          sessionStorage.setItem('sakAcademyIdentity',JSON.stringify({uid:String(user?.uid||''),name:name&&!name.includes('@')?name:''}));
+        }catch(_){}
+        location.assign('/academy.html?lang='+lang());
+      });
+    }
+    updateAcademyLauncher();
+    if(academyButton.parentElement!==toolbar)toolbar.append(academyButton);
     if (button.parentElement!==toolbar) toolbar.append(button);
     return true;
   }
@@ -189,6 +210,8 @@
     const observer=new MutationObserver(()=>{if(mount())observer.disconnect();});
     observer.observe(document.body,{childList:true,subtree:true});
   }
-  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});
+  new MutationObserver(()=>{render();updateAcademyLauncher();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});
   new MutationObserver(()=>{if(document.body.classList.contains('locked'))close(false);}).observe(document.body,{attributes:true,attributeFilter:['class']});
 })();
+
+
