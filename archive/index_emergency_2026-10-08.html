@@ -4598,6 +4598,7 @@ html body #emeraldMusicHost #emPanel .emBox{
 <style id="sak-newspaper-only-riddles">html body #visitorPostsSection{display:none!important}</style>
 </head>
 <body class="locked">
+<style id="sak-site-only-entry-guard">html body.locked #sakMediaLibraryButton#sakMediaLibraryButton,html body.locked #sakSiteVideoPreview#sakSiteVideoPreview,html body.locked #sakakerBottomTimeDock#sakakerBottomTimeDock,html body.locked #sakBottomHolidayCountdowns#sakBottomHolidayCountdowns{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
 
 <div id="loginOverlay">
 <div id="sakLoginNatureBackground" aria-hidden="true">
@@ -4688,10 +4689,11 @@ birdBtn.addEventListener('click',async e=>{
 
 
 </div>
-<button id="sakMediaLibraryButton" type="button" aria-haspopup="dialog">🎬 أغاني وأفلام القلعة</button>
+
 <p id="sakLoginPianoFooter" data-ar="استمتع الآن بالعزف على البيانو في الخلفية باستخدام لوحة المفاتيح." data-en="Enjoy playing the piano in the background using your keyboard.">استمتع الآن بالعزف على البيانو في الخلفية باستخدام لوحة المفاتيح.</p>
 </div>
 
+<button id="sakMediaLibraryButton" type="button" aria-haspopup="dialog">🎬 أغاني وأفلام القلعة</button>
 <div id="loginCopyright" aria-label="هوية الموقع">
   <div class="sakaker-copyright-inner">
     <span class="sakaker-copyright-symbol">©</span>
@@ -5546,7 +5548,7 @@ birdBtn.addEventListener('click',async e=>{
 }
 </style>
 
-<div class="video-top-container-fixed">
+<div id="sakSiteVideoPreview" class="video-top-container-fixed">
 <div class="video-circle" data-video="n7eQejkXbnM">
 
 <div class="circle-glow"></div>
@@ -37443,7 +37445,7 @@ html body #sakSecondStreamCorner #sakSecondStreamCircleSecure::after{
   }catch(_){failure();}
  }
  /* Capture at window level, before legacy document listeners intercept clicks. */
- function route(e){if(!(e.target instanceof Element))return;if(e.target.closest('.sak-preview-toggle,.sak-preview-collapsed'))return;const first=e.target.closest('.video-top-container-fixed'),second=e.target.closest('#sakSecondStreamCorner');if(!first&&!second)return;if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return;e.preventDefault();e.stopImmediatePropagation();const isUmmKulthum=!!e.target.closest('#sakSecondStreamCircleSecure');open(isUmmKulthum?'ummkulthum':second?'radio':'youtube',second?.querySelector('[role=button]')||first?.querySelector('.video-circle'))}
+ function route(e){if(document.body.classList.contains('locked')||!(e.target instanceof Element))return;if(e.target.closest('.sak-preview-toggle,.sak-preview-collapsed'))return;const first=e.target.closest('.video-top-container-fixed'),second=e.target.closest('#sakSecondStreamCorner');if(!first&&!second)return;if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return;e.preventDefault();e.stopImmediatePropagation();const isUmmKulthum=!!e.target.closest('#sakSecondStreamCircleSecure');open(isUmmKulthum?'ummkulthum':second?'radio':'youtube',second?.querySelector('[role=button]')||first?.querySelector('.video-circle'))}
  window.addEventListener('click',route,true);window.addEventListener('keydown',route,true);
  const first=document.querySelector('.video-top-container-fixed .video-circle');if(first){first.tabIndex=0;first.setAttribute('role','button');first.setAttribute('aria-label','فتح الفيديو / Open video')}
 })();
@@ -39980,8 +39982,8 @@ html body .sak-index-link span{font-size:22px!important}
  html body .sak-index-link{font-size:10.5px!important;min-height:62px!important}
 }
 </style>
-<link rel="stylesheet" href="/assets/castle-index.css?v=20261217-academy">
-<script defer src="/assets/castle-index.js?v=20261217-academy"></script>
+<link rel="stylesheet" href="/assets/castle-index.css?v=20261217-site-media">
+<script defer src="/assets/castle-index.js?v=20261217-site-media"></script>
 
 
 
@@ -40989,63 +40991,36 @@ html body.locked #videoBoxFixed{
   pointer-events:none!important;
 }
 </style>
-<script id="sakaker-login-channel-circle-positioner">
+<script id="sakaker-site-channel-circle-positioner">
 (()=>{
-  'use strict';
-  const host=document.querySelector('.video-top-container-fixed');
-  const panel=document.getElementById('loginBox');
-  const overlay=document.getElementById('loginOverlay');
-  if(!host||!panel||!overlay)return;
-
-  let wrap=document.getElementById('sakLoginChannelWrap');
-  if(!wrap){
-    wrap=document.createElement('section');
-    wrap.id='sakLoginChannelWrap';
-    wrap.className='sak-login-channel-wrap';
-    wrap.setAttribute('aria-label','البث المباشر');
-
-    const title=panel.querySelector('#loginTitle');
-    if(title)title.insertAdjacentElement('afterend',wrap);
-    else panel.insertBefore(wrap,panel.firstChild);
-  }
-
-  /* Move the existing control; do not clone it or duplicate its player listeners. */
-  if(host.parentElement!==wrap)wrap.insertBefore(host,wrap.firstChild);
-  host.classList.add('sak-login-channel-inline');
-
-  /* Remove legacy inline 130px sizing so the responsive login-card CSS can size it. */
-  ['width','height','min-width','min-height','max-width','max-height','transform','scale','zoom','margin','padding'].forEach(k=>host.style.removeProperty(k));  host.querySelectorAll('.sak-preview-toggle').forEach(button=>button.remove());
-
-  const circle=host.querySelector('.video-circle');
-  if(circle){
-    ['width','height','min-width','min-height','max-width','max-height','transform','scale','zoom','margin','padding','border-width'].forEach(k=>circle.style.removeProperty(k));
-    circle.setAttribute('role','button');
-    circle.setAttribute('tabindex','0');
-    circle.setAttribute('aria-controls','videoBoxFixed');
-    circle.addEventListener('keydown',event=>{
-      if(event.key==='Enter'||event.key===' '){
-        event.preventDefault();
-        circle.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));
-      }
-    });
-  }
-
-  function syncLanguage(){
-    const en=String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
-    wrap.dir=en?'ltr':'rtl';
-    wrap.setAttribute('aria-label',en?'Live broadcast':'البث المباشر');
-    wrap.querySelectorAll('[data-ar][data-en]').forEach(el=>{
-      el.textContent=en?el.dataset.en:el.dataset.ar;
-    });
-    if(circle){
-      circle.setAttribute('aria-label',en?'Open live broadcast':'فتح البث المباشر');
-      circle.title='مباشر';
-    }
-  }
-  syncLanguage();
-  new MutationObserver(syncLanguage).observe(document.documentElement,{
-    attributes:true,attributeFilter:['lang']
-  });
+ 'use strict';
+ const host=document.getElementById('sakSiteVideoPreview');if(!host)return;
+ const circle=host.querySelector('.video-circle'),frame=host.querySelector('iframe.miniVideo');
+ host.classList.remove('sak-login-channel-inline');host.querySelectorAll('.sak-preview-toggle').forEach(b=>b.remove());
+ if(circle){circle.tabIndex=0;circle.setAttribute('role','button');circle.setAttribute('aria-controls','sakCrystalDialog');}
+ const id=circle?.dataset.video||'n7eQejkXbnM';
+ const src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&mute=1&loop=1&playlist='+encodeURIComponent(id)+'&controls=0&playsinline=1&rel=0&modestbranding=1';
+ let queued=false,observed=null;
+ const resize=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;
+ function setVar(k,v){if(host.style.getPropertyValue(k)!==v)host.style.setProperty(k,v);}
+ function place(){
+  queued=false;
+  if(document.body.classList.contains('locked')){if(frame&&frame.getAttribute('src')!=='about:blank')frame.setAttribute('src','about:blank');const dialog=document.getElementById('sakCrystalDialog');if(dialog?.open)dialog.close();return;}
+  const ai=document.getElementById('sakakerAIToolsLauncher'),business=document.getElementById('sakakerBusinessIcon'),bar=document.getElementById('sakakerTopCenterActions');
+  if(bar&&bar!==observed){resize?.disconnect();resize?.observe(bar);observed=bar;}
+  const boxes=[ai,business].filter(Boolean).map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height),b=bar?.getBoundingClientRect();
+  if(!boxes.length||!b?.width)return;
+  const center=(Math.min(...boxes.map(r=>r.left))+Math.max(...boxes.map(r=>r.right)))/2,bottom=Math.max(b.bottom,...boxes.map(r=>r.bottom)),size=innerWidth<=700?54:72;
+  setVar('--sak-site-video-x',Math.max(size/2+4,Math.min(innerWidth-size/2-4,center))+'px');
+  setVar('--sak-site-video-y',Math.min(innerHeight-size-4,bottom+7)+'px');
+  if(frame&&frame.getAttribute('src')!==src)frame.setAttribute('src',src);
+ }
+ function schedule(){if(queued)return;queued=true;requestAnimationFrame(place);}
+ function language(){if(circle)circle.setAttribute('aria-label',document.documentElement.lang==='en'?'Open video':'فتح الفيديو');}
+ language();new MutationObserver(language).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ new MutationObserver(records=>{if(records.some(r=>r.type==='childList'||r.target===document.body))schedule();}).observe(document.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
+ if(frame)new MutationObserver(()=>{if(document.body.classList.contains('locked')&&frame.getAttribute('src')!=='about:blank')frame.setAttribute('src','about:blank');}).observe(frame,{attributes:true,attributeFilter:['src']});
+ addEventListener('resize',schedule);addEventListener('load',schedule);addEventListener('pageshow',schedule);schedule();
 })();
 </script>
 
@@ -41888,35 +41863,7 @@ html body.locked #loginOverlay{padding-top:0!important}
  html body.locked #sakakerBottomTimeDock #sakBottomHolidayCountdowns .sak-festival{min-height:50px!important;padding:4px 2px!important}
 }
 </style>
-<script id="sakaker-login-only-holiday-dock-v3-script">
-(()=>{
- 'use strict';
- const sync=()=>{
-  const dock=document.getElementById('sakakerBottomTimeDock');
-  const clock=document.getElementById('sakakerWatermarkClock');
-  const overlay=document.getElementById('loginOverlay');
-  if(!dock||!clock||!overlay)return;
-  const visible=document.body.classList.contains('locked') &&
-    getComputedStyle(overlay).display!=='none' &&
-    overlay.getAttribute('aria-hidden')!=='true';
-  if(visible){
-    if(clock.parentElement!==dock)dock.prepend(clock);
-    if(dock.parentElement!==overlay)overlay.appendChild(dock);
-    dock.style.setProperty('display','grid','important');
-    dock.style.setProperty('visibility','visible','important');
-  }else{
-    if(dock.parentElement!==document.body)document.body.appendChild(dock);
-    dock.style.setProperty('display','none','important');
-    dock.style.setProperty('visibility','hidden','important');
-  }
- };
- sync();
- document.addEventListener('DOMContentLoaded',sync);
- window.addEventListener('load',sync);
- window.addEventListener('pageshow',sync);
- new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
-})();
-</script>
+<!-- Countdown ownership is managed by the site-only clock arrangement below. -->
 
 
 <!-- Enforce login-only visibility for clock and holiday counters -->
@@ -42037,10 +41984,9 @@ html body.locked #loginOverlay #loginPianoKeyboardHint{
           else if(clock.nextElementSibling!==box && clock.nextElementSibling!==cards)overlay.insertBefore(clock,cards&&cards.parentElement===overlay?cards:box);
         }else if(clock.parentElement!==document.body)document.body.appendChild(clock);
       }
-      if(cards){const host=loginVisible?overlay:dock;if(host&&cards.parentElement!==host)host.appendChild(cards);}
+      if(cards&&dock&&cards.parentElement!==dock)dock.appendChild(cards);
       if(dock){
-        const mode=loginVisible?'none':'grid';
-        if(dock.style.getPropertyValue('display')!==mode)dock.style.setProperty('display',mode,'important');
+        dock.style.removeProperty('display');dock.style.removeProperty('visibility');
       }
     }finally{busy=false}
   }
@@ -44142,24 +44088,7 @@ html body #loginOverlay #loginBox #sakLoginChannelWrap .video-circle .video-play
   display:none!important;
 }
 </style>
-<script id="sakaker-login-circle-muted-autoplay-v1">
-(()=>{
-  'use strict';
-  const frame=document.querySelector('#sakLoginChannelWrap .video-top-container-fixed .video-circle iframe.miniVideo');
-  if(!frame)return;
-  const circle=frame.closest('.video-circle');
-  const videoId=(circle?.getAttribute('data-video')||'n7eQejkXbnM').trim();
-  const previewUrl='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(videoId)+'?autoplay=1&mute=1&loop=1&playlist='+encodeURIComponent(videoId)+'&controls=0&playsinline=1&rel=0&modestbranding=1';
-  frame.setAttribute('allow','autoplay; encrypted-media; picture-in-picture');
-  frame.setAttribute('loading','eager');
-  frame.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
-  frame.title=document.documentElement.lang==='en'?'Muted live-channel preview':'معاينة صامتة للقناة';
-  const current=frame.getAttribute('src')||'';
-  if(!current.includes('/embed/'+videoId)||!/[?&]autoplay=1(?:&|$)/.test(current)||!/[?&]mute=1(?:&|$)/.test(current)){
-    frame.setAttribute('src',previewUrl);
-  }
-})();
-</script>
+<!-- Preview starts only on the signed-in site. -->
 
 
 <!-- SAKAKER: hide the radio launcher on the signed-in site only; preserve its login-screen placement. -->
@@ -44525,15 +44454,15 @@ html body #sakakerBusinessCenterHost:empty::after{content:none!important;display
 <script id="sakMediaLibraryEntry">
 (()=>{'use strict';
 function init(){
-  const btn=document.getElementById('sakMediaLibraryButton'),overlay=document.getElementById('loginOverlay');
-  if(!btn||!overlay||document.getElementById('sakMediaLibraryDialog'))return;
+  const btn=document.getElementById('sakMediaLibraryButton');
+  if(!btn||document.getElementById('sakMediaLibraryDialog'))return;
   const ar=()=>!/^en/i.test(document.documentElement.lang||'ar');
   const t=(a,e)=>ar()?a:e;
   const sections=[['movies','🎬 الأفلام','🎬 Movies'],['umm-kulthum','🎵 أغاني أم كلثوم','🎵 Umm Kulthum Songs']];
   const windows=new Map(),states=new Map();
   const make=id=>{
     const d=document.createElement('dialog');d.id=id;d.className='sakCastleMediaWindow';
-    d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');overlay.append(d);return d;
+    d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');document.body.append(d);return d;
   };
   const home=make('sakMediaLibraryDialog');
   btn.setAttribute('aria-controls',home.id);
@@ -44741,7 +44670,8 @@ function init(){
       const link=document.createElement('a');link.href='https://drive.google.com/drive/folders/1uEqzF8fr0YSUIY8rMIt8e1E7gpJNB41h';link.target='_blank';link.rel='noopener noreferrer';link.textContent=t('فتح المجلد المشترك','Open shared folder');library.append(link);
     }
   }
-  btn.addEventListener('click',()=>{menu();open(home);});
+  btn.addEventListener('click',()=>{if(document.body.classList.contains('locked'))return;menu();open(home);});
+  new MutationObserver(()=>{if(document.body.classList.contains('locked')){close(home);for(const d of windows.values())close(d);}}).observe(document.body,{attributes:true,attributeFilter:['class']});
   home.addEventListener('close',restoreLauncher);
   function language(){
     btn.textContent=t('🎬 أغاني وأفلام القلعة','🎬 Castle Songs & Movies');
@@ -45274,7 +45204,7 @@ html body.locked #sakakerDockReopenButton{display:none!important}
 html body:not(.locked) #sakakerTopCenterActions #liveFlasher{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
 </style>
 <script id="sak-dock-reopen-follow-logout">
-(()=>{function position(){const logout=document.getElementById('logoutButton'),reopen=document.getElementById('sakakerDockReopenButton');if(!logout||!reopen||document.hidden||document.body.classList.contains('locked'))return;const r=logout.getBoundingClientRect();if(!r.width||!r.height)return;const w=reopen.offsetWidth||94,h=reopen.offsetHeight||34,m=6;let left=Math.max(4,Math.min(innerWidth-w-4,r.left+(r.width-w)/2)),top=r.bottom+6;const blockers=[document.getElementById('sakakerTopCenterActions'),document.getElementById('liveFlasher'),document.getElementById('sakakerAIToolsLauncher')].filter(Boolean).map(el=>el.getBoundingClientRect()).filter(q=>q.width&&q.height);const overlaps=(x,y,q)=>x<q.right+m&&x+w>q.left-m&&y<q.bottom+m&&y+h>q.top-m;if(blockers.some(q=>overlaps(left,top,q)))top=Math.min(innerHeight-h-4,Math.max(r.bottom,...blockers.map(q=>q.bottom))+m);if(blockers.some(q=>overlaps(left,top,q))){const free=[4,innerWidth-w-4].find(x=>!blockers.some(q=>overlaps(x,top,q)));if(free!==undefined)left=free;}const values={'--sak-dock-reopen-left':left+'px','--sak-dock-reopen-right':'auto','--sak-dock-reopen-top':top+'px'};for(const [k,v] of Object.entries(values))if(reopen.style.getPropertyValue(k)!==v)reopen.style.setProperty(k,v);}let pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;position();});}schedule();window.addEventListener('resize',schedule);window.addEventListener('load',schedule);window.addEventListener('scroll',schedule,{passive:true});const observer=new MutationObserver(records=>{if(records.some(r=>r.type==='childList'||r.target===document.body||r.target.id==='logoutButton'||r.target.id==='sakakerDockReopenButton'||r.target.contains(document.getElementById('logoutButton'))))schedule();});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});document.addEventListener('visibilitychange',schedule);})();
+(()=>{function position(){const logout=document.getElementById('logoutButton'),reopen=document.getElementById('sakakerDockReopenButton');if(!logout||!reopen||document.hidden||document.body.classList.contains('locked'))return;const r=logout.getBoundingClientRect();if(!r.width||!r.height)return;const w=reopen.offsetWidth||94,h=reopen.offsetHeight||34,m=6;let left=Math.max(4,Math.min(innerWidth-w-4,r.left+(r.width-w)/2)),top=r.bottom+6;const blockers=[document.getElementById('sakakerTopCenterActions'),document.getElementById('liveFlasher'),document.getElementById('sakakerAIToolsLauncher'),document.getElementById('sakSiteVideoPreview')].filter(Boolean).map(el=>el.getBoundingClientRect()).filter(q=>q.width&&q.height);const overlaps=(x,y,q)=>x<q.right+m&&x+w>q.left-m&&y<q.bottom+m&&y+h>q.top-m;if(blockers.some(q=>overlaps(left,top,q)))top=Math.min(innerHeight-h-4,Math.max(r.bottom,...blockers.map(q=>q.bottom))+m);if(blockers.some(q=>overlaps(left,top,q))){const free=[4,innerWidth-w-4].find(x=>!blockers.some(q=>overlaps(x,top,q)));if(free!==undefined)left=free;}const values={'--sak-dock-reopen-left':left+'px','--sak-dock-reopen-right':'auto','--sak-dock-reopen-top':top+'px'};for(const [k,v] of Object.entries(values))if(reopen.style.getPropertyValue(k)!==v)reopen.style.setProperty(k,v);}let pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;position();});}schedule();window.addEventListener('resize',schedule);window.addEventListener('load',schedule);window.addEventListener('scroll',schedule,{passive:true});const observer=new MutationObserver(records=>{if(records.some(r=>r.type==='childList'||r.target===document.body||r.target.id==='logoutButton'||r.target.id==='sakakerDockReopenButton'||r.target.contains(document.getElementById('logoutButton'))))schedule();});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});document.addEventListener('visibilitychange',schedule);})();
 </script>
 
 <style id="sak-login-radio-above-countdowns">
@@ -45287,14 +45217,14 @@ html body.locked #loginOverlay #loginBox #sakSecondStreamCorner :is(#sakSecondSt
 
 
 <style id="sak-footer-cleanup-20261215-v2">
-html body:not(.locked) #sakBottomHolidayCountdowns,html body:not(.locked) #sakHolidayCountdowns,html body:not(.locked) #sakBottomHolidayCountdowns .sak-festival,html body:not(.locked) #sakHolidayCountdowns .sak-festival{display:none!important;visibility:hidden!important;opacity:0!important}
+html body.locked #sakBottomHolidayCountdowns,html body.locked #sakHolidayCountdowns{display:none!important;visibility:hidden!important;opacity:0!important}
 html body.locked #loginOverlay #sakBottomHolidayCountdowns{display:grid!important;visibility:visible!important;opacity:1!important}
 html body.locked #loginOverlay #sakBottomHolidayCountdowns .sak-festival{display:block!important;visibility:visible!important;opacity:1!important}
 html body .sakaker-copyright{position:fixed!important;inset:auto!important;left:env(safe-area-inset-left,0px)!important;right:auto!important;bottom:max(4px,env(safe-area-inset-bottom))!important;transform:none!important;translate:none!important;margin:0!important;width:max-content!important;max-width:48vw!important;justify-content:flex-start!important}
 html body .sakaker-copyright-inner{margin:0!important;transform:none!important;translate:none!important;justify-content:flex-start!important;max-width:100%!important}
 </style>
 <script id="sak-footer-cleanup-enforce">
-(()=>{const selectors='#sakBottomHolidayCountdowns,#sakHolidayCountdowns';function apply(){document.querySelectorAll(selectors).forEach(el=>{if(document.body.classList.contains('locked')&&el.closest('#loginOverlay')&&el.id==='sakBottomHolidayCountdowns'){if(el.style.getPropertyValue('display')==='none')el.style.removeProperty('display');}else if(el.style.getPropertyValue('display')!=='none'||el.style.getPropertyPriority('display')!=='important')el.style.setProperty('display','none','important');});const footer=document.querySelector('.sakaker-copyright');if(footer){for(const [k,v] of Object.entries({left:'env(safe-area-inset-left,0px)',right:'auto',bottom:'max(4px,env(safe-area-inset-bottom))',transform:'none',translate:'none'})){if(footer.style.getPropertyValue(k)!==v||footer.style.getPropertyPriority(k)!=='important')footer.style.setProperty(k,v,'important');}}}apply();const observer=new MutationObserver(apply);observer.observe(document.body,{childList:true,subtree:true});observer.observe(document.body,{attributes:true,attributeFilter:['class']});window.addEventListener('load',apply,{once:true});})();
+(()=>{function apply(){const footer=document.querySelector('.sakaker-copyright');if(footer){for(const [k,v] of Object.entries({left:'env(safe-area-inset-left,0px)',right:'auto',bottom:'max(4px,env(safe-area-inset-bottom))',transform:'none',translate:'none'})){if(footer.style.getPropertyValue(k)!==v||footer.style.getPropertyPriority(k)!=='important')footer.style.setProperty(k,v,'important');}}}apply();const observer=new MutationObserver(apply);observer.observe(document.body,{childList:true,subtree:true});observer.observe(document.body,{attributes:true,attributeFilter:['class']});window.addEventListener('load',apply,{once:true});})();
 </script>
 
 <style id="sakMediaLoginFinalOverride">
@@ -45315,14 +45245,12 @@ html body.locked #loginOverlay > #sakMediaLibraryButton{display:flex!important;v
 <style id="sakMediaLoginPlacementV4">
 html body.locked #loginOverlay > #sakMediaLibraryButton{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;order:3!important;align-self:center!important;flex:0 0 auto!important;margin:8px auto 0!important}
 </style>
-<script id="sakMediaLoginPositionSync">
-(()=>{function place(){const b=document.getElementById('sakMediaLibraryButton'),box=document.getElementById('loginBox');if(!b||!box)return;const rect=box.getBoundingClientRect();if(!rect.height)return;const top=Math.min(rect.bottom+10,Math.max(0,window.innerHeight-b.offsetHeight-12));b.style.setProperty('position','fixed','important');b.style.setProperty('top',top+'px','important');b.style.setProperty('left','auto','important');b.style.setProperty('right','max(12px, env(safe-area-inset-right))','important');b.style.setProperty('transform','none','important');b.style.setProperty('margin','0','important');}function init(){place();const box=document.getElementById('loginBox');if(box&&typeof ResizeObserver!=='undefined')new ResizeObserver(place).observe(box);window.addEventListener('resize',place);window.addEventListener('load',place);new MutationObserver(place).observe(document.body,{attributes:true,attributeFilter:['class']});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();})();
-</script>
+<!-- Media library button positioning belongs to the signed-in toolbar. -->
 
 <style id="sakCastleIndependentWindows">
-/* Responsive login media windows: list and playback use the same Drive files. */
-html body #loginOverlay dialog.sakCastleMediaWindow:not([open]){display:none!important}
-html body #loginOverlay dialog.sakCastleMediaWindow[open]{
+/* Responsive signed-in media windows: list and playback use the same Drive files. */
+html body dialog.sakCastleMediaWindow:not([open]){display:none!important}
+html body dialog.sakCastleMediaWindow[open]{
   display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;
   top:0!important;right:0!important;bottom:0!important;left:0!important;inset:0!important;margin:auto!important;width:94vw!important;width:min(1100px,94vw)!important;
   max-width:calc(100vw - 12px)!important;max-height:85vh!important;max-height:85dvh!important;
@@ -45333,20 +45261,20 @@ html body #loginOverlay dialog.sakCastleMediaWindow[open]{
   font:400 17px/1.45 system-ui,Tahoma,Arial,sans-serif!important;
   font-size:clamp(16px,1.15vw,25px)!important;
 }
-html body #loginOverlay dialog.sakCastleMediaWindow.sakCastleMediaFallback[open]{box-shadow:0 0 0 100vmax #000d!important}
+html body dialog.sakCastleMediaWindow.sakCastleMediaFallback[open]{box-shadow:0 0 0 100vmax #000d!important}
 .sakCastleMediaWindow::backdrop{background:#000c}
-html body #loginOverlay .sakCastleMediaWindow [hidden]{display:none!important}
-html body #loginOverlay .sakCastleMediaWindow header{
+html body .sakCastleMediaWindow [hidden]{display:none!important}
+html body .sakCastleMediaWindow header{
   display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:wrap!important;
   margin:0 0 12px!important;color:#fff!important;position:relative!important;inset:auto!important;
 }
-html body #loginOverlay .sakCastleMediaWindow header[hidden]{display:none!important}
-html body #loginOverlay .sakCastleMediaWindow h2{
+html body .sakCastleMediaWindow header[hidden]{display:none!important}
+html body .sakCastleMediaWindow h2{
   flex:1 1 180px!important;min-width:0!important;margin:0!important;font-size:1.25em!important;
   line-height:1.35!important;color:#fff!important;overflow-wrap:anywhere!important;
 }
-html body #loginOverlay .sakCastleMediaWindow button,
-html body #loginOverlay .sakCastleMediaWindow a{
+html body .sakCastleMediaWindow button,
+html body .sakCastleMediaWindow a{
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
   visibility:visible!important;opacity:1!important;position:relative!important;inset:auto!important;
   transform:none!important;color:#ffe3a0!important;-webkit-text-fill-color:#ffe3a0!important;
@@ -45355,107 +45283,107 @@ html body #loginOverlay .sakCastleMediaWindow a{
   white-space:normal!important;box-sizing:border-box!important;min-height:44px!important;
   max-width:100%!important;min-width:0!important;height:auto!important;max-height:none!important;font:inherit!important;text-decoration:none!important;touch-action:manipulation;
 }
-html body #loginOverlay .sakCastleMediaWindow button:focus,
-html body #loginOverlay .sakCastleMediaWindow a:focus,
-html body #loginOverlay .sakCastleMediaWindow input:focus,
-html body #loginOverlay .sakCastleMediaWindow iframe:focus{
+html body .sakCastleMediaWindow button:focus,
+html body .sakCastleMediaWindow a:focus,
+html body .sakCastleMediaWindow input:focus,
+html body .sakCastleMediaWindow iframe:focus{
   outline:3px solid #ffe3a0!important;outline-offset:3px!important;
 }
-html body #loginOverlay .sakCastleMediaWindow .sakCastleSectionButton{
+html body .sakCastleMediaWindow .sakCastleSectionButton{
   display:block!important;width:100%!important;margin:8px 0!important;text-align:start!important;overflow-wrap:anywhere!important;
 }
-html body #loginOverlay .sakCastleMediaWindow .sakCastleMediaSearch{
+html body .sakCastleMediaWindow .sakCastleMediaSearch{
   display:block!important;width:100%!important;max-width:100%!important;min-height:46px!important;
   padding:10px 12px!important;margin:8px 0 14px!important;box-sizing:border-box!important;
   border:1px solid #b99b56!important;border-radius:10px!important;background:#0f1a21!important;
   color:#fff!important;font:inherit!important;
 }
-html body #loginOverlay .sakCastleMediaWindow .sakCastleMediaSearch::placeholder{color:#bfced7!important}
-html body #loginOverlay dialog.sakCastleMediaWindow[open][data-sak-view="player"]{
+html body .sakCastleMediaWindow .sakCastleMediaSearch::placeholder{color:#bfced7!important}
+html body dialog.sakCastleMediaWindow[open][data-sak-view="player"]{
   display:block!important;width:calc(100vw - 16px)!important;max-width:none!important;
   height:calc(100vh - 16px)!important;height:calc(100dvh - 16px)!important;
   max-height:calc(100vh - 16px)!important;max-height:calc(100dvh - 16px)!important;
   padding:12px!important;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;
   overflow:hidden!important;background:#0e171e!important;
 }
-html body #loginOverlay dialog.sakCastleMediaWindow[open][data-sak-view="player"][data-sak-expanded]{
+html body dialog.sakCastleMediaWindow[open][data-sak-view="player"][data-sak-expanded]{
   width:100vw!important;height:100vh!important;height:100dvh!important;
   max-width:100vw!important;max-height:100vh!important;max-height:100dvh!important;
   border:0!important;border-radius:0!important;
 }
-html body #loginOverlay .sakCastleMediaPlayer:not([hidden]){
+html body .sakCastleMediaPlayer:not([hidden]){
   display:flex!important;flex-direction:column!important;gap:10px!important;
   width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
   background:#0e171e!important;color:#fff!important;box-sizing:border-box!important;
 }
-html body #loginOverlay .sakCastleMediaPlayer:fullscreen{
+html body .sakCastleMediaPlayer:fullscreen{
   width:100vw!important;height:100vh!important;height:100dvh!important;padding:12px!important;
   padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;
 }
-html body #loginOverlay .sakCastleMediaPlayer:-webkit-full-screen{
+html body .sakCastleMediaPlayer:-webkit-full-screen{
   width:100vw!important;height:100vh!important;padding:12px!important;
 }
-html body #loginOverlay .sakCastleMediaPlayer .sakCastlePlayerHeader{
+html body .sakCastleMediaPlayer .sakCastlePlayerHeader{
   flex:0 0 auto!important;margin:0!important;gap:8px!important;
 }
-html body #loginOverlay .sakCastleMediaPlayer .sakCastlePlayerTitle{
+html body .sakCastleMediaPlayer .sakCastlePlayerTitle{
   flex:1 1 220px!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;
   display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;
 }
-html body #loginOverlay .sakCastlePlayerControls{
+html body .sakCastlePlayerControls{
   display:flex!important;flex-wrap:wrap!important;align-items:center!important;
   gap:6px!important;min-width:0!important;max-width:100%!important;
 }
-html body #loginOverlay .sakCastleMediaStage{
+html body .sakCastleMediaStage{
   display:flex!important;position:relative!important;flex:1 1 0!important;min-width:0!important;min-height:0!important;
   width:100%!important;overflow:hidden!important;background:#000!important;border-radius:10px!important;
 }
-html body #loginOverlay .sakCastleMediaStage iframe{
+html body .sakCastleMediaStage iframe{
   display:block!important;position:relative!important;inset:auto!important;flex:1 1 100%!important;
   width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
   max-width:none!important;max-height:none!important;border:0!important;background:#000!important;
 }
-html body #loginOverlay .sakMediaFrameStatus:not([hidden]){
+html body .sakMediaFrameStatus:not([hidden]){
   position:absolute!important;z-index:2;inset:10px 10px auto!important;
   margin:0 auto!important;padding:8px 12px!important;width:fit-content!important;max-width:90%!important;
   border-radius:8px!important;background:#17232ce8!important;color:#fff!important;
   text-align:center!important;pointer-events:none!important;font-size:.9em!important;
 }
 @media(max-width:650px){
-  html body #loginOverlay dialog.sakCastleMediaWindow[open]{padding:12px!important;border-radius:14px!important}
-  html body #loginOverlay dialog.sakCastleMediaWindow[open][data-sak-view="player"]{
+  html body dialog.sakCastleMediaWindow[open]{padding:12px!important;border-radius:14px!important}
+  html body dialog.sakCastleMediaWindow[open][data-sak-view="player"]{
     width:calc(100vw - 8px)!important;height:calc(100vh - 8px)!important;height:calc(100dvh - 8px)!important;
     max-height:calc(100vh - 8px)!important;max-height:calc(100dvh - 8px)!important;padding:8px!important;
     padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;
   }
-  html body #loginOverlay .sakCastleMediaPlayer .sakCastlePlayerTitle{flex-basis:100%!important;font-size:1em!important}
-  html body #loginOverlay .sakCastlePlayerControls{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%!important}
-  html body #loginOverlay .sakCastlePlayerControls button,
-  html body #loginOverlay .sakCastlePlayerControls a{width:100%!important;padding:8px!important;font-size:14px!important}
-  html body #loginOverlay dialog.sakCastleMediaWindow[open][data-sak-view="player"][data-sak-expanded]{
+  html body .sakCastleMediaPlayer .sakCastlePlayerTitle{flex-basis:100%!important;font-size:1em!important}
+  html body .sakCastlePlayerControls{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%!important}
+  html body .sakCastlePlayerControls button,
+  html body .sakCastlePlayerControls a{width:100%!important;padding:8px!important;font-size:14px!important}
+  html body dialog.sakCastleMediaWindow[open][data-sak-view="player"][data-sak-expanded]{
     width:100vw!important;height:100vh!important;height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;
     border-radius:0!important;
   }
 }
 @media(max-height:480px) and (orientation:landscape){
-  html body #loginOverlay dialog.sakCastleMediaWindow[open][data-sak-view="player"]{padding:5px 8px!important}
-  html body #loginOverlay .sakCastleMediaPlayer:not([hidden]){gap:5px!important}
-  html body #loginOverlay .sakCastleMediaPlayer .sakCastlePlayerTitle{font-size:14px!important;flex:1 1 100px!important;-webkit-line-clamp:1}
-  html body #loginOverlay .sakCastlePlayerControls{display:flex!important;width:auto!important;gap:5px!important}
-  html body #loginOverlay .sakCastlePlayerControls button,
-  html body #loginOverlay .sakCastlePlayerControls a{width:auto!important;padding:5px 8px!important;min-height:42px!important;font-size:13px!important}
+  html body dialog.sakCastleMediaWindow[open][data-sak-view="player"]{padding:5px 8px!important}
+  html body .sakCastleMediaPlayer:not([hidden]){gap:5px!important}
+  html body .sakCastleMediaPlayer .sakCastlePlayerTitle{font-size:14px!important;flex:1 1 100px!important;-webkit-line-clamp:1}
+  html body .sakCastlePlayerControls{display:flex!important;width:auto!important;gap:5px!important}
+  html body .sakCastlePlayerControls button,
+  html body .sakCastlePlayerControls a{width:auto!important;padding:5px 8px!important;min-height:42px!important;font-size:13px!important}
 }
 @media(min-width:1600px){
-  html body #loginOverlay .sakCastleMediaWindow button,
-html body #loginOverlay .sakCastleMediaWindow a{min-height:56px!important;padding:12px 20px!important}
-  html body #loginOverlay .sakCastleMediaPlayer:not([hidden]){gap:14px!important}
-  html body #loginOverlay .sakCastlePlayerControls{gap:10px!important}
+  html body .sakCastleMediaWindow button,
+html body .sakCastleMediaWindow a{min-height:56px!important;padding:12px 20px!important}
+  html body .sakCastleMediaPlayer:not([hidden]){gap:14px!important}
+  html body .sakCastlePlayerControls{gap:10px!important}
 }
 @media(min-width:2500px){
-  html body #loginOverlay dialog.sakCastleMediaWindow[open]:not([data-sak-view="player"]){width:1500px!important}
-  html body #loginOverlay dialog.sakCastleMediaWindow[open]{font-size:30px!important}
-  html body #loginOverlay .sakCastleMediaWindow button,
-html body #loginOverlay .sakCastleMediaWindow a{min-height:68px!important}
+  html body dialog.sakCastleMediaWindow[open]:not([data-sak-view="player"]){width:1500px!important}
+  html body dialog.sakCastleMediaWindow[open]{font-size:30px!important}
+  html body .sakCastleMediaWindow button,
+html body .sakCastleMediaWindow a{min-height:68px!important}
 }
 </style>
 
@@ -45753,4 +45681,17 @@ html body.locked #loginOverlay > #sakLoginPianoFooter{
 @media(prefers-reduced-motion:reduce){
   html body.locked #loginOverlay > #sakLoginPianoFooter{animation:none!important}
 }
+</style>
+
+<style id="sak-site-only-media-countdowns-video">
+html body.locked #sakMediaLibraryButton#sakMediaLibraryButton,html body.locked #sakSiteVideoPreview#sakSiteVideoPreview,html body.locked #sakakerBottomTimeDock#sakakerBottomTimeDock,html body.locked #sakBottomHolidayCountdowns#sakBottomHolidayCountdowns,html body.locked dialog.sakCastleMediaWindow{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html body:not(.locked) #sakakerBottomTimeDock#sakakerBottomTimeDock{display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;inset:auto!important;left:max(4px,env(safe-area-inset-left))!important;bottom:max(28px,calc(env(safe-area-inset-bottom) + 24px))!important;transform:none!important;translate:none!important;width:min(300px,calc(100vw - 12px))!important;max-width:calc(100vw - 12px)!important;pointer-events:none!important;z-index:800502!important}
+html body:not(.locked) #sakakerBottomTimeDock #sakBottomHolidayCountdowns#sakBottomHolidayCountdowns{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;visibility:visible!important;opacity:1!important;width:100%!important}
+html body:not(.locked) #sakakerBottomTimeDock #sakBottomHolidayCountdowns#sakBottomHolidayCountdowns .sak-festival{display:flex!important;visibility:visible!important;opacity:1!important;min-width:0!important;min-height:50px!important;padding:4px 3px!important}
+html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview{--sak-site-video-size:72px;position:fixed!important;inset:auto!important;left:var(--sak-site-video-x,50%)!important;top:var(--sak-site-video-y,112px)!important;transform:translateX(-50%)!important;translate:none!important;display:flex!important;visibility:visible!important;opacity:1!important;width:var(--sak-site-video-size)!important;height:var(--sak-site-video-size)!important;min-width:var(--sak-site-video-size)!important;min-height:var(--sak-site-video-size)!important;max-width:var(--sak-site-video-size)!important;max-height:var(--sak-site-video-size)!important;margin:0!important;padding:0!important;align-items:center!important;justify-content:center!important;z-index:800510!important;pointer-events:auto!important;filter:none!important}
+html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview .video-circle{position:relative!important;inset:auto!important;transform:none!important;translate:none!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;border:2px solid #e9cd80!important;border-radius:50%!important;clip-path:circle(50%)!important;overflow:hidden!important;margin:0!important;padding:0!important;cursor:pointer!important;pointer-events:auto!important}
+html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview .video-circle iframe.miniVideo{position:absolute!important;inset:0!important;display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;transform:none!important;border:0!important;border-radius:50%!important;clip-path:circle(50%)!important;pointer-events:none!important}
+html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview::before,html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview::after,html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview .video-play-icon{display:none!important;content:none!important}
+html body:not(.locked) #sakSiteRatingLauncher#sakSiteRatingLauncher{bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
+@media(max-width:700px){html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview{--sak-site-video-size:54px}html body:not(.locked) #sakakerBottomTimeDock#sakakerBottomTimeDock{width:min(265px,calc(100vw - 10px))!important}}
 </style>
