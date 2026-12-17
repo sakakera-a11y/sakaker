@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
 <link rel="dns-prefetch" href="//cdn.jsdelivr.net"/>
 <link rel="preload" as="image" href="/ic_launcher.png"/>
+<link rel="preload" as="image" href="/assets/login-nature/mountain-lake.webp" fetchpriority="high"/>
 <title>SAKAKER OFFICIAL</title>
 <link rel="icon" type="image/png" href="/ic_launcher.png"/>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
@@ -4614,6 +4615,37 @@ html body #emeraldMusicHost #emPanel .emBox{
   <div class="sak-nature-shade"></div>
   <span class="sak-nature-signature" dir="ltr">sakaker.co</span>
 </div>
+<script id="sak-login-nature-staged-loading">
+(()=>{
+ 'use strict';
+ const host=document.getElementById('sakLoginNatureBackground');if(!host)return;
+ const scenes=[...host.querySelectorAll('.sak-nature-scene')],urls=["/assets/login-nature/mountain-lake.webp","/assets/login-nature/forest-waterfall.webp","/assets/login-nature/coast-sunset.webp","/assets/login-nature/botanical-garden.webp","/assets/login-nature/green-woodland.webp","/assets/login-nature/desert-dunes.webp","/assets/login-nature/savanna-lion.webp","/assets/login-nature/forest-tiger.webp","/assets/login-nature/wild-lynxes.webp"];
+ const motion=matchMedia('(prefers-reduced-motion: reduce)'),loaded=new Set([0]);
+ const STEP=30000,LEAD=12000,LOOP=STEP*urls.length;
+ let timer=0,started=null;
+ function load(index){
+  if(loaded.has(index)||!scenes[index])return;
+  scenes[index].style.setProperty('--sak-scene-image','url("'+urls[index]+'")');loaded.add(index);
+ }
+ function tick(){
+  clearTimeout(timer);timer=0;
+  if(!document.body.classList.contains('locked')||motion.matches){started=null;return;}
+  if(started===null)started=performance.now();
+  if(document.hidden)return;
+  // CSS keeps its existing 30-second scenes and transitions; fetch each next scene ahead of time.
+  const elapsed=Math.max(0,performance.now()-started),phase=elapsed%LOOP,scene=Math.floor(phase/STEP),within=phase%STEP;
+  load(scene);
+  if(within<2200&&elapsed>=STEP)load((scene+urls.length-1)%urls.length);
+  if(STEP-within<=LEAD)load((scene+1)%urls.length);
+  if(loaded.size<urls.length)timer=setTimeout(tick,Math.max(100,STEP-within>LEAD?STEP-within-LEAD:STEP-within+50));
+ }
+ let locked=document.body.classList.contains('locked');
+ new MutationObserver(()=>{const next=document.body.classList.contains('locked');if(next!==locked){locked=next;tick();}}).observe(document.body,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('visibilitychange',tick);
+ if(motion.addEventListener)motion.addEventListener('change',tick);else motion.addListener?.(tick);
+ tick();
+})();
+</script>
 
 <div id="bird-sound-btn" title="تشغيل/إيقاف صوت البحر والنوارس" style="
   position: fixed;
@@ -37546,25 +37578,19 @@ html body.locked #sakakerWatermarkClock{visibility:visible!important;}
 </style>
 <script id="sakaker-watermark-clock-js">
 (()=>{
-  const el=document.createElement('div');
-  el.id='sakakerWatermarkClock';
-  el.setAttribute('aria-live','off');
-  const time=document.createElement('time');
-  el.append(time);
-  document.body.append(el);
-  const render=()=>{
-    const arabic=document.documentElement.lang!=='en';
-    const locale=arabic?'ar-SA':'en-GB';
-    const now=new Date();
-    const day=new Intl.DateTimeFormat(locale,{weekday:'long'}).format(now);
-    const date=new Intl.DateTimeFormat(locale,{year:'numeric',month:'long',day:'numeric'}).format(now);
-    const clock=new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit'}).format(now);
-    time.textContent=arabic?`${day} • ${date} • ${clock}`:`${day} • ${date} • ${clock}`;
-    time.dateTime=now.toISOString();
-  };
-  render();
-  setInterval(render,1000);
-  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  const el=document.createElement('div');el.id='sakakerWatermarkClock';el.setAttribute('aria-live','off');
+  const time=document.createElement('time'),label=document.createTextNode('');time.append(label);el.append(time);document.body.append(el);
+  let timer=0,cachedLocale='',formats=[];
+  function render(){
+    clearTimeout(timer);timer=0;if(document.hidden)return;
+    const locale=document.documentElement.lang==='en'?'en-GB':'ar-SA',now=new Date();
+    if(locale!==cachedLocale){cachedLocale=locale;formats=[{weekday:'long'},{year:'numeric',month:'long',day:'numeric'},{hour:'2-digit',minute:'2-digit'}].map(options=>new Intl.DateTimeFormat(locale,options));}
+    const value=formats.map(f=>f.format(now)).join(' • ');
+    if(label.data!==value){label.data=value;time.dateTime=now.toISOString();}
+    timer=setTimeout(render,60000-Date.now()%60000+25);
+  }
+  render();new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  document.addEventListener('visibilitychange',render);
 })();
 </script>
 <style id="sak-ship-dialog-repair">
@@ -38112,11 +38138,13 @@ html body #sakakerWatermarkClock>time{font-size:11px!important;max-width:190px;p
  }
  const holidays=[{month:0,day:1,ar:'رأس السنة',en:'New Year',symbol:'✦',greetingAr:'عام جديد سعيد',greetingEn:'Happy New Year'},{month:11,day:25,ar:'الكريسماس',en:'Christmas',symbol:'✧',greetingAr:'كريسماس سعيد',greetingEn:'Merry Christmas'}];
  const cards=holidays.map(()=>{const card=document.createElement('section');card.className='sak-festival';card.setAttribute('role','timer');card.setAttribute('aria-live','off');host.append(card);return card;});
- let lastLanguage='';
+ let lastLanguage='',numberLocale='',number,timer=0;
+ function setText(el,value){if(el.textContent===value)return;if(el.childNodes.length===1&&el.firstChild.nodeType===3)el.firstChild.data=value;else el.textContent=value;}
+ function setAttr(el,key,value){if(el.getAttribute(key)!==value)el.setAttribute(key,value);}
  function render(){
   const ar=document.documentElement.lang!=='en',language=ar?'ar':'en',now=new Date();
   const labels=ar?['يوم','ساعة','دقيقة','ثانية']:['Days','Hours','Min','Sec'];
-  const number=new Intl.NumberFormat(ar?'ar-SA':'en-GB',{minimumIntegerDigits:2,useGrouping:false});
+  if(numberLocale!==language){numberLocale=language;number=new Intl.NumberFormat(ar?'ar-SA':'en-GB',{minimumIntegerDigits:2,useGrouping:false});}
   cards.forEach((card,i)=>{
    const holiday=holidays[i],state=remaining(now,holiday.month,holiday.day),title=`${holiday.symbol} ${ar?holiday.ar:holiday.en} ${state.year}`;
    const mode=language+state.celebrating;
@@ -38126,17 +38154,24 @@ html body #sakakerWatermarkClock>time{font-size:11px!important;max-width:190px;p
     if(!state.celebrating)labels.forEach(label=>{const unit=document.createElement('span');unit.className='sak-festival-unit';const value=document.createElement('b'),caption=document.createElement('small');caption.textContent=label;unit.append(value,caption);digits.append(unit);});
     card.dataset.mode=mode;
    }
-   card.firstElementChild.textContent=title;card.dir=ar?'rtl':'ltr';
-   card.title=ar?'حسب التوقيت المحلي لجهازك':'Based on your device’s local time';
-   card.setAttribute('aria-label',title+' — '+(state.celebrating?(ar?holiday.greetingAr:holiday.greetingEn):state.parts.map((value,j)=>number.format(value)+' '+labels[j]).join('، ')));
-   if(state.celebrating)card.lastElementChild.textContent=i===0?'2027':(ar?holiday.greetingAr:holiday.greetingEn);
-   else card.querySelectorAll('b').forEach((value,j)=>{value.textContent=number.format(state.parts[j]);});
+   setText(card.firstElementChild,title);setAttr(card,'dir',ar?'rtl':'ltr');
+   setAttr(card,'title',ar?'حسب التوقيت المحلي لجهازك':'Based on your device’s local time');
+   setAttr(card,'aria-label',title+' — '+(state.celebrating?(ar?holiday.greetingAr:holiday.greetingEn):state.parts.map((value,j)=>number.format(value)+' '+labels[j]).join('، ')));
+   if(state.celebrating)setText(card.lastElementChild,i===0?'2027':(ar?holiday.greetingAr:holiday.greetingEn));
+   else card.querySelectorAll('b').forEach((value,j)=>{setText(value,number.format(state.parts[j]));});
   });
   if(lastLanguage!==language){lastLanguage=language;window.dispatchEvent(new Event('resize'));}
  }
- render();setInterval(render,1000);
- new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
+ function update(){
+  clearTimeout(timer);timer=0;
+  if(document.hidden||document.body.classList.contains('locked'))return;
+  render();timer=setTimeout(update,1000-Date.now()%1000+20);
+ }
+ render();update();
+ let locked=document.body.classList.contains('locked');
+ new MutationObserver(()=>{const next=document.body.classList.contains('locked');if(next!==locked){locked=next;update();}}).observe(document.body,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ document.addEventListener('visibilitychange',update);
 })();
 </script>
 <style id="sak-festive-header-payment-layout">
@@ -45407,7 +45442,7 @@ html body .sakCastleMediaWindow a{min-height:68px!important}
 </style>
 
 <style id="sakCastleMediaColorCycle">html body.locked #loginOverlay > #sakMediaLibraryButton{background:var(--sak-media-bg,#ff69b4)!important;color:var(--sak-media-fg,#111)!important;-webkit-text-fill-color:var(--sak-media-fg,#111)!important;border-color:var(--sak-media-fg,#111)!important;max-width:calc(100vw - 24px)!important;transition:background-color .3s,color .3s}html body.locked #loginOverlay > #sakMediaLibraryButton *{color:inherit!important;-webkit-text-fill-color:inherit!important}</style>
-<script id="sakCastleMediaColorTimer">(()=>{const colors=[['#ff69b4','#111'],['#ffeb00','#111'],['#008000','#fff'],['#ffffff','#111'],['#d00000','#fff'],['#0050d0','#fff'],['#000000','#fff']];function init(){const b=document.getElementById('sakMediaLibraryButton');if(!b)return;const start=Date.now();function paint(){const [bg,fg]=colors[Math.floor((Date.now()-start)/60000)%colors.length];b.style.setProperty('--sak-media-bg',bg);b.style.setProperty('--sak-media-fg',fg)}paint();setInterval(paint,1000);document.addEventListener('visibilitychange',paint)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
+<script id="sakCastleMediaColorTimer">(()=>{const colors=[['#ff69b4','#111'],['#ffeb00','#111'],['#008000','#fff'],['#ffffff','#111'],['#d00000','#fff'],['#0050d0','#fff'],['#000000','#fff']];function init(){const b=document.getElementById('sakMediaLibraryButton');if(!b)return;const start=Date.now();let timer=0;function paint(){clearTimeout(timer);if(document.hidden)return;const [bg,fg]=colors[Math.floor((Date.now()-start)/60000)%colors.length];if(b.style.getPropertyValue('--sak-media-bg')!==bg)b.style.setProperty('--sak-media-bg',bg);if(b.style.getPropertyValue('--sak-media-fg')!==fg)b.style.setProperty('--sak-media-fg',fg);timer=setTimeout(paint,60000-(Date.now()-start)%60000+20)}paint();document.addEventListener('visibilitychange',paint)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
 
 <style id="sakaker-compact-responsive-icon-layout-20261216">
 /* Layout only: preserve all launchers, click handlers, approved colours and separate previews.
@@ -45547,42 +45582,42 @@ html body.locked #loginOverlay #sakLoginNatureBackground{
   background-image:url("/assets/login-nature/mountain-lake.webp");
 }
 #sakLoginNatureBackground .sak-nature-forest{
-  background-image:url("/assets/login-nature/forest-waterfall.webp");
+  background-image:var(--sak-scene-image,none);
   opacity:0;
   animation:sakNatureDrift 180s ease-in-out infinite alternate,sakNatureForest 270s linear infinite;
 }
 #sakLoginNatureBackground .sak-nature-coast{
-  background-image:url("/assets/login-nature/coast-sunset.webp");
+  background-image:var(--sak-scene-image,none);
   opacity:0;
   animation:sakNatureDrift 180s ease-in-out infinite alternate,sakNatureCoast 270s linear infinite;
 }
 #sakLoginNatureBackground .sak-nature-garden{
-  background-image:url("/assets/login-nature/botanical-garden.webp");
+  background-image:var(--sak-scene-image,none);
   opacity:0;
   animation:sakNatureDrift 180s ease-in-out infinite alternate,sakNatureGarden 270s linear infinite;
 }
 #sakLoginNatureBackground .sak-nature-woodland{
-  background-image:url("/assets/login-nature/green-woodland.webp");
+  background-image:var(--sak-scene-image,none);
   opacity:0;
   animation:sakNatureDrift 180s ease-in-out infinite alternate,sakNatureWoodland 270s linear infinite;
 }
 #sakLoginNatureBackground .sak-nature-desert{
-  background-image:url("/assets/login-nature/desert-dunes.webp");
+  background-image:var(--sak-scene-image,none);
   opacity:0;
   animation:sakNatureDrift 180s ease-in-out infinite alternate,sakNatureDesert 270s linear infinite;
 }
 #sakLoginNatureBackground .sak-nature-lion{
-  background-image:url("/assets/login-nature/savanna-lion.webp");
+  background-image:var(--sak-scene-image,none);
   opacity:0;
   animation:sakNatureDrift 180s ease-in-out infinite alternate,sakNatureLion 270s linear infinite;
 }
 #sakLoginNatureBackground .sak-nature-tiger{
-  background-image:url("/assets/login-nature/forest-tiger.webp");
+  background-image:var(--sak-scene-image,none);
   opacity:0;
   animation:sakNatureDrift 180s ease-in-out infinite alternate,sakNatureTiger 270s linear infinite;
 }
 #sakLoginNatureBackground .sak-nature-wildcats{
-  background-image:url("/assets/login-nature/wild-lynxes.webp");
+  background-image:var(--sak-scene-image,none);
   opacity:0;
   animation:sakNatureDrift 180s ease-in-out infinite alternate,sakNatureWildcats 270s linear infinite;
 }
