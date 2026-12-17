@@ -28,4 +28,5 @@ jobs:
       - run: |
           python3 -m http.server 9001 --bind 127.0.0.1 >/tmp/site-media-server.log 2>&1 &
           for attempt in {1..30}; do curl -fsS http://127.0.0.1:9001/index.html >/dev/null && break; sleep 1; done
-          node tests/site-media-placement.mjs
+          node tests/site-media-placement.mjs --geometry-only
+          timeout 75s node tests/site-media-placement.mjs

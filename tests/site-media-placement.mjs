@@ -1,5 +1,6 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
+const geometryOnly=process.argv.includes('--geometry-only');
 const browser=await chromium.launch({headless:true});
 try{
  for(const [width,height] of [[320,720],[390,844],[1366,768],[1920,1080]]){
@@ -31,6 +32,7 @@ try{
     rects:{m:[m.x,m.y,m.width,m.height],v:[v.x,v.y,v.width,v.height],h:[h.x,h.y,h.width,h.height]}};
   });
   console.log(width,height,JSON.stringify(result));assert(result.media&&result.video&&result.countdowns&&result.rectangle,'site placements and original rectangular preview');
+  if(geometryOnly){await page.evaluate(()=>document.body.classList.add('locked'));assert(await hidden(),'login after sign-out');await page.close();continue;}
   await page.locator('#sakMediaLibraryButton').click({timeout:8000});
   assert(await page.locator('#sakMediaLibraryDialog[open]').isVisible(),'media opens');
   assert.equal(await page.locator('#sakMediaLibraryDialog .sakCastleSectionButton').count(),2);
@@ -44,4 +46,4 @@ try{
   await page.close();
  }
 }finally{await browser.close();}
-console.log('PASS: site-only media, countdown and video placement with login transitions');
+console.log('PASS: site-only media, countdown and video placement with login transitions'+(geometryOnly?' (geometry only)':''));
