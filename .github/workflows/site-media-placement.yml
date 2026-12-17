@@ -1,0 +1,31 @@
+name: Sakaker site-only media placement
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'assets/castle-index.*'
+      - 'tests/site-media-placement.mjs'
+      - '.github/workflows/site-media-placement.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'assets/castle-index.*'
+      - 'tests/site-media-placement.mjs'
+      - '.github/workflows/site-media-placement.yml'
+permissions:
+  contents: read
+jobs:
+  site-media:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1.52.0 && npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 9001 --bind 127.0.0.1 >/tmp/site-media-server.log 2>&1 &
+          for attempt in {1..30}; do curl -fsS http://127.0.0.1:9001/index.html >/dev/null && break; sleep 1; done
+          node tests/site-media-placement.mjs

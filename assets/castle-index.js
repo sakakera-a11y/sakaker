@@ -204,6 +204,7 @@
     updateAcademyLauncher();
     if(academyButton.parentElement!==toolbar)toolbar.append(academyButton);
     if (button.parentElement!==toolbar) toolbar.append(button);
+    const media=$('sakMediaLibraryButton');if(media&&media.parentElement!==toolbar)toolbar.append(media);
     return true;
   }
   if(!mount()) {

@@ -1,0 +1,41 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({headless:true});
+try{
+ for(const [width,height] of [[320,720],[390,844],[1366,768],[1920,1080]]){
+  const page=await browser.newPage({viewport:{width,height}});
+  await page.goto('http://127.0.0.1:9001/index.html',{waitUntil:'commit',timeout:20000});
+  await page.waitForFunction(()=>document.getElementById('loginOverlay')?.style.getPropertyPriority('display')==='important',null,{timeout:20000});
+  await page.waitForFunction(()=>['sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher'].every(id=>document.getElementById(id)),null,{timeout:20000});
+  const ids=['sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns'];
+  const hidden=()=>page.evaluate(ids=>ids.every(id=>{const e=document.getElementById(id);return e&&!e.closest('#loginOverlay')&&getComputedStyle(e).display==='none';}),ids);
+  assert(await hidden(),'login elements must be absent');
+  await page.evaluate(()=>{document.body.classList.remove('locked');const login=document.getElementById('loginOverlay');login.style.setProperty('display','none','important');login.setAttribute('aria-hidden','true');});
+  await page.waitForFunction(()=>window.SakakerLauncherRegistry&&document.getElementById('sakakerAIToolsLauncher')&&document.getElementById('sakakerBusinessIcon'));
+  await page.evaluate(()=>window.SakakerLauncherRegistry.refresh());
+  await page.waitForFunction(()=>document.getElementById('sakSiteVideoPreview')?.style.getPropertyValue('--sak-site-video-y'));
+  await page.waitForTimeout(800);
+  const result=await page.evaluate(()=>{
+   const g=id=>document.getElementById(id),r=id=>g(id).getBoundingClientRect();
+   const visible=id=>{const e=g(id),b=r(id),s=getComputedStyle(e);return s.display!=='none'&&s.visibility==='visible'&&b.width>0&&b.height>0&&b.left>=-1&&b.right<=innerWidth+1&&b.top>=-1&&b.bottom<=innerHeight+1;};
+   const m=r('sakMediaLibraryButton'),i=r('sakCastleIndexIcon'),a=r('sakAcademyLauncher'),v=r('sakSiteVideoPreview'),ai=r('sakakerAIToolsLauncher'),b=r('sakakerBusinessIcon'),h=r('sakBottomHolidayCountdowns');
+   return {media:visible('sakMediaLibraryButton')&&g('sakMediaLibraryButton').parentElement?.id==='sakakerTopTools'&&m.top>=Math.max(i.bottom,a.bottom)-1,
+    video:visible('sakSiteVideoPreview')&&v.top>=Math.max(ai.bottom,b.bottom)-1,
+    countdowns:visible('sakBottomHolidayCountdowns')&&h.left<=12&&h.bottom>=innerHeight-100&&g('sakBottomHolidayCountdowns').querySelectorAll('.sak-festival').length===2,
+    rects:{m:[m.x,m.y,m.width,m.height],v:[v.x,v.y,v.width,v.height],h:[h.x,h.y,h.width,h.height]}};
+  });
+  console.log(width,height,JSON.stringify(result));assert(result.media&&result.video&&result.countdowns,'site placements');
+  await page.locator('#sakMediaLibraryButton').click({timeout:8000});
+  assert(await page.locator('#sakMediaLibraryDialog[open]').isVisible(),'media opens');
+  assert.equal(await page.locator('#sakMediaLibraryDialog .sakCastleSectionButton').count(),2);
+  await page.locator('#sakMediaLibraryDialog[open] button').first().click();
+  assert.equal(await page.locator('#sakMediaLibraryDialog[open]').count(),0);
+  await page.locator('#sakSiteVideoPreview .video-circle').click({timeout:8000});
+  assert(await page.locator('#sakCrystalDialog[open]').isVisible(),'video opens');
+  await page.locator('#sakCrystalDialog button').first().click();
+  await page.evaluate(()=>document.body.classList.add('locked'));
+  assert(await hidden(),'login after sign-out');
+  await page.close();
+ }
+}finally{await browser.close();}
+console.log('PASS: site-only media, countdown and video placement with login transitions');
