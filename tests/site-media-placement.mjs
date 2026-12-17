@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const geometryOnly=process.argv.includes('--geometry-only');
 const browser=await chromium.launch({headless:true});
 try{
- for(const [width,height] of [[320,720],[390,844],[1366,768],[1920,1080]]){
+ for(const [width,height] of [[320,720],[390,844],[844,390],[1366,768],[1920,1080]]){
   const page=await browser.newPage({viewport:{width,height}});
   page.setDefaultTimeout(10000);
   await page.route('**/*',route=>route.request().url().startsWith('http://127.0.0.1:9001/')?route.continue():route.abort());
@@ -28,7 +28,7 @@ try{
    const overlap=blockers.some(r=>v.left<r.right&&v.right>r.left&&v.top<r.bottom&&v.bottom>r.top);
    return {diagnostic:{clip:style.clipPath,radius:style.borderRadius,frameClip:fs.clipPath,frameRadius:fs.borderRadius,overlap,blockers:blockers.map(r=>[r.x,r.y,r.width,r.height]),circle:[circle.offsetWidth,circle.offsetHeight],frame:[frame.offsetWidth,frame.offsetHeight],inline:circle.getAttribute('style'),frameInline:frame.getAttribute('style')},rectangle:Math.abs(v.width/v.height-16/9)<.035&&style.clipPath==='none'&&style.borderRadius==='12px'&&fs.clipPath==='none'&&fs.borderRadius==='0px'&&Math.abs(frame.offsetWidth-circle.clientWidth)<=2&&Math.abs(frame.offsetHeight-circle.clientHeight)<=2&&!overlap,
     media:visible('sakMediaLibraryButton')&&g('sakMediaLibraryButton').parentElement?.id==='sakakerTopTools'&&m.top>=Math.max(i.bottom,a.bottom)-1,
-    video:visible('sakSiteVideoPreview')&&v.top>=dockBottom+5,
+    video:visible('sakSiteVideoPreview')&&v.top>=dockBottom+5&&v.left>=12&&v.right<=document.documentElement.clientWidth-12&&v.bottom<=document.documentElement.clientHeight-12,
     countdowns:visible('sakBottomHolidayCountdowns')&&h.left<=12&&h.bottom>=innerHeight-100&&g('sakBottomHolidayCountdowns').querySelectorAll('.sak-festival').length===2,
     rects:{m:[m.x,m.y,m.width,m.height],v:[v.x,v.y,v.width,v.height],h:[h.x,h.y,h.width,h.height],dock:[d.x,d.y,d.width,d.height],dockBottom}};
   });
