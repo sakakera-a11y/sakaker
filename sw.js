@@ -1,4 +1,4 @@
-const CACHE = 'sakaker-static-v16-20261217-channel-viewport-fit';
+const CACHE = 'sakaker-static-v17-20261217-performance';
 const CORE = [
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png',
@@ -54,6 +54,8 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(request);
+    // Nature backgrounds are immutable within each release. Avoid a background network request on repeat visits.
+    if (cached && request.destination === 'image' && /^\/assets\/login-nature\/[^/]+\.webp$/.test(url.pathname) && !url.search) return cached;
     const fresh = fetch(request, {cache: 'no-cache'}).then(response => store(event, response));
     // Versioned code must be checked online so a reused query string cannot pin an old script forever.
     if (url.searchParams.get('v') && ['style', 'script', 'font'].includes(request.destination)) {
