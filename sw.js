@@ -1,4 +1,4 @@
-const CACHE = 'sakaker-static-v14-20261217-rectangular-channel';
+const CACHE = 'sakaker-static-v15-20261217-channel-under-dock';
 const CORE = [
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png',
