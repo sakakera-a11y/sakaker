@@ -40978,6 +40978,7 @@ html body.locked #videoBoxFixed{
 (()=>{
  'use strict';
  const host=document.getElementById('sakSiteVideoPreview');if(!host)return;
+ if(host.parentElement!==document.body)document.body.appendChild(host);
  const circle=host.querySelector('.video-circle'),frame=host.querySelector('iframe.miniVideo');
  host.classList.remove('sak-login-channel-inline','sak-preview-collapsed');host.querySelectorAll('.sak-preview-toggle').forEach(b=>b.remove());
  if(circle){circle.tabIndex=0;circle.setAttribute('role','button');circle.setAttribute('aria-controls','sakCrystalDialog');}
@@ -40986,6 +40987,8 @@ html body.locked #videoBoxFixed{
  let queued=false,observed=null,lastWidth=94,lastHeight=34;
  const resize=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;
  function setVar(k,v){if(host.style.getPropertyValue(k)!==v)host.style.setProperty(k,v);}
+ function setStyle(k,v){if(host.style.getPropertyValue(k)!==v||host.style.getPropertyPriority(k)!=='important')host.style.setProperty(k,v,'important');}
+ const clamp=(v,min,max)=>Math.max(min,Math.min(Math.max(min,max),v));
  function place(){
   queued=false;
   if(document.body.classList.contains('locked')){if(frame&&frame.getAttribute('src')!=='about:blank')frame.setAttribute('src','about:blank');const dialog=document.getElementById('sakCrystalDialog');if(dialog?.open)dialog.close();return;}
@@ -40998,21 +41001,37 @@ html body.locked #videoBoxFixed{
   const left=parseFloat(css.getPropertyValue('--sak-dock-reopen-left')),top=parseFloat(css.getPropertyValue('--sak-dock-reopen-top'));
   const center=r.width?r.left+r.width/2:Number.isFinite(left)?left+lastWidth/2:l?.width?l.left+l.width/2:innerWidth-lastWidth/2-8;
   const bottom=r.height?r.bottom:Number.isFinite(top)?top+lastHeight:l?.height?l.bottom+6+lastHeight:64+lastHeight;
-  // Preserve the original rectangular preview directly beneath the dock button.
-  const width=Math.min(innerWidth-16,innerWidth<=700?Math.min(220,Math.max(124,Math.round(innerWidth*.46))):300,Math.max(124,Math.floor(innerHeight*.42*16/9)));
-  const height=Math.round(width*9/16);
-  const x=Math.max(width/2+8,Math.min(innerWidth-width/2-8,center));
-  let y=bottom+7;
+  // Use the actual visible viewport, excluding scrollbars and reserving an edge margin.
+  const view=window.visualViewport,root=document.documentElement,margin=16;
+  const vw=Math.min(innerWidth,root.clientWidth||innerWidth),vh=Math.min(innerHeight,root.clientHeight||innerHeight);
+  const minX=Math.max(0,view?.offsetLeft||0)+margin,minY=Math.max(0,view?.offsetTop||0)+margin;
+  const maxX=Math.max(minX+1,Math.min(vw,(view?.offsetLeft||0)+(view?.width||vw))-margin);
+  const maxY=Math.max(minY+1,Math.min(vh,(view?.offsetTop||0)+(view?.height||vh))-margin);
+  let width=Math.max(1,Math.floor(Math.min(maxX-minX,vw<=700?Math.min(220,Math.max(124,Math.round(vw*.46))):300,Math.max(124,Math.floor(vh*.42*16/9)))));
+  let height=Math.max(1,Math.round(width*9/16));
+  let x=clamp(center-width/2,minX,maxX-width),y=Math.max(minY,bottom+7);
   const blockers=['sakakerTopTools','logoutButton','sakakerTopCenterActions','liveFlasher'].map(id=>document.getElementById(id)?.getBoundingClientRect()).filter(r=>r?.width&&r?.height);
-  // On narrow phones, the adjacent toolbars can extend below the center bar.
-  // Clear only those that would intersect this preview.
   for(let pass=0;pass<blockers.length;pass++)for(const r of blockers){
-    if(x-width/2<r.right+4&&x+width/2>r.left-4&&y<r.bottom+5&&y+height>r.top-5)y=Math.max(y,r.bottom+7);
+    if(x<r.right+4&&x+width>r.left-4&&y<r.bottom+5&&y+height>r.top-5)y=Math.max(y,r.bottom+7);
   }
+  // Shrink on short screens rather than pushing the bottom of the video off-screen.
+  if(maxY-y>=24){width=Math.max(1,Math.floor(Math.min(width,(maxY-y)*16/9)));}
+  else{width=Math.max(1,Math.floor(Math.min(width,(maxY-minY)*16/9)));}
+  height=Math.max(1,Math.round(width*9/16));
+  x=clamp(center-width/2,minX,maxX-width);y=clamp(y,minY,maxY-height);
   setVar('--sak-site-video-width',width+'px');
   setVar('--sak-site-video-height',height+'px');
   setVar('--sak-site-video-x',x+'px');
-  setVar('--sak-site-video-y',Math.min(innerHeight-height-4,y)+'px');
+  setVar('--sak-site-video-y',y+'px');
+  // Set physical edges explicitly: older RTL and centered-preview rules must not shift this box.
+  for(const [key,value] of Object.entries({left:x+'px',right:'auto',top:y+'px',bottom:'auto',transform:'none',translate:'none',width:width+'px',height:height+'px'}))setStyle(key,value);
+  const actual=host.getBoundingClientRect();
+  if(actual.width&&actual.height){
+   const dx=clamp(actual.left,minX,maxX-actual.width)-actual.left;
+   const dy=clamp(actual.top,minY,maxY-actual.height)-actual.top;
+   if(Math.abs(dx)>.5){setVar('--sak-site-video-x',(x+dx)+'px');setStyle('left',(x+dx)+'px');}
+   if(Math.abs(dy)>.5){setVar('--sak-site-video-y',(y+dy)+'px');setStyle('top',(y+dy)+'px');}
+  }
   if(frame&&frame.getAttribute('src')!==src)frame.setAttribute('src',src);
  }
  function schedule(){if(queued)return;queued=true;requestAnimationFrame(place);}
@@ -41020,7 +41039,7 @@ html body.locked #videoBoxFixed{
  language();new MutationObserver(language).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  new MutationObserver(records=>{if(records.some(r=>r.type==='childList'||r.target===document.body||r.target.id==='sakakerDockReopenButton'||r.target.id==='logoutButton'))schedule();}).observe(document.body,{attributes:true,attributeFilter:['class','style','hidden'],childList:true,subtree:true});
  if(frame)new MutationObserver(()=>{if(document.body.classList.contains('locked')&&frame.getAttribute('src')!=='about:blank')frame.setAttribute('src','about:blank');}).observe(frame,{attributes:true,attributeFilter:['src']});
- addEventListener('resize',schedule);addEventListener('load',schedule);addEventListener('pageshow',schedule);schedule();
+ window.visualViewport?.addEventListener('resize',schedule);window.visualViewport?.addEventListener('scroll',schedule);addEventListener('resize',schedule);addEventListener('load',schedule);addEventListener('pageshow',schedule);schedule();
 })();
 </script>
 
@@ -45688,7 +45707,7 @@ html body.locked #sakMediaLibraryButton#sakMediaLibraryButton,html body.locked #
 html body:not(.locked) #sakakerBottomTimeDock#sakakerBottomTimeDock{display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;inset:auto!important;left:max(4px,env(safe-area-inset-left))!important;bottom:max(28px,calc(env(safe-area-inset-bottom) + 24px))!important;transform:none!important;translate:none!important;width:min(300px,calc(100vw - 12px))!important;max-width:calc(100vw - 12px)!important;pointer-events:none!important;z-index:800502!important}
 html body:not(.locked) #sakakerBottomTimeDock #sakBottomHolidayCountdowns#sakBottomHolidayCountdowns{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;visibility:visible!important;opacity:1!important;width:100%!important}
 html body:not(.locked) #sakakerBottomTimeDock #sakBottomHolidayCountdowns#sakBottomHolidayCountdowns .sak-festival{display:flex!important;visibility:visible!important;opacity:1!important;min-width:0!important;min-height:50px!important;padding:4px 3px!important}
-html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview{--sak-site-video-width:300px;--sak-site-video-height:169px;position:fixed!important;inset:auto!important;left:var(--sak-site-video-x,50%)!important;top:var(--sak-site-video-y,112px)!important;transform:translateX(-50%)!important;translate:none!important;display:block!important;visibility:visible!important;opacity:1!important;width:var(--sak-site-video-width)!important;height:var(--sak-site-video-height)!important;min-width:0!important;min-height:0!important;max-width:calc(100vw - 16px)!important;max-height:none!important;aspect-ratio:16/9!important;box-sizing:border-box!important;margin:0!important;padding:0!important;z-index:800510!important;pointer-events:auto!important;filter:none!important;clip-path:none!important;scale:none!important;zoom:1!important;background:transparent!important;border:0!important;border-radius:12px!important;box-shadow:none!important;overflow:hidden!important}
+html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview{--sak-site-video-width:300px;--sak-site-video-height:169px;position:fixed!important;inset:auto!important;left:var(--sak-site-video-x,max(16px,calc(50% - 150px)))!important;right:auto!important;top:var(--sak-site-video-y,112px)!important;bottom:auto!important;transform:none!important;translate:none!important;display:block!important;visibility:visible!important;opacity:1!important;width:var(--sak-site-video-width)!important;height:var(--sak-site-video-height)!important;min-width:0!important;min-height:0!important;max-width:calc(100vw - 32px)!important;max-height:calc(100dvh - 32px)!important;aspect-ratio:16/9!important;box-sizing:border-box!important;margin:0!important;padding:0!important;z-index:800510!important;pointer-events:auto!important;filter:none!important;clip-path:none!important;scale:none!important;zoom:1!important;background:transparent!important;border:0!important;border-radius:12px!important;box-shadow:none!important;overflow:hidden!important}
 html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview .video-circle{position:relative!important;inset:auto!important;transform:none!important;translate:none!important;display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;box-sizing:border-box!important;border:1px solid rgba(186,255,242,.65)!important;border-radius:12px!important;clip-path:none!important;overflow:hidden!important;margin:0!important;padding:0!important;cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation!important;background:#06151b!important;box-shadow:0 5px 18px rgba(0,0,0,.24)!important;animation:none!important}
 html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview#sakSiteVideoPreview .video-circle iframe.miniVideo{position:absolute!important;inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;transform:none!important;border:0!important;border-radius:0!important;clip-path:none!important;object-fit:cover!important;z-index:4!important;pointer-events:none!important;background:#06151b!important}
 html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview::before,html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview::after,html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview .video-circle::before,html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview .video-circle::after,html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview :is(.video-play-icon,.circle-glow,.circle-shine,.circle-orbit){display:none!important;content:none!important;animation:none!important}
