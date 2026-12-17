@@ -1,5 +1,5 @@
-import {cleanProgress,mergeProgress} from './curriculum.js?v=20261217-l4';
-const FILE='sakaker-english-academy-v1.json';
+import {cleanProgress,mergeProgress} from './curriculum.js?v=20261217-multilingual';
+const fileFor=id=>id==='en'?'sakaker-english-academy-v1.json':'sakaker-'+id+'-academy-v1.json';
 const API='https://www.googleapis.com/drive/v3/files',UPLOAD='https://www.googleapis.com/upload/drive/v3/files';
 const SCOPE='https://www.googleapis.com/auth/drive.appdata';
 // Only appDataFolder is authorized; no directory listing or access to personal Drive files.
@@ -16,27 +16,27 @@ export function createDriveSync({fetcher=fetch,authorize,logout=async()=>{},cloc
   if(response.status===204)return {};
   return response.json();
  }
- async function list(){
+ async function list(fileName){
   const files=[];let pageToken='';
   for(let i=0;i<10;i++){
-   const params=new URLSearchParams({spaces:'appDataFolder',q:"name = '"+FILE+"' and trashed = false",fields:'files(id,modifiedTime),nextPageToken',orderBy:'modifiedTime desc',pageSize:'100'});
+   const params=new URLSearchParams({spaces:'appDataFolder',q:"name = '"+fileName+"' and trashed = false",fields:'files(id,modifiedTime),nextPageToken',orderBy:'modifiedTime desc',pageSize:'100'});
    if(pageToken)params.set('pageToken',pageToken);
    const result=await request(API+'?'+params);files.push(...(result.files||[]));pageToken=result.nextPageToken||'';if(!pageToken)return files;
   }
   throw Error('Drive file listing incomplete');
  }
- function parse(value){if(!value||value.schema!==1||typeof value.progress!=='object')throw Error('Unsupported academy backup');return cleanProgress(value.progress);}
- async function loadAll(files){
-  let merged=cleanProgress({});
-  for(const file of files){const data=await request(API+'/'+encodeURIComponent(file.id)+'?alt=media');merged=mergeProgress(merged,parse(data));}
+ function parse(value,courseLevels){if(!value||value.schema!==1||typeof value.progress!=='object')throw Error('Unsupported academy backup');return cleanProgress(value.progress,courseLevels);}
+ async function loadAll(files,courseLevels){
+  let merged=cleanProgress({},courseLevels);
+  for(const file of files){const data=await request(API+'/'+encodeURIComponent(file.id)+'?alt=media');merged=mergeProgress(merged,parse(data,courseLevels),courseLevels);}
   return merged;
  }
- async function synchronize(local){
-  const files=await list(),remote=await loadAll(files),merged=mergeProgress(cleanProgress(local),remote);
+ async function synchronize(local,courseId='en',courseLevels){
+  const fileName=fileFor(courseId);const files=await list(fileName),remote=await loadAll(files,courseLevels),merged=mergeProgress(cleanProgress(local,courseLevels),remote,courseLevels);
   const data=JSON.stringify({schema:1,progress:merged});
   if(files.length){await request(UPLOAD+'/'+encodeURIComponent(files[0].id)+'?uploadType=media&fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:data});}
   else{
-   const boundary='sakaker_'+crypto.randomUUID();const meta=JSON.stringify({name:FILE,mimeType:'application/json',parents:['appDataFolder']});
+   const boundary='sakaker_'+crypto.randomUUID();const meta=JSON.stringify({name:fileName,mimeType:'application/json',parents:['appDataFolder']});
    const body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+meta+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+data+'\r\n--'+boundary+'--';
    await request(UPLOAD+'?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});
   }

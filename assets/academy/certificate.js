@@ -19,13 +19,13 @@ export function paintCertificateSeal(ctx,cx,cy,r,en){
  ctx.direction='ltr';text('SAKAKER.CO',57,15,'bold',142);
  ctx.restore();
 }
-export function certificateDetails(level,levelTitle){
+export function certificateDetails(level,levelTitle,courseName='English',courseId='en'){
  const final=level===4;
- return final?{heading:'Certificate of Course Completion',subject:'English Language Fundamentals',subtitle:'Completed all four levels at Sakaker',achievement:'Excellent · Course completed',filename:'sakaker-academy-english-fundamentals-certificate.png'}:{heading:'Certificate of Level Completion',subject:'Level '+level+' · '+levelTitle,subtitle:'English for beginners',achievement:'Excellent · Level passed',filename:'sakaker-academy-level-'+level+'-certificate.png'};
+ return final?{heading:'Certificate of Course Completion',subject:courseName+' Language Fundamentals',subtitle:'Completed all four levels at Sakaker',achievement:'Excellent · Course completed',filename:'sakaker-academy-'+(courseId==='en'?'english':courseId)+'-fundamentals-certificate.png'}:{heading:'Certificate of Level Completion',subject:'Level '+level+' · '+levelTitle,subtitle:courseName+' for beginners',achievement:'Excellent · Level passed',filename:'sakaker-academy-'+(courseId==='en'?'':courseId+'-')+'level-'+level+'-certificate.png'};
 }
-export function drawCertificate(canvas,{name,level,levelTitle,date=new Date()}){
+export function drawCertificate(canvas,{name,level,levelTitle,courseName='English',courseId='en',date=new Date()}){
  const en=true; // The academy issues English-only certificates.
- const details=certificateDetails(level,levelTitle);
+ const details=certificateDetails(level,levelTitle,courseName,courseId);
  canvas.width=1600;canvas.height=1100;const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');
  ctx.fillStyle='#fff9e8';ctx.fillRect(0,0,1600,1100);ctx.strokeStyle='#b79440';ctx.lineWidth=12;ctx.strokeRect(35,35,1530,1030);ctx.lineWidth=3;ctx.strokeRect(55,55,1490,990);
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction=en?'ltr':'rtl';

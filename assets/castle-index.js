@@ -198,7 +198,7 @@
           const name=String(user?.displayName||'').trim();
           sessionStorage.setItem('sakAcademyIdentity',JSON.stringify({uid:String(user?.uid||''),name:name&&!name.includes('@')?name:''}));
         }catch(_){}
-        location.assign('/academy.html?lang='+lang());
+        location.assign('/academy.html');
       });
     }
     updateAcademyLauncher();
