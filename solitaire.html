@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sakaker Solitaire</title>
+<style>
+:root{color-scheme:dark;--gold:#e5c77f;--ink:#eafaf4;--muted:#9fc4b4;--card:#fffaf0;--gap:clamp(4px,1.6vw,20px);font-family:Tahoma,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 0%,#235d49,#102f2a 55%,#091c20);color:var(--ink)}
+main{width:min(1260px,100%);margin:auto;padding:clamp(8px,2.8vw,32px);padding-bottom:max(16px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+h1{font-size:clamp(21px,4vw,36px);margin:0;color:var(--gold);font-weight:700}h1 small{font-size:12px;color:var(--muted);font-weight:normal;display:block;margin-top:3px}
+button,a.link,select{min-height:40px;padding:8px 11px;background:#173f39;border:1px solid #6b9381;border-radius:9px;color:var(--ink);font:inherit;cursor:pointer;text-decoration:none;touch-action:manipulation}
+button:hover,a.link:hover{background:#26564a}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.stat{padding:6px 10px;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}.stat b{color:var(--ink)}
+.board{direction:ltr;max-width:1100px;margin:auto;padding:clamp(8px,2.1vw,25px);background:radial-gradient(ellipse at 45% 30%,#247452,#14553f 54%,#103f35);border:1px solid #628f69;border-radius:18px;box-shadow:inset 0 0 70px #092c284f,0 12px 36px #051a225d;min-height:300px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--gap)}.top{margin-bottom:clamp(12px,4vw,42px)}.cell{min-width:0;position:relative}.pile{min-height:100%;position:relative}
+.card,.slot{width:100%;aspect-ratio:5/7;border-radius:clamp(4px,1vw,12px);padding:0;display:block;position:relative;min-height:0;isolation:isolate;touch-action:manipulation}
+.card{background:var(--card);color:#172828;border:1px solid #c7c8b5;box-shadow:0 2px 5px #071a2277;text-align:left;user-select:none}
+.card:hover{background:#fff7e3}.card.red{color:#ac2844}.card.back{background:repeating-linear-gradient(45deg,#2c4e66 0 5px,#30445b 5px 10px);border:2px solid #ece4c8;color:var(--gold);cursor:default}.card.back:after{content:"✧";position:absolute;inset:7%;border:1px solid #e5c77f88;display:grid;place-items:center;font-size:clamp(13px,4vw,38px)}
+.corner{position:absolute;top:5%;left:9%;font-weight:bold;font-size:clamp(10px,2.35vw,27px);line-height:1;display:flex;gap:2px;align-items:center}.center{position:absolute;inset:38% 0 0;text-align:center;font-size:clamp(17px,5vw,58px);line-height:1}.bottom{top:auto;left:auto;bottom:5%;right:9%;transform:rotate(180deg)}
+.slot{background:#183f35aa;border:1px dashed #99b99d;color:#c4dfb8;font-size:clamp(15px,4vw,45px);display:grid;place-items:center;box-shadow:none}.slot:hover{background:#285e43}.slot span{font-size:clamp(10px,1.5vw,17px)}
+.column .card:not(:last-child){margin-bottom:calc(-1 * (100% * 1.4 - clamp(14px,3.45vw,43px)))}.column .card.back:not(:last-child){margin-bottom:calc(-1 * (100% * 1.4 - clamp(7px,1.45vw,19px)))}
+.card.selected,.slot.selected,.hint{outline:3px solid #ffdc8b;outline-offset:-2px;filter:brightness(1.08)}.card.selected{box-shadow:0 0 14px #ffdc8b}
+.help{font-size:clamp(12px,2vw,15px);color:var(--muted);line-height:1.55;margin:12px 0}.cloud{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}.cloud button{font-size:13px}.message{min-height:1.6em;color:var(--gold);font-size:14px;margin:6px 0}
+@media(max-width:420px){main{padding:8px}.board{padding:6px;border-radius:12px}.card .bottom{display:none}.corner{font-size:clamp(10px,3.1vw,15px);left:5%;gap:0}.toolbar button,.toolbar select{font-size:12px;padding:5px 7px}.stat{font-size:12px;padding:4px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script defer src="/assets/solitaire/core.js?v=1"></script>
+<script defer src="/assets/solitaire/drive.js?v=1"></script>
+<script defer src="/assets/solitaire/game.js?v=1"></script>
+</head>
+<body><main>
+<header><h1 id="title">سوليتير <small>sakaker.co</small></h1><div><button id="language">English</button> <a class="link" id="home" href="/">عودة إلى سكاكر</a></div></header>
+<section class="toolbar" aria-label="Game controls">
+<button id="new">لعبة جديدة</button><button id="undo">تراجع</button><button id="hint">تلميح</button><label id="drawLabel" for="drawMode">السحب</label><select id="drawMode"><option value="1">1</option><option value="3">3</option></select>
+<span class="stat"><span id="movesLabel">الحركات</span> <b id="moves">0</b></span><span class="stat"><span id="timeLabel">الوقت</span> <b id="time">00:00</b></span><span class="stat"><span id="progressLabel">الأساس</span> <b id="progress">0/52</b></span>
+</section>
+<section class="board" aria-label="Solitaire board"><div class="grid top" id="top"></div><div class="grid" id="columns"></div></section>
+<p id="status" class="message" role="status" aria-live="polite"></p><p class="help" id="help"></p>
+<section class="cloud" aria-label="Google Drive"><button id="cloudSave">حفظ في Google Drive</button><button id="cloudLoad">استعادة من Google Drive</button><button id="cloudDisconnect" hidden>فصل Drive</button><span id="cloudAccount"></span></section>
+<p class="help" id="cloudHelp"></p><p id="cloudStatus" class="message" role="status" aria-live="polite"></p>
+</main></body></html>
