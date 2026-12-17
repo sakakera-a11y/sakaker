@@ -45613,6 +45613,11 @@ html body #sakEntertainmentStationRuntime#sakEntertainmentStationRuntime .sak-en
     grid-template-columns:repeat(2,minmax(0,1fr))!important;
   }
 }
+/* Fill the final entertainment row cleanly when the tenth tile is added. */
+@media(min-width:301px){
+  html body #sakEntertainmentStation#sakEntertainmentStation #sakEntertainmentGrid .sak-ent-item:last-child,
+  html body #sakEntertainmentStationRuntime#sakEntertainmentStationRuntime #sakEntertainmentGridRuntime .sak-ent-item:last-child{grid-column:1/-1!important}
+}
 /* Compact the existing login stack without hiding or moving any controls. */
 html body.locked #loginOverlay#loginOverlay{gap:6px!important}
 html body.locked #loginOverlay #loginBox#loginBox #loginTitle{margin-block:4px 8px!important}
