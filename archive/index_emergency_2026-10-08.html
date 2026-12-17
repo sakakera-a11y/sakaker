@@ -28083,15 +28083,7 @@ html body #emeraldMusicHost .emCredit{
       existing.style.zIndex =
         '2147483647';
 
-      const box =
-        existing.querySelector(
-          '.emBox'
-        );
-
-      if(box){
-        box.scrollTop = 0;
-      }
-
+      // Reopening an existing studio must preserve the user's scroll position.
       enhancePanel();
       return;
     }
@@ -28319,9 +28311,7 @@ html body #emeraldMusicHost .emCredit{
         '0';
     }
 
-    try{
-      box.scrollTop = 0;
-    }catch(e){}
+    // Layout enhancements must not reset the user's scroll position.
   }
 
   /* =======================================================
@@ -29098,14 +29088,7 @@ html[dir="rtl"] body #emeraldMusicHost.sak-music-portal #sakMusicStudioHeader{
     panel.style.zIndex =
       '2147483647';
 
-    const box =
-      panel.querySelector(
-        '.emBox'
-      );
-
-    if(box){
-      box.scrollTop = 0;
-    }
+    // Portal normalization must not move the user's scroll position.
   }
 
   document.addEventListener(
@@ -38885,7 +38868,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
      box.style.setProperty('visibility','visible','important');
      box.style.setProperty('opacity','1','important');
      box.style.setProperty('pointer-events','auto','important');
-     box.scrollTop=0;
+     // This runs every 120ms while the studio is open. Never reset scrollTop here.
    }
    return true;
  }
@@ -45694,4 +45677,37 @@ html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview .video-circle if
 html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview::before,html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview::after,html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview .video-play-icon{display:none!important;content:none!important}
 html body:not(.locked) #sakSiteRatingLauncher#sakSiteRatingLauncher{bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
 @media(max-width:700px){html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview{--sak-site-video-size:54px}html body:not(.locked) #sakakerBottomTimeDock#sakakerBottomTimeDock{width:min(265px,calc(100vw - 10px))!important}}
+</style>
+
+<style id="sak-music-studio-native-scroll-transparent-20261217">
+/* Keep the studio over the existing site with native, independent vertical scrolling. */
+html body #emeraldMusicHost.sak-music-portal #emPanel,
+html body #emeraldMusicHost.sak-music-portal #emPanel > .emModal,
+html body #emeraldMusicHost.sak-music-portal #emPanel .emBox{
+  background:transparent!important;background-image:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  box-shadow:none!important;border:0!important;animation:none!important;
+}
+html body #emeraldMusicHost.sak-music-portal #emPanel::before,
+html body #emeraldMusicHost.sak-music-portal #emPanel::after,
+html body #emeraldMusicHost.sak-music-portal #emPanel .emModal::before,
+html body #emeraldMusicHost.sak-music-portal #emPanel .emModal::after,
+html body #emeraldMusicHost.sak-music-portal #emPanel .emBox::before,
+html body #emeraldMusicHost.sak-music-portal #emPanel .emBox::after{
+  content:none!important;display:none!important;animation:none!important;
+}
+html body #emeraldMusicHost.sak-music-portal #emPanel .emBox{
+  flex-direction:column!important;overflow-y:auto!important;overflow-x:hidden!important;
+  overscroll-behavior-y:contain!important;overflow-anchor:none!important;
+  scroll-behavior:auto!important;scroll-snap-type:none!important;touch-action:pan-y!important;
+  scrollbar-width:auto!important;scrollbar-color:#67e4cd #243a45!important;
+}
+html body #emeraldMusicHost.sak-music-portal #emPanel .emBox > *{flex-shrink:0!important}
+html body #emeraldMusicHost.sak-music-portal #emPanel #sakMusicStudioHeader{
+  background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;
+  text-shadow:0 1px 4px #000,0 0 8px #000;
+}
+html body #emeraldMusicHost.sak-music-portal #emPanel .emKeysWrap{
+  touch-action:pan-x pan-y!important;overflow-x:auto!important;overflow-y:hidden!important;
+}
 </style>
