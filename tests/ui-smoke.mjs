@@ -3,7 +3,10 @@ import fs from "node:fs/promises";
 
 const cases = [[320,720],[360,800],[390,844],[430,932],[844,390],[768,1024],[1024,768],[1366,768],[1920,1080],[2560,1440]];
 const report = { generatedAt: new Date().toISOString(), cases: [], pageErrors: [], consoleErrors: [], notes: [] };
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({
+  headless: true,
+  executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined
+});
 
 function addFailure(row, message) {
   row.failure = row.failure ? `${row.failure}; ${message}` : message;
@@ -110,6 +113,21 @@ try {
         documentHeight: document.documentElement.scrollHeight,
         menuButton: !!document.getElementById("sakakerDockReopenButton"),
         dock: !!document.getElementById("sakakerAllIconsDock"),
+        academyButton: (() => {
+          const e=document.getElementById("sakAcademyLauncher");
+          if(!e)return {exists:false};
+          const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+          return {
+            exists:true,
+            visible:!!(r.width&&r.height)&&s.display!=="none"&&s.visibility!=="hidden"&&Number(s.opacity)>0,
+            outsideDock:!e.closest("#sakakerAllIconsDock"),
+            sameToolbar:e.parentElement?.id==="sakakerTopTools",
+            inViewport:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,
+            label:e.querySelector("small")?.textContent||"",
+            ariaLabel:e.getAttribute("aria-label")||"",
+            box:{x:r.x,y:r.y,width:r.width,height:r.height}
+          };
+        })(),
         businessIcon: (() => {
           const e = document.getElementById("sakakerBusinessIcon");
           if (!e) return { exists: false };
@@ -407,6 +425,7 @@ try {
       if (!row.videoLibraryButtonInDock) addFailure(row, "video library launcher is outside the unified dock");
       if (!row.libraryOpenedByKeyboard || !row.libraryClosedAndFocusRestored) addFailure(row, "video library keyboard/open/close interaction failed");
       if (!row.layout.businessIcon.exists || !row.layout.businessIcon.visible) addFailure(row, "Sakaker Business icon is missing/hidden");
+      if (!row.layout.academyButton.exists || !row.layout.academyButton.visible || !row.layout.academyButton.outsideDock || !row.layout.academyButton.sameToolbar || !row.layout.academyButton.inViewport) addFailure(row, "Abu Alqamar Zumurrud Academy icon is missing or hidden");
       if (!row.dockTargets.count) addFailure(row, "no visible dock targets found");
       if (!row.compactDock?.inViewport || row.compactDock.columns<3 || row.compactDock.gap>6 || row.compactDock.rowGap>6) addFailure(row,"compact dock layout failed");
       if (!row.indexCompact) addFailure(row,"compact index layout failed");

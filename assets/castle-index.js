@@ -172,8 +172,8 @@
     setText(academyButton.querySelector('small'),en()?'Abu Alqamar Academy':'أكاديمية أبو القمر زمرد');
   }
   function mount() {
-    const toolbar=$('sakakerTopTools'), toggle=$('siteLangToggle');
-    if(!toolbar || !toggle || toggle.parentElement!==toolbar) return false;
+    const toolbar=$('sakakerTopTools');
+    if(!toolbar) return false;
     if(!button) {
       button=document.createElement('button'); button.type='button'; button.id='sakCastleIndexIcon';
       button.innerHTML='<span class="sak-index-orb" aria-hidden="true">🧭</span><small></small>';

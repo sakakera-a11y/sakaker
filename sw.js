@@ -1,4 +1,4 @@
-const CACHE = 'sakaker-static-v9-20261215-dock-newspaper';
+const CACHE = 'sakaker-static-v10-20261217-academy';
 const CORE = [
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png',
