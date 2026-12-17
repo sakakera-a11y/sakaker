@@ -1,4 +1,4 @@
-const CACHE = 'sakaker-static-v13-20261217-studio-scroll';
+const CACHE = 'sakaker-static-v14-20261217-rectangular-channel';
 const CORE = [
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png',
