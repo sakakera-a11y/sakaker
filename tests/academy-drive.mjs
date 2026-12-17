@@ -27,3 +27,18 @@ failStatus=0;await drive.connect();await drive.disconnect();assert.equal(drive.a
 const alumni=mergeProgress({completed:[1,2,3],awards:{3:{date:'2026-12-17'}}},{completed:[1,2,3,4],awards:{4:{date:'2026-12-17',name:'Graduate Student'}}});assert.deepEqual(alumni.completed,[1,2,3,4]);assert.equal(alumni.awards[4].name,'Graduate Student');
 console.log('PASS: minimal appData scope, private create/read/update, merged completions and certificate metadata, authorization and failure handling');
 
+
+// New courses must never overwrite the pre-existing English backup.
+const {getCourse}=await import('../assets/academy/languages.js');
+const fr=getCourse('fr');const requests=[];
+const separate=createDriveSync({authorize:async()=>({token:'test-token'}),fetcher:async(url,opts)=>{
+ requests.push({url,opts});
+ if(url.includes('spaces=appDataFolder'))return {ok:true,status:200,json:async()=>({files:[]})};
+ if(opts.method==='POST')return {ok:true,status:200,json:async()=>({id:'new-fr'})};
+ throw Error('Unexpected endpoint');
+}});
+await separate.connect();await separate.synchronize(local,fr.id,fr.levels);
+assert(requests[0].url.includes('sakaker-fr-academy-v1.json'));
+assert(requests[1].opts.body.includes('sakaker-fr-academy-v1.json'));
+assert(!requests.some(r=>r.url.includes('sakaker-english-academy-v1.json')||r.opts.body?.includes('sakaker-english-academy-v1.json')));
+console.log('PASS: separate French backup without touching English backup');

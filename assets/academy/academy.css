@@ -11,3 +11,16 @@
 @media(min-width:651px) and (max-width:899px){.levels{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.guide-steps{padding-inline:32px 14px}.student-guide{margin-top:12px}}
 
+
+/* One academy, five independent language courses. */
+.courses{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}
+.course-tab{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:15px 8px;border:1px solid #486e62;border-radius:14px;background:#123e35;color:#f8f2dc;text-decoration:none;text-align:center;overflow-wrap:anywhere;transition:background .18s,border-color .18s}
+.course-tab strong{font-size:clamp(.9rem,1.5vw,1.05rem)}
+.course-tab small{font-size:.82rem;color:#c6dbcd}
+.course-tab:hover,.course-tab:focus-visible{border-color:#e3c878;background:#1c5848;outline:2px solid #e3c878;outline-offset:2px}
+.course-tab.active{background:linear-gradient(145deg,#e7ca83,#b68c3c);color:#1d3026;border-color:#fff3bf}
+.course-tab.active small{color:#364c3e}
+.word strong,.quiz-option{overflow-wrap:anywhere}
+.word .example[dir=ltr]{unicode-bidi:isolate}
+@media(max-width:630px){.courses{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.course-tab{padding:12px 6px}.course-tab:last-child{grid-column:span 2}}
+@media(prefers-reduced-motion:reduce){.course-tab{transition:none}}
