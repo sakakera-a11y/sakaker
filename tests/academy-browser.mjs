@@ -7,7 +7,7 @@ try{
   const context=await browser.newContext({viewport,acceptDownloads:true});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:9001/academy.html?lang=en');
   await page.locator('.level').first().waitFor();
-  assert.equal(await page.locator('.level').count(),3);
+  assert.equal(await page.locator('.level').count(),3);assert(await page.getByRole('button',{name:'Connect Google Drive'}).isVisible());const pdf=await page.request.get('http://127.0.0.1:9001/assets/academy/materials/Academy-Level-1-Workbook.pdf');assert(pdf.ok());assert((await pdf.body()).subarray(0,5).toString()==='%PDF-');assert(await page.getByRole('link',{name:'Download level workbook (PDF)'}).isVisible());
   assert(await page.locator('.level').nth(1).isDisabled());
   assert(await page.locator('.level').nth(2).isDisabled());
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

@@ -67,9 +67,26 @@ export const levels=[
 ];
 export function unlocked(progress,id){return id===1||progress.completed.includes(id-1);}
 export function grade(questions,answers){const score=questions.reduce((n,q,i)=>n+(answers[i]===q.answer?1:0),0);return {score,total:questions.length,passed:questions.length>0&&score===questions.length};}
-export function cleanProgress(raw){const result={completed:[],lessons:{}};if(!raw||typeof raw!=='object')return result;for(const id of [1,2,3]){if(Array.isArray(raw.completed)&&raw.completed.includes(id)&&unlocked(result,id))result.completed.push(id);const indexes=raw.lessons?.[id];if(Array.isArray(indexes))result.lessons[id]=[...new Set(indexes.filter(i=>Number.isInteger(i)&&i>=0&&i<levels[id-1].lessons.length))];}return result;}
-export function recordResult(progress,id,result){if(!unlocked(progress,id)||!result.passed||result.total!==levels[id-1]?.questions.length||result.score!==result.total)return progress;return cleanProgress({...progress,completed:[...progress.completed,id]});}
-
+export function isEnglishName(name){return typeof name==='string'&&name.length>=2&&name.length<=70&&/^\p{Script=Latin}[\p{Script=Latin}\p{M} .’'-]*$/u.test(name)&&!name.includes('@');}
+export function validAwardDate(date){return typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&!Number.isNaN(Date.parse(date+'T12:00:00Z'))&&new Date(date+'T12:00:00Z').toISOString().slice(0,10)===date&&date>='2026-01-01'&&date<='2100-12-31';}
+export function saudiDate(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;}
+export function cleanProgress(raw){
+ const result={completed:[],lessons:{},awards:{}};if(!raw||typeof raw!=='object')return result;
+ for(const id of [1,2,3]){
+  if(Array.isArray(raw.completed)&&raw.completed.includes(id)&&unlocked(result,id)){result.completed.push(id);const award=raw.awards?.[id];if(award&&validAwardDate(award.date))result.awards[id]={date:award.date,...(isEnglishName(award.name)?{name:award.name}:{})};}
+  const indexes=raw.lessons?.[id];if(Array.isArray(indexes))result.lessons[id]=[...new Set(indexes.filter(i=>Number.isInteger(i)&&i>=0&&i<levels[id-1].lessons.length))];
+ }
+ return result;
+}
+export function recordResult(progress,id,result){if(!unlocked(progress,id)||!result.passed||result.total!==levels[id-1]?.questions.length||result.score!==result.total)return progress;const award=progress.awards?.[id]||{date:saudiDate()};return cleanProgress({...progress,completed:[...progress.completed,id],awards:{...progress.awards,[id]:award}});}
+export function mergeProgress(local,remote){
+ const a=cleanProgress(local),b=cleanProgress(remote),merged={completed:[...new Set([...a.completed,...b.completed])],lessons:{},awards:{}};
+ for(const id of [1,2,3]){
+  merged.lessons[id]=[...new Set([...(a.lessons[id]||[]),...(b.lessons[id]||[])])];
+  const x=a.awards[id],y=b.awards[id];if(x||y){const date=x&&y?(x.date<y.date?x.date:y.date):(x||y).date;const name=x?.name||y?.name;merged.awards[id]={date,...(name?{name}:{})};}
+ }
+ return cleanProgress(merged);
+}
 export function makeAttempt(questions,random=Math.random){
  const shuffle=items=>{const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
  return shuffle(questions).map(q=>{const order=shuffle(q.choices.map((_,index)=>index));return {...q,choices:order.map(i=>q.choices[i]),answer:order.indexOf(q.answer)};});

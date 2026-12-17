@@ -1,5 +1,6 @@
-import {levels,unlocked,grade,cleanProgress,recordResult,makeAttempt} from './curriculum.js';
+import {levels,unlocked,grade,cleanProgress,recordResult,makeAttempt,isEnglishName,saudiDate,mergeProgress} from './curriculum.js';
 import {paintCertificateSeal,drawCertificate} from './certificate.js';
+import {academyDrive} from './drive-sync.js';
 const $=id=>document.getElementById(id);
 const el=(tag,text='',className='')=>{const e=document.createElement(tag);if(text)e.textContent=text;if(className)e.className=className;return e;};
 const button=(text,fn,cls='secondary')=>{const e=el('button',text,cls);e.type='button';e.addEventListener('click',fn);return e;};
@@ -15,9 +16,30 @@ let progress;try{progress=cleanProgress(JSON.parse(get(localStorage,storageKey)|
 let selected=levels.find(l=>unlocked(progress,l.id)&&!progress.completed.includes(l.id))?.id||3;
 let lessonIndex=0, mode='lessons', quiz=null, result=null, storageOK=true;
 let recipient='';
-const validName=name=>name.length>=2&&name.length<=70&&/^\p{Script=Latin}[\p{Script=Latin}\p{M} .’'-]*$/u.test(name)&&!name.includes('@');
+const validName=isEnglishName;
 if(typeof identity.name==='string'&&validName(identity.name.trim()))recipient=identity.name.trim();
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(progress));}catch{storageOK=false;}}
+let driveBusy=false,driveMessage='';
+function renderDrive(){
+ const panel=$('drive-panel');panel.replaceChildren();
+ const info=el('div','','drive-info');info.append(el('strong',tr('حفظ واستعادة التقدم عبر Google Drive','Save & restore progress with Google Drive')),el('small',tr('اختياري. يحفظ بيانات الأكاديمية والشهادات فقط، دون الوصول إلى ملفاتك الأخرى.','Optional. Saves academy progress and certificate details only; no access to your other Drive files.')));
+ const account=academyDrive.account();const actions=el('div','','drive-actions');
+ if(account){
+  const sync=button(tr('حفظ واستعادة','Save & restore'),async()=>{
+   if(!confirm(tr('سيتم دمج تقدم الأكاديمية المحلي مع التقدم المحفوظ في حساب Google المتصل. المتابعة؟','Merge this device’s academy progress with the connected Google account?')))return;
+   driveBusy=true;driveMessage='';renderDrive();
+   try{progress=mergeProgress(progress,await academyDrive.synchronize(progress));save();driveMessage='synced';if(mode==='result'||mode==='quiz'){mode='lessons';quiz=null;result=null;}selected=levels.find(l=>unlocked(progress,l.id)&&!progress.completed.includes(l.id))?.id||3;lessonIndex=0;mode='lessons';render();}
+   catch(e){driveMessage=e.message.includes('403')?'permission':e.message.includes('expired')?'expired':'error';}
+   finally{driveBusy=false;renderDrive();}
+  },'primary');sync.disabled=driveBusy||mode==='quiz';actions.append(sync);
+  const disconnect=button(tr('قطع الاتصال','Disconnect'),async()=>{driveBusy=true;try{await academyDrive.disconnect();driveMessage='disconnected';}catch{driveMessage='disconnected';}finally{driveBusy=false;renderDrive();}});disconnect.disabled=driveBusy;actions.append(disconnect,el('small',tr('متصل: ','Connected: ')+account));
+ }else{
+  const connect=button(tr('ربط Google Drive','Connect Google Drive'),async()=>{driveBusy=true;driveMessage='';renderDrive();try{await academyDrive.connect();driveMessage='connected';}catch{driveMessage='connect-error';}finally{driveBusy=false;renderDrive();}},'primary');connect.disabled=driveBusy;actions.append(connect);
+ }
+ panel.append(info,actions);
+ const messages={connected:tr('تم الاتصال. اضغط حفظ واستعادة لمزامنة تقدمك.','Connected. Select Save & restore to sync.'),synced:tr('تمت مزامنة التقدم والشهادات.','Progress and certificates synced.'),disconnected:tr('تم قطع الاتصال دون حذف تقدمك.','Disconnected without deleting progress.'),permission:tr('تعذر الوصول إلى Drive. تحقق من الموافقة وتفعيل Google Drive API.','Drive access denied. Check consent and Google Drive API activation.'),expired:tr('انتهت جلسة Google. أعد الربط.','Google session expired. Reconnect.'),'connect-error':tr('تعذر الاتصال. تحقق من نافذة تسجيل الدخول والموافقة على الوصول.','Connection failed. Check the sign-in popup and permissions.'),error:tr('تعذرت المزامنة. تقدمك المحلي محفوظ.','Sync failed. Your local progress is preserved.')};
+ const status=el('p',driveBusy?tr('جارٍ الاتصال أو المزامنة…','Connecting or syncing…'):(messages[driveMessage]||''),'drive-message');status.setAttribute('role','status');panel.append(status);
+}
 function status(){ $('storage-status').textContent=storageOK?tr('يُحفظ تقدمك في هذا المتصفح.','Your progress is stored in this browser.'):tr('التخزين غير متاح؛ لن يُحفظ التقدم بعد إغلاق الصفحة.','Storage is unavailable; progress will not survive closing this page.');}
 function setLanguage(){
  document.documentElement.lang=en?'en':'ar';document.documentElement.dir=en?'ltr':'rtl';
@@ -52,7 +74,7 @@ function summary(){
 function panel(){const p=$('workspace');p.replaceChildren();return p;}
 function notice(p){const n=el('p','','inline-note');n.id='academy-notice';n.setAttribute('role','status');p.append(n);}
 function practice(level){
- const p=panel();p.append(el('h2',localised(level.title)),el('p',localised(level.description)));
+ const p=panel();p.append(el('h2',localised(level.title)),el('p',localised(level.description)));const workbook=el('a',tr('تحميل كتيب المستوى PDF','Download level workbook (PDF)'),'workbook');workbook.href='/assets/academy/materials/Academy-Level-'+level.id+'-Workbook.pdf';workbook.target='_blank';workbook.rel='noopener';p.append(workbook);
  const completed=progress.lessons[level.id]||[];
  const list=el('div','','lesson-list');
  level.lessons.forEach((lesson,i)=>{let b=button(localised(lesson.title),()=>{lessonIndex=i;render();},'lesson'+(lessonIndex===i?' selected':''));b.setAttribute('aria-pressed',String(lessonIndex===i));if(completed.includes(i))b.append(el('small',tr('✓ تمت المراجعة','✓ Reviewed')));list.append(b);});p.append(list);
@@ -87,19 +109,20 @@ function showResult(level){
 function showCertificate(level){
  if(!progress.completed.includes(level.id)){mode='lessons';practice(level);return;}
  const p=panel();p.append(el('h2',tr('شهادة اجتياز المستوى','Level completion certificate')),el('p',tr('تصدر الشهادة باللغة الإنجليزية فقط. اكتب اسمك بالإنجليزية كما تريد ظهوره، دون بريد إلكتروني.','Certificates are issued only in English. Enter your name in English as it should appear; not an email address.')));
+ const award=progress.awards?.[level.id]||{date:saudiDate()};if(award.name)recipient=award.name;const awardDate=new Date(award.date+'T12:00:00Z');
  const label=el('label',tr('الاسم باللغة الإنجليزية','Name in English'));label.htmlFor='recipient';const input=el('input','','name-field');input.id='recipient';input.lang='en';input.dir='ltr';input.maxLength=70;input.autocomplete='name';input.value=recipient;input.placeholder='Your name in English';p.append(label,el('div'));p.append(input);
  const card=el('section','','certificate');card.lang='en';card.dir='ltr';const name=el('strong',recipient||'Your name','recipient');
- card.append(el('p','SAKAKER · Abu Alqamar Zumurrud Academy'),el('h3','Certificate of Level Completion'),el('p','Presented to'),name,el('p','Level '+level.id+' · '+level.title[1]),el('p','English for beginners'),el('div','100%','percent'),el('p','Excellent · Level passed'),el('p','Congratulations from Sakaker!'),el('p',new Intl.DateTimeFormat('en-GB',{dateStyle:'long',timeZone:'Asia/Riyadh'}).format(new Date())));
+ card.append(el('p','SAKAKER · Abu Alqamar Zumurrud Academy'),el('h3','Certificate of Level Completion'),el('p','Presented to'),name,el('p','Level '+level.id+' · '+level.title[1]),el('p','English for beginners'),el('div','100%','percent'),el('p','Excellent · Level passed'),el('p','Congratulations from Sakaker!'),el('p',new Intl.DateTimeFormat('en-GB',{dateStyle:'long',timeZone:'Asia/Riyadh'}).format(awardDate)));
  const seal=el('canvas');seal.width=480;seal.height=480;seal.setAttribute('role','img');seal.setAttribute('aria-label','Sakaker achievement seal');const sealCtx=seal.getContext('2d');if(sealCtx)paintCertificateSeal(sealCtx,240,240,236,true);card.append(seal);p.append(card);
  notice(p);const actions=el('div','','actions');const download=button(tr('تحميل شهادة PNG','Download PNG certificate'),async()=>{
  const n=input.value.trim();if(!validName(n)){announce(tr('أدخل اسماً باللغة الإنجليزية دون بريد إلكتروني.','Enter a valid English name, not an email address.'));return;}download.disabled=true;
- try{if(document.fonts?.ready)await document.fonts.ready;const canvas=el('canvas');drawCertificate(canvas,{name:n,level:level.id,levelTitle:level.title[1]});const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG unavailable');
- const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download='sakaker-academy-level-'+level.id+'-certificate.png';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ try{if(document.fonts?.ready)await document.fonts.ready;const canvas=el('canvas');drawCertificate(canvas,{name:n,level:level.id,levelTitle:level.title[1],date:awardDate});const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG unavailable');
+ const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download='sakaker-academy-level-'+level.id+'-certificate.png';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);progress.awards[level.id]={date:award.date,name:n};save();
  }catch{announce(tr('تعذر التحميل. حاول مرة أخرى.','Download failed. Please try again.'));}finally{download.disabled=!validName(input.value.trim());}
  },'primary');
  download.disabled=!validName(recipient);input.addEventListener('input',()=>{recipient=input.value.trim();name.textContent=recipient||'Your name';download.disabled=!validName(recipient);});
  actions.append(download,button(tr('العودة للدروس','Back to lessons'),()=>{mode='lessons';render();}));p.append(actions);
 }
-function render(){setLanguage();summary();const level=levels[selected-1];if(mode==='quiz')showQuiz(level);else if(mode==='result')showResult(level);else if(mode==='certificate')showCertificate(level);else practice(level);status();}
+function render(){setLanguage();summary();renderDrive();const level=levels[selected-1];if(mode==='quiz')showQuiz(level);else if(mode==='result')showResult(level);else if(mode==='certificate')showCertificate(level);else practice(level);status();}
 render();
 

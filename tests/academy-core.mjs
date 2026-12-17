@@ -17,6 +17,6 @@ for(const l of levels){
  const passed=grade(shuffled,correct);assert.equal(passed.score,12);assert.equal(passed.passed,true);
  p=recordResult(p,l.id,passed);assert(p.completed.includes(l.id));
 }
-assert.deepEqual(p.completed,[1,2,3]);assert.deepEqual(cleanProgress({completed:[3,2],lessons:{1:[0,0,-1,999]}}),{completed:[],lessons:{1:[0]}});
+assert.deepEqual(p.completed,[1,2,3]);assert.deepEqual(cleanProgress({completed:[3,2],lessons:{1:[0,0,-1,999]}}),{completed:[],lessons:{1:[0]},awards:{}});
 console.log('PASS: curriculum, 26 letters, 15 lessons, 36 questions, shuffled answers, strict 100%, sequential unlock and storage cleanup');
 
