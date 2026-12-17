@@ -31,7 +31,7 @@ test('independent bottom-left feedback, bilingual responsive dialog, server voti
         }
         return route.fulfill({json:{mine:choices.get(token)||null,counts:{likes,dislikes,total:likes+dislikes}}});
       }
-      return route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="ar" dir="rtl"><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body class="locked"><div id="sakakerAllIconsDock"></div><footer class="sakaker-copyright" style="position:fixed;bottom:4px;left:0;height:38px">سكاكر</footer>
+      return route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="ar" dir="rtl"><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body class="locked"><div id="sakakerAllIconsDock"></div><footer class="sakaker-copyright" style="position:fixed;bottom:4px;left:0;height:20px">سكاكر</footer><section id="sakakerBottomTimeDock" style="position:fixed;width:265px;height:50px"><div id="sakBottomHolidayCountdowns" style="height:100%">Christmas · New Year</div></section><style>body.locked #sakakerBottomTimeDock{display:none}</style>
       <script>window.mockUserToken='test-token';window.firebaseAuth={onAuthStateChanged(cb){const token=window.mockUserToken;queueMicrotask(()=>cb({getIdToken:async()=>token}));return ()=>{}}};document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('sakakerAllIconsDock').classList.remove('sakaker-main-menu-open')});</script>
       <script defer src="/assets/main-dock-requested-icons.js"></script></body></html>`});
     });
@@ -44,6 +44,16 @@ test('independent bottom-left feedback, bilingual responsive dialog, server voti
     assert.equal(await button.evaluate(e=>!!e.closest('#sakakerAllIconsDock')),false);
     const box=await button.boundingBox(), footer=await page.locator('footer').boundingBox();
     assert.ok(box.x<=12 && box.y>450 && box.y+box.height<footer.y);
+    const verifyCorner=async()=>{
+      await page.waitForFunction(()=>{const b=document.getElementById('sakSiteRatingLauncher').getBoundingClientRect(),c=document.getElementById('sakakerBottomTimeDock').getBoundingClientRect();return Math.abs(b.left-c.left)<1&&c.top-b.bottom>=5&&c.top-b.bottom<=8;});
+      const c=await page.locator('#sakakerBottomTimeDock').boundingBox(), f=await page.locator('footer').boundingBox();
+      assert.ok(c.x<=12 && c.y+c.height<=f.y);
+    };
+    await verifyCorner();
+    await page.evaluate(()=>document.getElementById('sakakerBottomTimeDock').style.height='70px');
+    await verifyCorner();
+    await page.evaluate(()=>document.getElementById('sakakerBottomTimeDock').style.height='50px');
+    await verifyCorner();
     await button.click();
     const dialog=page.locator('#sakSiteRatingDialog');
     await dialog.waitFor({state:'visible'});
@@ -78,6 +88,7 @@ test('independent bottom-left feedback, bilingual responsive dialog, server voti
     await page.setViewportSize({width:1440,height:900});
     await page.evaluate(()=>{document.body.classList.remove('locked');document.documentElement.lang='ar'});
     await button.waitFor({state:'visible'});
+    await verifyCorner();
     const desktop=await button.boundingBox();assert.ok(desktop.x<=12&&desktop.y>750);
     await button.click();await dialog.locator('[data-choice="dislike"][aria-pressed="true"]').waitFor();
     assert.equal(await dialog.getAttribute('dir'),'rtl');
