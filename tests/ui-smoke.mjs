@@ -53,6 +53,10 @@ try {
         return typeof button?.onclick==="function"&&button.textContent.trim()===(en?"العربية":"English")&&box?.getAttribute("aria-label")===(en?"Login":"تسجيل الدخول");
       },null,{timeout:15000});
       const initialTitleState=await titleState();
+      row.siteOnlyHiddenAtLogin=await page.evaluate(()=>{
+        const ids=['sakMediaLibraryButton','sakBottomHolidayCountdowns','sakSiteVideoPreview'];
+        return ids.every(id=>{const e=document.getElementById(id);return !!e&&getComputedStyle(e).display==='none'&&!e.closest('#loginOverlay');});
+      });
       const loginLang=page.locator("#loginLanguageButton");
       await loginLang.click({timeout:8000});
       await page.waitForFunction(old=>document.documentElement.lang!==old,initialTitleState.lang,{timeout:15000});
@@ -116,6 +120,19 @@ try {
       await page.waitForFunction(() => !!window.SakakerLauncherRegistry, null, { timeout: 10000 });
       await page.evaluate(() => window.SakakerLauncherRegistry.refresh());
       await page.waitForTimeout(800);
+      row.siteOnlyPlacement=await page.evaluate(()=>{
+        const get=id=>document.getElementById(id);
+        const rect=id=>get(id)?.getBoundingClientRect();
+        const visible=id=>{const e=get(id),r=rect(id);return !!e&&r.width>0&&r.height>0&&getComputedStyle(e).visibility==='visible'&&getComputedStyle(e).display!=='none'&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1;};
+        const m=rect('sakMediaLibraryButton'),i=rect('sakCastleIndexIcon'),a=rect('sakAcademyLauncher'),v=rect('sakSiteVideoPreview'),ai=rect('sakakerAIToolsLauncher'),b=rect('sakakerBusinessIcon'),h=rect('sakBottomHolidayCountdowns');
+        if(!m||!i||!a||!v||!ai||!b||!h)return {ok:false};
+        return {ok:visible('sakMediaLibraryButton')&&get('sakMediaLibraryButton').parentElement?.id==='sakakerTopTools'&&m.top>=Math.max(i.bottom,a.bottom)-1&&visible('sakSiteVideoPreview')&&v.top>=Math.max(ai.bottom,b.bottom)-1&&visible('sakBottomHolidayCountdowns')&&h.left<=12&&h.bottom>=innerHeight-100&&get('sakBottomHolidayCountdowns').querySelectorAll('.sak-festival').length===2,media:[m.x,m.y,m.width,m.height],video:[v.x,v.y,v.width,v.height],countdowns:[h.x,h.y,h.width,h.height]};
+      });
+      await page.locator('#sakMediaLibraryButton').click({timeout:8000});
+      row.siteMediaDialogOpens=await page.locator('#sakMediaLibraryDialog[open]').isVisible();
+      await page.locator('#sakMediaLibraryDialog[open] button').first().click();
+      row.siteMediaDialogCloses=!await page.locator('#sakMediaLibraryDialog[open]').count();
+
 
       row.layout = await page.evaluate(() => ({
         viewportWidth: innerWidth,
@@ -428,6 +445,7 @@ try {
       if (width <= 430) await page.screenshot({ path: `artifacts/sakaker-${width}x${height}.png`, fullPage: true });
       if (!row.pianoFooter?.ok||!row.pianoFooter.translated) addFailure(row,"piano footer language, colour cadence or placement failed");
       if (!row.loginTitleRemoved) addFailure(row,"login lock/title remains visible or controls are missing");
+      if(!row.siteOnlyHiddenAtLogin||!row.siteOnlyPlacement?.ok||!row.siteMediaDialogOpens||!row.siteMediaDialogCloses)addFailure(row,"site-only media/countdown/video placement or dialog interaction failed");
       if (!row.natureBackground?.ok) addFailure(row,"login nature background rotation or sizing failed");
       if (row.layout.documentWidth > width + 1) addFailure(row, "horizontal overflow");
       if (!row.registry.exists || row.registry.live !== "top" || row.registry.videoLibrary !== "dock" || row.registry.creative !== "index" || row.registry.facebook !== "index" || row.registry.ship !== "index") addFailure(row, "launcher registry is missing or misclassified");
