@@ -577,8 +577,6 @@
    if(top&&live.parentElement!==top)top.insertBefore(live,top.firstChild);
    else if(!top&&live.parentElement!==document.body)document.body.appendChild(live);
   }
-  const radio=$('sakSecondStreamCorner');
-  if(radio&&!insideExcludedLayer(radio)&&radio.parentElement!==document.body)document.body.appendChild(radio);
   const ai=$('sakakerAIToolsLauncher');
   const top=$('sakakerTopCenterActions');
   if(ai&&top){

@@ -20,6 +20,16 @@ try {
       if (message.type() === "error") report.consoleErrors.push({ viewport: `${width}x${height}`, message: message.text().slice(0, 500) });
     });
     const row = { viewport: `${width}x${height}` };
+    // Record any radio launcher insertion, even if old scripts hide it immediately.
+    await page.addInitScript(() => {
+      const selector = "#sakSecondStreamCorner,#sakSecondStreamCircle,#sakSecondStreamCircleSecure";
+      window.__sakRadioLauncherSeen = false;
+      const check = node => {
+        if (node instanceof Element && (node.matches(selector) || node.querySelector(selector))) window.__sakRadioLauncherSeen = true;
+      };
+      new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(check)))
+        .observe(document, { childList: true, subtree: true });
+    });
     try {
       const response = await page.goto("http://127.0.0.1:9001/index.html", { waitUntil: "commit", timeout: 20000 });
       await page.waitForFunction(() => document.readyState !== "loading", null, { timeout: 20000 });
@@ -413,6 +423,8 @@ try {
         return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
       });
 
+      row.radioLauncherAbsent = await page.evaluate(() => !window.__sakRadioLauncherSeen && !document.querySelector("#sakSecondStreamCorner,#sakSecondStreamCircle,#sakSecondStreamCircleSecure"));
+      if (!row.radioLauncherAbsent) addFailure(row, "retired radio launcher was inserted");
       if (width <= 430) await page.screenshot({ path: `artifacts/sakaker-${width}x${height}.png`, fullPage: true });
       if (!row.pianoFooter?.ok||!row.pianoFooter.translated) addFailure(row,"piano footer language, colour cadence or placement failed");
       if (!row.loginTitleRemoved) addFailure(row,"login lock/title remains visible or controls are missing");

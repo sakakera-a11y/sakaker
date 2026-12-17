@@ -1,4 +1,4 @@
-const CACHE = 'sakaker-static-v10-20261217-academy';
+const CACHE = 'sakaker-static-v11-20261217-radio-retired';
 const CORE = [
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png',
