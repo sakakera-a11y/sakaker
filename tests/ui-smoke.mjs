@@ -78,15 +78,16 @@ try {
           const img=new Image();img.onload=()=>resolve(img.naturalWidth>1000);img.onerror=()=>resolve(false);if(url)img.src=url;else resolve(false);
         })));
         const clocks=bg.getAnimations({subtree:true});
-        const fades=clocks.filter(a=>["sakNatureForest","sakNatureCoast","sakNatureGarden","sakNatureWoodland","sakNatureDesert"].includes(a.animationName));
+        const fades=clocks.filter(a=>["sakNatureForest","sakNatureCoast","sakNatureGarden","sakNatureWoodland","sakNatureDesert","sakNatureLion","sakNatureTiger","sakNatureWildcats"].includes(a.animationName));
         const activeAt=ms=>{fades.forEach(a=>{a.pause();a.currentTime=ms});return scenes.map(el=>Number(getComputedStyle(el).opacity))};
-        const phases=[1000,63000,123000,183000,243000,303000,361000].map(activeAt);
+        const phases=[1000,33000,63000,93000,123000,153000,183000,213000,243000,271000].map(activeAt);
+        const durationOk=fades.every(a=>a.effect.getTiming().duration===270000);
         fades.forEach(a=>{a.currentTime=0;a.play()});
         const r=bg.getBoundingClientRect(),signature=bg.querySelector(".sak-nature-signature");
         const sr=signature.getBoundingClientRect();
-        const expected=[0,1,2,3,4,5,0];
-        const correctPhases=phases.every((phase,i)=>phase.length===6&&phase[0]>.95&&phase.slice(1).every((opacity,j)=>expected[i]===j+1?opacity>.95:opacity<.05));
-        const ok=images.length===6&&images.every(Boolean)&&fades.length===5&&correctPhases&&
+        const expected=[0,1,2,3,4,5,6,7,8,0];
+        const correctPhases=phases.every((phase,i)=>phase.length===9&&phase[0]>.95&&phase.slice(1).every((opacity,j)=>expected[i]===j+1?opacity>.95:opacity<.05));
+        const ok=images.length===9&&images.every(Boolean)&&fades.length===8&&correctPhases&&durationOk&&
           r.width>=innerWidth-1&&r.height>=innerHeight-1&&getComputedStyle(bg).pointerEvents==="none"&&
           signature.textContent==="sakaker.co"&&sr.left>=0&&sr.right<=innerWidth+1&&sr.top>=0&&sr.bottom<=innerHeight+1;
         return {ok,images,phases,clockCount:clocks.length,signature:signature.textContent,viewport:[r.width,r.height]};
