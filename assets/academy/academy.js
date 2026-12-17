@@ -1,0 +1,105 @@
+import {levels,unlocked,grade,cleanProgress,recordResult,makeAttempt} from './curriculum.js';
+import {paintCertificateSeal,drawCertificate} from './certificate.js';
+const $=id=>document.getElementById(id);
+const el=(tag,text='',className='')=>{const e=document.createElement(tag);if(text)e.textContent=text;if(className)e.className=className;return e;};
+const button=(text,fn,cls='secondary')=>{const e=el('button',text,cls);e.type='button';e.addEventListener('click',fn);return e;};
+const get=(store,key)=>{try{return store.getItem(key);}catch{return null;}};
+let identity={};try{identity=JSON.parse(get(sessionStorage,'sakAcademyIdentity')||'{}')||{};}catch{}
+const identityId=typeof identity.uid==='string'&&identity.uid&&identity.uid.length<=160?identity.uid:'guest';
+const storageKey='sakaker-academy-v1:'+identityId;
+const params=new URLSearchParams(location.search);
+let en=(params.get('lang')||get(localStorage,'sakAcademyLang')||'ar')==='en';
+const tr=(ar,english)=>en?english:ar;
+const localised=pair=>pair[en?1:0];
+let progress;try{progress=cleanProgress(JSON.parse(get(localStorage,storageKey)||'{}'));}catch{progress=cleanProgress({});}
+let selected=levels.find(l=>unlocked(progress,l.id)&&!progress.completed.includes(l.id))?.id||3;
+let lessonIndex=0, mode='lessons', quiz=null, result=null, storageOK=true;
+let recipient='';
+const validName=name=>name.length>=2&&name.length<=70&&/^\p{Script=Latin}[\p{Script=Latin}\p{M} .’'-]*$/u.test(name)&&!name.includes('@');
+if(typeof identity.name==='string'&&validName(identity.name.trim()))recipient=identity.name.trim();
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(progress));}catch{storageOK=false;}}
+function status(){ $('storage-status').textContent=storageOK?tr('يُحفظ تقدمك في هذا المتصفح.','Your progress is stored in this browser.'):tr('التخزين غير متاح؛ لن يُحفظ التقدم بعد إغلاق الصفحة.','Storage is unavailable; progress will not survive closing this page.');}
+function setLanguage(){
+ document.documentElement.lang=en?'en':'ar';document.documentElement.dir=en?'ltr':'rtl';
+ document.title=tr('أكاديمية أبو القمر زمرد | سكاكر','Abu Alqamar Zumurrud Academy | Sakaker');
+ $('academy-title').textContent=tr('أكاديمية أبو القمر زمرد','Abu Alqamar Zumurrud Academy');
+ $('subtitle').textContent=tr('تعليم اللغة الإنجليزية للمبتدئين','English for beginners');
+ $('lang').textContent=en?'العربية':'English';
+ document.querySelector('.back').textContent=tr('سكاكر · العودة','Sakaker · Back');
+ $('levels').setAttribute('aria-label',tr('المستويات','Levels'));
+}
+function announce(message){let n=$('academy-notice');if(n)n.textContent=message;}
+$('lang').addEventListener('click',()=>{en=!en;try{localStorage.setItem('sakAcademyLang',en?'en':'ar');}catch{}render();});
+function speak(text){try{
+ if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){announce(tr('النطق الصوتي غير متاح في هذا المتصفح.','Speech playback is unavailable in this browser.'));return;}
+ speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang='en-US';utterance.rate=.82;
+ const voice=speechSynthesis.getVoices().find(v=>/^en[-_]/i.test(v.lang));if(voice)utterance.voice=voice;
+ utterance.onerror=()=>announce(tr('تعذر تشغيل الصوت. تحقق من إعدادات جهازك.','Audio could not play. Check your device settings.'));speechSynthesis.speak(utterance);
+ }catch{announce(tr('تعذر تشغيل الصوت.','Audio could not play.'));}}
+function summary(){
+ $('summary').replaceChildren(el('span',tr('المستويات المجتازة: ','Levels passed: ')+progress.completed.length+' / 3'));
+ const bar=el('div','','track');bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','3');bar.setAttribute('aria-valuenow',String(progress.completed.length));
+ const fill=el('i');fill.style.width=(progress.completed.length/3*100)+'%';bar.append(fill);$('summary').append(bar);
+ $('levels').replaceChildren();
+ levels.forEach(l=>{
+  const done=progress.completed.includes(l.id),open=unlocked(progress,l.id);
+  const tile=button('',()=>{selected=l.id;mode='lessons';quiz=null;result=null;lessonIndex=0;render();},'level'+(selected===l.id?' active':'')+(done?' completed':''));
+  tile.disabled=!open;tile.setAttribute('aria-pressed',String(selected===l.id));
+  const num=el('span',String(l.id),'number');tile.append(num,el('strong',localised(l.title)),el('small',localised(l.description)),el('span',done?tr('✓ تم الاجتياز · الشهادة متاحة','✓ Passed · Certificate available'):open?tr('متاح الآن','Available'):tr('مقفل حتى اجتياز المستوى السابق','Locked until previous level is passed'),'state'));
+  $('levels').append(tile);
+ });
+}
+function panel(){const p=$('workspace');p.replaceChildren();return p;}
+function notice(p){const n=el('p','','inline-note');n.id='academy-notice';n.setAttribute('role','status');p.append(n);}
+function practice(level){
+ const p=panel();p.append(el('h2',localised(level.title)),el('p',localised(level.description)));
+ const completed=progress.lessons[level.id]||[];
+ const list=el('div','','lesson-list');
+ level.lessons.forEach((lesson,i)=>{let b=button(localised(lesson.title),()=>{lessonIndex=i;render();},'lesson'+(lessonIndex===i?' selected':''));b.setAttribute('aria-pressed',String(lessonIndex===i));if(completed.includes(i))b.append(el('small',tr('✓ تمت المراجعة','✓ Reviewed')));list.append(b);});p.append(list);
+ const lesson=level.lessons[lessonIndex];const content=el('div','','lesson-content');content.append(el('h3',localised(lesson.title)));if(lesson.note)content.append(el('p',localised(lesson.note)));
+ const words=el('div','','words');
+ for(const item of lesson.items){
+  const card=el('article','','word'),word=el('strong',item[0]);word.lang='en';card.append(word,el('span',item[1],'translation'));
+  if(item[2]){const example=el('span',item[2],'example');example.lang='en';card.append(example);
+   card.append(button(tr('🔊 نطق الحرف','🔊 Letter'),()=>speak(item[0].split(' ')[0]),'listen'),button(tr('🔊 نطق المثال','🔊 Example'),()=>speak(item[2]),'listen'));}
+  else card.append(button(tr('🔊 استمع','🔊 Listen'),()=>speak(item[0]),'listen'));
+  words.append(card);
+ }
+ content.append(words);p.append(content);notice(p);
+ const actions=el('div','','actions');
+ actions.append(button(tr('إنهاء مراجعة الدرس','Mark lesson reviewed'),()=>{progress.lessons[level.id]=[...new Set([...completed,lessonIndex])];save();if(lessonIndex<level.lessons.length-1)lessonIndex++;render();},'primary'));
+ actions.append(button(tr('اختبار المستوى (100% للنجاح)','Take level test (100% to pass)'),()=>{quiz={index:0,answers:[],choice:null,questions:makeAttempt(level.questions)};mode='quiz';render();}));
+ if(progress.completed.includes(level.id))actions.append(button(tr('شهادة المستوى بالإنجليزية','Level certificate in English'),()=>{mode='certificate';render();}));
+ p.append(actions);
+}
+function showQuiz(level){
+ const p=panel(),questions=quiz.questions,q=questions[quiz.index];
+ p.append(el('h2',tr('اختبار المستوى ','Level test ')+level.id),el('p',tr('السؤال ','Question ')+(quiz.index+1)+' / '+questions.length+' · '+tr('النجاح يتطلب الإجابة الصحيحة عن جميع الأسئلة.','All answers must be correct to pass.'),'progress-text'),el('h3',en?q.en:q.ar));
+ q.choices.forEach((value,i)=>{let b=button(value,()=>{quiz.choice=i;render();},'quiz-option'+(quiz.choice===i?' selected':''));b.setAttribute('aria-pressed',String(quiz.choice===i));p.append(b);});
+ const actions=el('div','','actions'),next=button(quiz.index===questions.length-1?tr('إظهار النتيجة','Show result'):tr('التالي','Next'),()=>{if(quiz.choice===null)return;quiz.answers.push(quiz.choice);if(quiz.index+1===questions.length){result=grade(questions,quiz.answers);progress=recordResult(progress,level.id,result);save();mode='result';}else{quiz.index++;quiz.choice=null;}render();},'primary');next.disabled=quiz.choice===null;actions.append(next,button(tr('العودة للدروس','Back to lessons'),()=>{mode='lessons';quiz=null;render();}));p.append(actions);
+}
+function showResult(level){
+ const p=panel(),r=result;p.append(el('h2',tr('نتيجة المستوى ','Level result ')+level.id));const box=el('div','','result'+(r.passed?'':' fail'));box.append(el('h3',Math.round(r.score/r.total*100)+'%'),el('p',r.passed?tr('مبروك! اجتزت المستوى بنجاح.','Congratulations! You passed this level.'):tr('تحتاج إلى 100% للحصول على الشهادة. راجع الإجابات ثم أعد المحاولة.','You need 100% to receive a certificate. Review the answers and try again.')),el('p',r.score+' / '+r.total));p.append(box);
+ if(!r.passed){const review=el('div');quiz.questions.forEach((q,i)=>{if(quiz.answers[i]!==q.answer)review.append(el('p',(en?q.en:q.ar)+' — '+tr('الصحيح: ','Correct: ')+q.choices[q.answer]));});p.append(review);}
+ const actions=el('div','','actions');if(r.passed){actions.append(button(tr('عرض الشهادة الإنجليزية','View English certificate'),()=>{mode='certificate';render();},'primary'));if(level.id<3)actions.append(button(tr('المستوى التالي','Next level'),()=>{selected=level.id+1;lessonIndex=0;mode='lessons';render();}));}
+ actions.append(button(tr('إعادة الاختبار','Retry test'),()=>{mode='quiz';quiz={index:0,answers:[],choice:null,questions:makeAttempt(level.questions)};render();}),button(tr('العودة للدروس','Back to lessons'),()=>{mode='lessons';render();}));p.append(actions);
+}
+function showCertificate(level){
+ if(!progress.completed.includes(level.id)){mode='lessons';practice(level);return;}
+ const p=panel();p.append(el('h2',tr('شهادة اجتياز المستوى','Level completion certificate')),el('p',tr('تصدر الشهادة باللغة الإنجليزية فقط. اكتب اسمك بالإنجليزية كما تريد ظهوره، دون بريد إلكتروني.','Certificates are issued only in English. Enter your name in English as it should appear; not an email address.')));
+ const label=el('label',tr('الاسم باللغة الإنجليزية','Name in English'));label.htmlFor='recipient';const input=el('input','','name-field');input.id='recipient';input.lang='en';input.dir='ltr';input.maxLength=70;input.autocomplete='name';input.value=recipient;input.placeholder='Your name in English';p.append(label,el('div'));p.append(input);
+ const card=el('section','','certificate');card.lang='en';card.dir='ltr';const name=el('strong',recipient||'Your name','recipient');
+ card.append(el('p','SAKAKER · Abu Alqamar Zumurrud Academy'),el('h3','Certificate of Level Completion'),el('p','Presented to'),name,el('p','Level '+level.id+' · '+level.title[1]),el('p','English for beginners'),el('div','100%','percent'),el('p','Excellent · Level passed'),el('p','Congratulations from Sakaker!'),el('p',new Intl.DateTimeFormat('en-GB',{dateStyle:'long',timeZone:'Asia/Riyadh'}).format(new Date())));
+ const seal=el('canvas');seal.width=480;seal.height=480;seal.setAttribute('role','img');seal.setAttribute('aria-label','Sakaker achievement seal');const sealCtx=seal.getContext('2d');if(sealCtx)paintCertificateSeal(sealCtx,240,240,236,true);card.append(seal);p.append(card);
+ notice(p);const actions=el('div','','actions');const download=button(tr('تحميل شهادة PNG','Download PNG certificate'),async()=>{
+ const n=input.value.trim();if(!validName(n)){announce(tr('أدخل اسماً باللغة الإنجليزية دون بريد إلكتروني.','Enter a valid English name, not an email address.'));return;}download.disabled=true;
+ try{if(document.fonts?.ready)await document.fonts.ready;const canvas=el('canvas');drawCertificate(canvas,{name:n,level:level.id,levelTitle:level.title[1]});const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG unavailable');
+ const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download='sakaker-academy-level-'+level.id+'-certificate.png';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ }catch{announce(tr('تعذر التحميل. حاول مرة أخرى.','Download failed. Please try again.'));}finally{download.disabled=!validName(input.value.trim());}
+ },'primary');
+ download.disabled=!validName(recipient);input.addEventListener('input',()=>{recipient=input.value.trim();name.textContent=recipient||'Your name';download.disabled=!validName(recipient);});
+ actions.append(download,button(tr('العودة للدروس','Back to lessons'),()=>{mode='lessons';render();}));p.append(actions);
+}
+function render(){setLanguage();summary();const level=levels[selected-1];if(mode==='quiz')showQuiz(level);else if(mode==='result')showResult(level);else if(mode==='certificate')showCertificate(level);else practice(level);status();}
+render();
+
