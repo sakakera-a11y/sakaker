@@ -4,8 +4,10 @@ const browser=await chromium.launch({headless:true});
 try{
  for(const [width,height] of [[320,720],[390,844],[1366,768],[1920,1080]]){
   const page=await browser.newPage({viewport:{width,height}});
+  page.setDefaultTimeout(10000);
+  await page.route('**/*',route=>route.request().url().startsWith('http://127.0.0.1:9001/')?route.continue():route.abort());
   await page.goto('http://127.0.0.1:9001/index.html',{waitUntil:'commit',timeout:20000});
-  await page.waitForFunction(()=>document.getElementById('loginOverlay')?.style.getPropertyPriority('display')==='important',null,{timeout:20000});
+  await page.waitForFunction(()=>document.readyState!=='loading',null,{timeout:20000});
   await page.waitForFunction(()=>['sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher'].every(id=>document.getElementById(id)),null,{timeout:20000});
   const ids=['sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns'];
   const hidden=()=>page.evaluate(ids=>ids.every(id=>{const e=document.getElementById(id);return e&&!e.closest('#loginOverlay')&&getComputedStyle(e).display==='none';}),ids);
@@ -19,12 +21,16 @@ try{
    const g=id=>document.getElementById(id),r=id=>g(id).getBoundingClientRect();
    const visible=id=>{const e=g(id),b=r(id),s=getComputedStyle(e);return s.display!=='none'&&s.visibility==='visible'&&b.width>0&&b.height>0&&b.left>=-1&&b.right<=innerWidth+1&&b.top>=-1&&b.bottom<=innerHeight+1;};
    const m=r('sakMediaLibraryButton'),i=r('sakCastleIndexIcon'),a=r('sakAcademyLauncher'),v=r('sakSiteVideoPreview'),ai=r('sakakerAIToolsLauncher'),b=r('sakakerBusinessIcon'),h=r('sakBottomHolidayCountdowns');
-   return {media:visible('sakMediaLibraryButton')&&g('sakMediaLibraryButton').parentElement?.id==='sakakerTopTools'&&m.top>=Math.max(i.bottom,a.bottom)-1,
+   const circle=g('sakSiteVideoPreview').querySelector('.video-circle'),frame=circle.querySelector('iframe'),style=getComputedStyle(circle),fs=getComputedStyle(frame);
+   const blockers=['sakakerTopTools','logoutButton','sakakerDockReopenButton'].map(id=>g(id)?.getBoundingClientRect()).filter(r=>r?.width&&r?.height);
+   const overlap=blockers.some(r=>v.left<r.right&&v.right>r.left&&v.top<r.bottom&&v.bottom>r.top);
+   return {rectangle:Math.abs(v.width/v.height-16/9)<.035&&style.clipPath==='none'&&style.borderRadius==='12px'&&fs.clipPath==='none'&&fs.borderRadius==='0px'&&!overlap,
+    media:visible('sakMediaLibraryButton')&&g('sakMediaLibraryButton').parentElement?.id==='sakakerTopTools'&&m.top>=Math.max(i.bottom,a.bottom)-1,
     video:visible('sakSiteVideoPreview')&&v.top>=Math.max(ai.bottom,b.bottom)-1,
     countdowns:visible('sakBottomHolidayCountdowns')&&h.left<=12&&h.bottom>=innerHeight-100&&g('sakBottomHolidayCountdowns').querySelectorAll('.sak-festival').length===2,
     rects:{m:[m.x,m.y,m.width,m.height],v:[v.x,v.y,v.width,v.height],h:[h.x,h.y,h.width,h.height]}};
   });
-  console.log(width,height,JSON.stringify(result));assert(result.media&&result.video&&result.countdowns,'site placements');
+  console.log(width,height,JSON.stringify(result));assert(result.media&&result.video&&result.countdowns&&result.rectangle,'site placements and original rectangular preview');
   await page.locator('#sakMediaLibraryButton').click({timeout:8000});
   assert(await page.locator('#sakMediaLibraryDialog[open]').isVisible(),'media opens');
   assert.equal(await page.locator('#sakMediaLibraryDialog .sakCastleSectionButton').count(),2);
@@ -32,7 +38,7 @@ try{
   assert.equal(await page.locator('#sakMediaLibraryDialog[open]').count(),0);
   await page.locator('#sakSiteVideoPreview .video-circle').click({timeout:8000});
   assert(await page.locator('#sakCrystalDialog[open]').isVisible(),'video opens');
-  await page.locator('#sakCrystalDialog button').first().click();
+  await page.locator('#sakCrystalDialog .crystal-close').click({timeout:8000});
   await page.evaluate(()=>document.body.classList.add('locked'));
   assert(await hidden(),'login after sign-out');
   await page.close();
