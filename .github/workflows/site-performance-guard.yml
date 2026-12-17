@@ -8,6 +8,9 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'sw.js'
+      - '_headers'
+      - 'tests/performance-regressions.mjs'
       - 'assets/**'
       - 'videos.html'
       - 'books.html'
@@ -30,6 +33,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify staged loading and background work
+        run: node tests/performance-regressions.mjs
 
       - name: Report large files and page weight
         shell: python
