@@ -16,9 +16,9 @@ try {
  for(const [width,height] of [[320,720],[390,844],[844,390],[768,1024],[1366,768],[1920,1080]]){
   const context=await browser.newContext({viewport:{width,height}});
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(s=>{if(!sessionStorage.getItem('solitaire-fixture-initialized')){localStorage.setItem('sakaker.solitaire.v1.guest',JSON.stringify(s));sessionStorage.setItem('solitaire-fixture-initialized','1')}},fixture);
   await page.goto(url+'/solitaire.html?lang=ar');await page.locator('#stock').waitFor();
-  await page.evaluate(s=>localStorage.setItem('sakaker.solitaire.v1.guest',JSON.stringify(s)),fixture);
-  await page.reload();await page.locator('[data-card="0"]').click();await page.locator('[data-target="foundation:0:"]').click();
+  await page.locator('[data-card="0"]').click();await page.locator('[data-target="foundation:0:"]').click();
   assert.equal(await page.locator('#progress').innerText(),'1/52');await page.locator('#undo').click();assert.equal(await page.locator('#progress').innerText(),'0/52');
   await page.locator('#stock').click();assert.equal(await page.locator('#moves').innerText(),'1');await page.reload();assert.equal(await page.locator('#moves').innerText(),'1');
   await page.locator('#language').click();assert.equal(await page.locator('html').getAttribute('lang'),'en');assert.equal(await page.locator('#new').innerText(),'New game');
