@@ -24,5 +24,6 @@ backup={schema:99,progress:remote};let before=requested.length;await assert.reje
 failStatus=403;await assert.rejects(()=>drive.synchronize(local),/403/);assert.equal(drive.account(),'Test account');
 failStatus=401;await assert.rejects(()=>drive.synchronize(local),/expired/);assert.equal(drive.account(),'');
 failStatus=0;await drive.connect();await drive.disconnect();assert.equal(drive.account(),'');await assert.rejects(()=>drive.synchronize(local),/expired/);
+const alumni=mergeProgress({completed:[1,2,3],awards:{3:{date:'2026-12-17'}}},{completed:[1,2,3,4],awards:{4:{date:'2026-12-17',name:'Graduate Student'}}});assert.deepEqual(alumni.completed,[1,2,3,4]);assert.equal(alumni.awards[4].name,'Graduate Student');
 console.log('PASS: minimal appData scope, private create/read/update, merged completions and certificate metadata, authorization and failure handling');
 

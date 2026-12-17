@@ -19,19 +19,24 @@ export function paintCertificateSeal(ctx,cx,cy,r,en){
  ctx.direction='ltr';text('SAKAKER.CO',57,15,'bold',142);
  ctx.restore();
 }
+export function certificateDetails(level,levelTitle){
+ const final=level===4;
+ return final?{heading:'Certificate of Course Completion',subject:'English Language Fundamentals',subtitle:'Completed all four levels at Sakaker',achievement:'Excellent · Course completed',filename:'sakaker-academy-english-fundamentals-certificate.png'}:{heading:'Certificate of Level Completion',subject:'Level '+level+' · '+levelTitle,subtitle:'English for beginners',achievement:'Excellent · Level passed',filename:'sakaker-academy-level-'+level+'-certificate.png'};
+}
 export function drawCertificate(canvas,{name,level,levelTitle,date=new Date()}){
  const en=true; // The academy issues English-only certificates.
+ const details=certificateDetails(level,levelTitle);
  canvas.width=1600;canvas.height=1100;const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');
  ctx.fillStyle='#fff9e8';ctx.fillRect(0,0,1600,1100);ctx.strokeStyle='#b79440';ctx.lineWidth=12;ctx.strokeRect(35,35,1530,1030);ctx.lineWidth=3;ctx.strokeRect(55,55,1490,990);
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction=en?'ltr':'rtl';
  const line=(value,y,size,colour='#352b16',weight='normal')=>{ctx.font=weight+' '+size+'px DejaVu Sans, Tahoma, Arial, sans-serif';ctx.fillStyle=colour;ctx.fillText(value,800,y,1390);};
  line(en?'SAKAKER · Abu Alqamar Zumurrud Academy':'سكاكر · أكاديمية أبو القمر زمرد',130,43,'#352b16','bold');
- line(en?'Certificate of Level Completion':'شهادة اجتياز المستوى',235,65,'#92701e','bold');
+ line(details.heading,235,65,'#92701e','bold');
  line(en?'Presented to':'تُمنح إلى',335,35);line(name,425,60,'#352b16','bold');
- line((en?'Level ':'المستوى ')+level+' · '+levelTitle,535,43,'#352b16','bold');
- line(en?'English for beginners':'تعليم اللغة الإنجليزية للمبتدئين',610,34);
+ line(details.subject,535,43,'#352b16','bold');
+ line(details.subtitle,610,34);
  line('100%',715,90,'#17633e','bold');
- line(en?'Excellent · Level passed':'ممتاز · تم اجتياز المستوى بنجاح',825,39,'#92701e','bold');
+ line(details.achievement,825,39,'#92701e','bold');
  line(en?'Congratulations from Sakaker!':'تهانينا من موقع سكاكر!',910,36);
  line(new Intl.DateTimeFormat(en?'en-GB':'ar-SA',{dateStyle:'long',calendar:'gregory',timeZone:'Asia/Riyadh'}).format(date),985,30);
  paintCertificateSeal(ctx,en?1378:222,900,118,en);

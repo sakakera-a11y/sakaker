@@ -1,5 +1,5 @@
 import {levels,unlocked,grade,cleanProgress,recordResult,makeAttempt,isEnglishName,saudiDate,mergeProgress} from './curriculum.js';
-import {paintCertificateSeal,drawCertificate} from './certificate.js';
+import {paintCertificateSeal,drawCertificate,certificateDetails} from './certificate.js';
 import {academyDrive} from './drive-sync.js';
 const $=id=>document.getElementById(id);
 const el=(tag,text='',className='')=>{const e=document.createElement(tag);if(text)e.textContent=text;if(className)e.className=className;return e;};
@@ -13,7 +13,7 @@ let en=(params.get('lang')||get(localStorage,'sakAcademyLang')||'ar')==='en';
 const tr=(ar,english)=>en?english:ar;
 const localised=pair=>pair[en?1:0];
 let progress;try{progress=cleanProgress(JSON.parse(get(localStorage,storageKey)||'{}'));}catch{progress=cleanProgress({});}
-let selected=levels.find(l=>unlocked(progress,l.id)&&!progress.completed.includes(l.id))?.id||3;
+let selected=levels.find(l=>unlocked(progress,l.id)&&!progress.completed.includes(l.id))?.id||levels.length;
 let lessonIndex=0, mode='lessons', quiz=null, result=null, storageOK=true;
 let recipient='';
 const validName=isEnglishName;
@@ -28,7 +28,7 @@ function renderDrive(){
   const sync=button(tr('حفظ واستعادة','Save & restore'),async()=>{
    if(!confirm(tr('سيتم دمج تقدم الأكاديمية المحلي مع التقدم المحفوظ في حساب Google المتصل. المتابعة؟','Merge this device’s academy progress with the connected Google account?')))return;
    driveBusy=true;driveMessage='';renderDrive();
-   try{progress=mergeProgress(progress,await academyDrive.synchronize(progress));save();driveMessage='synced';if(mode==='result'||mode==='quiz'){mode='lessons';quiz=null;result=null;}selected=levels.find(l=>unlocked(progress,l.id)&&!progress.completed.includes(l.id))?.id||3;lessonIndex=0;mode='lessons';render();}
+   try{progress=mergeProgress(progress,await academyDrive.synchronize(progress));save();driveMessage='synced';if(mode==='result'||mode==='quiz'){mode='lessons';quiz=null;result=null;}selected=levels.find(l=>unlocked(progress,l.id)&&!progress.completed.includes(l.id))?.id||levels.length;lessonIndex=0;mode='lessons';render();}
    catch(e){driveMessage=e.message.includes('403')?'permission':e.message.includes('expired')?'expired':'error';}
    finally{driveBusy=false;renderDrive();}
   },'primary');sync.disabled=driveBusy||mode==='quiz';actions.append(sync);
@@ -50,6 +50,18 @@ function setLanguage(){
  document.querySelector('.back').textContent=tr('سكاكر · العودة','Sakaker · Back');
  $('levels').setAttribute('aria-label',tr('المستويات','Levels'));
 }
+function renderGuide(){
+ $('guide-title').textContent=tr('دليل الطالب — طريقة الدراسة والشهادات','Student guide — Study & certificates');
+ const content=$('guide-content');content.replaceChildren();
+ const steps=[
+  [tr('ابدأ بالمستوى الأول','Start with level 1'),tr('ادرس الحروف والأرقام، ثم الكلمات، ثم الجمل والمحادثة. استخدم زر الاستماع لتدريب النطق، وحمّل كتيب PDF للمراجعة.','Study letters and numbers, then vocabulary, sentences and conversation. Use Listen to practise pronunciation and download the PDF workbook.')],
+  [tr('اجتز اختبار كل مستوى','Pass each level test'),tr('أجب عن جميع الأسئلة بشكل صحيح (100%). يمكنك إعادة الاختبار بعد مراجعة الإجابات الخاطئة. يُفتح المستوى التالي بعد النجاح.','Answer every question correctly (100%). Review incorrect answers and retry as needed. Passing unlocks the next level.')],
+  [tr('راجع جميع المستويات في المستوى الرابع','Take the final comprehensive assessment'),tr('بعد اجتياز المستويات الثلاثة، راجع الحروف والكلمات والجمل والمحادثة في المستوى الرابع. أجب عن 36 سؤالاً بنسبة 100% لإتمام الدراسة.','After passing the first three levels, review letters, vocabulary, sentences and conversation in level 4. Pass all 36 questions to complete the course.')],
+  [tr('أصدر شهادتك باللغة الإنجليزية','Issue your English certificate'),tr('بعد النجاح اضغط عرض الشهادة، واكتب اسمك بالإنجليزية في خانة الاسم، ثم حمّل صورة PNG بالختم الذهبي. عند اجتياز المستوى الرابع تحصل على شهادة إتمام أساسيات اللغة الإنجليزية من سكاكر.','After passing, select View English certificate, enter your name in English, then download the sealed PNG. Passing level 4 awards the Sakaker English Language Fundamentals course completion certificate.')],
+  [tr('احفظ تقدمك اختيارياً','Save your progress (optional)'),tr('يُحفظ تقدمك محلياً. اربط حساب Google Drive واضغط حفظ واستعادة للمزامنة بين الأجهزة. لا تحتاج إلى ربط Drive للدراسة أو تنزيل الشهادات.','Progress is stored locally. Connect Google Drive and select Save & restore to sync across devices. Drive is not required for study or certificates.')]
+ ];
+ const list=el('ol','','guide-steps');for(const [title,desc] of steps){const item=el('li');item.append(el('strong',title),el('p',desc));list.append(item);}content.append(list);
+}
 function announce(message){let n=$('academy-notice');if(n)n.textContent=message;}
 $('lang').addEventListener('click',()=>{en=!en;try{localStorage.setItem('sakAcademyLang',en?'en':'ar');}catch{}render();});
 function speak(text){try{
@@ -59,9 +71,9 @@ function speak(text){try{
  utterance.onerror=()=>announce(tr('تعذر تشغيل الصوت. تحقق من إعدادات جهازك.','Audio could not play. Check your device settings.'));speechSynthesis.speak(utterance);
  }catch{announce(tr('تعذر تشغيل الصوت.','Audio could not play.'));}}
 function summary(){
- $('summary').replaceChildren(el('span',tr('المستويات المجتازة: ','Levels passed: ')+progress.completed.length+' / 3'));
- const bar=el('div','','track');bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','3');bar.setAttribute('aria-valuenow',String(progress.completed.length));
- const fill=el('i');fill.style.width=(progress.completed.length/3*100)+'%';bar.append(fill);$('summary').append(bar);
+ $('summary').replaceChildren(el('span',tr('المستويات المجتازة: ','Levels passed: ')+progress.completed.length+' / '+levels.length));
+ const bar=el('div','','track');bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',String(levels.length));bar.setAttribute('aria-valuenow',String(progress.completed.length));
+ const fill=el('i');fill.style.width=(progress.completed.length/levels.length*100)+'%';bar.append(fill);$('summary').append(bar);
  $('levels').replaceChildren();
  levels.forEach(l=>{
   const done=progress.completed.includes(l.id),open=unlocked(progress,l.id);
@@ -96,33 +108,33 @@ function practice(level){
 }
 function showQuiz(level){
  const p=panel(),questions=quiz.questions,q=questions[quiz.index];
- p.append(el('h2',tr('اختبار المستوى ','Level test ')+level.id),el('p',tr('السؤال ','Question ')+(quiz.index+1)+' / '+questions.length+' · '+tr('النجاح يتطلب الإجابة الصحيحة عن جميع الأسئلة.','All answers must be correct to pass.'),'progress-text'),el('h3',en?q.en:q.ar));
+ p.append(el('h2',level.id===4?tr('الاختبار النهائي الشامل','Comprehensive final assessment'):tr('اختبار المستوى ','Level test ')+level.id),el('p',tr('السؤال ','Question ')+(quiz.index+1)+' / '+questions.length+' · '+tr('النجاح يتطلب الإجابة الصحيحة عن جميع الأسئلة.','All answers must be correct to pass.'),'progress-text'),el('h3',en?q.en:q.ar));
  q.choices.forEach((value,i)=>{let b=button(value,()=>{quiz.choice=i;render();},'quiz-option'+(quiz.choice===i?' selected':''));b.setAttribute('aria-pressed',String(quiz.choice===i));p.append(b);});
  const actions=el('div','','actions'),next=button(quiz.index===questions.length-1?tr('إظهار النتيجة','Show result'):tr('التالي','Next'),()=>{if(quiz.choice===null)return;quiz.answers.push(quiz.choice);if(quiz.index+1===questions.length){result=grade(questions,quiz.answers);progress=recordResult(progress,level.id,result);save();mode='result';}else{quiz.index++;quiz.choice=null;}render();},'primary');next.disabled=quiz.choice===null;actions.append(next,button(tr('العودة للدروس','Back to lessons'),()=>{mode='lessons';quiz=null;render();}));p.append(actions);
 }
 function showResult(level){
- const p=panel(),r=result;p.append(el('h2',tr('نتيجة المستوى ','Level result ')+level.id));const box=el('div','','result'+(r.passed?'':' fail'));box.append(el('h3',Math.round(r.score/r.total*100)+'%'),el('p',r.passed?tr('مبروك! اجتزت المستوى بنجاح.','Congratulations! You passed this level.'):tr('تحتاج إلى 100% للحصول على الشهادة. راجع الإجابات ثم أعد المحاولة.','You need 100% to receive a certificate. Review the answers and try again.')),el('p',r.score+' / '+r.total));p.append(box);
+ const p=panel(),r=result;p.append(el('h2',tr('نتيجة المستوى ','Level result ')+level.id));const box=el('div','','result'+(r.passed?'':' fail'));box.append(el('h3',Math.round(r.score/r.total*100)+'%'),el('p',r.passed?(level.id===4?tr('مبروك! أتممت دراسة أساسيات اللغة الإنجليزية في سكاكر.','Congratulations! You completed English Language Fundamentals at Sakaker.'):tr('مبروك! اجتزت المستوى بنجاح.','Congratulations! You passed this level.')):tr('تحتاج إلى 100% للحصول على الشهادة. راجع الإجابات ثم أعد المحاولة.','You need 100% to receive a certificate. Review the answers and try again.')),el('p',r.score+' / '+r.total));p.append(box);
  if(!r.passed){const review=el('div');quiz.questions.forEach((q,i)=>{if(quiz.answers[i]!==q.answer)review.append(el('p',(en?q.en:q.ar)+' — '+tr('الصحيح: ','Correct: ')+q.choices[q.answer]));});p.append(review);}
- const actions=el('div','','actions');if(r.passed){actions.append(button(tr('عرض الشهادة الإنجليزية','View English certificate'),()=>{mode='certificate';render();},'primary'));if(level.id<3)actions.append(button(tr('المستوى التالي','Next level'),()=>{selected=level.id+1;lessonIndex=0;mode='lessons';render();}));}
+ const actions=el('div','','actions');if(r.passed){actions.append(button(tr('عرض الشهادة الإنجليزية','View English certificate'),()=>{mode='certificate';render();},'primary'));if(level.id<levels.length)actions.append(button(tr('المستوى التالي','Next level'),()=>{selected=level.id+1;lessonIndex=0;mode='lessons';render();}));}
  actions.append(button(tr('إعادة الاختبار','Retry test'),()=>{mode='quiz';quiz={index:0,answers:[],choice:null,questions:makeAttempt(level.questions)};render();}),button(tr('العودة للدروس','Back to lessons'),()=>{mode='lessons';render();}));p.append(actions);
 }
 function showCertificate(level){
  if(!progress.completed.includes(level.id)){mode='lessons';practice(level);return;}
- const p=panel();p.append(el('h2',tr('شهادة اجتياز المستوى','Level completion certificate')),el('p',tr('تصدر الشهادة باللغة الإنجليزية فقط. اكتب اسمك بالإنجليزية كما تريد ظهوره، دون بريد إلكتروني.','Certificates are issued only in English. Enter your name in English as it should appear; not an email address.')));
+ const details=certificateDetails(level.id,level.title[1]);const p=panel();p.append(el('h2',level.id===4?tr('شهادة إتمام الدراسة','Course completion certificate'):tr('شهادة اجتياز المستوى','Level completion certificate')),el('p',tr('تصدر الشهادة باللغة الإنجليزية فقط. اكتب اسمك بالإنجليزية كما تريد ظهوره، دون بريد إلكتروني.','Certificates are issued only in English. Enter your name in English as it should appear; not an email address.')));
  const award=progress.awards?.[level.id]||{date:saudiDate()};if(award.name)recipient=award.name;const awardDate=new Date(award.date+'T12:00:00Z');
  const label=el('label',tr('الاسم باللغة الإنجليزية','Name in English'));label.htmlFor='recipient';const input=el('input','','name-field');input.id='recipient';input.lang='en';input.dir='ltr';input.maxLength=70;input.autocomplete='name';input.value=recipient;input.placeholder='Your name in English';p.append(label,el('div'));p.append(input);
  const card=el('section','','certificate');card.lang='en';card.dir='ltr';const name=el('strong',recipient||'Your name','recipient');
- card.append(el('p','SAKAKER · Abu Alqamar Zumurrud Academy'),el('h3','Certificate of Level Completion'),el('p','Presented to'),name,el('p','Level '+level.id+' · '+level.title[1]),el('p','English for beginners'),el('div','100%','percent'),el('p','Excellent · Level passed'),el('p','Congratulations from Sakaker!'),el('p',new Intl.DateTimeFormat('en-GB',{dateStyle:'long',timeZone:'Asia/Riyadh'}).format(awardDate)));
+ card.append(el('p','SAKAKER · Abu Alqamar Zumurrud Academy'),el('h3',details.heading),el('p','Presented to'),name,el('p',details.subject),el('p',details.subtitle),el('div','100%','percent'),el('p',details.achievement),el('p','Congratulations from Sakaker!'),el('p',new Intl.DateTimeFormat('en-GB',{dateStyle:'long',timeZone:'Asia/Riyadh'}).format(awardDate)));
  const seal=el('canvas');seal.width=480;seal.height=480;seal.setAttribute('role','img');seal.setAttribute('aria-label','Sakaker achievement seal');const sealCtx=seal.getContext('2d');if(sealCtx)paintCertificateSeal(sealCtx,240,240,236,true);card.append(seal);p.append(card);
  notice(p);const actions=el('div','','actions');const download=button(tr('تحميل شهادة PNG','Download PNG certificate'),async()=>{
  const n=input.value.trim();if(!validName(n)){announce(tr('أدخل اسماً باللغة الإنجليزية دون بريد إلكتروني.','Enter a valid English name, not an email address.'));return;}download.disabled=true;
  try{if(document.fonts?.ready)await document.fonts.ready;const canvas=el('canvas');drawCertificate(canvas,{name:n,level:level.id,levelTitle:level.title[1],date:awardDate});const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG unavailable');
- const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download='sakaker-academy-level-'+level.id+'-certificate.png';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);progress.awards[level.id]={date:award.date,name:n};save();
+ const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download=details.filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);progress.awards[level.id]={date:award.date,name:n};save();
  }catch{announce(tr('تعذر التحميل. حاول مرة أخرى.','Download failed. Please try again.'));}finally{download.disabled=!validName(input.value.trim());}
  },'primary');
  download.disabled=!validName(recipient);input.addEventListener('input',()=>{recipient=input.value.trim();name.textContent=recipient||'Your name';download.disabled=!validName(recipient);});
  actions.append(download,button(tr('العودة للدروس','Back to lessons'),()=>{mode='lessons';render();}));p.append(actions);
 }
-function render(){setLanguage();summary();renderDrive();const level=levels[selected-1];if(mode==='quiz')showQuiz(level);else if(mode==='result')showResult(level);else if(mode==='certificate')showCertificate(level);else practice(level);status();}
+function render(){setLanguage();renderGuide();summary();renderDrive();const level=levels[selected-1];if(mode==='quiz')showQuiz(level);else if(mode==='result')showResult(level);else if(mode==='certificate')showCertificate(level);else practice(level);status();}
 render();
 

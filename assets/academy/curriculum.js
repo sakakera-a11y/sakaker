@@ -63,16 +63,60 @@ export const levels=[
   q('ما الرد المناسب على Thank you?','Which is a suitable reply to Thank you?',['You are welcome.','I am from Saudi Arabia.','What is your name?'],0),
   q('كيف تطلب من شخص أن يتحدث ببطء؟','How do you ask someone to speak slowly?',['Can you help me?','Please speak slowly.','Have a nice day!'],1),
   q('كيف تقول «لا أفهم»؟','How do you say لا أفهم?',['I am fine.','I speak English.','I do not understand.'],2)
+ ]},
+ {id:4,title:['المراجعة والاختبار النهائي','Comprehensive final review'],description:['مراجعة شاملة للحروف والمفردات والجمل والمحادثة، ثم الاختبار النهائي لإتمام أساسيات اللغة الإنجليزية.','Review letters, vocabulary, sentences and conversations, then pass the comprehensive English fundamentals final assessment.'],lessons:[
+  {title:['مراجعة الحروف والأرقام','Review letters & numbers'],note:['راجع ترتيب الأحرف من A إلى Z، وحروف العلة A, E, I, O, U، والأرقام من 0 إلى 10.','Review A–Z, the main vowel letters A, E, I, O, U, and numbers 0–10.'],items:[['A a','تفاحة','Apple'],['E e','بيضة','Egg'],['I i','حبر','Ink'],['O o','برتقالة','Orange'],['U u','مظلة','Umbrella'],['G g','عنب','Grapes'],['R r','مطر','Rain'],['Z z','حمار وحشي','Zebra'],['Four','أربعة'],['Six','ستة'],['Seven','سبعة'],['Nine','تسعة']]},
+  {title:['مراجعة الكلمات اليومية','Review everyday vocabulary'],items:[['Father','أب'],['Sister','أخت'],['Room','غرفة'],['Door','باب'],['Blue','أزرق'],['Black','أسود'],['Pencil','قلم رصاص'],['Bread','خبز'],['Banana','موزة'],['Coffee','قهوة'],['Market','سوق'],['Evening','مساء']]},
+  {title:['مراجعة الأفعال والصفات والجمل','Review verbs, adjectives & sentences'],note:['تذكّر: I am / You are / He is / She is. ثم استخدم الفعل المناسب بعد الفاعل.','Remember: I am / You are / He is / She is. Then use the appropriate verb after the subject.'],items:[['Write','يكتب'],['Eat','يأكل'],['Open','يفتح'],['Close','يغلق'],['Happy','سعيد'],['Tired','متعب'],['I am a student.','أنا طالب.'],['You are my friend.','أنت صديقي.'],['He is happy.','هو سعيد.'],['We drink water.','نشرب الماء.'],['I do not understand.','أنا لا أفهم.']]},
+  {title:['مراجعة المحادثة العملية','Review practical conversation'],items:[['Good morning.','صباح الخير.'],['Nice to meet you.','سعيد بلقائك.'],['Where are you from?','من أين أنت؟'],['I am from Saudi Arabia.','أنا من السعودية.'],['Can you help me?','هل تستطيع مساعدتي؟'],['How much is it?','كم السعر؟'],['I would like some water, please.','أريد بعض الماء، من فضلك.'],['It is on the left.','إنه على اليسار.'],['Could you repeat that, please?','هل يمكنك إعادة ذلك، من فضلك؟'],['Have a nice day!','أتمنى لك يوماً سعيداً!']]}
+ ],questions:[
+  q('أي حرف يسبق D؟','Which letter comes before D?',['E','C','B'],1),
+  q('اختر الحرف الصغير المقابل لـ H.','Choose the lowercase form of H.',['h','n','b'],0),
+  q('بأي حرف تبدأ كلمة Fish؟','Which letter begins Fish?',['V','P','F'],2),
+  q('أي حرف من حروف العلة الأساسية؟','Which is a main vowel letter?',['O','G','L'],0),
+  q('أي حرف يلي P؟','Which letter comes after P?',['R','Q','O'],1),
+  q('اختر الحرف الكبير المقابل لـ y.','Choose the uppercase form of y.',['V','Z','Y'],2),
+  q('بأي حرف تبدأ كلمة Moon؟','Which letter begins Moon?',['M','N','W'],0),
+  q('أي ترتيب صحيح للأحرف؟','Which letter sequence is correct?',['J, L, K','K, J, L','J, K, L'],2),
+  q('اختر الرقم Seven.','Choose the number Seven.',['6','7','8'],1),
+  q('ما الكلمة الإنجليزية للعدد 4؟','What is the English word for 4?',['Four','Five','Three'],0),
+  q('أي كلمة تبدأ بحرف علة؟','Which word starts with a vowel letter?',['Book','Dog','Egg'],2),
+  q('أي كلمة تمثل العدد 9؟','Which word represents the number 9?',['Ten','Nine','Eight'],1),
+  q('ما معنى Father؟','What is Father in Arabic?',['أب','أم','أخ'],0),
+  q('اختر كلمة «أخت».','Choose the English word for أخت.',['Mother','Sister','Brother'],1),
+  q('ما معنى Door؟','What is Door in Arabic?',['غرفة','نافذة','باب'],2),
+  q('اختر كلمة «أزرق».','Choose the English word for أزرق.',['Blue','Red','Black'],0),
+  q('ما معنى Pencil؟','What is Pencil in Arabic?',['حقيبة','قلم رصاص','هاتف'],1),
+  q('اختر كلمة «خبز».','Choose the English word for خبز.',['Rice','Milk','Bread'],2),
+  q('ما معنى Banana؟','What is Banana in Arabic?',['موزة','تفاحة','سمك'],0),
+  q('اختر كلمة «قهوة».','Choose the English word for قهوة.',['Tea','Coffee','Water'],1),
+  q('ما معنى Write؟','What is Write in Arabic?',['يقرأ','ينام','يكتب'],2),
+  q('اختر الفعل «يفتح».','Choose the verb meaning يفتح.',['Open','Close','Walk'],0),
+  q('ما معنى Evening؟','What is Evening in Arabic?',['صباح','مساء','غداً'],1),
+  q('اختر كلمة «متعب».','Choose the English word for متعب.',['Happy','Big','Tired'],2),
+  q('كيف تقول «سعيد بلقائك»؟','Which phrase means سعيد بلقائك?',['Nice to meet you.','Goodbye.','How much is it?'],0),
+  q('ما الرد المناسب على Where are you from?','Which reply answers Where are you from?',['I am fine.','I am from Saudi Arabia.','It is three o’clock.'],1),
+  q('كيف تطلب المساعدة؟','How do you ask for help?',['Where are you from?','Have a nice day!','Can you help me?'],2),
+  q('أكمل: You ___ my friend.','Complete: You ___ my friend.',['are','is','am'],0),
+  q('أكمل: He ___ happy.','Complete: He ___ happy.',['am','is','are'],1),
+  q('اختر الجملة الصحيحة.','Choose the grammatically correct sentence.',['We water drink.','We drinks water.','We drink water.'],2),
+  q('ما الرد المناسب على What time is it?','Which reply answers What time is it?',['It is three o’clock.','It is near the school.','It is five riyals.'],0),
+  q('كيف تسأل عن مكان السوق؟','How do you ask where the market is?',['What is your name?','Where is the market?','How are you?'],1),
+  q('كيف تقول «إنه على اليسار»؟','Which phrase means إنه على اليسار?',['It is on the right.','It is near the school.','It is on the left.'],2),
+  q('كيف تقول «أتحدث الإنجليزية قليلاً»؟','Which sentence means أتحدث الإنجليزية قليلاً?',['I speak a little English.','I do not understand.','I am a teacher.'],0),
+  q('كيف تطلب إعادة الكلام بأدب؟','How do you politely ask someone to repeat?',['Can I help you?','Could you repeat that, please?','How much is it?'],1),
+  q('كيف تودّع شخصاً متمنياً له يوماً سعيداً؟','Which phrase wishes someone a pleasant day?',['Here you are.','Good morning.','Have a nice day!'],2)
  ]}
+
 ];
-export function unlocked(progress,id){return id===1||progress.completed.includes(id-1);}
+export function unlocked(progress,id){return Number.isInteger(id)&&id>=1&&id<=levels.length&&Array.from({length:id-1},(_,i)=>i+1).every(previous=>progress.completed.includes(previous));}
 export function grade(questions,answers){const score=questions.reduce((n,q,i)=>n+(answers[i]===q.answer?1:0),0);return {score,total:questions.length,passed:questions.length>0&&score===questions.length};}
 export function isEnglishName(name){return typeof name==='string'&&name.length>=2&&name.length<=70&&/^\p{Script=Latin}[\p{Script=Latin}\p{M} .’'-]*$/u.test(name)&&!name.includes('@');}
 export function validAwardDate(date){return typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&!Number.isNaN(Date.parse(date+'T12:00:00Z'))&&new Date(date+'T12:00:00Z').toISOString().slice(0,10)===date&&date>='2026-01-01'&&date<='2100-12-31';}
 export function saudiDate(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;}
 export function cleanProgress(raw){
  const result={completed:[],lessons:{},awards:{}};if(!raw||typeof raw!=='object')return result;
- for(const id of [1,2,3]){
+ for(const {id} of levels){
   if(Array.isArray(raw.completed)&&raw.completed.includes(id)&&unlocked(result,id)){result.completed.push(id);const award=raw.awards?.[id];if(award&&validAwardDate(award.date))result.awards[id]={date:award.date,...(isEnglishName(award.name)?{name:award.name}:{})};}
   const indexes=raw.lessons?.[id];if(Array.isArray(indexes))result.lessons[id]=[...new Set(indexes.filter(i=>Number.isInteger(i)&&i>=0&&i<levels[id-1].lessons.length))];
  }
@@ -81,7 +125,7 @@ export function cleanProgress(raw){
 export function recordResult(progress,id,result){if(!unlocked(progress,id)||!result.passed||result.total!==levels[id-1]?.questions.length||result.score!==result.total)return progress;const award=progress.awards?.[id]||{date:saudiDate()};return cleanProgress({...progress,completed:[...progress.completed,id],awards:{...progress.awards,[id]:award}});}
 export function mergeProgress(local,remote){
  const a=cleanProgress(local),b=cleanProgress(remote),merged={completed:[...new Set([...a.completed,...b.completed])],lessons:{},awards:{}};
- for(const id of [1,2,3]){
+ for(const {id} of levels){
   merged.lessons[id]=[...new Set([...(a.lessons[id]||[]),...(b.lessons[id]||[])])];
   const x=a.awards[id],y=b.awards[id];if(x||y){const date=x&&y?(x.date<y.date?x.date:y.date):(x||y).date;const name=x?.name||y?.name;merged.awards[id]={date,...(name?{name}:{})};}
  }
