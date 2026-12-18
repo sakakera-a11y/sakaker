@@ -1,4 +1,4 @@
-/* Browser smoke test with the real launcher and rating module, mocked auth and API. */
+/* Verify the new Academy corner and retired feedback entry; exercise the archived rating module only via a test-only trigger. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -6,8 +6,10 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const launcher = await readFile(new URL('../assets/main-dock-requested-icons.js',import.meta.url),'utf8');
+const indexScript = await readFile(new URL('../assets/castle-index.js',import.meta.url),'utf8');
+const indexStyle = await readFile(new URL('../assets/castle-index.css',import.meta.url),'utf8');
 const module = await readFile(new URL('../assets/site-rating.js',import.meta.url),'utf8');
-test('independent bottom-left feedback, bilingual responsive dialog, server voting and retry', async () => {
+test('Academy replaces feedback; archived rating module retains bilingual dialog and voting integrity', async () => {
   const browser = await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}),args:['--no-sandbox']});
   try {
     const page = await browser.newPage({viewport:{width:375,height:667}});
@@ -16,6 +18,9 @@ test('independent bottom-left feedback, bilingual responsive dialog, server voti
     await page.route('https://sakaker.co/**',async route=>{
       const url=new URL(route.request().url());
       if(url.pathname==='/assets/main-dock-requested-icons.js')return route.fulfill({contentType:'application/javascript',body:launcher});
+      if(url.pathname==='/assets/castle-index.js')return route.fulfill({contentType:'application/javascript',body:indexScript});
+      if(url.pathname==='/assets/castle-index.css')return route.fulfill({contentType:'text/css',body:indexStyle});
+      if(url.pathname==='/academy.html')return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Academy</title>'});
       if(url.pathname==='/assets/site-rating.js')return route.fulfill({contentType:'application/javascript',body:module});
       if(url.pathname==='/api/site-rating'){
         const token=route.request().headers().authorization;
@@ -31,21 +36,22 @@ test('independent bottom-left feedback, bilingual responsive dialog, server voti
         }
         return route.fulfill({json:{mine:choices.get(token)||null,counts:{likes,dislikes,total:likes+dislikes}}});
       }
-      return route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="ar" dir="rtl"><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body class="locked"><div id="sakakerAllIconsDock"></div><footer class="sakaker-copyright" style="position:fixed;bottom:4px;left:0;height:20px">سكاكر</footer><section id="sakakerBottomTimeDock" style="position:fixed;width:265px;height:50px"><div id="sakBottomHolidayCountdowns" style="height:100%">Christmas · New Year</div></section><style>body.locked #sakakerBottomTimeDock{display:none}</style>
+      return route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="ar" dir="rtl"><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body class="locked"><div id="sakakerAllIconsDock"></div><div id="sakakerTopTools"></div><footer class="sakaker-copyright" style="position:fixed;bottom:4px;left:0;height:20px">سكاكر</footer><section id="sakakerBottomTimeDock" style="position:fixed;width:265px;height:50px"><div id="sakBottomHolidayCountdowns" style="height:100%">Christmas · New Year</div></section><link rel="stylesheet" href="/assets/castle-index.css"><style>body.locked #sakakerBottomTimeDock,body.locked #testRatingOpener{display:none}#testRatingOpener{position:fixed;top:10px;right:10px}</style>
       <script>window.mockUserToken='test-token';window.firebaseAuth={onAuthStateChanged(cb){const token=window.mockUserToken;queueMicrotask(()=>cb({getIdToken:async()=>token}));return ()=>{}}};document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('sakakerAllIconsDock').classList.remove('sakaker-main-menu-open')});</script>
-      <script defer src="/assets/main-dock-requested-icons.js"></script></body></html>`});
+      <script defer src="/assets/castle-index.js"></script><script defer src="/assets/main-dock-requested-icons.js"></script></body></html>`});
     });
     await page.goto('https://sakaker.co/');
-    const button=page.locator('#sakSiteRatingLauncher');
-    await button.waitFor({state:'attached'});
-    assert.equal(await button.isVisible(),false);
+    const academy=page.locator('#sakAcademyLauncher');
+    await academy.waitFor({state:'attached'});
+    assert.equal(await academy.isVisible(),false);
+    assert.equal(await page.locator('#sakSiteRatingLauncher').count(),0);
     await page.evaluate(()=>document.body.classList.remove('locked'));
-    await button.waitFor({state:'visible'});
-    assert.equal(await button.evaluate(e=>!!e.closest('#sakakerAllIconsDock')),false);
-    const box=await button.boundingBox(), footer=await page.locator('footer').boundingBox();
+    await academy.waitFor({state:'visible'});
+    assert.equal(await academy.evaluate(e=>!!e.closest('#sakakerAllIconsDock,#sakakerTopTools')),false);
+    const box=await academy.boundingBox(), footer=await page.locator('footer').boundingBox();
     assert.ok(box.x<=12 && box.y>450 && box.y+box.height<footer.y);
     const verifyCorner=async()=>{
-      await page.waitForFunction(()=>{const b=document.getElementById('sakSiteRatingLauncher').getBoundingClientRect(),c=document.getElementById('sakakerBottomTimeDock').getBoundingClientRect();return Math.abs(b.left-c.left)<1&&c.top-b.bottom>=5&&c.top-b.bottom<=8;});
+      await page.waitForFunction(()=>{const b=document.getElementById('sakAcademyLauncher').getBoundingClientRect(),c=document.getElementById('sakakerBottomTimeDock').getBoundingClientRect();return Math.abs(b.left-c.left)<1&&c.top-b.bottom>=5&&c.top-b.bottom<=8;});
       const c=await page.locator('#sakakerBottomTimeDock').boundingBox(), f=await page.locator('footer').boundingBox();
       assert.ok(c.x<=12 && c.y+c.height<=f.y);
     };
@@ -54,6 +60,12 @@ test('independent bottom-left feedback, bilingual responsive dialog, server voti
     await verifyCorner();
     await page.evaluate(()=>document.getElementById('sakakerBottomTimeDock').style.height='50px');
     await verifyCorner();
+    assert.equal(await page.locator('#sakCastleIndexGrid [data-sak-launcher-key="feedback"]').count(),0);
+    assert.equal(await page.locator('#sakCastleIndexGrid [data-sak-launcher-key="academy"]').count(),1);
+    // The old dialog is not reachable in the production UI. A test-only opener
+    // preserves existing archived vote/data-integrity regression coverage.
+    await page.evaluate(async()=>{const {openSiteRating}=await import('/assets/site-rating.js');const b=document.createElement('button');b.id='testRatingOpener';b.textContent='Test archived rating';b.onclick=()=>{b.focus();openSiteRating(b)};document.body.append(b)});
+    const button=page.locator('#testRatingOpener');
     await button.click();
     const dialog=page.locator('#sakSiteRatingDialog');
     await dialog.waitFor({state:'visible'});
@@ -73,7 +85,7 @@ test('independent bottom-left feedback, bilingual responsive dialog, server voti
     await page.evaluate(()=>document.getElementById('sakakerAllIconsDock').classList.add('sakaker-main-menu-open'));
     await page.keyboard.press('Escape');
     await dialog.waitFor({state:'hidden'});
-    await page.waitForFunction(()=>document.activeElement?.id==='sakSiteRatingLauncher');
+    await page.waitForFunction(()=>document.activeElement?.id==='testRatingOpener');
     assert.equal(await page.locator('#sakakerAllIconsDock').evaluate(e=>e.classList.contains('sakaker-main-menu-open')),true);
     await page.evaluate(()=>document.getElementById('sakakerAllIconsDock').classList.remove('sakaker-main-menu-open'));
     failRead=true;
@@ -89,12 +101,12 @@ test('independent bottom-left feedback, bilingual responsive dialog, server voti
     await page.evaluate(()=>{document.body.classList.remove('locked');document.documentElement.lang='ar'});
     await button.waitFor({state:'visible'});
     await verifyCorner();
-    const desktop=await button.boundingBox();assert.ok(desktop.x<=12&&desktop.y>750);
+    const desktop=await academy.boundingBox();assert.ok(desktop.x<=12&&desktop.y>750);
     await button.click();await dialog.locator('[data-choice="dislike"][aria-pressed="true"]').waitFor();
     assert.equal(await dialog.getAttribute('dir'),'rtl');
     assert.equal(postCount,1);
     await dialog.locator('.sr-close').click();
-    await page.waitForFunction(()=>document.activeElement?.id==='sakSiteRatingLauncher');
+    await page.waitForFunction(()=>document.activeElement?.id==='testRatingOpener');
     // Another account can like. If the server stores a vote but the response
     // fails, Retry reads the saved choice without making a second POST.
     await page.evaluate(()=>{window.mockUserToken='second-token';document.documentElement.lang='en'});
@@ -111,10 +123,13 @@ test('independent bottom-left feedback, bilingual responsive dialog, server voti
     assert.equal(postCount,2);
     for(let i=0;i<3;i++){
       await dialog.locator('.sr-close').click();
-      await page.waitForFunction(()=>document.activeElement?.id==='sakSiteRatingLauncher');
+      await page.waitForFunction(()=>document.activeElement?.id==='testRatingOpener');
       await button.click();
       await dialog.locator('[data-choice="like"][aria-pressed="true"]').waitFor();
     }
     assert.equal(postCount,2);
+    await dialog.locator('.sr-close').click();
+    assert.equal(await page.locator('#sakSiteRatingLauncher').count(),0);
+    await Promise.all([page.waitForURL('**/academy.html'),academy.click()]);
   } finally { await browser.close(); }
 });
