@@ -59,7 +59,7 @@ html body #sakCastleIndexStatus{text-align:center;color:#ffe8a7;font-size:14px}
 
 
 /* Academy replaces the retired feedback launcher in the physical lower-left corner. */
-html body:not(.locked) #sakakerBottomTimeDock#sakakerBottomTimeDock#sakakerBottomTimeDock{left:max(8px,env(safe-area-inset-left))!important;right:auto!important;bottom:max(28px,calc(env(safe-area-inset-bottom) + 24px))!important;transform:none!important}
+html body:not(.locked) #sakakerBottomTimeDock#sakakerBottomTimeDock#sakakerBottomTimeDock{left:max(8px,env(safe-area-inset-left))!important;right:auto!important;bottom:var(--sak-logo-clearance,max(28px,calc(env(safe-area-inset-bottom) + 24px)))!important;transform:none!important}
 html body:not(.locked) #sakAcademyLauncher#sakAcademyLauncher#sakAcademyLauncher{
  position:fixed!important;inset:auto!important;left:max(8px,env(safe-area-inset-left))!important;bottom:var(--sak-academy-countdown-bottom,calc(90px + env(safe-area-inset-bottom,0px)))!important;right:auto!important;top:auto!important;transform:none!important;translate:none!important;
  z-index:800700!important;width:80px!important;min-width:80px!important;max-width:80px!important;height:58px!important;min-height:58px!important;display:flex!important;visibility:visible!important;opacity:1!important;flex-direction:column!important;
@@ -82,3 +82,33 @@ html body:not(.locked) #sakakerTopTools#sakakerTopTools > #sakMediaLibraryButton
 html body.locked #sakMediaLibraryButton{display:none!important;visibility:hidden!important}
 #sakMediaLibraryButton:focus-visible{outline:2px solid #ffe49a!important;outline-offset:3px!important}
 @media(max-width:700px){html body:not(.locked) #sakakerTopTools#sakakerTopTools > #sakMediaLibraryButton{font-size:9px!important;min-height:34px!important}}
+
+/* The real site signature stays at the physical lower-left edge in either language. */
+html body:not(.locked) #loginCopyright#loginCopyright {
+ position:fixed!important;inset:auto!important;left:env(safe-area-inset-left,0px)!important;right:auto!important;bottom:max(4px,env(safe-area-inset-bottom))!important;transform:none!important;translate:none!important;
+ width:max-content!important;max-width:calc(50vw - 8px)!important;margin:0!important;padding:2px 4px!important;box-sizing:border-box!important;text-align:left!important;justify-content:flex-start!important;white-space:normal!important;
+}
+html body:not(.locked) #loginCopyright#loginCopyright .sakaker-copyright-inner {
+ display:flex!important;justify-content:flex-start!important;align-items:center!important;flex-wrap:wrap!important;white-space:normal!important;padding:0!important;gap:3px!important;max-width:100%!important;margin:0!important;
+}
+/* The Christmas timer retains the Academy corner; New Year gets its own right-hand stack. */
+html body:not(.locked) #sakakerBottomTimeDock#sakakerBottomTimeDock#sakakerBottomTimeDock {width:min(150px,calc(50vw - 16px))!important;max-width:calc(50vw - 16px)!important;bottom:var(--sak-logo-clearance,28px)!important}
+html body:not(.locked) #sakakerBottomTimeDock #sakBottomHolidayCountdowns#sakBottomHolidayCountdowns {grid-template-columns:minmax(0,1fr)!important}
+html body:not(.locked) #sakakerVisitorCounter#sakakerVisitorCounter#sakakerVisitorCounter {
+ position:fixed!important;inset:auto!important;right:max(8px,env(safe-area-inset-right))!important;left:auto!important;top:auto!important;bottom:var(--sak-visitor-newyear-bottom,64px)!important;transform:none!important;translate:none!important;margin:0!important;max-width:calc(50vw - 12px)!important;
+}
+html body:not(.locked) #sakNewYearCorner {
+ position:fixed!important;inset:auto!important;right:max(8px,env(safe-area-inset-right))!important;bottom:max(4px,env(safe-area-inset-bottom))!important;left:auto!important;top:auto!important;transform:none!important;translate:none!important;
+ width:min(150px,calc(50vw - 16px))!important;max-width:calc(50vw - 16px)!important;z-index:800502!important;box-sizing:border-box!important;pointer-events:none!important;
+}
+html body:not(.locked) #sakNewYearCorner #sakNewYearCountdown {
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;box-sizing:border-box!important;width:100%!important;min-height:50px!important;padding:4px 3px!important;margin:0!important;text-align:center!important;
+ border:1px solid color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 68%,transparent)!important;border-radius:13px!important;background:linear-gradient(145deg,rgba(9,42,60,.94),rgba(20,67,83,.92))!important;box-shadow:0 0 9px color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 24%,transparent)!important;color:#f2fbff!important;
+}
+#sakNewYearCorner .sak-festival-title{font:700 10px/1.3 Tahoma,Arial,sans-serif;color:var(--sak-countdown-accent,#39f5d0);white-space:normal}
+#sakNewYearCorner .sak-festival-digits{display:grid;grid-template-columns:1.3fr repeat(3,minmax(0,1fr));direction:ltr;gap:2px;width:100%}
+#sakNewYearCorner .sak-festival-unit{display:flex;flex-direction:column;align-items:center;min-width:0}
+#sakNewYearCorner .sak-festival-unit b{font:700 13px/1.2 Tahoma,Arial,sans-serif;color:var(--sak-countdown-accent,#39f5d0);font-variant-numeric:tabular-nums}
+#sakNewYearCorner .sak-festival-unit small{font:400 7px/1.3 Tahoma,Arial,sans-serif;color:#e3eff6}
+#sakNewYearCorner .sak-year-display{font:900 20px/1.4 Tahoma,Arial,sans-serif;color:var(--sak-countdown-accent,#39f5d0)}
+html body.locked #sakNewYearCorner{display:none!important;visibility:hidden!important;pointer-events:none!important}

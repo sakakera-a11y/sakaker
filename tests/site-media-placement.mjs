@@ -9,8 +9,8 @@ try{
   await page.route(/^https?:\/\/(?!127\.0\.0\.1:9001\/)/,route=>route.abort());
   await page.goto('http://127.0.0.1:9001/index.html',{waitUntil:'commit',timeout:20000});
   await page.waitForFunction(()=>document.readyState!=='loading',null,{timeout:20000});
-  await page.waitForFunction(()=>['sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher'].every(id=>document.getElementById(id)),null,{timeout:20000});
-  const ids=['sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher'];
+  await page.waitForFunction(()=>['sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher','sakNewYearCorner'].every(id=>document.getElementById(id)),null,{timeout:20000});
+  const ids=['sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher','sakNewYearCorner'];
   // Restore the complete signed-out presentation, as the real auth callback does.
   const signOut=()=>page.evaluate(()=>{const login=document.getElementById('loginOverlay');document.body.classList.add('locked');login.style.setProperty('display','flex','important');login.removeAttribute('aria-hidden');});
   const hidden=()=>page.evaluate(ids=>ids.every(id=>{const e=document.getElementById(id);return e&&!e.closest('#loginOverlay')&&getComputedStyle(e).display==='none';}),ids);
@@ -24,6 +24,7 @@ try{
    const g=id=>document.getElementById(id),r=id=>g(id).getBoundingClientRect();
    const visible=id=>{const e=g(id),b=r(id),s=getComputedStyle(e);return s.display!=='none'&&s.visibility==='visible'&&b.width>0&&b.height>0&&b.left>=-1&&b.right<=innerWidth+1&&b.top>=-1&&b.bottom<=innerHeight+1;};
    const m=r('sakMediaLibraryButton'),i=r('sakCastleIndexIcon'),a=r('sakAcademyLauncher'),v=r('sakSiteVideoPreview'),ai=r('sakakerAIToolsLauncher'),b=r('sakakerBusinessIcon'),h=r('sakBottomHolidayCountdowns');
+   const c=r('sakakerVisitorCounter'),n=r('sakNewYearCorner'),l=r('loginCopyright');
    const d=r('sakakerDockReopenButton'),ds=getComputedStyle(g('sakakerDockReopenButton')); const dockBottom=d.height?d.bottom:parseFloat(ds.getPropertyValue('--sak-dock-reopen-top'))+34;
    const circle=g('sakSiteVideoPreview').querySelector('.video-circle'),frame=circle.querySelector('iframe'),style=getComputedStyle(circle),fs=getComputedStyle(frame);
    const blockers=['sakakerTopTools','logoutButton','sakakerDockReopenButton'].map(id=>g(id)?.getBoundingClientRect()).filter(r=>r?.width&&r?.height);
@@ -32,10 +33,12 @@ try{
     media:visible('sakMediaLibraryButton')&&g('sakMediaLibraryButton').parentElement?.id==='sakakerTopTools'&&m.top>=i.bottom-1,
     academy:visible('sakAcademyLauncher')&&g('sakAcademyLauncher').parentElement===document.body&&Math.abs(a.left-h.left)<=1&&h.top-a.bottom>=5&&h.top-a.bottom<=8&&!g('sakSiteRatingLauncher'),
     video:visible('sakSiteVideoPreview')&&v.top>=dockBottom+5&&v.left>=12&&v.right<=document.documentElement.clientWidth-12&&v.bottom<=document.documentElement.clientHeight-12,
-    countdowns:visible('sakBottomHolidayCountdowns')&&h.left<=12&&h.bottom>=innerHeight-100&&g('sakBottomHolidayCountdowns').querySelectorAll('.sak-festival').length===2,
-    rects:{m:[m.x,m.y,m.width,m.height],v:[v.x,v.y,v.width,v.height],h:[h.x,h.y,h.width,h.height],dock:[d.x,d.y,d.width,d.height],dockBottom}};
+    countdowns:visible('sakBottomHolidayCountdowns')&&h.left<=12&&h.bottom>=innerHeight-100&&g('sakBottomHolidayCountdowns').querySelectorAll('.sak-festival').length===1&&!!g('sakChristmasCountdown')?.closest('#sakBottomHolidayCountdowns'),
+    newYear:visible('sakNewYearCorner')&&visible('sakakerVisitorCounter')&&Math.abs(n.right-c.right)<=1&&n.top-c.bottom>=5&&n.top-c.bottom<=8&&!!g('sakNewYearCountdown')?.closest('#sakNewYearCorner'),
+    logo:visible('loginCopyright')&&l.left<=3&&l.bottom>=innerHeight-12&&l.top-h.bottom>=4&&l.right<=innerWidth/2,
+    rects:{logo:[l.x,l.y,l.width,l.height],counter:[c.x,c.y,c.width,c.height],year:[n.x,n.y,n.width,n.height],m:[m.x,m.y,m.width,m.height],v:[v.x,v.y,v.width,v.height],h:[h.x,h.y,h.width,h.height],dock:[d.x,d.y,d.width,d.height],dockBottom}};
   });
-  console.log(width,height,JSON.stringify(result));assert(result.media&&result.academy&&result.video&&result.countdowns&&result.rectangle,'site placements and original rectangular preview');
+  console.log(width,height,JSON.stringify(result));assert(result.media&&result.academy&&result.video&&result.countdowns&&result.rectangle&&result.newYear&&result.logo,'site placements and original rectangular preview');
   if(geometryOnly){console.log('Relocking',width,height);await signOut();assert(await hidden(),'login after sign-out');console.log('Closing',width,height);await page.close();continue;}
   await page.locator('#sakMediaLibraryButton').click({timeout:8000});
   assert(await page.locator('#sakMediaLibraryDialog[open]').isVisible(),'media opens');
