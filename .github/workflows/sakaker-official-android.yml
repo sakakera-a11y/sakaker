@@ -33,6 +33,7 @@ jobs:
           git add index.html manifest.json sw.js favicon.svg ic_launcher.png ic_launcher_round.png sakaker_app_icon_512.jpg sakaker-zamrud-icon-192.png sakaker-zamrud-icon-512.png sakaker-official-app/app/src/main/res sakaker-official-app/icon-assets/launcher-assets.json
           if ! git diff --cached --quiet; then
             git commit -m "Apply Zamrud icon to automatic install and Android launcher"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
 
