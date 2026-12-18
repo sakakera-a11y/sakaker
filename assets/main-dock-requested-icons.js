@@ -15,7 +15,7 @@
  let livePreviousOverflow=null;
  let aiReturnFocus=null;
  let refreshQueued=false;
- let academyCountdownDock=null, academyCountdownResize=null;
+ let bottomCornerNodes=[], bottomCornerResize=null;
 
  function closeCastleIndex(){
   const modal=$('sakCastleIndexModal');
@@ -528,22 +528,35 @@
    if(node){node.setAttribute('aria-label',label);node.title=label}
   }
  }
- // The Academy takes the former visitor-feedback corner directly above the countdowns.
+ // Keep the original New Year timer (including its existing ticking state) under the visitor counter.
+ function ensureNewYearCorner(){
+  const card=$('sakNewYearCountdown');
+  if(!card)return;
+  let host=$('sakNewYearCorner');
+  if(!host){
+   host=document.createElement('div');host.id='sakNewYearCorner';
+   document.body.append(host);
+  }
+  if(card.parentElement!==host)host.append(card);
+ }
  function syncAcademyCountdownCorner(){
-  const button=$('sakAcademyLauncher'),dock=$('sakakerBottomTimeDock');
-  if(academyCountdownDock!==dock){
-   academyCountdownResize?.disconnect();academyCountdownDock=dock;
-   if(dock&&typeof ResizeObserver==='function'){
-    academyCountdownResize=new ResizeObserver(syncAcademyCountdownCorner);academyCountdownResize.observe(dock);
+  const button=$('sakAcademyLauncher'),dock=$('sakakerBottomTimeDock'),logo=$('loginCopyright'),newYear=$('sakNewYearCorner'),counter=$('sakakerVisitorCounter');
+  const nodes=[dock,logo,newYear,counter].filter(Boolean);
+  if(nodes.length!==bottomCornerNodes.length||nodes.some((node,i)=>node!==bottomCornerNodes[i])){
+   bottomCornerResize?.disconnect();bottomCornerNodes=nodes;
+   if(nodes.length&&typeof ResizeObserver==='function'){
+    bottomCornerResize=new ResizeObserver(syncAcademyCountdownCorner);nodes.forEach(node=>bottomCornerResize.observe(node));
    }
   }
-  if(!button)return;
-  const cards=$('sakBottomHolidayCountdowns'),rect=dock?.getBoundingClientRect();
-  if(!rect?.height||!cards?.getBoundingClientRect().height||document.body.classList.contains('locked')){
-   button.style.removeProperty('--sak-academy-countdown-bottom');return;
+  if(document.body.classList.contains('locked')){
+   button?.style.removeProperty('--sak-academy-countdown-bottom');return;
   }
-  const offset=Math.ceil(window.innerHeight-rect.top+6)+'px';
-  if(button.style.getPropertyValue('--sak-academy-countdown-bottom')!==offset)button.style.setProperty('--sak-academy-countdown-bottom',offset);
+  const set=(node,name,value)=>{if(node&&node.style.getPropertyValue(name)!==value)node.style.setProperty(name,value)};
+  const logoRect=logo?.getBoundingClientRect(),yearRect=newYear?.getBoundingClientRect();
+  if(logoRect?.height)set(dock,'--sak-logo-clearance',Math.ceil(window.innerHeight-logoRect.top+5)+'px');
+  if(yearRect?.height)set(counter,'--sak-visitor-newyear-bottom',Math.ceil(window.innerHeight-yearRect.top+6)+'px');
+  const rect=dock?.getBoundingClientRect(),cards=$('sakBottomHolidayCountdowns');
+  if(button&&rect?.height&&cards?.getBoundingClientRect().height)set(button,'--sak-academy-countdown-bottom',Math.ceil(window.innerHeight-rect.top+6)+'px');
  }
  function retireSiteRatingLauncher(){
   document.querySelectorAll('#sakSiteRatingLauncher').forEach(node=>node.remove());
@@ -728,6 +741,7 @@
   refreshQueued=false;
   collectDock();
   ensureAITools();
+  ensureNewYearCorner();
   retireSiteRatingLauncher();
   ensureExternalPlacement();
   ensureLiveControls();
@@ -744,7 +758,7 @@
   const selector=[
    `#${DOCK_ID}`,'#sakCastleIndexGrid','#sakakerTopCenterActions','#livePopup','#closePopup','#loginLiveChannelsButton',
    ...dockSelectors,...indexOnlySelectors,
-   '#liveFlasher','#sakSecondStreamCorner','#sakakerAIToolsLauncher','#sakAcademyLauncher','#sakSiteRatingLauncher','#sakakerBottomTimeDock','#sakBottomHolidayCountdowns','style[id]','script[id]'
+   '#liveFlasher','#sakSecondStreamCorner','#sakakerAIToolsLauncher','#sakAcademyLauncher','#sakSiteRatingLauncher','#sakakerBottomTimeDock','#sakBottomHolidayCountdowns','#sakNewYearCountdown','#sakNewYearCorner','#loginCopyright','#sakakerVisitorCounter','style[id]','script[id]'
   ].join(',');
   try{return node.matches(selector)||!!node.querySelector(selector)}catch(_){return false}
  }
