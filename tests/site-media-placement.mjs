@@ -4,13 +4,15 @@ const geometryOnly=process.argv.includes('--geometry-only');
 const browser=await chromium.launch({headless:true});
 try{
  for(const [width,height] of [[320,720],[390,844],[844,390],[1366,768],[1920,1080]]){
-  const page=await browser.newPage({viewport:{width,height}});
+  const page=await browser.newPage({viewport:{width,height},serviceWorkers:'block'});
   page.setDefaultTimeout(10000);
-  await page.route('**/*',route=>route.request().url().startsWith('http://127.0.0.1:9001/')?route.continue():route.abort());
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1:9001\/)/,route=>route.abort());
   await page.goto('http://127.0.0.1:9001/index.html',{waitUntil:'commit',timeout:20000});
   await page.waitForFunction(()=>document.readyState!=='loading',null,{timeout:20000});
   await page.waitForFunction(()=>['sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher'].every(id=>document.getElementById(id)),null,{timeout:20000});
   const ids=['sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns'];
+  // Restore the complete signed-out presentation, as the real auth callback does.
+  const signOut=()=>page.evaluate(()=>{const login=document.getElementById('loginOverlay');document.body.classList.add('locked');login.style.setProperty('display','flex','important');login.removeAttribute('aria-hidden');});
   const hidden=()=>page.evaluate(ids=>ids.every(id=>{const e=document.getElementById(id);return e&&!e.closest('#loginOverlay')&&getComputedStyle(e).display==='none';}),ids);
   assert(await hidden(),'login elements must be absent');
   await page.evaluate(()=>{document.body.classList.remove('locked');const login=document.getElementById('loginOverlay');login.style.setProperty('display','none','important');login.setAttribute('aria-hidden','true');});
@@ -33,7 +35,7 @@ try{
     rects:{m:[m.x,m.y,m.width,m.height],v:[v.x,v.y,v.width,v.height],h:[h.x,h.y,h.width,h.height],dock:[d.x,d.y,d.width,d.height],dockBottom}};
   });
   console.log(width,height,JSON.stringify(result));assert(result.media&&result.video&&result.countdowns&&result.rectangle,'site placements and original rectangular preview');
-  if(geometryOnly){await page.evaluate(()=>document.body.classList.add('locked'));assert(await hidden(),'login after sign-out');await page.close();continue;}
+  if(geometryOnly){console.log('Relocking',width,height);await signOut();assert(await hidden(),'login after sign-out');console.log('Closing',width,height);await page.close();continue;}
   await page.locator('#sakMediaLibraryButton').click({timeout:8000});
   assert(await page.locator('#sakMediaLibraryDialog[open]').isVisible(),'media opens');
   assert.equal(await page.locator('#sakMediaLibraryDialog .sakCastleSectionButton').count(),2);
@@ -42,8 +44,9 @@ try{
   await page.locator('#sakSiteVideoPreview .video-circle').click({timeout:8000});
   assert(await page.locator('#sakCrystalDialog[open]').isVisible(),'video opens');
   await page.locator('#sakCrystalDialog .crystal-close').click({timeout:8000});
-  await page.evaluate(()=>document.body.classList.add('locked'));
+  console.log('Relocking',width,height);await signOut();
   assert(await hidden(),'login after sign-out');
+  console.log('Closing',width,height);
   await page.close();
  }
 }finally{await browser.close();}
