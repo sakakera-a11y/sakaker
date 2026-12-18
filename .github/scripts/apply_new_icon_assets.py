@@ -41,7 +41,7 @@ full = square(512)
 rgb.paste(full, mask=full.getchannel("A"))
 rgb.save(ROOT / "sakaker_app_icon_512.jpg", "JPEG", quality=95, optimize=True)
 (ROOT / "favicon.svg").write_text(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><image href="/sakaker-zamrud-icon-512.png" width="512" height="512"/></svg>\\n',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><image href="/sakaker-zamrud-icon-512.png" width="512" height="512"/></svg>\n',
     encoding="utf-8")
 
 res = ROOT / "sakaker-official-app/app/src/main/res"
@@ -70,7 +70,7 @@ for filename in ("ic_launcher.xml","ic_launcher_round.xml"):
 values = res / "values"
 values.mkdir(parents=True, exist_ok=True)
 (values / "icon_background.xml").write_text(
-    '<?xml version="1.0" encoding="utf-8"?>\\n<resources><color name="icon_background">#07130F</color></resources>\\n',
+    '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="icon_background">#07130F</color></resources>\n',
     encoding="utf-8")
 
 manifest_path = ROOT / "manifest.json"
@@ -80,7 +80,7 @@ manifest["icons"] = [
     {"src":"/sakaker-zamrud-icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"},
     {"src":"/ic_launcher_round.png","sizes":"512x512","type":"image/png","purpose":"any"}
 ]
-manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 index_path = ROOT / "index.html"
 html = index_path.read_text(encoding="utf-8")
@@ -93,7 +93,7 @@ index_path.write_text(html, encoding="utf-8")
 sw_path = ROOT / "sw.js"
 sw = sw_path.read_text(encoding="utf-8")
 sw = re.sub(r"const CACHE = '[^']+';", "const CACHE = 'sakaker-static-v18-20261218-zamrud-icon';", sw, count=1)
-sw = sw.replace("'/favicon.svg', '/ic_launcher.png',", "'/favicon.svg', '/ic_launcher.png', '/ic_launcher_round.png',\\n  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png',")
+sw = sw.replace("'/favicon.svg', '/ic_launcher.png',", "'/favicon.svg', '/ic_launcher.png', '/ic_launcher_round.png',\n  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png',")
 sw_path.write_text(sw, encoding="utf-8")
 
 metadata = {
@@ -106,5 +106,5 @@ metadata = {
 }
 meta_path = ROOT / "sakaker-official-app/icon-assets/launcher-assets.json"
 meta_path.parent.mkdir(parents=True, exist_ok=True)
-meta_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+meta_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(f"Generated PWA and Android launcher icons from {matches[0]} ({source.width}x{source.height}).")
