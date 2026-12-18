@@ -15,7 +15,7 @@
  let livePreviousOverflow=null;
  let aiReturnFocus=null;
  let refreshQueued=false;
- let ratingCountdownDock=null, ratingCountdownResize=null;
+ let academyCountdownDock=null, academyCountdownResize=null;
 
  function closeCastleIndex(){
   const modal=$('sakCastleIndexModal');
@@ -250,7 +250,7 @@
   riddles:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('riddles')},
   quiz:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('quiz')},
   musicStudio:{placement:'floating',selectors:['#emOpenBtn'],labels:[],run:()=>clickFirst(['#emOpenBtn'],{allowHidden:true})},
-  feedback:{placement:'floating',selectors:['#sakSiteRatingLauncher'],labels:[],run:()=>clickFirst(['#sakSiteRatingLauncher'],{allowHidden:true})},
+  academy:{placement:'floating',selectors:['#sakAcademyLauncher'],labels:[],run:()=>clickFirst(['#sakAcademyLauncher'])},
   manuscripts:{placement:'index',selectors:[],labels:[],run:()=>navigate('/download-app.html')},
   player:{placement:'index',selectors:[],labels:['المشغّل والمحوّل','المشغل والمحول','player & converter','player and converter'],run:()=>callFirst(['openSakMusicPlayer'])},
   chess:{placement:'dock',selectors:['#sakEmeraldChessIcon'],labels:['الشطرنج','chess'],run:()=>{void openChessDirect();return true}},
@@ -528,70 +528,27 @@
    if(node){node.setAttribute('aria-label',label);node.title=label}
   }
  }
- // Align both holiday cards directly below feedback without moving either into the dock.
- function syncRatingCountdownCorner(){
-  const button=$('sakSiteRatingLauncher'),dock=$('sakakerBottomTimeDock');
-  if(ratingCountdownDock!==dock){
-   ratingCountdownResize?.disconnect();ratingCountdownDock=dock;
+ // The Academy takes the former visitor-feedback corner directly above the countdowns.
+ function syncAcademyCountdownCorner(){
+  const button=$('sakAcademyLauncher'),dock=$('sakakerBottomTimeDock');
+  if(academyCountdownDock!==dock){
+   academyCountdownResize?.disconnect();academyCountdownDock=dock;
    if(dock&&typeof ResizeObserver==='function'){
-    ratingCountdownResize=new ResizeObserver(syncRatingCountdownCorner);ratingCountdownResize.observe(dock);
+    academyCountdownResize=new ResizeObserver(syncAcademyCountdownCorner);academyCountdownResize.observe(dock);
    }
   }
   if(!button)return;
-  const cards=$('sakBottomHolidayCountdowns');
-  const rect=dock?.getBoundingClientRect();
+  const cards=$('sakBottomHolidayCountdowns'),rect=dock?.getBoundingClientRect();
   if(!rect?.height||!cards?.getBoundingClientRect().height||document.body.classList.contains('locked')){
-   button.style.removeProperty('--sak-feedback-countdown-bottom');return;
+   button.style.removeProperty('--sak-academy-countdown-bottom');return;
   }
   const offset=Math.ceil(window.innerHeight-rect.top+6)+'px';
-  if(button.style.getPropertyValue('--sak-feedback-countdown-bottom')!==offset)button.style.setProperty('--sak-feedback-countdown-bottom',offset);
+  if(button.style.getPropertyValue('--sak-academy-countdown-bottom')!==offset)button.style.setProperty('--sak-academy-countdown-bottom',offset);
  }
- // Independent site-feedback button: never place it in the collapsible dock.
- function ensureSiteRatingLauncher(){
-  const id='sakSiteRatingLauncher', en=isEn();
-  if(!$('sak-site-rating-launcher-style')){
-   const style=document.createElement('style');
-   style.id='sak-site-rating-launcher-style';
-   style.textContent=`
-    html body #${id}{position:fixed!important;left:max(8px,env(safe-area-inset-left))!important;bottom:calc(52px + env(safe-area-inset-bottom,0px))!important;right:auto!important;top:auto!important;transform:none!important;translate:none!important;margin:0!important;z-index:800700!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;box-sizing:border-box!important;width:80px!important;min-width:80px!important;height:58px!important;padding:5px!important;border:1px solid #dabd71!important;border-radius:14px!important;background:linear-gradient(145deg,#074b43,#102b36)!important;color:#fff6db!important;box-shadow:0 3px 12px #0007!important;font:700 11px/1.3 Tajawal,Tahoma,Arial,sans-serif!important;text-align:center!important;cursor:pointer;touch-action:manipulation}
-    /* Match the same physical lower-left edge in Arabic and English. */
-    html body:not(.locked) #sakakerBottomTimeDock#sakakerBottomTimeDock#sakakerBottomTimeDock{left:max(8px,env(safe-area-inset-left))!important;right:auto!important;bottom:max(28px,calc(env(safe-area-inset-bottom) + 24px))!important;transform:none!important;translate:none!important}
-    html body:not(.locked) #${id}#${id}#${id}{left:max(8px,env(safe-area-inset-left))!important;bottom:var(--sak-feedback-countdown-bottom,calc(52px + env(safe-area-inset-bottom,0px)))!important}
-    html body #${id} .sak-rating-art{font-size:23px!important;line-height:1!important}
-    html body #${id}:focus-visible{outline:2px solid #fff0aa!important;outline-offset:3px}
-    html body.locked #${id}{display:none!important;visibility:hidden!important;pointer-events:none!important}
-   `;
-   document.head.appendChild(style);
-  }
-  let button=$(id);
-  if(!button){
-   button=document.createElement('button');button.id=id;button.type='button';
-   button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','sakSiteRatingDialog');
-   const art=document.createElement('span');art.className='sak-rating-art';art.setAttribute('aria-hidden','true');art.textContent='💬';
-   const label=document.createElement('span');label.className='sak-rating-label';button.append(art,label);
-   let opening=false;
-   button.addEventListener('click',async()=>{
-    if(opening||document.body.classList.contains('locked'))return;
-    opening=true; button.setAttribute('aria-busy','true');
-    try{
-     const rating=await import('/assets/site-rating.js?v=20261216-3');
-     if(!document.body.classList.contains('locked')){
-      // Keep the trigger focusable so dialog.close can restore focus natively.
-      button.focus({preventScroll:true});
-      rating.openSiteRating(button);
-     }
-    }catch(error){
-     console.error('[SAKAKER] Site rating could not open',error);
-     window.alert(isEn()?'Could not open visitor feedback. Please try again.':'تعذر فتح آراء الزوار. حاول مرة أخرى.');
-    }finally{opening=false;button.removeAttribute('aria-busy')}
-   });
-   document.body.appendChild(button);
-  }
-  const label=en?'Visitor Feedback':'آراء الزوار';
-  if(button.querySelector('.sak-rating-label').textContent!==label)button.querySelector('.sak-rating-label').textContent=label;
-  if(button.title!==label)button.title=label;
-  if(button.getAttribute('aria-label')!==label)button.setAttribute('aria-label',label);
-  syncRatingCountdownCorner();
+ function retireSiteRatingLauncher(){
+  document.querySelectorAll('#sakSiteRatingLauncher').forEach(node=>node.remove());
+  $('sak-site-rating-launcher-style')?.remove();
+  syncAcademyCountdownCorner();
  }
  function ensureExternalPlacement(){
   const live=$('liveFlasher');
@@ -771,7 +728,7 @@
   refreshQueued=false;
   collectDock();
   ensureAITools();
-  ensureSiteRatingLauncher();
+  retireSiteRatingLauncher();
   ensureExternalPlacement();
   ensureLiveControls();
   patchCastleIndex();
@@ -787,7 +744,7 @@
   const selector=[
    `#${DOCK_ID}`,'#sakCastleIndexGrid','#sakakerTopCenterActions','#livePopup','#closePopup','#loginLiveChannelsButton',
    ...dockSelectors,...indexOnlySelectors,
-   '#liveFlasher','#sakSecondStreamCorner','#sakakerAIToolsLauncher','#sakakerBottomTimeDock','#sakBottomHolidayCountdowns','style[id]','script[id]'
+   '#liveFlasher','#sakSecondStreamCorner','#sakakerAIToolsLauncher','#sakAcademyLauncher','#sakSiteRatingLauncher','#sakakerBottomTimeDock','#sakBottomHolidayCountdowns','style[id]','script[id]'
   ].join(',');
   try{return node.matches(selector)||!!node.querySelector(selector)}catch(_){return false}
  }
@@ -818,7 +775,7 @@
    }
   },true);
   addEventListener('pageshow',scheduleRefresh);
-  addEventListener('resize',syncRatingCountdownCorner,{passive:true});
+  addEventListener('resize',syncAcademyCountdownCorner,{passive:true});
   [200,700,1600,3200].forEach(delay=>setTimeout(scheduleRefresh,delay));
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
