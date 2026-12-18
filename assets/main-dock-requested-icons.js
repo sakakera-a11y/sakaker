@@ -251,7 +251,7 @@
   quiz:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('quiz')},
   musicStudio:{placement:'floating',selectors:['#emOpenBtn'],labels:[],run:()=>clickFirst(['#emOpenBtn'],{allowHidden:true})},
   feedback:{placement:'floating',selectors:['#sakSiteRatingLauncher'],labels:[],run:()=>clickFirst(['#sakSiteRatingLauncher'],{allowHidden:true})},
-  manuscripts:{placement:'dock',selectors:['#sakCastleManuscriptsLauncher'],labels:[],run:()=>navigate('/download-app.html')},
+  manuscripts:{placement:'index',selectors:[],labels:[],run:()=>navigate('/download-app.html')},
   player:{placement:'index',selectors:[],labels:['المشغّل والمحوّل','المشغل والمحول','player & converter','player and converter'],run:()=>callFirst(['openSakMusicPlayer'])},
   chess:{placement:'dock',selectors:['#sakEmeraldChessIcon'],labels:['الشطرنج','chess'],run:()=>{void openChessDirect();return true}},
   pong:{placement:'dock',selectors:['#pongGame-btn'],labels:['بونج','pong'],run:()=>clickFirst(['#pongGame-btn'])||navigate('/pong.html')},
