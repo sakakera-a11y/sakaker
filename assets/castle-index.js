@@ -15,6 +15,7 @@
       ['fact','💡','معلومة اليوم','Fact of the day'],
       ['wisdom','📜','حكم وأمثال','Wisdom & proverbs'],
       ['castleStories','🏰','حكايات القلعة','Castle stories'],
+      ['academy','🎓','أكاديمية أبو القمر زمرد','Abu Alqamar Zumurrud Academy'],
       ['about','ℹ️','تعريف بالموقع','About the site']
     ]},
     { ar:'صحيفة القلعة والتحديات', en:'Castle newspaper & challenges', items:[
@@ -39,7 +40,6 @@
       ['forum','💬','منتدى القلعة','Castle forum'],
       ['chat','🗨️','الدردشة','Chat'],
       ['visitorPosts','🕊️','مشاركات الزوار','Visitor posts'],
-      ['feedback','👍','آراء الزوار والمتابعين','Visitor & follower feedback'],
       ['facebook','📘','فيسبوك','Facebook']
     ]},
     { ar:'الخدمات واستكشاف القلعة', en:'Services & explore the castle', items:[
@@ -202,7 +202,7 @@
       });
     }
     updateAcademyLauncher();
-    if(academyButton.parentElement!==toolbar)toolbar.append(academyButton);
+    if(academyButton.parentElement!==document.body)document.body.append(academyButton);
     if (button.parentElement!==toolbar) toolbar.append(button);
     const media=$('sakMediaLibraryButton');if(media&&media.parentElement!==toolbar)toolbar.append(media);
     return true;

@@ -72,7 +72,7 @@ try {
       },null,{timeout:15000});
       const initialTitleState=await titleState();
       row.siteOnlyHiddenAtLogin=await page.evaluate(()=>{
-        const ids=['sakMediaLibraryButton','sakBottomHolidayCountdowns','sakSiteVideoPreview'];
+        const ids=['sakMediaLibraryButton','sakBottomHolidayCountdowns','sakSiteVideoPreview','sakAcademyLauncher'];
         return ids.every(id=>{const e=document.getElementById(id);return !!e&&getComputedStyle(e).display==='none'&&!e.closest('#loginOverlay');});
       });
       const loginLang=page.locator("#loginLanguageButton");
@@ -146,7 +146,7 @@ try {
         if(!m||!i||!a||!v||!d||!h)return {ok:false};
         const dockBottom=d.height?d.bottom:parseFloat(getComputedStyle(get('sakakerDockReopenButton')).getPropertyValue('--sak-dock-reopen-top'))+34;
         const circle=get('sakSiteVideoPreview').querySelector('.video-circle'),style=circle&&getComputedStyle(circle);
-        const media=visible('sakMediaLibraryButton')&&get('sakMediaLibraryButton').parentElement?.id==='sakakerTopTools'&&m.top>=Math.max(i.bottom,a.bottom)-1;
+        const media=visible('sakMediaLibraryButton')&&get('sakMediaLibraryButton').parentElement?.id==='sakakerTopTools'&&m.top>=i.bottom-1;
         const video=visible('sakSiteVideoPreview')&&v.top>=dockBottom+5&&v.left>=12&&v.right<=document.documentElement.clientWidth-12&&v.bottom<=document.documentElement.clientHeight-12&&Math.abs(v.width/v.height-16/9)<.035&&style?.clipPath==='none'&&style?.borderRadius==='12px';
         const countdowns=visible('sakBottomHolidayCountdowns')&&h.left<=12&&h.bottom>=innerHeight-100&&get('sakBottomHolidayCountdowns').querySelectorAll('.sak-festival').length===2;
         return {ok:media&&video&&countdowns,checks:{media,video,countdowns},media:[m.x,m.y,m.width,m.height],video:[v.x,v.y,v.width,v.height],countdowns:[h.x,h.y,h.width,h.height],dockBottom};
@@ -171,7 +171,8 @@ try {
             exists:true,
             visible:!!(r.width&&r.height)&&s.display!=="none"&&s.visibility!=="hidden"&&Number(s.opacity)>0,
             outsideDock:!e.closest("#sakakerAllIconsDock"),
-            sameToolbar:e.parentElement?.id==="sakakerTopTools",
+            corner: (()=>{const c=document.getElementById('sakakerBottomTimeDock')?.getBoundingClientRect(); return !!c&&e.parentElement===document.body&&Math.abs(r.left-c.left)<=1&&c.top-r.bottom>=5&&c.top-r.bottom<=8;})(),
+            hit: (()=>{const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit===e||e.contains(hit);})(),
             inViewport:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,
             label:e.querySelector("small")?.textContent||"",
             ariaLabel:e.getAttribute("aria-label")||"",
@@ -451,18 +452,15 @@ try {
         await indexModal.locator('[data-sak-launcher-key="videoLibrary"]').click();
         row.castleIndexDestinations.videoLibrary=await page.waitForFunction(()=>document.getElementById("sakVideoLibraryPageOverlay")?.classList.contains("open"),null,{timeout:5000}).then(()=>true).catch(()=>false);
         if(row.castleIndexDestinations.videoLibrary)await page.locator("#sakVideoLibraryPageClose").click({force:true});
-        await indexButton.click();
-        await indexModal.locator('[data-sak-launcher-key="feedback"]').click();
-        const feedback=page.locator("#sakSiteRatingDialog");
-        await feedback.waitFor({state:"visible",timeout:5000});
-        row.castleIndexDestinations.feedback=!(await indexModal.isVisible());
-        await feedback.locator(".sr-close").click();
+
       }
       row.duplicateDomIds = await page.evaluate(() => {
         const ids = [...document.querySelectorAll("[id]")].map(e => e.id).filter(Boolean);
         return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
       });
 
+      row.feedbackRetired=await page.evaluate(()=>!document.querySelector('#sakSiteRatingLauncher,#sakCastleIndexGrid [data-sak-launcher-key="feedback"]')&&!window.SakakerLauncherRegistry.entries.feedback&&!!document.querySelector('#sakCastleIndexGrid [data-sak-launcher-key="academy"]'));
+      if(!row.feedbackRetired)addFailure(row,"visitor feedback launcher returned or Academy index entry missing");
       row.legacyDownloadAbsent = await page.evaluate(() => !document.querySelector("#sakCastleManuscriptsLauncher,#sakCastleManuscriptsSlot") && !!document.querySelector("#sakakerTopCenterActions .sakaker-top-download[href]") && window.SakakerLauncherRegistry.entries.manuscripts.placement==="index");
       if (!row.legacyDownloadAbsent) addFailure(row,"legacy download dock launcher or missing primary download");
       row.radioLauncherAbsent = await page.evaluate(() => !window.__sakRadioLauncherSeen && !document.querySelector("#sakSecondStreamCorner,#sakSecondStreamCircle,#sakSecondStreamCircleSecure"));
@@ -480,7 +478,7 @@ try {
       if (!row.videoLibraryButtonInDock) addFailure(row, "video library launcher is outside the unified dock");
       if (!row.libraryOpenedByKeyboard || !row.libraryClosedAndFocusRestored) addFailure(row, "video library keyboard/open/close interaction failed");
       if (!row.layout.businessIcon.exists || !row.layout.businessIcon.visible) addFailure(row, "Sakaker Business icon is missing/hidden");
-      if (!row.layout.academyButton.exists || !row.layout.academyButton.visible || !row.layout.academyButton.outsideDock || !row.layout.academyButton.sameToolbar || !row.layout.academyButton.inViewport) addFailure(row, "Abu Alqamar Zumurrud Academy icon is missing or hidden");
+      if (!row.layout.academyButton.exists || !row.layout.academyButton.visible || !row.layout.academyButton.outsideDock || !row.layout.academyButton.corner || !row.layout.academyButton.hit || !row.layout.academyButton.inViewport) addFailure(row, "Abu Alqamar Zumurrud Academy icon is missing or hidden");
       if (!row.dockTargets.count) addFailure(row, "no visible dock targets found");
       if (!row.compactDock?.inViewport || row.compactDock.columns<3 || row.compactDock.gap>6 || row.compactDock.rowGap>6) addFailure(row,"compact dock layout failed");
       if (!row.indexCompact) addFailure(row,"compact index layout failed");
