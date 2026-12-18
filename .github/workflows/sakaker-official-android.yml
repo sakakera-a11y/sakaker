@@ -5,6 +5,10 @@ on:
   push:
     paths:
       - "sakaker-official-app/**"
+      - "SAKAKER-new-icon-assets.zip"
+      - ".github/scripts/apply_new_icon_assets.py"
+      - "manifest.json"
+      - "index.html"
       - ".github/workflows/sakaker-official-android.yml"
       - ".github/scripts/patch_app_login_modal.py"
     branches:
@@ -18,6 +22,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Generate Zamrud icons for Chrome install and Android launcher
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check pillow
+          python .github/scripts/apply_new_icon_assets.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html manifest.json sw.js favicon.svg ic_launcher.png ic_launcher_round.png sakaker_app_icon_512.jpg sakaker-zamrud-icon-192.png sakaker-zamrud-icon-512.png sakaker-official-app/app/src/main/res sakaker-official-app/icon-assets/launcher-assets.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Apply Zamrud icon to automatic install and Android launcher"
+            git push origin HEAD:main
+          fi
+
 
       - name: Import original Web2App resource pack
         run: |
