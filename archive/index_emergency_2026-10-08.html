@@ -38144,7 +38144,7 @@ html body #sakakerWatermarkClock>time{font-size:11px!important;max-width:190px;p
   return {celebrating,year:target.getFullYear(),parts:[Math.floor(seconds/86400),Math.floor(seconds%86400/3600),Math.floor(seconds%3600/60),seconds%60]};
  }
  const holidays=[{month:0,day:1,ar:'رأس السنة',en:'New Year',symbol:'✦',greetingAr:'عام جديد سعيد',greetingEn:'Happy New Year'},{month:11,day:25,ar:'الكريسماس',en:'Christmas',symbol:'✧',greetingAr:'كريسماس سعيد',greetingEn:'Merry Christmas'}];
- const cards=holidays.map(()=>{const card=document.createElement('section');card.className='sak-festival';card.setAttribute('role','timer');card.setAttribute('aria-live','off');host.append(card);return card;});
+ const cards=holidays.map((_,i)=>{const card=document.createElement('section');card.id=i===0?'sakNewYearCountdown':'sakChristmasCountdown';card.className='sak-festival';card.setAttribute('role','timer');card.setAttribute('aria-live','off');host.append(card);return card;});
  let lastLanguage='',numberLocale='',number,timer=0;
  function setText(el,value){if(el.textContent===value)return;if(el.childNodes.length===1&&el.firstChild.nodeType===3)el.firstChild.data=value;else el.textContent=value;}
  function setAttr(el,key,value){if(el.getAttribute(key)!==value)el.setAttribute(key,value);}
@@ -40007,7 +40007,7 @@ html body .sak-index-link span{font-size:22px!important}
  html body .sak-index-link{font-size:10.5px!important;min-height:62px!important}
 }
 </style>
-<link rel="stylesheet" href="/assets/castle-index.css?v=20261217-site-media">
+<link rel="stylesheet" href="/assets/castle-index.css?v=20261218-footer-newyear">
 <script defer src="/assets/castle-index.js?v=20261217-site-media"></script>
 
 
@@ -40775,7 +40775,7 @@ html body #emeraldMusicHost #emPanel .emBlack{
 
 
 <style id="sakaker-main-dock-closed-by-default-v8">html body #sakakerAllIconsDock:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
-<script defer src="/assets/main-dock-requested-icons.js?v=20261217-radio-retired"></script>
+<script defer src="/assets/main-dock-requested-icons.js?v=20261218-footer-newyear"></script>
 
 
 
