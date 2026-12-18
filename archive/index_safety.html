@@ -4,7 +4,7 @@
 <head>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;700&display=swap">
 
-<link rel="manifest" href="/manifest.json"/>
+<link rel="manifest" href="/manifest.json?v=zamrud-20261218"/>
 <meta name="theme-color" content="#067b6a"/>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -13,12 +13,12 @@
 <link rel="preconnect" href="https://cdn.freesound.org" crossorigin/>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
 <link rel="dns-prefetch" href="//cdn.jsdelivr.net"/>
-<link rel="preload" as="image" href="/ic_launcher.png"/>
+<link rel="preload" as="image" href="/sakaker-zamrud-icon-512.png?v=zamrud-20261218"/>
 <link rel="preload" as="image" href="/assets/login-nature/mountain-lake.webp" fetchpriority="high"/>
 <title>SAKAKER OFFICIAL</title>
-<link rel="icon" type="image/png" href="/ic_launcher.png"/>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
-<link rel="apple-touch-icon" href="/sakaker_app_icon_512.jpg"/>
+<link rel="icon" type="image/png" href="/sakaker-zamrud-icon-512.png?v=zamrud-20261218"/>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=zamrud-20261218"/>
+<link rel="apple-touch-icon" href="/sakaker-zamrud-icon-192.png?v=zamrud-20261218"/>
 <script>
 if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}),{once:true});
 </script>
@@ -4630,6 +4630,9 @@ html body #emeraldMusicHost #emPanel .emBox{
  function tick(){
   clearTimeout(timer);timer=0;
   if(!document.body.classList.contains('locked')||motion.matches){started=null;return;}
+  // Preload every local login scene once. This keeps the 270-second
+  // visual rotation complete and avoids blank scenes on slow/local navigations.
+  urls.forEach((_,index)=>load(index));
   if(started===null)started=performance.now();
   if(document.hidden)return;
   // CSS keeps its existing 30-second scenes and transitions; fetch each next scene ahead of time.
@@ -38059,7 +38062,7 @@ html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock #emOpenBt
   message.textContent=enMode?'The official Sakaker app receives improvements and fixes from time to time. To benefit from the latest features and fixes, please keep the app updated by pressing the “Download App” button on the website.':'يتلقى تطبيق سكاكر الرسمي تحسينات وإصلاحات بين فترة وأخرى. للاستفادة من أحدث الميزات والإصلاحات، يرجى تحديث التطبيق باستمرار بالضغط على زر «تحميل التطبيق» في الموقع.';
   message.style.cssText='margin:0;color:#f3eaf8;font-size:15px;font-weight:700';
   const action=document.createElement('a');
-  action.href='https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/SAKAKER.apk?v=3.9.8';
+  action.href='https://github.com/sakakera-a11y/sakaker/releases/download/android-v3.9.10/SAKAKER.apk';
   action.textContent=enMode?'Download Abwalqmr Zmrd Castle APK':'تحميل تطبيق قلعة أبوالقمر زمرد';
   action.setAttribute('aria-label',enMode?'Download Abwalqmr Zmrd Castle APK':'تحميل ملف تطبيق قلعة أبوالقمر زمرد');
   action.style.cssText='display:inline-flex;align-items:center;justify-content:center;justify-self:center;min-width:170px;padding:10px 22px;border:1px solid #f5e3a8;border-radius:12px;background:linear-gradient(120deg,#d9bd72,#8fe0d2,#9ac9f5);color:#102c3b;text-decoration:none;font-weight:900;box-shadow:0 5px 16px #0004';
@@ -40395,7 +40398,7 @@ html body #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!im
    appDownload.style.cssText='flex:1 1 100%;min-height:54px;display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:14px;padding:12px 18px;text-decoration:none;font-weight:900;font-size:16px;cursor:pointer;border:1px solid #ffe39a;background:linear-gradient(120deg,#ffe9a6,#d9a83f,#fff0bd);color:#18251d;box-shadow:0 0 18px rgba(255,210,105,.28);';
    modal.querySelector('.sak-yt-actions').appendChild(appDownload);
   }
-  appDownload.href='https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/SAKAKER.apk?v=3.9.8';
+  appDownload.href='https://github.com/sakakera-a11y/sakaker/releases/download/android-v3.9.10/SAKAKER.apk';
   appDownload.textContent=isEnglish()?'⬇ Download the official Sakaker app':'⬇ تحميل تطبيق قلعة أبو القمر زمرد الرسمي';
   modal.classList.add('is-open');
   /* Re-enter the native top layer each time so it is above maps, games, menus and other dialogs. */
@@ -40682,10 +40685,10 @@ html body #sakakerTopTools #sakCastleIndexIcon small{font-size:6px!important;lin
       dock=document.createElement('div');dock.id='sakakerTopCenterActions';
       dock.setAttribute('aria-label','Quick actions');
       var download=document.createElement('a');download.className='sakaker-top-download';
-      download.href='https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/SAKAKER.apk?v=3.9.8';
+      download.href='https://github.com/sakakera-a11y/sakaker/releases/download/android-v3.9.10/SAKAKER.apk';
       download.setAttribute('aria-label','تحميل تطبيق سكاكر | Download Sakaker app');
       download.setAttribute('title','تحميل التطبيق | Download app');
-      download.setAttribute('download','sakaker-3.9.8.apk');download.rel='noopener';download.textContent='⇩';
+      download.setAttribute('download','sakaker-3.9.10.apk');download.rel='noopener';download.textContent='⇩';
       dock.appendChild(channels);dock.appendChild(download);document.body.appendChild(dock);
     }else if(channels.parentElement!==dock){dock.insertBefore(channels,dock.firstChild)}
     var ai=document.getElementById('sakakerAIToolsLauncher');
@@ -41045,7 +41048,7 @@ html body.locked #videoBoxFixed{
   let width=Math.max(1,Math.floor(Math.min(maxX-minX,vw<=700?Math.min(220,Math.max(124,Math.round(vw*.46))):300,Math.max(124,Math.floor(vh*.42*16/9)))));
   let height=Math.max(1,Math.round(width*9/16));
   let x=clamp(center-width/2,minX,maxX-width),y=Math.max(minY,bottom+7);
-  const blockers=['sakakerTopTools','logoutButton','sakakerTopCenterActions','liveFlasher'].map(id=>document.getElementById(id)?.getBoundingClientRect()).filter(r=>r?.width&&r?.height);
+  const blockers=['sakakerTopTools','sakakerAIToolsLauncher','sakakerBusinessIcon','logoutButton','sakakerTopCenterActions','liveFlasher'].map(id=>document.getElementById(id)?.getBoundingClientRect()).filter(r=>r?.width&&r?.height);
   for(let pass=0;pass<blockers.length;pass++)for(const r of blockers){
     if(x<r.right+4&&x+width>r.left-4&&y<r.bottom+5&&y+height>r.top-5)y=Math.max(y,r.bottom+7);
   }
