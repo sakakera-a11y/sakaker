@@ -6228,6 +6228,10 @@ function updateLoginLanguage(lang){
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
     localStorage.setItem("sakakerLoginLanguage", lang);
+    // Keep the shared locale in sync so delayed legacy site translations cannot
+    // overwrite the language selected on the sign-in page.
+    localStorage.setItem("sakakerLanguage", lang);
+    localStorage.setItem("sakakerLang", lang);
 
     const t = translations[lang] || translations.ar;
 

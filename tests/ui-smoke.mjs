@@ -8,6 +8,18 @@ const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined
 });
 
+// The UI smoke test simulates the signed-in presentation on localhost.
+// Serve deterministic signed-out Firebase SDK fixtures in the test browser only;
+// production Firebase, provider login and backend operations are never changed.
+const firebaseFixtures = {
+  "firebase-app.js": 'const apps=[]; export function initializeApp(config){const app={options:config};apps.push(app);return app} export const getApps=()=>apps;',
+  "firebase-analytics.js": 'export const getAnalytics=()=>null;',
+  "firebase-auth.js": 'const auth={currentUser:null}; export const getAuth=()=>auth, browserLocalPersistence={}, setPersistence=async()=>{}, signOut=async()=>{}, signInWithPopup=async()=>{throw Error("External login is outside UI smoke scope")}; export function onAuthStateChanged(a,cb){queueMicrotask(()=>cb(null));return ()=>{}} class Provider{setCustomParameters(){} addScope(){}} export {Provider as GoogleAuthProvider,Provider as FacebookAuthProvider,Provider as OAuthProvider};',
+  "firebase-firestore.js": 'export const getFirestore=()=>({}), doc=(db,...path)=>({path}), getDoc=async()=>({exists:()=>false,data:()=>({})}), setDoc=async()=>{}, updateDoc=async()=>{}, writeBatch=()=>({set(){return this},update(){return this},commit:async()=>{}}), increment=n=>n, runTransaction=async()=>{}, onSnapshot=()=>()=>{}, serverTimestamp=()=>0;',
+  "firebase-database.js": 'export const getDatabase=()=>({}), ref=(db,path)=>({path}), push=()=>({key:"test"}), set=async()=>{}, update=async()=>{}, remove=async()=>{}, onValue=()=>()=>{}, onDisconnect=()=>({remove:async()=>{}}), serverTimestamp=()=>0;',
+  "firebase-storage.js": 'export const getStorage=()=>({});'
+};
+
 function addFailure(row, message) {
   row.failure = row.failure ? `${row.failure}; ${message}` : message;
 }
@@ -15,6 +27,12 @@ function addFailure(row, message) {
 try {
   for (const [width, height] of cases) {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+    await page.route("https://www.gstatic.com/firebasejs/12.16.0/*", async route => {
+      const filename = new URL(route.request().url()).pathname.split("/").at(-1);
+      const body = firebaseFixtures[filename];
+      if (body === undefined) return route.continue();
+      await route.fulfill({ status: 200, contentType: "application/javascript", headers: {"access-control-allow-origin":"*"}, body });
+    });
     page.on("pageerror", error => report.pageErrors.push({ viewport: `${width}x${height}`, message: error.message, stack: error.stack?.slice(0, 1800) }));
     page.on("console", message => {
       if (message.type() === "error") report.consoleErrors.push({ viewport: `${width}x${height}`, message: message.text().slice(0, 500) });
@@ -124,9 +142,14 @@ try {
         const get=id=>document.getElementById(id);
         const rect=id=>get(id)?.getBoundingClientRect();
         const visible=id=>{const e=get(id),r=rect(id);return !!e&&r.width>0&&r.height>0&&getComputedStyle(e).visibility==='visible'&&getComputedStyle(e).display!=='none'&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1;};
-        const m=rect('sakMediaLibraryButton'),i=rect('sakCastleIndexIcon'),a=rect('sakAcademyLauncher'),v=rect('sakSiteVideoPreview'),ai=rect('sakakerAIToolsLauncher'),b=rect('sakakerBusinessIcon'),h=rect('sakBottomHolidayCountdowns');
-        if(!m||!i||!a||!v||!ai||!b||!h)return {ok:false};
-        return {ok:visible('sakMediaLibraryButton')&&get('sakMediaLibraryButton').parentElement?.id==='sakakerTopTools'&&m.top>=Math.max(i.bottom,a.bottom)-1&&visible('sakSiteVideoPreview')&&v.top>=Math.max(ai.bottom,b.bottom)-1&&visible('sakBottomHolidayCountdowns')&&h.left<=12&&h.bottom>=innerHeight-100&&get('sakBottomHolidayCountdowns').querySelectorAll('.sak-festival').length===2,media:[m.x,m.y,m.width,m.height],video:[v.x,v.y,v.width,v.height],countdowns:[h.x,h.y,h.width,h.height]};
+        const m=rect('sakMediaLibraryButton'),i=rect('sakCastleIndexIcon'),a=rect('sakAcademyLauncher'),v=rect('sakSiteVideoPreview'),d=rect('sakakerDockReopenButton'),h=rect('sakBottomHolidayCountdowns');
+        if(!m||!i||!a||!v||!d||!h)return {ok:false};
+        const dockBottom=d.height?d.bottom:parseFloat(getComputedStyle(get('sakakerDockReopenButton')).getPropertyValue('--sak-dock-reopen-top'))+34;
+        const circle=get('sakSiteVideoPreview').querySelector('.video-circle'),style=circle&&getComputedStyle(circle);
+        const media=visible('sakMediaLibraryButton')&&get('sakMediaLibraryButton').parentElement?.id==='sakakerTopTools'&&m.top>=Math.max(i.bottom,a.bottom)-1;
+        const video=visible('sakSiteVideoPreview')&&v.top>=dockBottom+5&&v.left>=12&&v.right<=document.documentElement.clientWidth-12&&v.bottom<=document.documentElement.clientHeight-12&&Math.abs(v.width/v.height-16/9)<.035&&style?.clipPath==='none'&&style?.borderRadius==='12px';
+        const countdowns=visible('sakBottomHolidayCountdowns')&&h.left<=12&&h.bottom>=innerHeight-100&&get('sakBottomHolidayCountdowns').querySelectorAll('.sak-festival').length===2;
+        return {ok:media&&video&&countdowns,checks:{media,video,countdowns},media:[m.x,m.y,m.width,m.height],video:[v.x,v.y,v.width,v.height],countdowns:[h.x,h.y,h.width,h.height],dockBottom};
       });
       await page.locator('#sakMediaLibraryButton').click({timeout:8000});
       row.siteMediaDialogOpens=await page.locator('#sakMediaLibraryDialog[open]').isVisible();
@@ -440,6 +463,8 @@ try {
         return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
       });
 
+      row.legacyDownloadAbsent = await page.evaluate(() => !document.querySelector("#sakCastleManuscriptsLauncher,#sakCastleManuscriptsSlot") && !!document.querySelector("#sakakerTopCenterActions .sakaker-top-download[href]") && window.SakakerLauncherRegistry.entries.manuscripts.placement==="index");
+      if (!row.legacyDownloadAbsent) addFailure(row,"legacy download dock launcher or missing primary download");
       row.radioLauncherAbsent = await page.evaluate(() => !window.__sakRadioLauncherSeen && !document.querySelector("#sakSecondStreamCorner,#sakSecondStreamCircle,#sakSecondStreamCircleSecure"));
       if (!row.radioLauncherAbsent) addFailure(row, "retired radio launcher was inserted");
       if (width <= 430) await page.screenshot({ path: `artifacts/sakaker-${width}x${height}.png`, fullPage: true });
