@@ -12,14 +12,27 @@ PACK = ROOT / "SAKAKER-new-icon-assets.zip"
 if not PACK.is_file():
     raise SystemExit(f"Missing approved icon pack: {PACK}")
 
+candidates = []
 with ZipFile(PACK) as archive:
-    matches = [n for n in archive.namelist() if Path(n).name.lower() == "sakaker_launcher.webp"]
-    if len(matches) != 1:
-        raise SystemExit(f"Expected one sakaker_launcher.webp in pack; found {len(matches)}")
-    source = Image.open(BytesIO(archive.read(matches[0]))).convert("RGBA")
-
-side = min(source.size)
-source = ImageOps.fit(source, (side, side), method=Image.Resampling.LANCZOS)
+    for info in archive.infolist():
+        if info.is_dir() or Path(info.filename).suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp"}:
+            continue
+        try:
+            image = Image.open(BytesIO(archive.read(info))).convert("RGBA")
+            width, height = image.size
+            if min(width, height) >= 256:
+                square_penalty = 0 if width == height else 1
+                name_bonus = 0 if any(key in info.filename.lower() for key in ("icon", "launcher", "logo", "app")) else 1
+                candidates.append((square_penalty, -min(width, height), name_bonus, info.filename, image))
+        except Exception:
+            continue
+if not candidates:
+    raise SystemExit("No suitable image at least 256px found in SAKAKER-new-icon-assets.zip")
+candidates.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
+source_name, source = candidates[0][3], candidates[0][4]
+if source.width != source.height:
+    side = min(source.size)
+    source = ImageOps.fit(source, (side, side), method=Image.Resampling.LANCZOS)
 
 def square(size):
     return ImageOps.fit(source, (size, size), method=Image.Resampling.LANCZOS)
@@ -98,7 +111,7 @@ sw_path.write_text(sw, encoding="utf-8")
 
 metadata = {
     "source_archive":"SAKAKER-new-icon-assets.zip",
-    "source_member":matches[0],
+    "source_member":source_name,
     "source_dimensions":list(source.size),
     "pwa_icons":["/sakaker-zamrud-icon-192.png","/sakaker-zamrud-icon-512.png","/ic_launcher_round.png"],
     "android_resources":"sakaker-official-app/app/src/main/res",
@@ -107,4 +120,4 @@ metadata = {
 meta_path = ROOT / "sakaker-official-app/icon-assets/launcher-assets.json"
 meta_path.parent.mkdir(parents=True, exist_ok=True)
 meta_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-print(f"Generated PWA and Android launcher icons from {matches[0]} ({source.width}x{source.height}).")
+print(f"Generated PWA and Android launcher icons from {source_name} ({source.width}x{source.height}).")
