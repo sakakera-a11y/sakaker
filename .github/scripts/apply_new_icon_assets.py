@@ -82,9 +82,17 @@ for filename in ("ic_launcher.xml","ic_launcher_round.xml"):
     target.write_text(adaptive, encoding="utf-8")
 values = res / "values"
 values.mkdir(parents=True, exist_ok=True)
-(values / "icon_background.xml").write_text(
-    '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="icon_background">#07130F</color></resources>\n',
-    encoding="utf-8")
+colors_path = values / "colors.xml"
+colors_xml = colors_path.read_text(encoding="utf-8")
+colors_xml, replaced = re.subn(
+    r'<color name="icon_background">.*?</color>',
+    '<color name="icon_background">#07130F</color>',
+    colors_xml,
+    count=1
+)
+if not replaced:
+    raise SystemExit("Existing colors.xml is missing the icon_background color resource")
+colors_path.write_text(colors_xml, encoding="utf-8")
 
 manifest_path = ROOT / "manifest.json"
 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
