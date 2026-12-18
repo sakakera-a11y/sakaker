@@ -4630,9 +4630,6 @@ html body #emeraldMusicHost #emPanel .emBox{
  function tick(){
   clearTimeout(timer);timer=0;
   if(!document.body.classList.contains('locked')||motion.matches){started=null;return;}
-  // Preload every local login scene once. This keeps the 270-second
-  // visual rotation complete and avoids blank scenes on slow/local navigations.
-  urls.forEach((_,index)=>load(index));
   if(started===null)started=performance.now();
   if(document.hidden)return;
   // CSS keeps its existing 30-second scenes and transitions; fetch each next scene ahead of time.
