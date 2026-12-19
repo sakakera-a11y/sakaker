@@ -72,7 +72,7 @@ try {
       },null,{timeout:15000});
       const initialTitleState=await titleState();
       row.siteOnlyHiddenAtLogin=await page.evaluate(()=>{
-        const ids=['sakMediaLibraryButton','sakBottomHolidayCountdowns','sakSiteVideoPreview','sakAcademyLauncher','sakNewYearCorner'];
+        const ids=['sakMediaLibraryButton','sakBottomHolidayCountdowns','sakSiteVideoPreview','sakAcademyLauncher','sakFootballLauncher','sakNewYearCorner'];
         return ids.every(id=>{const e=document.getElementById(id);return !!e&&getComputedStyle(e).display==='none'&&!e.closest('#loginOverlay');});
       });
       const loginLang=page.locator("#loginLanguageButton");
@@ -198,6 +198,12 @@ try {
             box:{x:r.x,y:r.y,width:r.width,height:r.height}
           };
         })(),
+        footballButton: (() => {
+          const e=document.getElementById("sakFootballLauncher"),a=document.getElementById("sakAcademyLauncher");
+          if(!e||!a)return {exists:false};
+          const r=e.getBoundingClientRect(),ar=a.getBoundingClientRect(),s=getComputedStyle(e),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+          return {exists:true,visible:!!(r.width&&r.height)&&s.visibility!=="hidden"&&s.display!=="none",adjacent:Math.abs(r.top-ar.top)<=1&&Math.abs(r.left-ar.right-6)<=1,inside:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,hit:hit===e||e.contains(hit),outsideDock:!e.closest("#sakakerAllIconsDock"),unique:document.querySelectorAll("#sakFootballLauncher").length===1,label:e.querySelector("small")?.textContent||"",box:{x:r.x,y:r.y,width:r.width,height:r.height}};
+        })(),
         businessIcon: (() => {
           const e = document.getElementById("sakakerBusinessIcon");
           if (!e) return { exists: false };
@@ -221,6 +227,7 @@ try {
           videoLibrary: registry?.entries?.videoLibrary?.placement || null,
           creative: registry?.entries?.creative?.placement || null,
           facebook: registry?.entries?.facebook?.placement || null,
+          football: registry?.entries?.football?.placement || null,
           ship: registry?.entries?.ship?.placement || null
         };
       });
@@ -432,6 +439,7 @@ try {
       row.indexEscapeFocus=await indexButton.evaluate(el=>document.activeElement===el);
       await languageButton.click();
       await page.waitForFunction(old=>document.documentElement.lang!==old,startLang,{timeout:5000});
+      row.footballTranslated=await page.waitForFunction(wasEnglish=>document.getElementById("sakFootballLauncher")?.textContent.trim()===(wasEnglish?"كرة القدم":"Football"),currentEnglish,{timeout:5000}).then(()=>true).catch(()=>false);
       await indexButton.click();
       await indexModal.waitFor({state:"visible"});
       row.castleIndexTranslated=await indexModal.evaluate((el,wasEnglish)=>{
@@ -490,7 +498,7 @@ try {
       if(!row.siteOnlyHiddenAtLogin||!row.siteOnlyPlacement?.ok||!row.siteMediaDialogOpens||!row.siteMediaDialogCloses)addFailure(row,"site-only media/countdown/video placement or dialog interaction failed");
       if (!row.natureBackground?.ok) addFailure(row,"login nature background rotation or sizing failed");
       if (row.layout.documentWidth > width + 1) addFailure(row, "horizontal overflow");
-      if (!row.registry.exists || row.registry.live !== "top" || row.registry.videoLibrary !== "dock" || row.registry.creative !== "index" || row.registry.facebook !== "index" || row.registry.ship !== "index") addFailure(row, "launcher registry is missing or misclassified");
+      if (!row.registry.exists || row.registry.live !== "top" || row.registry.videoLibrary !== "dock" || row.registry.creative !== "index" || row.registry.facebook !== "index" || row.registry.ship !== "index" || row.registry.football !== "floating") addFailure(row, "launcher registry is missing or misclassified");
       if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape || !row.dockCloseButtonVisible || !row.dockClosedByButton || !row.dockReopenButtonVisible || !row.dockReopenedByButton || !row.dockOpenForTargetTests) addFailure(row, "main dock close/reopen interaction failed");
       if (!row.layout.paymentButtonHidden) addFailure(row, "payment launcher is visible");
       if (!row.liveChannelsButtonIndependent || !row.liveChannelsOpened || !row.liveChannelsClosed || !row.liveCloseButtonVisible) addFailure(row, "live channels launcher open/close interaction failed");
@@ -498,6 +506,7 @@ try {
       if (!row.libraryOpenedByKeyboard || !row.libraryClosedAndFocusRestored) addFailure(row, "video library keyboard/open/close interaction failed");
       if (!row.layout.businessIcon.exists || !row.layout.businessIcon.visible) addFailure(row, "Sakaker Business icon is missing/hidden");
       if (!row.layout.academyButton.exists || !row.layout.academyButton.visible || !row.layout.academyButton.outsideDock || !row.layout.academyButton.corner || !row.layout.academyButton.hit || !row.layout.academyButton.inViewport) addFailure(row, "Abu Alqamar Zumurrud Academy icon is missing or hidden");
+      if(!row.layout.footballButton||!["exists","visible","adjacent","inside","hit","outsideDock","unique"].every(k=>row.layout.footballButton[k]))addFailure(row,"Football launcher is not accessible beside Academy");
       if (!row.dockTargets.count) addFailure(row, "no visible dock targets found");
       if (!row.compactDock?.inViewport || row.compactDock.columns<3 || row.compactDock.gap>6 || row.compactDock.rowGap>6) addFailure(row,"compact dock layout failed");
       if (!row.indexCompact) addFailure(row,"compact index layout failed");
@@ -510,6 +519,12 @@ try {
       if (!row.castleIndexSearch||!row.castleIndexTranslated||!row.indexEscapeFocus) addFailure(row,"Castle Index search, translation or focus failed");
       if(row.castleIndexDestinations&&Object.values(row.castleIndexDestinations).some(v=>!v))addFailure(row,"Castle Index destination failed");
       if (row.duplicateDomIds.length) addFailure(row, "duplicate DOM ids remain");
+      if(!row.footballTranslated)addFailure(row,"Football launcher translation failed");
+      if(width===390||width===1366){
+        await page.locator("#sakFootballLauncher").click({timeout:8000});
+        row.footballOpens=await page.waitForURL(/\/football(?:\.html)?\?lang=/,{timeout:10000}).then(()=>true).catch(()=>false);
+        if(!row.footballOpens)addFailure(row,"Football launcher destination did not open");
+      }
     } catch (error) {
       row.failure = error.message;
     }
