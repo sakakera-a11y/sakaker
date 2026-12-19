@@ -10968,6 +10968,7 @@ emOpenBtn.onclick=()=>{
   p.id="emPanel";
 
   p.innerHTML=`
+    <div class="emCastleBackdrop" aria-hidden="true"></div>
 
     <div class="emModal">
 
@@ -28235,7 +28236,7 @@ html body #emeraldMusicHost .emCredit{
         'sakMusicStudioHeader';
 
       header.innerHTML =
-        '<div id="sakMusicStudioName"></div>' +
+        '<div id="sakMusicStudioName" role="heading" aria-level="2"><span lang="ar" dir="rtl">الاستديو الموسيقي</span> <span lang="en" dir="ltr">Music Studio</span></div>' +
         '<div id="sakMusicStudioStatus"></div>';
 
       box.insertBefore(
@@ -28806,22 +28807,14 @@ html body #emeraldMusicHost .emCredit{
     const en =
       iconLanguage() === 'en';
 
-    const name =
-      document.getElementById(
-        'sakMusicStudioName'
-      );
+
 
     const status =
       document.getElementById(
         'sakMusicStudioStatus'
       );
 
-    if(name){
-      name.textContent =
-        en
-          ? '♫ Full Music Studio'
-          : '♫ الاستديو الموسيقي الكامل';
-    }
+
 
     if(status){
       status.textContent =
@@ -38837,8 +38830,6 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    if(musicPanel?.dataset.sakEntertainmentMusicStudio==='1'){
      const musicTitle=names.music;
      musicPanel.setAttribute('aria-label',musicTitle);
-     const studioName=$('sakMusicStudioName');
-     if(studioName)studioName.textContent='♫ '+musicTitle;
    }
  }
  let previousOverflow='';
@@ -38937,8 +38928,6 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    panel.setAttribute('role','dialog');
    panel.setAttribute('aria-modal','true');
    panel.setAttribute('aria-label',title);
-   const updateTitle=()=>{const name=$('sakMusicStudioName');if(name)name.textContent='♫ '+title};
-   updateTitle();requestAnimationFrame(updateTitle);
    const close=panel.querySelector('.emClose');
    if(close&&!close.dataset.sakEntertainmentFocusBound){
      close.dataset.sakEntertainmentFocusBound='1';
@@ -45687,4 +45676,26 @@ html body #emeraldMusicHost.sak-music-portal #emPanel #sakMusicStudioHeader{
 html body #emeraldMusicHost.sak-music-portal #emPanel .emKeysWrap{
   touch-action:pan-x pan-y!important;overflow-x:auto!important;overflow-y:hidden!important;
 }
+</style>
+
+<style id="sak-studio-castle">
+html body #emeraldMusicHost #emPanel .emCastleBackdrop{
+  position:fixed!important;inset:0!important;display:block!important;
+  z-index:-1!important;pointer-events:none!important;
+  background:linear-gradient(#03142066,#03142066),#092c30 url("/assets/login-castle/castle.webp") 57% center/cover no-repeat!important;
+}
+html body.sak-music-studio-open:not(.locked) > :not(#emeraldMusicHost):not(script):not(style):not(link){
+  clip-path:inset(100%)!important;interactivity:inert!important;
+}
+html body.sak-music-studio-open #emeraldMusicHost #emOpenBtn{display:none!important}
+html body #emeraldMusicHost #emPanel #sakMusicStudioHeader{
+  order:-2!important;display:flex!important;justify-content:center!important;align-items:center!important;
+  width:100%!important;box-sizing:border-box!important;flex-shrink:0!important;top:0!important;
+  margin:0 auto 6px!important;padding:6px 48px!important;border:0!important;text-align:center!important;
+}
+html body #emeraldMusicHost #emPanel #sakMusicStudioName{
+  display:flex!important;flex-direction:column;align-items:center;line-height:1.3;
+  font-size:clamp(16px,2vw,24px)!important;color:white!important;text-shadow:0 1px 4px black,0 0 8px black!important;
+}
+#sakMusicStudioName [lang="en"]{font-size:.8em}
 </style>
