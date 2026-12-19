@@ -158,10 +158,10 @@ try {
         const get=id=>document.getElementById(id);
         const rect=id=>get(id)?.getBoundingClientRect();
         const visible=id=>{const e=get(id),r=rect(id);return !!e&&r.width>0&&r.height>0&&getComputedStyle(e).visibility==='visible'&&getComputedStyle(e).display!=='none'&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1;};
-        const m=rect('sakMediaLibraryButton'),i=rect('sakCastleIndexIcon'),a=rect('sakAcademyLauncher'),v=rect('sakSiteVideoPreview'),d=rect('sakakerDockReopenButton'),h=rect('sakBottomHolidayCountdowns');
+        const m=rect('sakMediaLibraryButton'),lang=rect('siteLangToggle'),a=rect('sakAcademyLauncher'),v=rect('sakSiteVideoPreview'),d=rect('sakakerDockReopenButton'),h=rect('sakBottomHolidayCountdowns');
         if(!m||!i||!a||!v||!d||!h)return {ok:false};
         const circle=get('sakSiteVideoPreview').querySelector('.video-circle'),style=circle&&getComputedStyle(circle);
-        const media=visible('sakMediaLibraryButton')&&get('sakMediaLibraryButton').parentElement?.id==='sakakerTopTools'&&m.top>=i.bottom-1;
+        const media=visible('sakMediaLibraryButton')&&get('sakMediaLibraryButton').parentElement?.id==='sakakerTopTools'&&m.left>=lang.right&&m.left-lang.right<=12&&Math.abs(m.top+m.height/2-lang.top-lang.height/2)<=2;
         const video=visible('sakSiteVideoPreview')&&Math.abs(v.left+v.width/2-document.documentElement.clientWidth/2)<=1&&v.top>=12&&v.top<innerHeight/3&&(!d.height||v.left>=d.right||v.right<=d.left||v.top>=d.bottom||v.bottom<=d.top)&&v.left>=12&&v.right<=document.documentElement.clientWidth-12&&v.bottom<=document.documentElement.clientHeight-12&&Math.abs(v.width/v.height-16/9)<.035&&style?.clipPath==='none'&&style?.borderRadius==='12px';
         const c=rect('sakakerVisitorCounter'),n=rect('sakNewYearCorner'),l=rect('loginCopyright');
         const countdowns=visible('sakBottomHolidayCountdowns')&&h.left<=12&&h.bottom>=innerHeight-100&&get('sakBottomHolidayCountdowns').querySelectorAll('.sak-festival').length===1&&!!get('sakChristmasCountdown')?.closest('#sakBottomHolidayCountdowns');
