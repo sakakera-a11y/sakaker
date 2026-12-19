@@ -67,6 +67,9 @@ try {
 
     const studio = await page.evaluate(() => {
       const panel = document.getElementById("emPanel");
+      const heading = document.getElementById("sakMusicStudioName").getBoundingClientRect();
+      const backdrop = panel.querySelector(".emCastleBackdrop");
+      const rect = backdrop.getBoundingClientRect();
       const station = document.getElementById("sakEntertainmentStation");
       const simple = document.getElementById("sakMusicPlayer");
       const box = panel?.querySelector(".emBox")?.getBoundingClientRect();
@@ -74,6 +77,8 @@ try {
       return {
         stationClosed: !station?.open && !!station?.hidden,
         simplePlayerOpen: !!simple?.classList.contains("is-open"),
+        centered: Math.abs(heading.left+heading.width/2-innerWidth/2)<12 && heading.top<innerHeight*.2,
+        castle: getComputedStyle(backdrop).backgroundImage.includes("/assets/login-castle/castle.webp") && rect.width>=innerWidth-1 && rect.height>=innerHeight-1,
         title: document.getElementById("sakMusicStudioName")?.textContent || "",
         aria: panel?.getAttribute("aria-label") || "",
         controls: Object.fromEntries(ids.map(id => [id, !!document.getElementById(id)])),
@@ -88,7 +93,7 @@ try {
     if (!Object.values(studio.controls).every(Boolean) || studio.instrumentButtons < 2 || studio.mixButtons < 3 || studio.pianoKeys !== 36) {
       throw new Error(`Incomplete music studio at ${width}x${height}: ${JSON.stringify(studio)}`);
     }
-    if (studio.title !== "♫ الاستديو الموسيقي الكامل" || studio.aria !== "الاستديو الموسيقي الكامل") throw new Error(`Studio title mismatch at ${width}x${height}`);
+    if (!studio.centered || !studio.castle || studio.title !== "الاستديو الموسيقي Music Studio" || studio.aria !== "الاستديو الموسيقي الكامل") throw new Error(`Studio title mismatch at ${width}x${height}`);
     if (!studio.boxInsideViewport || !studio.documentFits) throw new Error(`Studio overflow at ${width}x${height}`);
 
     // Native vertical scrolling should survive the 120ms portal maintenance timer.
@@ -113,7 +118,7 @@ try {
       if(up.top>=down.top-15) throw new Error("Wheel up did not move: "+JSON.stringify(up));
     }
     await page.evaluate(() => document.documentElement.setAttribute("lang","en"));
-    await page.waitForFunction(() => document.getElementById("sakMusicStudioName")?.textContent === "♫ Full Music Studio");
+    await page.waitForFunction(() => document.getElementById("sakMusicStudioName")?.textContent === "الاستديو الموسيقي Music Studio");
     await page.locator("#emPanel .emClose").click();
     await page.waitForFunction(() => !document.getElementById("emPanel"));
     await page.waitForTimeout(80);
