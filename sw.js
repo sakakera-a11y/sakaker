@@ -1,7 +1,8 @@
-const CACHE = 'sakaker-static-v19-20261219-performance';
+const CACHE = 'sakaker-static-v18-20261218-zamrud-icon';
 const CORE = [...new Set([
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png', '/ic_launcher_round.png',
+  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
   '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png',
   '/assets/live-media-refresh.css', '/assets/live-media-refresh.js',
   '/assets/responsive-compatibility.css'
