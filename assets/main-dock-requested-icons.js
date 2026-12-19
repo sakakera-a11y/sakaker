@@ -6,7 +6,7 @@
  window.__sakMainDockRequestedIconsV16=true;
 
  const DOCK_ID='sakakerAllIconsDock';
- const REGISTRY_VERSION='16.6';
+ const REGISTRY_VERSION='16.7';
  const $=id=>document.getElementById(id);
  const isEn=()=>String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
  const normalizeLabel=value=>String(value||'')
@@ -254,6 +254,7 @@
   manuscripts:{placement:'index',selectors:[],labels:[],run:()=>navigate('/download-app.html')},
   player:{placement:'index',selectors:[],labels:['المشغّل والمحوّل','المشغل والمحول','player & converter','player and converter'],run:()=>callFirst(['openSakMusicPlayer'])},
   chess:{placement:'dock',selectors:['#sakEmeraldChessIcon'],labels:['الشطرنج','chess'],run:()=>{void openChessDirect();return true}},
+  football:{placement:'dock',selectors:['#sakFootballLauncher'],labels:['كرة القدم','football'],run:()=>{try{sessionStorage.setItem('sakFootballPlayer',window.firebaseAuth?.currentUser?.uid||'guest')}catch{};return navigate('/football.html?lang='+(isEn()?'en':'ar'))}},
   pong:{placement:'dock',selectors:['#pongGame-btn'],labels:['بونج','pong'],run:()=>clickFirst(['#pongGame-btn'])||navigate('/pong.html')},
   chat:{placement:'dock',selectors:['#sakChatIcon'],labels:['الدردشة','chat'],run:()=>callFirst(['openSakChat','openChat','toggleChat'])||clickFirst(['#sakChatIcon'],{allowHidden:true})},
   maps:{placement:'dock',selectors:['#sakMapLauncher','#sakakerMapIcon'],labels:['الخرائط','maps'],run:()=>callFirst(['openMap'])||clickFirst(['#sakMapLauncher','#sakakerMapIcon'],{allowHidden:true})},
@@ -372,7 +373,7 @@
      gap:5px!important;padding:34px 8px 10px!important;
      justify-items:center!important;align-content:start!important;
     }
-    html body #${DOCK_ID} :is(#sakThoughtsStoriesLauncher,#sakVisitorPostsDockLauncher){width:100%;max-width:66px;min-height:64px;box-sizing:border-box}
+    html body #${DOCK_ID} :is(#sakThoughtsStoriesLauncher,#sakVisitorPostsDockLauncher,#sakFootballLauncher){width:100%;max-width:66px;min-height:64px;box-sizing:border-box}
    }
    html body #${DOCK_ID}.sakaker-main-menu-open>:not(#sakakerDockCloseButton){
     transition:translate 160ms ease,scale 160ms ease,filter 160ms ease,box-shadow 160ms ease;
@@ -392,13 +393,13 @@
    }
    html body #${DOCK_ID}.sakaker-main-menu-open>:not(#sakakerDockCloseButton):active{scale:.96!important}
    html body #${DOCK_ID} :is(button,a,[tabindex]):focus-visible{outline:2px solid #ffe49a!important;outline-offset:3px}
-   html body #${DOCK_ID} :is(#sakThoughtsStoriesLauncher,#sakVisitorPostsDockLauncher){
+   html body #${DOCK_ID} :is(#sakThoughtsStoriesLauncher,#sakVisitorPostsDockLauncher,#sakFootballLauncher){
     display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;
     min-height:64px;min-width:0;padding:6px;border:1px solid rgba(224,190,105,.38);
     border-radius:12px;background:rgba(255,255,255,.06);color:#fff;cursor:pointer;
     font:700 12px/1.35 Tajawal,Tahoma,Arial,sans-serif;text-align:center;overflow-wrap:anywhere;
    }
-   html body #${DOCK_ID} :is(#sakThoughtsStoriesLauncher,#sakVisitorPostsDockLauncher) .sak-ostrich-art{font-size:25px;line-height:1.2}
+   html body #${DOCK_ID} :is(#sakThoughtsStoriesLauncher,#sakVisitorPostsDockLauncher,#sakFootballLauncher) .sak-ostrich-art{font-size:25px;line-height:1.2}
    @media(max-width:600px){
     html body #${DOCK_ID}.sakaker-main-menu-open{gap:3px!important;border-radius:14px!important;max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 110px)!important;align-content:start!important}
    }
@@ -454,7 +455,8 @@
   const en=isEn();
   for(const [id,key,mark,ar,english] of [
    ['sakThoughtsStoriesLauncher','thoughtsStories','📖','خواطر وقصص','Thoughts & Stories'],
-   ['sakVisitorPostsDockLauncher','visitorPosts','🕊️','مشاركات الزوار','Visitor Posts']
+   ['sakVisitorPostsDockLauncher','visitorPosts','🕊️','مشاركات الزوار','Visitor Posts'],
+   ['sakFootballLauncher','football','⚽','كرة القدم','Football']
   ]){
    let button=$(id);
    if(!button){
@@ -463,6 +465,7 @@
     button.className='sak-ostrich-icon sakaker-dock-entry';
     button.dataset.sakakerDockKey=key;
     const art=document.createElement('span');art.className='sak-ostrich-art';art.setAttribute('aria-hidden','true');art.textContent=mark;
+    if(key==='football'){const img=document.createElement('img');img.src='/assets/football/icon.webp';img.alt='';img.loading='lazy';img.style.cssText='width:32px;height:32px;object-fit:cover;border-radius:8px;display:block';art.replaceChildren(img);}
     const label=document.createElement('span');label.className='sak-ostrich-name';
     button.append(art,label);
     button.addEventListener('click',()=>run(key));

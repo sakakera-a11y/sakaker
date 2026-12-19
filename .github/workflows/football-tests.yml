@@ -1,0 +1,19 @@
+name: Sakaker Football tests
+on:
+  pull_request:
+    paths: ['football.html', 'assets/football/**', 'assets/main-dock-requested-icons.js', 'tests/football-*', '.github/workflows/football-tests.yml']
+  push:
+    paths: ['football.html', 'assets/football/**', 'tests/football-*', '.github/workflows/football-tests.yml']
+jobs:
+  football:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/football-core.cjs
+      - run: npm install --no-save playwright@1.52.0
+      - run: npx playwright install --with-deps chromium
+      - run: python3 -m http.server 9001 & node tests/football-browser.cjs
