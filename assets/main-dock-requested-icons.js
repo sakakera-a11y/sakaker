@@ -341,6 +341,10 @@
   const style=document.createElement('style');
   style.id=id;
   style.textContent=`
+   /* Legacy launchers can mount on body before collection or move back on close. */
+   html body :is(${dockSelectors.join(',')}):not(#${DOCK_ID}.sakaker-main-menu-open *):not(:where(#loginOverlay,dialog,[role="dialog"],#sakVideoLibraryPageOverlay,#sakLearningModal,#sakEntertainmentStationRuntime) *){
+    display:none!important;pointer-events:none!important;clip-path:inset(100%)!important;
+   }
    #${DOCK_ID}:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}
    html body #${DOCK_ID}{gap:2px!important;column-gap:2px!important}
    html body #${DOCK_ID}>*{margin-inline:0!important}
@@ -821,6 +825,7 @@
   addEventListener('resize',syncAcademyCountdownCorner,{passive:true});
   [200,700,1600,3200].forEach(delay=>setTimeout(scheduleRefresh,delay));
  }
+ ensureDockStyle();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
  else start();
 })();
