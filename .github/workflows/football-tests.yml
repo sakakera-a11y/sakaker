@@ -6,7 +6,7 @@ on:
     paths: ['football.html', 'assets/football/**', 'tests/football-*', '.github/workflows/football-tests.yml']
 jobs:
   football:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -14,6 +14,7 @@ jobs:
         with:
           node-version: 22
       - run: node tests/football-core.cjs
+      - run: node tests/football-models.cjs
       - run: npm install --no-save playwright@1.52.0
       - run: npx playwright install --with-deps chromium
       - run: python3 -m http.server 9001 & node tests/football-browser.cjs
