@@ -1,4 +1,4 @@
-const CACHE = 'sakaker-static-v18-20261218-zamrud-icon';
+const CACHE = 'sakaker-static-v19-20261219-anime-scenes';
 const CORE = [
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png', '/ic_launcher_round.png',
