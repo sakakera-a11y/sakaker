@@ -58,8 +58,15 @@ try {
       // The decorative lock/title is removed in both locales without moving the login controls.
       const titleState = () => page.evaluate(() => {
         const title=document.getElementById("loginTitle");
-        const controls=["loginLanguageButton","googleButton","microsoftButton","facebookLoginButton"];
-        return {hidden:!!title&&getComputedStyle(title).display==="none"&&!title.textContent.trim()&&title.getBoundingClientRect().height===0,
+        const controls=["bird-sound-btn","loginLanguageButton","googleButton","microsoftButton","facebookLoginButton"];
+        const lang=document.getElementById('loginLanguageButton').getBoundingClientRect();
+        const sound=document.getElementById('bird-sound-btn').getBoundingClientRect();
+        const clock=document.getElementById('sakakerWatermarkClock').getBoundingClientRect();
+        const corner=Math.abs(innerWidth-lang.right-8)<=2&&Math.abs(lang.top-8)<=2&&
+          Math.abs(lang.top-sound.top)<=2&&lang.left-sound.right>=4&&lang.left-sound.right<=10&&
+          (clock.right<=sound.left||clock.top>=sound.bottom)&&[lang,sound].every((r,i)=>
+            document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.id===(i?'bird-sound-btn':'loginLanguageButton'));
+        return {corner,hidden:!!title&&getComputedStyle(title).display==="none"&&!title.textContent.trim()&&title.getBoundingClientRect().height===0,
           controls:controls.every(id=>{const el=document.getElementById(id);if(!el)return false;const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=="none"&&s.visibility!=="hidden"}),
           hint:document.getElementById("sakLoginPianoFooter")?.textContent.trim(),
           lang:document.documentElement.lang};
@@ -81,6 +88,7 @@ try {
       const translatedTitleState=await titleState();
       await loginLang.click({timeout:8000});
       await page.waitForFunction(old=>document.documentElement.lang===old,initialTitleState.lang,{timeout:15000});
+      row.loginCorner=initialTitleState.corner&&translatedTitleState.corner;
       row.loginTitleRemoved=initialTitleState.hidden&&initialTitleState.controls&&translatedTitleState.hidden&&translatedTitleState.controls;
       const hintMatches = state => state.hint === (state.lang==="en"?"Enjoy playing the piano in the background using your keyboard.":"استمتع الآن بالعزف على البيانو في الخلفية باستخدام لوحة المفاتيح.");
       row.pianoFooter = await page.evaluate(() => {
@@ -478,6 +486,7 @@ try {
       if (!row.radioLauncherAbsent) addFailure(row, "retired radio launcher was inserted");
       if (width <= 430) await page.screenshot({ path: `artifacts/sakaker-${width}x${height}.png`, fullPage: true });
       if (!row.pianoFooter?.ok||!row.pianoFooter.translated) addFailure(row,"piano footer language, colour cadence or placement failed");
+      if (!row.loginCorner) addFailure(row,"Login language and sound must stay together at top right in both locales");
       if (!row.loginTitleRemoved) addFailure(row,"login lock/title remains visible or controls are missing");
       if(!row.siteOnlyHiddenAtLogin||!row.siteOnlyPlacement?.ok||!row.siteMediaDialogOpens||!row.siteMediaDialogCloses)addFailure(row,"site-only media/countdown/video placement or dialog interaction failed");
       if (!row.castleBackground?.ok) addFailure(row,"castle playback, poster or sizing failed");
