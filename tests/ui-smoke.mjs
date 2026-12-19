@@ -104,45 +104,30 @@ try {
         return {ok,colors,centered,collisions,flow,rect:[r.left,r.top,r.width,r.height]};
       });
       row.pianoFooter.translated=hintMatches(initialTitleState)&&hintMatches(translatedTitleState);
-      const initialNature = await page.evaluate(() => {
+      row.castleBackground = await page.evaluate(async () => {
         const bg=document.getElementById("sakLoginNatureBackground");
-        return Array.from(bg?.querySelectorAll(".sak-nature-scene")||[]).findIndex(el=>el.classList.contains("is-current"));
-      });
-      await page.waitForFunction(index=>{
-        const scenes=[...document.querySelectorAll("#sakLoginNatureBackground .sak-nature-scene")];
-        return scenes.findIndex(el=>el.classList.contains("is-current"))===(index+1)%12;
-      },initialNature,{timeout:16000});
-      row.natureBackground = await page.evaluate(async (initialNature) => {
-        const bg=document.getElementById("sakLoginNatureBackground");
-        if(!bg)return {ok:false};
-        const scenes=[...bg.querySelectorAll(".sak-nature-scene")];
-        const script=document.getElementById("sak-login-nature-staged-loading")?.textContent;
-        const urls=JSON.parse(script.match(/const urls=(\[[^\n]+\]);/)[1]);
-        const images=await Promise.all(urls.map(url=>new Promise(resolve=>{
-          const img=new Image();img.onload=()=>resolve(img.naturalWidth>1000);img.onerror=()=>resolve(false);img.src=url;
-        })));
-        const active=scenes.findIndex(el=>el.classList.contains("is-current"));
-        const previous=scenes.findIndex(el=>el.classList.contains("is-previous"));
-        const names=Array.from(script.match(/const characters=\[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g),match=>match[1]);
-        const characterImages=await Promise.all([...new Set(names)].map(name=>new Promise(resolve=>{
-          const img=new Image();img.onload=()=>resolve(img.naturalWidth===960&&img.naturalHeight===960);img.onerror=()=>resolve(false);
-          img.src='/assets/login-nature/character-'+name+'.webp';
-        })));
-        const characterStyle=getComputedStyle(scenes[active],'::after');
-        const characterOkay=names.length===12&&characterImages.length===6&&characterImages.every(Boolean)&&
-          characterStyle.animationName.includes('sakCharacterFrames')&&characterStyle.backgroundImage.includes('character-')&&
-          characterStyle.backgroundSize==='200% 200%'&&characterStyle.pointerEvents==='none'&&parseFloat(characterStyle.width)>0;
-        const clocks=bg.getAnimations({subtree:true});
-        const activeStyle=getComputedStyle(scenes[active]);
-        const r=bg.getBoundingClientRect(),signature=bg.querySelector(".sak-nature-signature");
+        const v=bg?.querySelector("#sakCastleVideo");
+        if(!v)return {ok:false};
+        const poster=new Image();
+        poster.src=v.poster;
+        await poster.decode();
+        const supported=!!v.canPlayType('video/mp4; codecs="avc1.64001f"');
+        const start=v.currentTime;
+        if(supported){
+          for(let i=0;i<50 && !v.error && Math.abs(v.currentTime-start)<0.1;i++)
+            await new Promise(resolve=>setTimeout(resolve,100));
+        }
+        const r=v.getBoundingClientRect(),signature=bg.querySelector(".sak-nature-signature");
         const sr=signature.getBoundingClientRect();
-        const ok=characterOkay&&scenes.length===12&&images.length===12&&images.every(Boolean)&&urls.every(url=>url.includes('/anime-'))&&
-          active===(initialNature+1)%12&&previous===initialNature&&activeStyle.transitionDuration==="1.2s"&&
-          clocks.some(a=>a.animationName==="sakNatureDrift")&&script.includes("STEP=10000")&&
+        const playing=!v.paused && !v.error && v.videoWidth>=1280 && Math.abs(v.currentTime-start)>=0.1;
+        const ok=(!supported||playing)&&v.loop&&v.muted&&v.playsInline&&
+          v.src.endsWith("/assets/login-castle/castle.mp4")&&v.poster.endsWith("/assets/login-castle/castle.webp")&&
+          poster.naturalWidth>=1280&&getComputedStyle(v).objectFit==="cover"&&
+          !bg.querySelector(".sak-nature-scene")&&bg.querySelectorAll("video").length===1&&
           r.width>=innerWidth-1&&r.height>=innerHeight-1&&getComputedStyle(bg).pointerEvents==="none"&&
           signature.textContent==="sakaker.co"&&sr.left>=0&&sr.right<=innerWidth+1&&sr.top>=0&&sr.bottom<=innerHeight+1;
-        return {ok,images,characterImages,characterOkay,active,previous,clockCount:clocks.length,signature:signature.textContent,viewport:[r.width,r.height]};
-      },initialNature);
+        return {ok,supported,playing,poster:poster.naturalWidth,viewport:[r.width,r.height]};
+      });
       await page.evaluate(() => {
         document.body.classList.remove("locked");
         const login = document.getElementById("loginOverlay");
@@ -495,7 +480,7 @@ try {
       if (!row.pianoFooter?.ok||!row.pianoFooter.translated) addFailure(row,"piano footer language, colour cadence or placement failed");
       if (!row.loginTitleRemoved) addFailure(row,"login lock/title remains visible or controls are missing");
       if(!row.siteOnlyHiddenAtLogin||!row.siteOnlyPlacement?.ok||!row.siteMediaDialogOpens||!row.siteMediaDialogCloses)addFailure(row,"site-only media/countdown/video placement or dialog interaction failed");
-      if (!row.natureBackground?.ok) addFailure(row,"login nature background rotation or sizing failed");
+      if (!row.castleBackground?.ok) addFailure(row,"castle playback, poster or sizing failed");
       if (row.layout.documentWidth > width + 1) addFailure(row, "horizontal overflow");
       if (!row.registry.exists || row.registry.live !== "top" || row.registry.videoLibrary !== "dock" || row.registry.creative !== "index" || row.registry.facebook !== "index" || row.registry.ship !== "index" || row.registry.football !== "floating") addFailure(row, "launcher registry is missing or misclassified");
       if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape || !row.dockCloseButtonVisible || !row.dockClosedByButton || !row.dockReopenButtonVisible || !row.dockReopenedByButton || !row.dockOpenForTargetTests) addFailure(row, "main dock close/reopen interaction failed");
