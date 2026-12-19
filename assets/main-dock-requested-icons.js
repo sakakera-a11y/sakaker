@@ -591,7 +591,12 @@
   const clearance=logoRect?.height?Math.ceil(innerHeight-logoRect.top+5):28;
   set(dock,'--sak-logo-clearance',clearance+'px');
   const pair=newYear?.getBoundingClientRect();
-  if(!pair?.height)return;
+  if(!pair?.height){
+   // Before both timers mount, keep the launchers clear of the original clock dock.
+   const original=dock?.getBoundingClientRect();
+   if(original?.height)set(document.body,'--sak-academy-countdown-bottom',Math.ceil(innerHeight-original.top+6)+'px');
+   return;
+  }
   const raised=logoRect?.width&&pair.left<logoRect.right+5;
   set(newYear,'--sak-pair-bottom',raised?clearance+'px':'max(4px,env(safe-area-inset-bottom))');
   const rowBottom=Math.ceil(innerHeight-newYear.getBoundingClientRect().top+6);
