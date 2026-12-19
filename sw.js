@@ -1,18 +1,11 @@
-const CACHE = 'sakaker-static-v18-20261218-zamrud-icon';
-const CORE = [
+const CACHE = 'sakaker-static-v19-20261219-performance';
+const CORE = [...new Set([
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png', '/ic_launcher_round.png',
-  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
-  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
-  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
-  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
-  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
-  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
-  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
-  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
   '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png',
-  '/assets/live-media-refresh.css', '/assets/live-media-refresh.js', '/assets/responsive-compatibility.css'
-];
+  '/assets/live-media-refresh.css', '/assets/live-media-refresh.js',
+  '/assets/responsive-compatibility.css'
+])];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -51,12 +44,21 @@ self.addEventListener('fetch', event => {
   const isStatic = ['style', 'script', 'image', 'font', 'manifest'].includes(request.destination);
   if (request.mode === 'navigate') {
     if (!isCore) return;
-    event.respondWith(fetch(request, {cache: 'no-cache'})
-      .then(response => store(event, response))
-      .catch(async () => {
-        const cache = await caches.open(CACHE);
-        return await cache.match(request) || ((url.pathname === '/' || url.pathname === '/index.html') ? await cache.match('/index.html') : undefined) || Response.error();
-      }));
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const cached = await cache.match(request)
+        || ((url.pathname === '/' || url.pathname === '/index.html')
+          ? await cache.match('/index.html')
+          : undefined);
+      const fresh = fetch(request, {cache: 'no-cache'})
+        .then(response => store(event, response))
+        .catch(() => undefined);
+      if (cached) {
+        event.waitUntil(fresh.catch(() => {}));
+        return cached;
+      }
+      return (await fresh) || Response.error();
+    })());
     return;
   }
   if (!isStatic) return;

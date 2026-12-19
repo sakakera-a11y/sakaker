@@ -8,6 +8,10 @@ const script=id=>{const match=html.match(new RegExp('<script id="'+id+'">([\\s\\
 const ids=['sak-login-nature-staged-loading','sakaker-watermark-clock-js','sak-celestial-countdown-js','sakCastleMediaColorTimer'];
 for(const id of ids)new vm.Script(script(id));
 new vm.Script(sw);
+assert(sw.includes("const CACHE = 'sakaker-static-v19-20261219-performance'"));
+assert(sw.includes("[...new Set(["));
+assert(sw.includes("if (cached)"));
+assert(sw.includes("const fresh = fetch(request, {cache: 'no-cache'})"));
 const style=html.match(/<style id="sak-login-nature-rotation-20261216">([\s\S]*?)<\/style>/)[1];
 assert.equal((style.match(/url\("\/assets\/login-nature\/anime-mountain-lake\.webp"\)/g)||[]).length,1);
 assert(html.includes('href="/assets/login-nature/anime-mountain-lake.webp" fetchpriority="high"'));
