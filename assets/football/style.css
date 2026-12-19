@@ -6,3 +6,17 @@
 #rosterPanel div{flex:1;min-width:80px;text-align:center}#rosterPanel span{display:block;font-size:12px;color:#c2d7e4}#rosterPanel button{min-width:38px}#camera{font-weight:bold}
 body.roster-preview .hud,body.roster-preview .mini,body.roster-preview #event{visibility:hidden}
 @media(max-width:580px){.hud .team{max-width:84px;white-space:normal;font-size:9px}.hud button{padding:4px 6px}#rosterPanel{gap:5px;padding:8px}#rosterPanel button{min-width:32px;padding:7px}}
+
+/* Original broadcast-style match overlay. */
+header{background:linear-gradient(110deg,#101b2c,#142c3a 55%,#12232f);border-bottom:1px solid #6e99a35c}
+.panel{background:linear-gradient(145deg,#142536f7,#0a1829f7);border-color:#64859778;box-shadow:0 22px 90px #000a}
+.hud{top:14px;background:linear-gradient(100deg,#102131f7,#07111ff7);border:1px solid #64859768;border-radius:12px;padding:7px 10px;gap:7px;box-shadow:0 10px 30px #0007}
+.team{font-weight:800;text-transform:uppercase;letter-spacing:.25px;border-radius:5px}.blue{background:linear-gradient(135deg,#164685,#2778ca)}.red{background:linear-gradient(135deg,#832144,#b84060)}#half{font-size:11px;font-weight:800;color:#b5d0e1}
+#matchHud{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;pointer-events:none;z-index:1}
+#radar{width:150px;height:95px;border-radius:8px;background:#071628b9;box-shadow:0 6px 16px #0005}
+#playerHUD{min-width:110px;padding:9px 12px;border:1px solid #a8dced54;border-radius:8px;background:#0d192ae0;color:white;font-size:12px}
+.meter{height:6px;background:#405368;border-radius:4px;overflow:hidden;margin-top:6px}.meter i{display:block;width:100%;height:100%;background:#71e9c1}.meter.power i{width:0;background:linear-gradient(90deg,#9ae1ff,#f7de73,#f35d49)}
+#stadiumAudio{width:100%}#event:not(:empty){background:#0e1a28dd;border:1px solid #90b5c77a;padding:8px 23px;border-radius:9px;font-size:clamp(19px,3.2vw,38px);letter-spacing:.2px}
+body.roster-preview #matchHud{display:none!important}
+@media(pointer:coarse){#matchHud{bottom:135px}#radar{width:94px;height:60px}#playerHUD{min-width:95px;font-size:10px;padding:6px} .touch.dual .touchpad{z-index:3}}
+@media(max-width:580px){.hud{max-width:calc(100% - 12px);gap:4px;padding:5px}.hud .team{max-width:68px}#half{font-size:9px}#matchHud{gap:5px}}
