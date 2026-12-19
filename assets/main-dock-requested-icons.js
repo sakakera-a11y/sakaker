@@ -6,7 +6,7 @@
  window.__sakMainDockRequestedIconsV16=true;
 
  const DOCK_ID='sakakerAllIconsDock';
- const REGISTRY_VERSION='16.8';
+ const REGISTRY_VERSION='16.9';
  const $=id=>document.getElementById(id);
  const isEn=()=>String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
  const normalizeLabel=value=>String(value||'')
@@ -405,10 +405,11 @@
    }
    /* Football is permanently beside the Academy, outside the collapsible dock. */
    html body:not(.locked) #sakFootballLauncher#sakFootballLauncher#sakFootballLauncher{
-    position:fixed!important;inset:auto!important;left:var(--sak-football-left,calc(max(8px,env(safe-area-inset-left)) + 86px))!important;right:auto!important;top:auto!important;bottom:var(--sak-football-bottom,calc(90px + env(safe-area-inset-bottom,0px)))!important;transform:none!important;translate:none!important;
+    position:fixed!important;inset:auto!important;left:calc(max(8px,env(safe-area-inset-left)) + 86px)!important;right:auto!important;top:auto!important;bottom:var(--sak-academy-countdown-bottom,calc(90px + env(safe-area-inset-bottom,0px)))!important;transform:none!important;translate:none!important;
     z-index:800700!important;width:80px!important;min-width:80px!important;max-width:80px!important;height:58px!important;min-height:58px!important;display:flex!important;visibility:visible!important;opacity:1!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:2px!important;margin:0!important;padding:4px!important;box-sizing:border-box!important;pointer-events:auto!important;
     border:1px solid #e2bc68!important;border-radius:14px!important;background:linear-gradient(145deg,#0d684f,#07382e)!important;color:#fff4d1!important;box-shadow:0 2px 8px #0008!important;cursor:pointer!important;touch-action:manipulation
    }
+   html body:not(.locked) :is(#sakAcademyLauncher,#sakFootballLauncher){transition:none!important;animation:none!important;scale:none!important}
    html body #sakFootballLauncher img{display:block!important;width:30px!important;height:30px!important;object-fit:cover!important;border-radius:7px!important;flex:none!important}
    html body #sakFootballLauncher small{display:block!important;white-space:normal!important;text-align:center!important;font:800 10px/1.1 Tahoma,Arial,sans-serif!important;color:#fff4ca!important;max-width:68px!important}
    html body.locked #sakFootballLauncher{display:none!important;visibility:hidden!important;pointer-events:none!important}
@@ -577,15 +578,14 @@
    }
   }
   if(document.body.classList.contains('locked')){
-   button?.style.removeProperty('--sak-academy-countdown-bottom');football?.style.removeProperty('--sak-football-bottom');football?.style.removeProperty('--sak-football-left');return;
+   document.body.style.removeProperty('--sak-academy-countdown-bottom');button?.style.removeProperty('--sak-academy-countdown-bottom');return;
   }
   const set=(node,name,value)=>{if(node&&node.style.getPropertyValue(name)!==value)node.style.setProperty(name,value)};
   const logoRect=logo?.getBoundingClientRect(),yearRect=newYear?.getBoundingClientRect();
   if(logoRect?.height)set(dock,'--sak-logo-clearance',Math.ceil(window.innerHeight-logoRect.top+5)+'px');
   if(yearRect?.height)set(counter,'--sak-visitor-newyear-bottom',Math.ceil(window.innerHeight-yearRect.top+6)+'px');
   const rect=dock?.getBoundingClientRect(),cards=$('sakBottomHolidayCountdowns');
-  if(button&&rect?.height&&cards?.getBoundingClientRect().height)set(button,'--sak-academy-countdown-bottom',Math.ceil(window.innerHeight-rect.top+6)+'px');
-  const academyRect=button?.getBoundingClientRect();if(football&&academyRect?.height){set(football,'--sak-football-bottom',Math.round(innerHeight-academyRect.bottom)+'px');set(football,'--sak-football-left',Math.round(academyRect.right+6)+'px');}
+  if(button&&rect?.height&&cards?.getBoundingClientRect().height){button.style.removeProperty('--sak-academy-countdown-bottom');set(document.body,'--sak-academy-countdown-bottom',Math.ceil(window.innerHeight-rect.top+6)+'px');}
  }
  function retireSiteRatingLauncher(){
   document.querySelectorAll('#sakSiteRatingLauncher').forEach(node=>node.remove());
