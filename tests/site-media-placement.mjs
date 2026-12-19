@@ -24,7 +24,7 @@ try{
    const g=id=>document.getElementById(id),r=id=>g(id).getBoundingClientRect();
    const visible=id=>{const e=g(id),b=r(id),s=getComputedStyle(e);return s.display!=='none'&&s.visibility==='visible'&&b.width>0&&b.height>0&&b.left>=-1&&b.right<=innerWidth+1&&b.top>=-1&&b.bottom<=innerHeight+1;};
    const studio=r('sakStudioShortcut');
-   const m=r('sakMediaLibraryButton'),lang=r('siteLangToggle'),a=r('sakAcademyLauncher'),v=r('sakSiteVideoPreview'),ai=r('sakakerAIToolsLauncher'),b=r('sakakerBusinessIcon'),h=r('sakBottomHolidayCountdowns');
+   const m=r('sakMediaLibraryButton'),lang=r('siteLangToggle'),a=r('sakAcademyLauncher'),v=r('sakSiteVideoPreview'),ai=r('sakakerAIToolsLauncher'),b=r('sakakerBusinessIcon'),h=r('sakChristmasCountdown'),year=r('sakNewYearCountdown');
    const c=r('sakakerVisitorCounter'),n=r('sakNewYearCorner'),l=r('loginCopyright');
    const row=r('sakakerTopCenterActions'),centered=box=>Math.abs(box.left+box.width/2-document.documentElement.clientWidth/2)<=1;
    const circle=g('sakSiteVideoPreview').querySelector('.video-circle'),frame=circle.querySelector('iframe'),style=getComputedStyle(circle),fs=getComputedStyle(frame);
@@ -33,11 +33,11 @@ try{
    return {diagnostic:{clip:style.clipPath,radius:style.borderRadius,frameClip:fs.clipPath,frameRadius:fs.borderRadius,overlap,blockers:blockers.map(r=>[r.x,r.y,r.width,r.height]),circle:[circle.offsetWidth,circle.offsetHeight],frame:[frame.offsetWidth,frame.offsetHeight],inline:circle.getAttribute('style'),frameInline:frame.getAttribute('style')},rectangle:Math.abs(v.width/v.height-16/9)<.035&&style.clipPath==='none'&&style.borderRadius==='12px'&&fs.clipPath==='none'&&fs.borderRadius==='0px'&&Math.abs(frame.offsetWidth-circle.clientWidth)<=2&&Math.abs(frame.offsetHeight-circle.clientHeight)<=2&&!overlap,
     studio:visible('sakStudioShortcut')&&!!g('sakStudioShortcut').querySelector('svg path[fill="#ff80bf"]')&&!visible('emOpenBtn')&&studio.top>=m.bottom&&studio.top-m.bottom<25&&Math.abs(studio.left+studio.width/2-m.left-m.width/2)<2,
     media:visible('sakMediaLibraryButton')&&g('sakMediaLibraryButton').parentElement?.id==='sakakerTopTools'&&m.left>=lang.right&&m.left-lang.right<=12&&Math.abs(m.top+m.height/2-lang.top-lang.height/2)<=2,
-    academy:visible('sakAcademyLauncher')&&g('sakAcademyLauncher').parentElement===document.body&&Math.abs(a.left-h.left)<=1&&h.top-a.bottom>=5&&h.top-a.bottom<=8&&!g('sakSiteRatingLauncher'),
+    academy:visible('sakAcademyLauncher')&&g('sakAcademyLauncher').parentElement===document.body&&a.left<=12&&a.bottom<=h.top-4&&a.bottom<=l.top-4&&!g('sakSiteRatingLauncher'),
     video:visible('sakSiteVideoPreview')&&centered(v)&&v.top>=12&&v.top<innerHeight/3&&visible("sakakerTopCenterActions")&&centered(row)&&row.bottom>innerHeight/2&&row.bottom<=innerHeight&&row.top>v.bottom&&v.left>=12&&v.right<=document.documentElement.clientWidth-12&&v.bottom<=document.documentElement.clientHeight-12,
-    countdowns:visible('sakBottomHolidayCountdowns')&&h.left<=12&&h.bottom>=innerHeight-100&&g('sakBottomHolidayCountdowns').querySelectorAll('.sak-festival').length===1&&!!g('sakChristmasCountdown')?.closest('#sakBottomHolidayCountdowns'),
+    countdowns:visible('sakChristmasCountdown')&&visible('sakNewYearCountdown')&&Math.abs(h.top-year.top)<=1&&year.left-h.right>=4&&year.left-h.right<=9&&h.left>=n.left-1&&year.right<=n.right+1,
     newYear:visible('sakNewYearCorner')&&visible('sakakerVisitorCounter')&&Math.abs(n.right-c.right)<=1&&n.top-c.bottom>=5&&n.top-c.bottom<=8&&!!g('sakNewYearCountdown')?.closest('#sakNewYearCorner'),
-    logo:visible('loginCopyright')&&l.left<=3&&l.bottom>=innerHeight-12&&l.top-h.bottom>=4&&l.right<=innerWidth/2,
+    logo:visible('loginCopyright')&&l.left<=3&&l.bottom>=innerHeight-12&&(l.right<=h.left||l.top-h.bottom>=4)&&l.right<=innerWidth/2,
     rects:{logo:[l.x,l.y,l.width,l.height],counter:[c.x,c.y,c.width,c.height],year:[n.x,n.y,n.width,n.height],m:[m.x,m.y,m.width,m.height],v:[v.x,v.y,v.width,v.height],h:[h.x,h.y,h.width,h.height],actions:[row.x,row.y,row.width,row.height]}};
   });
   console.log(width,height,JSON.stringify(result));assert(result.studio&&result.media&&result.academy&&result.video&&result.countdowns&&result.rectangle&&result.newYear&&result.logo,'site placements and original rectangular preview');

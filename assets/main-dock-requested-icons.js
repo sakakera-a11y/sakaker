@@ -544,7 +544,7 @@
    if(node){node.setAttribute('aria-label',label);node.title=label}
   }
  }
- // Keep the original New Year timer (including its existing ticking state) under the visitor counter.
+ // Group the live timers under the visitor counter without restarting either clock.
  function ensureNewYearCorner(){
   const card=$('sakNewYearCountdown');
   if(!card)return;
@@ -554,6 +554,8 @@
    document.body.append(host);
   }
   if(card.parentElement!==host)host.append(card);
+  const christmas=$('sakChristmasCountdown');
+  if(christmas&&christmas.parentElement!==host)host.prepend(christmas);
  }
  function ensureFootballLauncher(){
   const academy=$('sakAcademyLauncher');
@@ -585,11 +587,16 @@
    document.body.style.removeProperty('--sak-academy-countdown-bottom');button?.style.removeProperty('--sak-academy-countdown-bottom');return;
   }
   const set=(node,name,value)=>{if(node&&node.style.getPropertyValue(name)!==value)node.style.setProperty(name,value)};
-  const logoRect=logo?.getBoundingClientRect(),yearRect=newYear?.getBoundingClientRect();
-  if(logoRect?.height)set(dock,'--sak-logo-clearance',Math.ceil(window.innerHeight-logoRect.top+5)+'px');
-  if(yearRect?.height)set(counter,'--sak-visitor-newyear-bottom',Math.ceil(window.innerHeight-yearRect.top+6)+'px');
-  const rect=dock?.getBoundingClientRect(),cards=$('sakBottomHolidayCountdowns');
-  if(button&&rect?.height&&cards?.getBoundingClientRect().height){button.style.removeProperty('--sak-academy-countdown-bottom');set(document.body,'--sak-academy-countdown-bottom',Math.ceil(window.innerHeight-rect.top+6)+'px');}
+  const logoRect=logo?.getBoundingClientRect();
+  const clearance=logoRect?.height?Math.ceil(innerHeight-logoRect.top+5):28;
+  set(dock,'--sak-logo-clearance',clearance+'px');
+  const pair=newYear?.getBoundingClientRect();
+  if(!pair?.height)return;
+  const raised=logoRect?.width&&pair.left<logoRect.right+5;
+  set(newYear,'--sak-pair-bottom',raised?clearance+'px':'max(4px,env(safe-area-inset-bottom))');
+  const rowBottom=Math.ceil(innerHeight-newYear.getBoundingClientRect().top+6);
+  set(counter,'--sak-visitor-newyear-bottom',rowBottom+'px');
+  set(document.body,'--sak-academy-countdown-bottom',Math.max(clearance,rowBottom)+'px');
  }
  function retireSiteRatingLauncher(){
   document.querySelectorAll('#sakSiteRatingLauncher').forEach(node=>node.remove());
@@ -791,7 +798,7 @@
   const selector=[
    `#${DOCK_ID}`,'#sakCastleIndexGrid','#sakakerTopCenterActions','#livePopup','#closePopup','#loginLiveChannelsButton',
    ...dockSelectors,...indexOnlySelectors,
-   '#liveFlasher','#sakSecondStreamCorner','#sakakerAIToolsLauncher','#sakAcademyLauncher','#sakFootballLauncher','#sakSiteRatingLauncher','#sakakerBottomTimeDock','#sakBottomHolidayCountdowns','#sakNewYearCountdown','#sakNewYearCorner','#loginCopyright','#sakakerVisitorCounter','style[id]','script[id]'
+   '#liveFlasher','#sakSecondStreamCorner','#sakakerAIToolsLauncher','#sakAcademyLauncher','#sakFootballLauncher','#sakSiteRatingLauncher','#sakakerBottomTimeDock','#sakBottomHolidayCountdowns','#sakNewYearCountdown','#sakChristmasCountdown','#sakNewYearCorner','#loginCopyright','#sakakerVisitorCounter','style[id]','script[id]'
   ].join(',');
   try{return node.matches(selector)||!!node.querySelector(selector)}catch(_){return false}
  }
