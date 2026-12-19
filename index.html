@@ -4631,7 +4631,10 @@ html body:not(.locked) #sakSiteVideoPreview{scroll-margin-top:calc(env(safe-area
      return;
    }
    video.hidden=false;
-   if(!video.hasAttribute('src')) video.src='/assets/login-castle/castle.mp4';
+   if(!video.hasAttribute('src')){
+     const format=video.canPlayType('video/mp4; codecs="avc1.64001f"')?'mp4':'webm';
+     video.src='/assets/login-castle/castle.'+format;
+   }
    video.play().catch(()=>{}); // The castle poster remains visible if autoplay is blocked.
  }
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
@@ -45574,7 +45577,8 @@ html body.locked #loginOverlay #sakLoginNatureBackground{
   display:block!important;visibility:visible!important;
 }
 #sakLoginNatureBackground #sakCastleVideo{
-  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:57% center;
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  min-height:100%!important;max-height:none!important;object-fit:cover!important;object-position:57% center;
   pointer-events:none;
 }
 #sakLoginNatureBackground #sakCastleVideo[hidden]{display:none!important}

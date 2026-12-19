@@ -111,22 +111,22 @@ try {
         const poster=new Image();
         poster.src=v.poster;
         await poster.decode();
-        const supported=!!v.canPlayType('video/mp4; codecs="avc1.64001f"');
+        const format=v.canPlayType('video/mp4; codecs="avc1.64001f"')?'mp4':'webm';
         const start=v.currentTime;
-        if(supported){
+        {
           for(let i=0;i<50 && !v.error && Math.abs(v.currentTime-start)<0.1;i++)
             await new Promise(resolve=>setTimeout(resolve,100));
         }
         const r=v.getBoundingClientRect(),signature=bg.querySelector(".sak-nature-signature");
         const sr=signature.getBoundingClientRect();
         const playing=!v.paused && !v.error && v.videoWidth>=1280 && Math.abs(v.currentTime-start)>=0.1;
-        const ok=(!supported||playing)&&v.loop&&v.muted&&v.playsInline&&
-          v.src.endsWith("/assets/login-castle/castle.mp4")&&v.poster.endsWith("/assets/login-castle/castle.webp")&&
+        const ok=playing&&v.loop&&v.muted&&v.playsInline&&
+          v.src.endsWith("/assets/login-castle/castle."+format)&&v.poster.endsWith("/assets/login-castle/castle.webp")&&
           poster.naturalWidth>=1280&&getComputedStyle(v).objectFit==="cover"&&
           !bg.querySelector(".sak-nature-scene")&&bg.querySelectorAll("video").length===1&&
           r.width>=innerWidth-1&&r.height>=innerHeight-1&&getComputedStyle(bg).pointerEvents==="none"&&
           signature.textContent==="sakaker.co"&&sr.left>=0&&sr.right<=innerWidth+1&&sr.top>=0&&sr.bottom<=innerHeight+1;
-        return {ok,supported,playing,poster:poster.naturalWidth,viewport:[r.width,r.height]};
+        return {ok,format,playing,poster:poster.naturalWidth,viewport:[r.width,r.height]};
       });
       await page.evaluate(() => {
         document.body.classList.remove("locked");
