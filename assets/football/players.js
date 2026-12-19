@@ -9,7 +9,24 @@ const uniforms=[{jersey:0x144aa1,trim:0x72c5fa,short:0x122f61,sock:0x1c4a9b,gk:0
 const boots=[0x172631,0xddd8d0,0x29a7b1,0xdc633a,0x312744];
 const sphere=new T.SphereGeometry(1,12,9);
 const detailedSphere=new T.SphereGeometry(1,24,16);
-const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.78});
+const material=new T.ShaderMaterial({
+ vertexColors:true,
+ vertexShader:`varying vec3 pigment, n, viewDir;
+ void main(){
+   vec4 v=modelViewMatrix*vec4(position,1.);
+   pigment=color; n=normalMatrix*normal; viewDir=-v.xyz;
+   gl_Position=projectionMatrix*v;
+ }`,
+ fragmentShader:`varying vec3 pigment, n, viewDir;
+ void main(){
+   vec3 N=normalize(n);
+   float light=dot(N,normalize(vec3(-.48,.76,.62)));
+   float band=.48+.38*smoothstep(-.12,-.05,light)+.35*smoothstep(.59,.65,light);
+   float ink=smoothstep(.08,.26,dot(N,normalize(viewDir)));
+   gl_FragColor=vec4(mix(vec3(.006,.009,.024),pigment*band,ink),1.);
+   #include <colorspace_fragment>
+ }`
+});
 const tmp=new T.Matrix4(),tmpPos=new T.Vector3(),tmpRot=new T.Quaternion(),tmpScale=new T.Vector3();
 function sculpt(group){
  const parts=[];
@@ -60,11 +77,11 @@ function create(i){
  face.rings(skinTone,[[-.08,.035,.057,.018],[-.046,jaw*.78,.086,.018],[.005,jaw,.106,.006],[.067,.117,.111,-.004],[.129,.114,.110,-.009],[.18,.088,.09,-.016],[.208,.035,.045,-.019],[.215,.001,.001,-.02]],28);
  for(const s of [-1,1]){
   face.egg(skinTone,s*.117,.055,-.014,.027,.046,.027,0,0,-s*.09);
-  const eyeY=.079,ex=s*.048;
-  face.egg(0x33241e,ex,eyeY,.100,.040,.020,.014,0,s*.16,s*(female?.055:.02));
-  face.egg(0xfff4e8,ex,eyeY,.107,.035,.014,.012,0,s*.16,s*.04);
-  face.egg(eye,ex+s*.004,eyeY,.118,.0155,.0165,.008);
-  face.egg(0x101923,ex+s*.004,eyeY,.125,.0078,.0113,.004);
+  const eyeY=.075,ex=s*.048;
+  face.egg(0x33241e,ex,eyeY,.100,.043,.026,.014,0,s*.16,s*(female?.055:.02));
+  face.egg(0xfff4e8,ex,eyeY,.107,.038,.020,.012,0,s*.16,s*.04);
+  face.egg(eye,ex+s*.004,eyeY,.118,.018,.021,.008);
+  face.egg(0x101923,ex+s*.004,eyeY,.125,.009,.015,.004);
   face.egg(0xffffff,ex-.003,eyeY+.005,.129,.004,.004,.003);
   face.curve(hair,[[ex-s*.034,.111,.105],[ex,.119,.116],[ex+s*.033,.108,.102]],female?.0055:.007);
  }
@@ -84,6 +101,16 @@ function create(i){
  }else{
   for(let j=0;j<7;j++){const x=(j-3)*.031;face.egg(j%3?hair:shine,x,.171,.072,.030,.047+(slot%3)*.008,.056,-.35,0,-.35+(slot%4)*.18);}
   for(const s of [-1,1])face.egg(hair,s*.109,.104,-.017,.025,.061,.06);
+ }
+ // Tapered fringe with alternating highlighted locks.
+ head.scale.setScalar(1.14);
+ for(let j=-3;j<=3;j++){
+  const x=j*.032, sweep=(slot%2?1:-1)*.027;
+  face.rings(j%3?hair:shine,[
+   [.103+Math.abs(j)*.009,.001,.002,.139,x+sweep],
+   [.164,.032,.025,.111,x],[.209,.021,.024,.062,x-sweep],
+   [.25+(slot%3)*.009,.001,.001,.016,x-sweep*1.8]
+  ],8);
  }
  face.finish();
  let tail=null;
