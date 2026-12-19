@@ -69,8 +69,20 @@ function create3D(host,quality){
 
 }
 function create2D(host){
- const c=document.createElement('canvas');host.appendChild(c);const ctx=c.getContext('2d');const art=new Image();art.src='/assets/football/anime-athletes.webp?v=1';let cameraMode='broadcast',inspectId=null,cinematic=true,fx=0,fz=0;
- function sprite(p,size){const team=p.team,slot=p.n%4,cw=art.naturalWidth/4,ch=art.naturalHeight/2;ctx.save();ctx.scale(Math.cos(p.angle)<0?-1:1,1);if(art.complete&&art.naturalWidth)ctx.drawImage(art,slot*cw,team*ch,cw,ch,-size*.5,-size*.9,size,size);else{ctx.fillStyle=team?'#d44958':'#36a4ef';ctx.beginPath();ctx.arc(0,0,size*.22,0,Math.PI*2);ctx.fill();}ctx.restore();}
+ const c=document.createElement('canvas');host.appendChild(c);const ctx=c.getContext('2d');const art=new Image(),tiles=[];
+ // Isolate each athlete from the light studio backdrop for on-field compositing.
+ // Flood only edge-connected, light neutral pixels, preserving enclosed kit highlights.
+ art.onload=()=>{const cw=art.naturalWidth/4,ch=art.naturalHeight/2,w=Math.floor(cw),h=Math.floor(ch);
+  for(let team=0;team<2;team++)for(let slot=0;slot<4;slot++){
+   const tile=document.createElement('canvas');tile.width=w;tile.height=h;const tc=tile.getContext('2d',{willReadFrequently:true});tc.drawImage(art,slot*cw,team*ch,cw,ch,0,0,w,h);
+   const data=tc.getImageData(0,0,w,h),rgba=data.data,seen=new Uint8Array(w*h),queue=new Int32Array(w*h);let read=0,write=0;
+   function visit(i){if(seen[i])return;seen[i]=1;const k=i*4,r=rgba[k],g=rgba[k+1],b=rgba[k+2],lo=Math.min(r,g,b),hi=Math.max(r,g,b);if(rgba[k+3]<20||(lo>108&&hi-lo<56)){rgba[k+3]=0;queue[write++]=i;}}
+   for(let x=0;x<w;x++){visit(x);visit((h-1)*w+x);}for(let y=0;y<h;y++){visit(y*w);visit(y*w+w-1);}
+   while(read<write){const i=queue[read++],x=i%w,y=(i/w)|0;if(x>0)visit(i-1);if(x<w-1)visit(i+1);if(y>0)visit(i-w);if(y<h-1)visit(i+w);}
+   tc.putImageData(data,0,0);tiles[team*4+slot]=tile;
+  }
+ };art.src='/assets/football/anime-athletes.webp?v=1';let cameraMode='broadcast',inspectId=null,cinematic=true,fx=0,fz=0;
+ function sprite(p,size){const team=p.team,slot=p.n%4,cw=art.naturalWidth/4,ch=art.naturalHeight/2;ctx.save();ctx.scale(Math.cos(p.angle)<0?-1:1,1);if(tiles[team*4+slot])ctx.drawImage(tiles[team*4+slot],-size*.5,-size*.9,size,size);else if(art.complete&&art.naturalWidth)ctx.drawImage(art,slot*cw,team*ch,cw,ch,-size*.5,-size*.9,size,size);else{ctx.fillStyle=team?'#d44958':'#36a4ef';ctx.beginPath();ctx.arc(0,0,size*.22,0,Math.PI*2);ctx.fill();}ctx.restore();}
  return{type:'2D',canInspect:true,setCamera(mode){cameraMode=mode;},inspect(id){inspectId=Number.isInteger(id)?id:null;},setCinematic(value){cinematic=!!value;},getRoster(){return Array.from({length:22},(_,i)=>({team:Math.floor(i/11),slot:i%11,gender:i<11?'man':'woman',style:'anime-illustration'}));},render(m){
   const w=host.clientWidth,h=host.clientHeight,dpr=Math.min(devicePixelRatio,2.5);if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#101d29';ctx.fillRect(0,0,w,h);
   if(inspectId!==null){const p=m.players[inspectId],g=ctx.createRadialGradient(w/2,h*.44,5,w/2,h*.44,Math.max(w,h)*.65);g.addColorStop(0,p.team?'#7d324b':'#1c5988');g.addColorStop(1,'#0b1425');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(w/2,h*.74);sprite({...p,angle:0},Math.min(h*.72,w*.82));ctx.restore();return;}
