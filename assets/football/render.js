@@ -67,12 +67,13 @@ function create3D(host,quality){
    const wide=cameraMode==='wide',close=cameraMode==='close';
    const flight=b.owner===null?Math.min(1,Math.hypot(b.vx,b.vz)/22):0;
    const portrait=camera.aspect<.85;
-   const d=wide?42:(close?5.1:9.4)+flight*5;
-   const h=wide?29:(close?1.9:3.8)+flight*3;
-   const x=b.x+(wide?0:b.vx*.055),z=b.z+(wide?0:b.vz*.055);
-   focus.set(x,wide?0:Math.max(.83,b.y*.75),z);
-   target.set(x-d*(portrait?1.18:1),h,z);
-   const follow=firstFrame||look.distanceTo(focus)>12?1:1-Math.exp(-dt*(portrait?19:12));
+   // Elevated broadcast framing with a wider view of play.
+   const d=wide?48:(close?8.2:25)+flight*7;
+   const h=wide?32:(close?5.2:15.5)+flight*4;
+   const x=b.x+(wide?0:b.vx*.075),z=b.z+(wide?0:b.vz*.075);
+   focus.set(x,wide?0:Math.max(1.05,b.y*.75),z);
+   target.set(x-d*(portrait?1.08:1),h,z+(wide?0:portrait?0:2.5));
+   const follow=firstFrame||look.distanceTo(focus)>16?1:1-Math.exp(-dt*(portrait?12:8));
    camera.position.lerp(target,follow);look.lerp(focus,follow);firstFrame=false;
   }
   camera.lookAt(look);renderer.render(scene,camera);
