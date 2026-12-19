@@ -152,7 +152,7 @@ try {
         const countdowns=visible('sakChristmasCountdown')&&visible('sakNewYearCountdown')&&Math.abs(h.top-year.top)<=1&&year.left-h.right>=4&&year.left-h.right<=9&&h.left>=n.left-1&&year.right<=n.right+1;
         const newYear=!!c&&!!n&&visible('sakNewYearCorner')&&visible('sakakerVisitorCounter')&&Math.abs(n.right-c.right)<=1&&n.top-c.bottom>=5&&n.top-c.bottom<=8&&!!get('sakNewYearCountdown')?.closest('#sakNewYearCorner');
         const logo=!!l&&visible('loginCopyright')&&l.left<=3&&l.bottom>=innerHeight-12&&(l.right<=h.left||l.top-h.bottom>=4)&&l.right<=innerWidth/2;
-        return {ok:media&&video&&countdowns&&newYear&&logo,checks:{media,video,countdowns,newYear,logo},footer:[l?.x,l?.y,l?.width,l?.height],counter:[c?.x,c?.y,c?.width,c?.height],newYear:[n?.x,n?.y,n?.width,n?.height],media:[m.x,m.y,m.width,m.height],video:[v.x,v.y,v.width,v.height],countdowns:[h.x,h.y,h.width,h.height],dock:[d.x,d.y,d.width,d.height]};
+        return {ok:media&&video&&countdowns&&newYear&&logo,checks:{media,video,countdowns,newYear,logo},footer:[l?.x,l?.y,l?.width,l?.height],counter:[c?.x,c?.y,c?.width,c?.height],newYear:[n?.x,n?.y,n?.width,n?.height],media:[m.x,m.y,m.width,m.height],video:[v.x,v.y,v.width,v.height],countdowns:[h.x,h.y,h.width,h.height,year.x,year.y,year.width,year.height],dock:[d.x,d.y,d.width,d.height]};
       });
       await page.locator('#sakMediaLibraryButton').click({timeout:8000});
       row.siteMediaDialogOpens=await page.locator('#sakMediaLibraryDialog[open]').isVisible();
@@ -174,7 +174,7 @@ try {
             exists:true,
             visible:!!(r.width&&r.height)&&s.display!=="none"&&s.visibility!=="hidden"&&Number(s.opacity)>0,
             outsideDock:!e.closest("#sakakerAllIconsDock"),
-            corner: (()=>{const c=document.getElementById('sakakerBottomTimeDock')?.getBoundingClientRect(); return !!c&&e.parentElement===document.body&&Math.abs(r.left-c.left)<=1&&c.top-r.bottom>=5&&c.top-r.bottom<=8;})(),
+            corner: (()=>{const c=document.getElementById('sakNewYearCorner')?.getBoundingClientRect(); return !!c&&e.parentElement===document.body&&r.left<=12&&c.top-r.bottom>=5&&c.top-r.bottom<=8;})(),
             hit: (()=>{const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit===e||e.contains(hit);})(),
             inViewport:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,
             label:e.querySelector("small")?.textContent||"",
