@@ -1,4 +1,4 @@
-/* Original procedural, articulated sports-anime player models. No external player assets. */
+/* Procedural articulated football player models with physically based rendering. */
 (function(root){
 'use strict';
 const T=root.THREE;
@@ -7,25 +7,13 @@ const hairs=[0x241b19,0x38261e,0x6c432a,0x121923,0x9e7047,0x503028];
 const eyes=[0x553a26,0x32646c,0x352c25,0x66543b,0x497976];
 const uniforms=[{jersey:0x144aa1,trim:0x72c5fa,short:0x122f61,sock:0x1c4a9b,gk:0xdaa329},{jersey:0xa72348,trim:0xefe1cd,short:0x37213a,sock:0xa72d49,gk:0x39a893}];
 const boots=[0x172631,0xddd8d0,0x29a7b1,0xdc633a,0x312744];
-const sphere=new T.SphereGeometry(1,12,9);
+const sphere=new T.SphereGeometry(1,20,14);
 const detailedSphere=new T.SphereGeometry(1,24,16);
-const material=new T.ShaderMaterial({
+// Physically based materials replace the former cel-shaded/anime look.
+const material=new T.MeshStandardMaterial({
  vertexColors:true,
- vertexShader:`varying vec3 pigment, n, viewDir;
- void main(){
-   vec4 v=modelViewMatrix*vec4(position,1.);
-   pigment=color; n=normalMatrix*normal; viewDir=-v.xyz;
-   gl_Position=projectionMatrix*v;
- }`,
- fragmentShader:`varying vec3 pigment, n, viewDir;
- void main(){
-   vec3 N=normalize(n);
-   float light=dot(N,normalize(vec3(-.48,.76,.62)));
-   float band=.48+.38*smoothstep(-.12,-.05,light)+.35*smoothstep(.59,.65,light);
-   float ink=smoothstep(.08,.26,dot(N,normalize(viewDir)));
-   gl_FragColor=vec4(mix(vec3(.006,.009,.024),pigment*band,ink),1.);
-   #include <colorspace_fragment>
- }`
+ roughness:.72,
+ metalness:.015
 });
 const tmp=new T.Matrix4(),tmpPos=new T.Vector3(),tmpRot=new T.Quaternion(),tmpScale=new T.Vector3();
 function sculpt(group){
@@ -103,7 +91,7 @@ function create(i){
   for(const s of [-1,1])face.egg(hair,s*.109,.104,-.017,.025,.061,.06);
  }
  // Tapered fringe with alternating highlighted locks.
- head.scale.setScalar(1.14);
+ head.scale.setScalar(1.045);
  for(let j=-3;j<=3;j++){
   const x=j*.032, sweep=(slot%2?1:-1)*.027;
   face.rings(j%3?hair:shine,[
