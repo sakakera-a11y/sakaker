@@ -1,6 +1,6 @@
-const CACHE = 'sakaker-static-v18-20261218-zamrud-icon';
+const CACHE = 'sakaker-static-v19-20261219-castle';
 const CORE = [...new Set([
-  '/', '/index.html', '/live.html', '/manifest.json',
+  '/', '/index.html', '/live.html', '/assets/login-castle/castle.webp', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png', '/ic_launcher_round.png',
   '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
   '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
@@ -68,7 +68,7 @@ self.addEventListener('fetch', event => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(request);
     // Nature backgrounds are immutable within each release. Avoid a background network request on repeat visits.
-    if (cached && request.destination === 'image' && /^\/assets\/login-nature\/[^/]+\.webp$/.test(url.pathname) && !url.search) return cached;
+    if (cached && request.destination === 'image' && /^\/assets\/login-castle\/[^/]+\.webp$/.test(url.pathname) && !url.search) return cached;
     const fresh = fetch(request, {cache: 'no-cache'}).then(response => store(event, response));
     // Versioned code must be checked online so a reused query string cannot pin an old script forever.
     if (url.searchParams.get('v') && ['style', 'script', 'font'].includes(request.destination)) {
