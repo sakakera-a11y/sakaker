@@ -1,4 +1,4 @@
-/* Original procedural, articulated sports-anime player models. No external player assets. */
+/* Procedural articulated football player models with physically based rendering. */
 (function(root){
 'use strict';
 const T=root.THREE;
@@ -7,25 +7,13 @@ const hairs=[0x241b19,0x38261e,0x6c432a,0x121923,0x9e7047,0x503028];
 const eyes=[0x553a26,0x32646c,0x352c25,0x66543b,0x497976];
 const uniforms=[{jersey:0x144aa1,trim:0x72c5fa,short:0x122f61,sock:0x1c4a9b,gk:0xdaa329},{jersey:0xa72348,trim:0xefe1cd,short:0x37213a,sock:0xa72d49,gk:0x39a893}];
 const boots=[0x172631,0xddd8d0,0x29a7b1,0xdc633a,0x312744];
-const sphere=new T.SphereGeometry(1,12,9);
+const sphere=new T.SphereGeometry(1,20,14);
 const detailedSphere=new T.SphereGeometry(1,24,16);
-const material=new T.ShaderMaterial({
+// Physically based materials replace the former cel-shaded/anime look.
+const material=new T.MeshStandardMaterial({
  vertexColors:true,
- vertexShader:`varying vec3 pigment, n, viewDir;
- void main(){
-   vec4 v=modelViewMatrix*vec4(position,1.);
-   pigment=color; n=normalMatrix*normal; viewDir=-v.xyz;
-   gl_Position=projectionMatrix*v;
- }`,
- fragmentShader:`varying vec3 pigment, n, viewDir;
- void main(){
-   vec3 N=normalize(n);
-   float light=dot(N,normalize(vec3(-.48,.76,.62)));
-   float band=.48+.38*smoothstep(-.12,-.05,light)+.35*smoothstep(.59,.65,light);
-   float ink=smoothstep(.08,.26,dot(N,normalize(viewDir)));
-   gl_FragColor=vec4(mix(vec3(.006,.009,.024),pigment*band,ink),1.);
-   #include <colorspace_fragment>
- }`
+ roughness:.72,
+ metalness:.015
 });
 const tmp=new T.Matrix4(),tmpPos=new T.Vector3(),tmpRot=new T.Quaternion(),tmpScale=new T.Vector3();
 function sculpt(group){
@@ -67,6 +55,12 @@ function create(i){
  torso.rings(kit,[[.97,hip,.109],[1.018,hip,.12],[1.11,waist,.116],[1.24,waist+.022,.132],[1.38,width,.145],[1.47,width+.012,.128],[1.515,width*.86,.105],[1.56,.09,.075],[1.565,.002,.002]],24);
  torso.rings(trim,[[.98,hip+.004,.113],[1.007,hip+.004,.122]],24);
  torso.rings(trim,[[1.526,.100,.083],[1.554,.096,.081],[1.566,.081,.075]],24);
+ // Fine kit construction: shoulder piping, side panels and subtle chest seams.
+ for(const side of [-1,1]){
+  torso.curve(trim,[[side*.075,1.505,.075],[side*.145,1.485,.095],[side*.222,1.445,.045]],.0065);
+  torso.curve(new T.Color(kit).lerp(new T.Color(0xffffff),.19).getHex(),[[side*.178,1.37,.086],[side*.17,1.20,.095],[side*.177,1.035,.086]],.0045);
+ }
+ torso.curve(new T.Color(kit).lerp(new T.Color(0x101820),.12).getHex(),[[-.11,1.02,.101],[0,1.008,.124],[.11,1.02,.101]],.004);
  torso.egg(skinTone,0,1.575,0,.075,.105,.072);
  torso.rings(u.short,[[.87,hip*.92,.10],[.945,hip+.012,.127],[1.005,hip+.008,.126]],22);
  if(female){for(const s of [-1,1])torso.curve(trim,[[s*.176,1.48,.082],[s*.165,1.35,.115],[s*.158,1.24,.085]],.009);}
@@ -103,7 +97,7 @@ function create(i){
   for(const s of [-1,1])face.egg(hair,s*.109,.104,-.017,.025,.061,.06);
  }
  // Tapered fringe with alternating highlighted locks.
- head.scale.setScalar(1.14);
+ head.scale.setScalar(1.045);
  for(let j=-3;j<=3;j++){
   const x=j*.032, sweep=(slot%2?1:-1)*.027;
   face.rings(j%3?hair:shine,[
@@ -125,6 +119,7 @@ function create(i){
   const upper=child(body,side*(width+.013),1.455,0);const a=sculpt(upper);
   a.rings(kit,[[-.14,.068,.061],[-.09,.085,.076],[-.032,.092,.083],[.031,.082,.07],[.063,.037,.032]],16);
   a.rings(trim,[[-.15,.069,.062],[-.125,.072,.064]],16);
+  a.curve(new T.Color(kit).lerp(new T.Color(0xffffff),.24).getHex(),[[-.055,.022,.064],[0,.032,.076],[.055,.022,.064]],.005);
   a.rings(skinTone,[[-.31,.046,.045],[-.255,.054,.053],[-.15,.064,.060]],16);a.finish();
   const elbow=child(upper,0,-.31,0);const lower=sculpt(elbow);
   lower.rings(skinTone,[[-.235,.035,.027],[-.17,.041,.035],[-.075,.055,.049],[0,.047,.045]],16);
@@ -137,7 +132,13 @@ function create(i){
   const knee=child(thigh,0,-.43,0),calf=sculpt(knee);
   calf.rings(u.sock,[[-.407,.048,.045],[-.32,.05,.05],[-.20,.066,.067,-.013],[-.105,.077,.072,-.016],[-.03,.065,.062],[.025,.061,.059]],18);
   for(const y of [-.060,-.094])calf.rings(trim,[[y-.009,.074,.071,-.012],[y+.009,.071,.068,-.012]],18);
+  // Knitted sock ribbing and a clean cuff above the boot.
+  for(let j=0;j<3;j++)calf.rings(new T.Color(u.sock).lerp(new T.Color(0xffffff),.16).getHex(),[[-.115-j*.014,.076-j*.002,.071-j*.002,-.014],[-.109-j*.014,.076-j*.002,.071-j*.002,-.014]],18);
   const boot=boots[(slot+team*2)%boots.length];calf.egg(boot,0,-.412,.075,.066,.064,.141,0,0,0,true);calf.egg(0x101922,0,-.454,.078,.071,.021,.144);
+  // Molded boot sole, toe cap and visible football studs.
+  calf.egg(new T.Color(boot).lerp(new T.Color(0x080d13),.68).getHex(),0,-.456,.075,.069,.014,.145);
+  calf.egg(new T.Color(boot).lerp(new T.Color(0xffffff),.12).getHex(),0,-.402,.172,.053,.027,.052,-.18);
+  for(let j=0;j<5;j++)for(const side of [-1,1])calf.egg(0x111820,side*.042,-.461,.015+j*.048,.009,.012,.012);
   for(let j=0;j<3;j++)calf.curve(trim,[[-.037,-.377,.03+j*.035],[0,-.366,.036+j*.035],[.037,-.377,.03+j*.035]],.006);
   calf.finish();legs.push([thigh,knee]);
  }
