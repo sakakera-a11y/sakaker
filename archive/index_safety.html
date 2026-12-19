@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://sakaker-9247f-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin/>
 <link rel="dns-prefetch" href="//cdn.jsdelivr.net"/>
 <link rel="preload" as="image" href="/sakaker-zamrud-icon-512.png?v=zamrud-20261218"/>
-<link rel="preload" as="image" href="/assets/login-nature/anime-mountain-lake.webp" fetchpriority="high"/>
+<link rel="preload" as="image" href="/assets/login-castle/castle.webp" fetchpriority="high"/>
 <title>SAKAKER OFFICIAL</title>
 <link rel="icon" type="image/png" href="/sakaker-zamrud-icon-512.png?v=zamrud-20261218"/>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=zamrud-20261218"/>
@@ -4615,86 +4615,32 @@ html body:not(.locked) #sakSiteVideoPreview{scroll-margin-top:calc(env(safe-area
 
 <div id="loginOverlay">
 <div id="sakLoginNatureBackground" aria-hidden="true">
-  <div class="sak-nature-scene sak-nature-lake"></div>
-  <div class="sak-nature-scene sak-nature-forest"></div>
-  <div class="sak-nature-scene sak-nature-coast"></div>
-  <div class="sak-nature-scene sak-nature-garden"></div>
-  <div class="sak-nature-scene sak-nature-woodland"></div>
-  <div class="sak-nature-scene sak-nature-desert"></div>
-  <div class="sak-nature-scene sak-nature-lion"></div>
-  <div class="sak-nature-scene sak-nature-tiger"></div>
-  <div class="sak-nature-scene sak-nature-wildcats"></div>
-  <div class="sak-nature-scene sak-nature-snow"></div>
-  <div class="sak-nature-scene sak-nature-ice"></div>
-  <div class="sak-nature-scene sak-nature-aurora"></div>
+  <video id="sakCastleVideo" muted loop playsinline preload="none" poster="/assets/login-castle/castle.webp" disablepictureinpicture tabindex="-1"></video>
   <div class="sak-nature-shade"></div>
   <span class="sak-nature-signature" dir="ltr">sakaker.co</span>
 </div>
-<script id="sak-login-nature-staged-loading">
+<script id="sak-login-castle">
 (()=>{
- 'use strict';
- const host=document.getElementById('sakLoginNatureBackground');if(!host)return;
- const scenes=[...host.querySelectorAll('.sak-nature-scene')];
- const urls=["/assets/login-nature/anime-mountain-lake.webp","/assets/login-nature/anime-forest-waterfall.webp","/assets/login-nature/anime-coast-sunset.webp","/assets/login-nature/anime-botanical-garden.webp","/assets/login-nature/anime-green-woodland.webp","/assets/login-nature/anime-desert-dunes.webp","/assets/login-nature/anime-savanna-lion.webp","/assets/login-nature/anime-forest-tiger.webp","/assets/login-nature/anime-wild-lynxes.webp","/assets/login-nature/anime-snowy-valley.webp","/assets/login-nature/anime-frozen-ocean.webp","/assets/login-nature/anime-polar-aurora.webp"];
- const characters=['water-otter','forest-spirit','water-otter','forest-spirit','woodland-owl','desert-fox','desert-fox','woodland-owl','woodland-owl','snow-fox','snow-fox','aurora-dragon'].map(name=>'/assets/login-nature/character-'+name+'.webp');
- if(scenes.length!==urls.length||characters.length!==scenes.length)return;
- const preparedCharacters=new Set();
- function prepareCharacter(index){
-  if(preparedCharacters.has(index))return;
-  scenes[index].style.setProperty('--sak-character-image','url("'+characters[index]+'")');
-  preparedCharacters.add(index);
- }
- const STEP=10000,motion=matchMedia('(prefers-reduced-motion: reduce)');
- const loaded=new Set([0]),loading=new Set(),failed=new Set();
- let current=0,cursor=1,timer=0,previous=-1;
- const allowed=()=>document.body.classList.contains('locked')&&!motion.matches&&!document.hidden;
- function load(index){
-  prepareCharacter(index);
-  if(loaded.has(index)||loading.has(index)||failed.has(index))return;
-  loading.add(index);
-  const image=new Image();
-  image.onload=()=>{
-   scenes[index].style.setProperty('--sak-scene-image','url("'+urls[index]+'")');
-   loaded.add(index);loading.delete(index);
-  };
-  image.onerror=()=>{loading.delete(index);failed.add(index);};
-  image.src=urls[index];
- }
- function show(index){
-  previous=current;current=index;
-  scenes.forEach((scene,i)=>{
-   scene.classList.toggle('is-previous',i===previous);
-   scene.classList.toggle('is-current',i===current);
-  });
- }
- function tick(){
-  timer=0;if(!allowed())return;
-  if(loaded.has(cursor)){
-   show(cursor);cursor=(cursor+1)%urls.length;
-  }else if(failed.has(cursor)){
-   failed.delete(cursor);cursor=(cursor+1)%urls.length;
-  }
-  load(cursor);timer=setTimeout(tick,STEP);
- }
+ const video=document.getElementById('sakCastleVideo');
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ video.muted=true;
  function sync(){
-  clearTimeout(timer);timer=0;
-  host.classList.toggle('is-paused',!allowed());
-  if(motion.matches){
-   current=0;previous=-1;cursor=1;
-   scenes.forEach((scene,i)=>{
-    scene.classList.toggle('is-previous',false);
-    scene.classList.toggle('is-current',i===0);
-   });
-  }
-  if(document.body.classList.contains('locked'))prepareCharacter(current);
-  if(!allowed())return;
-  load(cursor);timer=setTimeout(tick,STEP);
+   if(!document.body.classList.contains('locked') || document.hidden || motion.matches){
+     video.pause();
+     video.hidden=motion.matches;
+     return;
+   }
+   video.hidden=false;
+   if(!video.hasAttribute('src')){
+     const format=video.canPlayType('video/mp4; codecs="avc1.64001f"')?'mp4':'webm';
+     video.src='/assets/login-castle/castle.'+format;
+   }
+   video.play().catch(()=>{}); // The castle poster remains visible if autoplay is blocked.
  }
- let locked=document.body.classList.contains('locked');
- new MutationObserver(()=>{const next=document.body.classList.contains('locked');if(next!==locked){locked=next;sync();}}).observe(document.body,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
  document.addEventListener('visibilitychange',sync);
- if(motion.addEventListener)motion.addEventListener('change',sync);else motion.addListener?.(sync);
- scenes[0].classList.toggle('is-current',true);sync();
+ if(motion.addEventListener)motion.addEventListener('change',sync);else motion.addListener(sync);
+ sync();
 })();
 </script>
 
@@ -11022,6 +10968,7 @@ emOpenBtn.onclick=()=>{
   p.id="emPanel";
 
   p.innerHTML=`
+    <div class="emCastleBackdrop" aria-hidden="true"></div>
 
     <div class="emModal">
 
@@ -28289,7 +28236,7 @@ html body #emeraldMusicHost .emCredit{
         'sakMusicStudioHeader';
 
       header.innerHTML =
-        '<div id="sakMusicStudioName"></div>' +
+        '<div id="sakMusicStudioName" role="heading" aria-level="2"><span lang="ar" dir="rtl">الاستديو الموسيقي</span> <span lang="en" dir="ltr">Music Studio</span></div>' +
         '<div id="sakMusicStudioStatus"></div>';
 
       box.insertBefore(
@@ -28860,22 +28807,14 @@ html body #emeraldMusicHost .emCredit{
     const en =
       iconLanguage() === 'en';
 
-    const name =
-      document.getElementById(
-        'sakMusicStudioName'
-      );
+
 
     const status =
       document.getElementById(
         'sakMusicStudioStatus'
       );
 
-    if(name){
-      name.textContent =
-        en
-          ? '♫ Full Music Studio'
-          : '♫ الاستديو الموسيقي الكامل';
-    }
+
 
     if(status){
       status.textContent =
@@ -38862,6 +38801,12 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
  function en(){return document.documentElement.lang==='en'}
  function label(){
    if(!button)return;
+   const shortcut=$('sakStudioShortcut');
+   if(shortcut){
+     const name=en()?'Music Studio':'الاستديو الموسيقي';
+     shortcut.title=name;
+     shortcut.querySelector('span').textContent=name;
+   }
    const text=en()?'Entertainment Station':'المحطة الترفيهية';
    button.setAttribute('aria-label',text);button.title=text;
    const small=button.querySelector('small');if(small)small.textContent=text;
@@ -38891,8 +38836,6 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    if(musicPanel?.dataset.sakEntertainmentMusicStudio==='1'){
      const musicTitle=names.music;
      musicPanel.setAttribute('aria-label',musicTitle);
-     const studioName=$('sakMusicStudioName');
-     if(studioName)studioName.textContent='♫ '+musicTitle;
    }
  }
  let previousOverflow='';
@@ -38991,19 +38934,21 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    panel.setAttribute('role','dialog');
    panel.setAttribute('aria-modal','true');
    panel.setAttribute('aria-label',title);
-   const updateTitle=()=>{const name=$('sakMusicStudioName');if(name)name.textContent='♫ '+title};
-   updateTitle();requestAnimationFrame(updateTitle);
    const close=panel.querySelector('.emClose');
    if(close&&!close.dataset.sakEntertainmentFocusBound){
      close.dataset.sakEntertainmentFocusBound='1';
      close.addEventListener('click',()=>setTimeout(()=>{
        releaseMusicStudio(panel);
-       button?.focus();
+       (studioTrigger||button)?.focus();
+       studioTrigger=null;
      },40),{once:true});
    }
    return true;
  }
- async function openMusicStudio(){
+ let studioTrigger=null;
+ async function openMusicStudio(trigger=button){
+   if(document.body.classList.contains('locked'))return false;
+   studioTrigger=trigger;
    const existing=$('emPanel');
    if(existing){decorateMusicStudio(existing);existing.querySelector('.emClose')?.focus();return true}
    let target=$('emOpenBtn');
@@ -39053,6 +38998,16 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
      button=document.createElement('button');button.id='sakEmeraldChessIcon';button.type='button';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','sakEntertainmentStation');button.dataset.sakRole='entertainment-station';
      button.innerHTML='<svg viewBox="0 0 88 68" aria-hidden="true"><defs><linearGradient id="sakChessBirdMetal" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#d1eee5"/><stop offset="1" stop-color="#639b94"/></linearGradient></defs><path d="M38 38 18 49 12 44 25 35Z" fill="#e3fff4" stroke="#254b4d" stroke-width="1.4"/><path class="sak-chess-wing" d="M38 37C25 25 10 22 3 8C20 12 34 17 45 32L43 38Z" fill="url(#sakChessBirdMetal)" stroke="#234c4d" stroke-width="1.3"/><path class="sak-chess-wing" d="M42 34C52 19 69 14 78 5C76 22 67 32 49 41Z" fill="url(#sakChessBirdMetal)" stroke="#234c4d" stroke-width="1.3"/><path d="M25 37C29 30 39 28 46 33C52 34 51 27 52 18C53 8 62 8 67 12L75 15 67 19C64 18 60 17 59 22C60 34 55 43 45 44C37 46 29 43 25 37Z" fill="url(#sakChessBirdMetal)" stroke="#254b4d" stroke-width="1.5"/><path d="m67 13 13 4-13 2Z" fill="#e7bb53" stroke="#8b5b26"/><circle cx="64" cy="13" r="1.7" fill="#102529"/><path d="m39 43-3 7m10-7-2 7" stroke="#d9b967" stroke-width="2"/></svg><small></small>';
      dock.append(button);button.addEventListener('click',openPanel);
+   }
+   const tools=$('sakakerTopTools');
+   if(tools&&!$('sakStudioShortcut')){
+     const shortcut=document.createElement('button');
+     shortcut.id='sakStudioShortcut';
+     shortcut.type='button';
+     shortcut.setAttribute('aria-haspopup','dialog');
+     shortcut.innerHTML='<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M44 69 42 86 33 90 48 90M56 68 59 85 53 90 69 90" fill="none" stroke="#d99642" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 47 3 41 10 58 29 64" fill="#e63283" stroke="#f6fbff" stroke-width="1"/><path d="M14 50C25 40 40 37 57 43L61 27C58 15 64 8 74 8 88 9 92 22 84 31L79 34C79 56 69 73 48 74 30 73 15 64 14 50Z" fill="#ff80bf" stroke="#ffdeef" stroke-width="1.2"/><path d="M21 49C34 38 51 43 64 53 51 66 32 64 15 57Z" fill="#ec318b"/><path d="M25 50 52 54M24 55 46 58M31 45 57 51" fill="none" stroke="#eff5f8" stroke-width="1.3" opacity=".75"/><path d="M83 21 99 27 84 30Z" fill="#edb94c" stroke="#b88632" stroke-width=".8"/><path d="M88 27 96 28" stroke="#d96545" stroke-width="1.5"/><circle cx="78" cy="20" r="2.8" fill="#e7b756"/><circle cx="78" cy="20" r="1.8" fill="#14242a"/><circle cx="77.5" cy="19.4" r=".6" fill="white"/><path d="M65 31Q73 37 79 32" fill="none" stroke="#bdcbd3"/><path d="M28 67Q44 76 63 65" fill="none" stroke="#fff" opacity=".65"/></svg><span></span>';
+     shortcut.addEventListener('click',()=>openMusicStudio(shortcut));
+     tools.append(shortcut);
    }
    label();panel();groupLaunchers();
  }
@@ -45614,8 +45569,7 @@ html body.locked #loginOverlay #loginBox#loginBox button.loginAction.socialLogin
 html body.locked #loginOverlay#loginOverlay > #sakMediaLibraryButton{margin-block:4px 0!important}
 </style>
 
-<style id="sak-login-nature-rotation-20261216">
-/* Login only: 12 illustrated WebP scenes, subtle motion and ten-second rotation. */
+<style id="sak-login-castle-style">
 html body.locked #loginOverlay#loginOverlay{
   background:#092c30!important;
   isolation:isolate;
@@ -45626,85 +45580,17 @@ html body.locked #loginOverlay#loginOverlay{
   width:100%!important;height:100%!important;
   margin:0!important;padding:0!important;overflow:hidden!important;
   z-index:0!important;pointer-events:none!important;
-  background:#092c30 url("/assets/login-nature/anime-mountain-lake.webp") center/cover no-repeat!important;
+  background:#092c30 url("/assets/login-castle/castle.webp") 57% center/cover no-repeat!important;
 }
 html body.locked #loginOverlay #sakLoginNatureBackground{
   display:block!important;visibility:visible!important;
 }
-#sakLoginNatureBackground .sak-nature-scene{
-  position:absolute;inset:0;overflow:hidden;
-  background-size:cover;background-position:center;background-repeat:no-repeat;
-  opacity:0;z-index:0;transform:scale(1.025);
-  background-image:var(--sak-scene-image,none);
-}
-#sakLoginNatureBackground .sak-nature-lake{
-  background-image:inherit;
-}
-#sakLoginNatureBackground .sak-nature-scene.is-previous{
-  opacity:1;z-index:1;
-  animation:sakNatureDrift 24s ease-in-out infinite alternate;
-}
-#sakLoginNatureBackground .sak-nature-scene.is-current{
-  opacity:1;z-index:2;transition:opacity 1.2s ease-in-out;
-  animation:sakNatureDrift 24s ease-in-out infinite alternate;
-}
-#sakLoginNatureBackground.is-paused .sak-nature-scene{animation-play-state:paused!important}
-@keyframes sakNatureDrift{
-  from{transform:scale(1.025) translate(-.15%,0)}
-  to{transform:scale(1.08) translate(.8%,-.55%)}
-}
-/* Original four-frame anime sprites: independent character animation, no video or canvas. */
-#sakLoginNatureBackground .sak-nature-scene::after{
-  content:"";position:absolute;left:6%;bottom:9%;
-  width:clamp(104px,16vw,245px);aspect-ratio:1;
-  background-image:var(--sak-character-image,none);
-  background-size:200% 200%;background-position:0 0;background-repeat:no-repeat;
+#sakLoginNatureBackground #sakCastleVideo{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  min-height:100%!important;max-height:none!important;object-fit:cover!important;object-position:57% center;
   pointer-events:none;
-  opacity:0;
 }
-#sakLoginNatureBackground .sak-nature-scene.is-current::after,
-#sakLoginNatureBackground .sak-nature-scene.is-previous::after{
-  opacity:1;
-  animation:sakCharacterFrames 2.2s steps(1,end) infinite,
-    sakCharacterBreathe 4.4s ease-in-out infinite;
-}
-#sakLoginNatureBackground .sak-nature-coast::after,
-#sakLoginNatureBackground .sak-nature-garden::after,
-#sakLoginNatureBackground .sak-nature-desert::after,
-#sakLoginNatureBackground .sak-nature-lion::after,
-#sakLoginNatureBackground .sak-nature-wildcats::after,
-#sakLoginNatureBackground .sak-nature-ice::after{
-  left:auto;right:6%;
-}
-@keyframes sakCharacterFrames{
-  0%{background-position:0 0}
-  25%{background-position:100% 0}
-  50%{background-position:0 100%}
-  75%{background-position:100% 100%}
-  100%{background-position:0 0}
-}
-@keyframes sakCharacterBreathe{
-  0%,100%{transform:translateY(0) scale(1)}
-  50%{transform:translateY(-2%) scale(1.015)}
-}
-#sakLoginNatureBackground.is-paused .sak-nature-scene::after{animation-play-state:paused!important}
-@media(max-width:600px),(orientation:portrait){
-  #sakLoginNatureBackground .sak-nature-scene::after{
-    width:clamp(80px,23vw,132px);bottom:13%;left:1%;
-  }
-  #sakLoginNatureBackground .sak-nature-coast::after,
-  #sakLoginNatureBackground .sak-nature-garden::after,
-  #sakLoginNatureBackground .sak-nature-desert::after,
-  #sakLoginNatureBackground .sak-nature-lion::after,
-  #sakLoginNatureBackground .sak-nature-wildcats::after,
-  #sakLoginNatureBackground .sak-nature-ice::after{left:auto;right:1%}
-}
-@media(max-height:480px) and (orientation:landscape){
-  #sakLoginNatureBackground .sak-nature-scene::after{width:clamp(75px,18vh,110px);bottom:12%}
-}
-@media(prefers-reduced-motion:reduce){
-  #sakLoginNatureBackground .sak-nature-scene::after{animation:none!important;transform:none!important;background-position:0 0!important}
-}
+#sakLoginNatureBackground #sakCastleVideo[hidden]{display:none!important}
 #sakLoginNatureBackground .sak-nature-shade{
   position:absolute;inset:0;z-index:3;
   background:radial-gradient(ellipse at center,rgba(0,16,22,.45) 0%,rgba(0,12,18,.20) 65%,rgba(0,12,18,.25) 100%);
@@ -45719,16 +45605,6 @@ html body.locked #loginOverlay #sakLoginNatureBackground{
   #sakLoginNatureBackground .sak-nature-signature{
     top:max(12px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));bottom:auto;font-size:13px;
   }
-}
-/* Portrait crops prioritize each animal rather than the empty center of the landscape. */
-@media(orientation:portrait){
-  #sakLoginNatureBackground .sak-nature-lion{background-position:25% center}
-  #sakLoginNatureBackground .sak-nature-tiger{background-position:78% center}
-  #sakLoginNatureBackground .sak-nature-wildcats{background-position:24% center}
-}
-@media(prefers-reduced-motion:reduce){
-  #sakLoginNatureBackground .sak-nature-scene{animation:none!important;transition:none!important;transform:none!important}
-  #sakLoginNatureBackground .sak-nature-scene:not(.sak-nature-lake){opacity:0!important}
 }
 </style>
 
@@ -45820,4 +45696,46 @@ html body #emeraldMusicHost.sak-music-portal #emPanel #sakMusicStudioHeader{
 html body #emeraldMusicHost.sak-music-portal #emPanel .emKeysWrap{
   touch-action:pan-x pan-y!important;overflow-x:auto!important;overflow-y:hidden!important;
 }
+</style>
+
+<style id="sak-studio-castle">
+html body #emeraldMusicHost #emPanel .emCastleBackdrop{
+  position:fixed!important;inset:0!important;display:block!important;
+  z-index:-1!important;pointer-events:none!important;
+  background:linear-gradient(#03142066,#03142066),#092c30 url("/assets/login-castle/castle.webp") 57% center/cover no-repeat!important;
+}
+html body.sak-music-studio-open:not(.locked) > :not(#emeraldMusicHost):not(script):not(style):not(link){
+  clip-path:inset(100%)!important;interactivity:inert!important;
+}
+html body.sak-music-studio-open #emeraldMusicHost #emOpenBtn{display:none!important}
+html body #emeraldMusicHost #emPanel #sakMusicStudioHeader{
+  order:-2!important;display:flex!important;justify-content:center!important;align-items:center!important;
+  width:100%!important;box-sizing:border-box!important;flex-shrink:0!important;top:0!important;
+  margin:0 auto 6px!important;padding:6px 48px!important;border:0!important;text-align:center!important;
+}
+html body #emeraldMusicHost #emPanel #sakMusicStudioName{
+  display:flex!important;flex-direction:column;align-items:center;line-height:1.3;
+  font-size:clamp(16px,2vw,24px)!important;color:white!important;text-shadow:0 1px 4px black,0 0 8px black!important;
+}
+#sakMusicStudioName [lang="en"]{font-size:.8em}
+</style>
+
+<style id="sak-pink-studio-shortcut">
+html body #sakStudioShortcut{display:none!important}
+html body:not(.locked) #sakakerTopTools#sakakerTopTools > #sakStudioShortcut{
+  grid-column:3!important;grid-row:2!important;position:relative!important;inset:auto!important;
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  width:100%!important;min-width:0!important;min-height:40px;box-sizing:border-box;
+  margin:0!important;padding:0;border:0;border-radius:10px;
+  background:transparent!important;color:#ffb7dc!important;text-shadow:0 1px 3px #170012,0 0 3px #000;
+  -webkit-text-fill-color:#ffb7dc!important;font:800 9px/1.2 Tahoma,Arial,sans-serif;
+  text-align:center;white-space:normal;cursor:pointer;pointer-events:auto!important;touch-action:manipulation;
+}
+#sakStudioShortcut svg{flex:none;width:38px;height:35px;filter:drop-shadow(0 1px 2px #49082d)}
+html body #sakakerAllIconsDock #emeraldMusicHost:not(:has(#emPanel)),
+html body #sakakerAllIconsDock .sakaker-utility-slot:has(#emOpenBtn):not(:has(#emPanel)),
+html body #sakakerAllIconsDock #emOpenBtn#emOpenBtn#emOpenBtn{display:none!important}
+html body #emOpenBtn#emOpenBtn#emOpenBtn#emOpenBtn{display:none!important}
+#sakStudioShortcut:hover{filter:brightness(1.08)}
+#sakStudioShortcut:focus-visible{outline:2px solid white;outline-offset:2px}
 </style>
