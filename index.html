@@ -4599,6 +4599,13 @@ html body #emeraldMusicHost #emPanel .emBox{
 </style>
 
 <style id="sak-newspaper-only-riddles">html body #visitorPostsSection{display:none!important}</style>
+<style id="sak-center-layout">
+html body:not(.locked) #sakakerTopCenterActions#sakakerTopCenterActions{
+ top:auto!important;bottom:max(var(--sak-actions-gap,10px),calc(env(safe-area-inset-bottom) + 8px))!important;
+ left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+}
+html body:not(.locked) #sakSiteVideoPreview{scroll-margin-top:calc(env(safe-area-inset-top) + 12px)}
+</style>
 </head>
 <body class="locked">
 <style id="sak-site-only-entry-guard">html body.locked #sakMediaLibraryButton#sakMediaLibraryButton,html body.locked #sakSiteVideoPreview#sakSiteVideoPreview,html body.locked #sakakerBottomTimeDock#sakakerBottomTimeDock,html body.locked #sakBottomHolidayCountdowns#sakBottomHolidayCountdowns{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
@@ -40813,7 +40820,7 @@ html body #emeraldMusicHost #emPanel .emBlack{
 
 
 <style id="sakaker-main-dock-closed-by-default-v8">html body #sakakerAllIconsDock:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
-<script defer src="/assets/main-dock-requested-icons.js?v=20261219-football-academy-aligned"></script>
+<script defer src="/assets/main-dock-requested-icons.js?v=20261219-center-layout"></script>
 
 
 
@@ -41064,7 +41071,7 @@ html body.locked #videoBoxFixed{
  if(circle){circle.tabIndex=0;circle.setAttribute('role','button');circle.setAttribute('aria-controls','sakCrystalDialog');}
  const id=circle?.dataset.video||'n7eQejkXbnM';
  const src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&mute=1&loop=1&playlist='+encodeURIComponent(id)+'&controls=0&playsinline=1&rel=0&modestbranding=1';
- let queued=false,observed=null,lastWidth=94,lastHeight=34;
+ let queued=false,observed=null;
  const resize=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;
  function setVar(k,v){if(host.style.getPropertyValue(k)!==v)host.style.setProperty(k,v);}
  function setStyle(k,v){if(host.style.getPropertyValue(k)!==v||host.style.getPropertyPriority(k)!=='important')host.style.setProperty(k,v,'important');}
@@ -41072,15 +41079,8 @@ html body.locked #videoBoxFixed{
  function place(){
   queued=false;
   if(document.body.classList.contains('locked')){if(frame&&frame.getAttribute('src')!=='about:blank')frame.setAttribute('src','about:blank');const dialog=document.getElementById('sakCrystalDialog');if(dialog?.open)dialog.close();return;}
-  const reopen=document.getElementById('sakakerDockReopenButton'),logout=document.getElementById('logoutButton');
-  if(!reopen)return;
-  if(reopen!==observed){resize?.disconnect();resize?.observe(reopen);if(logout)resize?.observe(logout);observed=reopen;}
-  const r=reopen.getBoundingClientRect(),l=logout?.getBoundingClientRect(),css=getComputedStyle(reopen);
-  if(r.width&&r.height){lastWidth=r.width;lastHeight=r.height;}
-  // Keep the same anchor when the dock is open and its reopen button is hidden.
-  const left=parseFloat(css.getPropertyValue('--sak-dock-reopen-left')),top=parseFloat(css.getPropertyValue('--sak-dock-reopen-top'));
-  const center=r.width?r.left+r.width/2:Number.isFinite(left)?left+lastWidth/2:l?.width?l.left+l.width/2:innerWidth-lastWidth/2-8;
-  const bottom=r.height?r.bottom:Number.isFinite(top)?top+lastHeight:l?.height?l.bottom+6+lastHeight:64+lastHeight;
+  const actions=document.getElementById('sakakerTopCenterActions');
+  if(actions&&actions!==observed){resize?.disconnect();resize?.observe(actions);observed=actions;}
   // Use the actual visible viewport, excluding scrollbars and reserving an edge margin.
   const view=window.visualViewport,root=document.documentElement,margin=16;
   const vw=Math.min(innerWidth,root.clientWidth||innerWidth),vh=Math.min(innerHeight,root.clientHeight||innerHeight);
@@ -41089,8 +41089,19 @@ html body.locked #videoBoxFixed{
   const maxY=Math.max(minY+1,Math.min(vh,(view?.offsetTop||0)+(view?.height||vh))-margin);
   let width=Math.max(1,Math.floor(Math.min(maxX-minX,vw<=700?Math.min(220,Math.max(124,Math.round(vw*.46))):300,Math.max(124,Math.floor(vh*.42*16/9)))));
   let height=Math.max(1,Math.round(width*9/16));
-  let x=clamp(center-width/2,minX,maxX-width),y=Math.max(minY,bottom+7);
-  const blockers=['sakakerTopTools','sakakerAIToolsLauncher','sakakerBusinessIcon','logoutButton','sakakerTopCenterActions','liveFlasher'].map(id=>document.getElementById(id)?.getBoundingClientRect()).filter(r=>r?.width&&r?.height);
+  const center=(minX+maxX)/2;
+  let x=clamp(center-width/2,minX,maxX-width),y=Math.max(minY,parseFloat(getComputedStyle(host).scrollMarginTop)||0);
+  if(actions){
+   const row=actions.getBoundingClientRect();
+   let gap=10;
+   for(const id of ['sakAcademyLauncher','sakFootballLauncher','sakakerVisitorCounter','sakNewYearCorner','sakakerBottomTimeDock']){
+    const box=document.getElementById(id)?.getBoundingClientRect();
+    if(box?.height&&box.width&&box.right+6>row.left&&box.left<row.right+6&&box.top>innerHeight/2)
+     gap=Math.max(gap,Math.ceil(innerHeight-box.top+6));
+   }
+   if(actions.style.getPropertyValue('--sak-actions-gap')!==gap+'px')actions.style.setProperty('--sak-actions-gap',gap+'px');
+  }
+  const blockers=['sakakerTopTools','logoutButton','sakakerDockReopenButton','siteLangToggle'].map(id=>document.getElementById(id)?.getBoundingClientRect()).filter(r=>r?.width&&r?.height);
   for(let pass=0;pass<blockers.length;pass++)for(const r of blockers){
     if(x<r.right+4&&x+width>r.left-4&&y<r.bottom+5&&y+height>r.top-5)y=Math.max(y,r.bottom+7);
   }
