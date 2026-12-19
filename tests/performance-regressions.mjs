@@ -14,34 +14,47 @@ assert(html.includes('href="/assets/login-nature/anime-mountain-lake.webp" fetch
 assert.equal((html.match(/<div class="sak-nature-scene sak-nature-/g)||[]).length,12);
 assert(style.includes('transition:opacity 1.2s'));
 assert(style.includes('prefers-reduced-motion'));
+assert(style.includes('sakCharacterFrames 2.2s steps(1,end)'));
+assert(style.includes('background-size:200% 200%'));
+assert(style.includes('.sak-nature-scene::after{animation:none!important'));
 assert(script('sak-login-nature-staged-loading').includes('STEP=10000'));
+const characterNames=Array.from(script('sak-login-nature-staged-loading').match(/const characters=\[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g),m=>m[1]);
+assert.equal(characterNames.length,12);
+assert.equal(new Set(characterNames).size,6);
+for(const name of new Set(characterNames)){
+ const image=fs.readFileSync('assets/login-nature/character-'+name+'.webp');
+ assert.equal(image.subarray(0,4).toString(),'RIFF');
+ assert.equal(image.subarray(8,12).toString(),'WEBP');
+ assert(image.byteLength<400000,name);
+}
 
 function harness({locked=true,reduced=false,slow=false}={}){
- let time=0,hidden=false,serial=0;const timers=new Map(),listeners={},observers=[],loaded=[],pending=[];
+ let time=0,hidden=false,serial=0;const timers=new Map(),listeners={},observers=[],loaded=[],characters=[],pending=[];
  const classes=()=>{const values=new Set();return{contains:name=>values.has(name),toggle(name,value){if(value)values.add(name);else values.delete(name)}}};
- const scenes=Array.from({length:12},(_,i)=>({classList:classes(),style:{setProperty(key,value){assert.equal(key,'--sak-scene-image');loaded.push(i);assert(value.includes('anime-')&&value.includes('.webp'));}}}));
+ const scenes=Array.from({length:12},(_,i)=>({classList:classes(),style:{setProperty(key,value){if(key==='--sak-character-image'){characters.push(i);assert(value.includes('character-')&&value.includes('.webp'));return;}assert.equal(key,'--sak-scene-image');loaded.push(i);assert(value.includes('anime-')&&value.includes('.webp'));}}}));
  const body={classList:{contains:()=>locked}},host={classList:classes(),querySelectorAll:()=>scenes};
  const motion={matches:reduced,addEventListener:(name,fn)=>listeners.motion=fn};
  const document={body,get hidden(){return hidden},getElementById:()=>host,addEventListener:(name,fn)=>listeners[name]=fn};
  class Image{set src(url){assert(url.endsWith('.webp'));if(slow)pending.push(this);else this.onload()}}
  vm.runInNewContext(script('sak-login-nature-staged-loading'),{document,Image,matchMedia:()=>motion,MutationObserver:class{constructor(fn){observers.push(fn)}observe(){}},setTimeout:(fn,ms)=>{const id=++serial;timers.set(id,{fn,due:time+ms});return id},clearTimeout:id=>timers.delete(id)});
  function advance(target){while(true){const due=[...timers].sort((a,b)=>a[1].due-b[1].due)[0];if(!due||due[1].due>target)break;time=due[1].due;timers.delete(due[0]);due[1].fn()}time=target}
- return {loaded,timers,advance,current:()=>scenes.findIndex(s=>s.classList.contains('is-current')),previous:()=>scenes.findIndex(s=>s.classList.contains('is-previous')),finish:()=>pending.shift()?.onload(),fail:()=>pending.shift()?.onerror(),lock:value=>{locked=value;observers.forEach(fn=>fn())},hide:value=>{hidden=value;listeners.visibilitychange()},motion:value=>{motion.matches=value;listeners.motion()}};
+ return {loaded,characters,timers,advance,current:()=>scenes.findIndex(s=>s.classList.contains('is-current')),previous:()=>scenes.findIndex(s=>s.classList.contains('is-previous')),finish:()=>pending.shift()?.onload(),fail:()=>pending.shift()?.onerror(),lock:value=>{locked=value;observers.forEach(fn=>fn())},hide:value=>{hidden=value;listeners.visibilitychange()},motion:value=>{motion.matches=value;listeners.motion()}};
 }
 {
- const h=harness();assert.equal(h.current(),0);assert.deepEqual(h.loaded,[1]);h.advance(9999);assert.equal(h.current(),0);
+ const h=harness();assert.equal(h.current(),0);assert.deepEqual(h.loaded,[1]);assert.deepEqual(h.characters,[0,1]);h.advance(9999);assert.equal(h.current(),0);
  for(let i=1;i<=12;i++){h.advance(i*10000);assert.equal(h.current(),i%12);assert.equal(h.previous(),(i-1)%12);}
  assert.deepEqual(h.loaded,[1,2,3,4,5,6,7,8,9,10,11]);
+ assert.deepEqual(h.characters,[0,1,2,3,4,5,6,7,8,9,10,11]);
 }
 {
- const h=harness({locked:false});h.advance(90000);assert.deepEqual(h.loaded,[]);assert.equal(h.timers.size,0);
+ const h=harness({locked:false});h.advance(90000);assert.deepEqual(h.loaded,[]);assert.deepEqual(h.characters,[]);assert.equal(h.timers.size,0);
  h.lock(true);assert.deepEqual(h.loaded,[1]);h.advance(100000);assert.equal(h.current(),1);
  h.hide(true);h.advance(160000);assert.equal(h.current(),1);assert.equal(h.timers.size,0);
  h.hide(false);h.advance(170000);assert.equal(h.current(),2);
  h.lock(false);assert.equal(h.timers.size,0);
 }
 {
- const h=harness({reduced:true});h.advance(90000);assert.deepEqual(h.loaded,[]);assert.equal(h.current(),0);assert.equal(h.timers.size,0);
+ const h=harness({reduced:true});h.advance(90000);assert.deepEqual(h.loaded,[]);assert.deepEqual(h.characters,[0]);assert.equal(h.current(),0);assert.equal(h.timers.size,0);
  h.motion(false);h.advance(100000);assert.equal(h.current(),1);
  h.motion(true);assert.equal(h.current(),0);assert.equal(h.previous(),-1);assert.equal(h.timers.size,0);
 }
@@ -62,4 +75,4 @@ assert(!script('sakCastleMediaColorTimer').includes('setInterval'));
  assert.equal(await request('/assets/login-nature/anime-mountain-lake.webp','image'),cached);assert.equal(fetches,0);
  assert.equal(await request('/assets/castle-index.js?v=20261217','script'),fresh);assert.equal(fetches,1);
 }
-console.log('PASS: staged nature images, reduced motion, login/visibility, efficient clock/countdowns, and repeat-visit cache');
+console.log('PASS: staged nature images, animated characters, reduced motion, login/visibility, efficient clock/countdowns, and repeat-visit cache');

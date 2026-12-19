@@ -1,4 +1,4 @@
-const CACHE = 'sakaker-static-v19-20261219-anime-scenes';
+const CACHE = 'sakaker-static-v20-20261219-anime-characters';
 const CORE = [
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png', '/ic_launcher_round.png',

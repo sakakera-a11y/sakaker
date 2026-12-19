@@ -4624,12 +4624,20 @@ html body #emeraldMusicHost #emPanel .emBox{
  const host=document.getElementById('sakLoginNatureBackground');if(!host)return;
  const scenes=[...host.querySelectorAll('.sak-nature-scene')];
  const urls=["/assets/login-nature/anime-mountain-lake.webp","/assets/login-nature/anime-forest-waterfall.webp","/assets/login-nature/anime-coast-sunset.webp","/assets/login-nature/anime-botanical-garden.webp","/assets/login-nature/anime-green-woodland.webp","/assets/login-nature/anime-desert-dunes.webp","/assets/login-nature/anime-savanna-lion.webp","/assets/login-nature/anime-forest-tiger.webp","/assets/login-nature/anime-wild-lynxes.webp","/assets/login-nature/anime-snowy-valley.webp","/assets/login-nature/anime-frozen-ocean.webp","/assets/login-nature/anime-polar-aurora.webp"];
- if(scenes.length!==urls.length)return;
+ const characters=['water-otter','forest-spirit','water-otter','forest-spirit','woodland-owl','desert-fox','desert-fox','woodland-owl','woodland-owl','snow-fox','snow-fox','aurora-dragon'].map(name=>'/assets/login-nature/character-'+name+'.webp');
+ if(scenes.length!==urls.length||characters.length!==scenes.length)return;
+ const preparedCharacters=new Set();
+ function prepareCharacter(index){
+  if(preparedCharacters.has(index))return;
+  scenes[index].style.setProperty('--sak-character-image','url("'+characters[index]+'")');
+  preparedCharacters.add(index);
+ }
  const STEP=10000,motion=matchMedia('(prefers-reduced-motion: reduce)');
  const loaded=new Set([0]),loading=new Set(),failed=new Set();
  let current=0,cursor=1,timer=0,previous=-1;
  const allowed=()=>document.body.classList.contains('locked')&&!motion.matches&&!document.hidden;
  function load(index){
+  prepareCharacter(index);
   if(loaded.has(index)||loading.has(index)||failed.has(index))return;
   loading.add(index);
   const image=new Image();
@@ -4666,6 +4674,7 @@ html body #emeraldMusicHost #emPanel .emBox{
     scene.classList.toggle('is-current',i===0);
    });
   }
+  if(document.body.classList.contains('locked'))prepareCharacter(current);
   if(!allowed())return;
   load(cursor);timer=setTimeout(tick,STEP);
  }
@@ -45627,6 +45636,58 @@ html body.locked #loginOverlay #sakLoginNatureBackground{
 @keyframes sakNatureDrift{
   from{transform:scale(1.025) translate(-.15%,0)}
   to{transform:scale(1.08) translate(.8%,-.55%)}
+}
+/* Original four-frame anime sprites: independent character animation, no video or canvas. */
+#sakLoginNatureBackground .sak-nature-scene::after{
+  content:"";position:absolute;left:6%;bottom:9%;
+  width:clamp(104px,16vw,245px);aspect-ratio:1;
+  background-image:var(--sak-character-image,none);
+  background-size:200% 200%;background-position:0 0;background-repeat:no-repeat;
+  pointer-events:none;
+  opacity:0;
+}
+#sakLoginNatureBackground .sak-nature-scene.is-current::after,
+#sakLoginNatureBackground .sak-nature-scene.is-previous::after{
+  opacity:1;
+  animation:sakCharacterFrames 2.2s steps(1,end) infinite,
+    sakCharacterBreathe 4.4s ease-in-out infinite;
+}
+#sakLoginNatureBackground .sak-nature-coast::after,
+#sakLoginNatureBackground .sak-nature-garden::after,
+#sakLoginNatureBackground .sak-nature-desert::after,
+#sakLoginNatureBackground .sak-nature-lion::after,
+#sakLoginNatureBackground .sak-nature-wildcats::after,
+#sakLoginNatureBackground .sak-nature-ice::after{
+  left:auto;right:6%;
+}
+@keyframes sakCharacterFrames{
+  0%{background-position:0 0}
+  25%{background-position:100% 0}
+  50%{background-position:0 100%}
+  75%{background-position:100% 100%}
+  100%{background-position:0 0}
+}
+@keyframes sakCharacterBreathe{
+  0%,100%{transform:translateY(0) scale(1)}
+  50%{transform:translateY(-2%) scale(1.015)}
+}
+#sakLoginNatureBackground.is-paused .sak-nature-scene::after{animation-play-state:paused!important}
+@media(max-width:600px),(orientation:portrait){
+  #sakLoginNatureBackground .sak-nature-scene::after{
+    width:clamp(80px,23vw,132px);bottom:13%;left:1%;
+  }
+  #sakLoginNatureBackground .sak-nature-coast::after,
+  #sakLoginNatureBackground .sak-nature-garden::after,
+  #sakLoginNatureBackground .sak-nature-desert::after,
+  #sakLoginNatureBackground .sak-nature-lion::after,
+  #sakLoginNatureBackground .sak-nature-wildcats::after,
+  #sakLoginNatureBackground .sak-nature-ice::after{left:auto;right:1%}
+}
+@media(max-height:480px) and (orientation:landscape){
+  #sakLoginNatureBackground .sak-nature-scene::after{width:clamp(75px,18vh,110px);bottom:12%}
+}
+@media(prefers-reduced-motion:reduce){
+  #sakLoginNatureBackground .sak-nature-scene::after{animation:none!important;transform:none!important;background-position:0 0!important}
 }
 #sakLoginNatureBackground .sak-nature-shade{
   position:absolute;inset:0;z-index:3;

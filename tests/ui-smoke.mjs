@@ -123,16 +123,25 @@ try {
         })));
         const active=scenes.findIndex(el=>el.classList.contains("is-current"));
         const previous=scenes.findIndex(el=>el.classList.contains("is-previous"));
+        const names=Array.from(script.match(/const characters=\[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g),match=>match[1]);
+        const characterImages=await Promise.all([...new Set(names)].map(name=>new Promise(resolve=>{
+          const img=new Image();img.onload=()=>resolve(img.naturalWidth===960&&img.naturalHeight===960);img.onerror=()=>resolve(false);
+          img.src='/assets/login-nature/character-'+name+'.webp';
+        })));
+        const characterStyle=getComputedStyle(scenes[active],'::after');
+        const characterOkay=names.length===12&&characterImages.length===6&&characterImages.every(Boolean)&&
+          characterStyle.animationName.includes('sakCharacterFrames')&&characterStyle.backgroundImage.includes('character-')&&
+          characterStyle.backgroundSize==='200% 200%'&&characterStyle.pointerEvents==='none'&&parseFloat(characterStyle.width)>0;
         const clocks=bg.getAnimations({subtree:true});
         const activeStyle=getComputedStyle(scenes[active]);
         const r=bg.getBoundingClientRect(),signature=bg.querySelector(".sak-nature-signature");
         const sr=signature.getBoundingClientRect();
-        const ok=scenes.length===12&&images.length===12&&images.every(Boolean)&&urls.every(url=>url.includes('/anime-'))&&
+        const ok=characterOkay&&scenes.length===12&&images.length===12&&images.every(Boolean)&&urls.every(url=>url.includes('/anime-'))&&
           active===(initialNature+1)%12&&previous===initialNature&&activeStyle.transitionDuration==="1.2s"&&
           clocks.some(a=>a.animationName==="sakNatureDrift")&&script.includes("STEP=10000")&&
           r.width>=innerWidth-1&&r.height>=innerHeight-1&&getComputedStyle(bg).pointerEvents==="none"&&
           signature.textContent==="sakaker.co"&&sr.left>=0&&sr.right<=innerWidth+1&&sr.top>=0&&sr.bottom<=innerHeight+1;
-        return {ok,images,active,previous,clockCount:clocks.length,signature:signature.textContent,viewport:[r.width,r.height]};
+        return {ok,images,characterImages,characterOkay,active,previous,clockCount:clocks.length,signature:signature.textContent,viewport:[r.width,r.height]};
       },initialNature);
       await page.evaluate(() => {
         document.body.classList.remove("locked");
