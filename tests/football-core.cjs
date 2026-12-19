@@ -16,3 +16,18 @@ function shot(power){const g=new Match({minutes:3}),p=g.players[g.ball.owner];g.
 assert.ok(shot(1)>shot(.25));
 const duel=new Match({mode:'local'}),owner=duel.players[duel.ball.owner],defender=duel.players[20];defender.x=owner.x+.9;defender.z=owner.z;assert.ok(duel.tackle(defender));assert.equal(duel.ball.owner,20);assert.equal(duel.stats.tackles[1],1);
 console.log('Set pieces, shot power, and tackles passed.');
+
+const trap=new Match({mode:'local'});
+trap.eventTime=0;
+const recipient=trap.players[6];
+Object.assign(recipient,{x:0,z:5});
+trap.step(.016,[{pass:true,z:1},{}]);
+assert.equal(trap.players[9].action,'pass');
+assert.equal(trap.ball.owner,null);
+for(let i=0;i<100&&trap.ball.owner===null;i++)trap.step(.016);
+assert.equal(trap.ball.owner,6);
+assert.equal(recipient.action,'receive');
+assert.equal(Match.restore(trap.serialize()).players[6].action,'receive');
+for(let i=0;i<35;i++)trap.step(.016);
+assert.equal(recipient.action,'');
+console.log('Pass, controlled first touch and mid-animation restore passed.');
