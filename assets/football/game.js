@@ -7,8 +7,8 @@ const playerNames=[
  ['مريم','نورة','ليان','سارة','جود','ريم','هيا','دانة','أمل','شهد','لينا']
 ];
 const playerNamesEn=[
- ['Abdullah Al-Otaibi','Khalid Al-Harbi','Omar Al-Qahtani','Faris Al-Shammari','Nasser Al-Dosari','Majed Al-Mutairi','Tariq Al-Ghamdi','Sami Al-Anazi','Rashid Al-Shehri','Ziyad Al-Malki','Hamad Al-Yami'],
- ['Maryam Al-Harbi','Noura Al-Otaibi','Layan Al-Qahtani','Sarah Al-Shammari','Joud Al-Dosari','Reem Al-Mutairi','Haya Al-Ghamdi','Dana Al-Anazi','Amal Al-Shehri','Shahad Al-Malki','Lina Al-Yami']
+ ['Abdullah','Khalid','Omar','Faris','Nasser','Majed','Tariq','Sami','Rashid','Ziyad','Hamad'],
+ ['Maryam','Noura','Layan','Sarah','Joud','Reem','Haya','Dana','Amal','Shahad','Lina']
 ];
 const positions=[
  ['حارس مرمى','Goalkeeper'],['ظهير أيمن','Right back'],['قلب دفاع','Centre back'],
