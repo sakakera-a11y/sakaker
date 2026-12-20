@@ -112,30 +112,30 @@ try {
         return {ok,colors,centered,collisions,flow,rect:[r.left,r.top,r.width,r.height]};
       });
       row.pianoFooter.translated=hintMatches(initialTitleState)&&hintMatches(translatedTitleState);
-      row.castleBackground = await page.evaluate(async () => {
+      // The current login uses illustrated, animated WebP scenes, not the retired MP4.
+      row.loginNatureBackground = await page.evaluate(async () => {
         const bg=document.getElementById("sakLoginNatureBackground");
-        const v=bg?.querySelector("#sakCastleVideo");
-        if(!v)return {ok:false};
-        const poster=new Image();
-        poster.src=v.poster;
-        await poster.decode();
-        const format=v.canPlayType('video/mp4; codecs="avc1.64001f"')?'mp4':'webm';
-        const start=v.currentTime;
-        {
-          for(let i=0;i<50 && !v.error && Math.abs(v.currentTime-start)<0.1;i++)
-            await new Promise(resolve=>setTimeout(resolve,100));
-        }
-        const r=v.getBoundingClientRect(),signature=bg.querySelector(".sak-nature-signature");
-        const sr=signature.getBoundingClientRect();
-        const playing=!v.paused && !v.error && v.videoWidth>=1280 && Math.abs(v.currentTime-start)>=0.1;
-        const ok=playing&&v.loop&&v.muted&&v.playsInline&&
-          v.src.endsWith("/assets/login-castle/castle."+format)&&v.poster.endsWith("/assets/login-castle/castle.webp")&&
-          poster.naturalWidth>=1280&&getComputedStyle(v).objectFit==="cover"&&
-          !bg.querySelector(".sak-nature-scene")&&bg.querySelectorAll("video").length===1&&
-          r.width>=innerWidth-1&&r.height>=innerHeight-1&&getComputedStyle(bg).pointerEvents==="none"&&
-          signature.textContent==="sakaker.co"&&sr.left>=0&&sr.right<=innerWidth+1&&sr.top>=0&&sr.bottom<=innerHeight+1;
-        return {ok,format,playing,poster:poster.naturalWidth,viewport:[r.width,r.height]};
+        const scenes=[...bg?.querySelectorAll(".sak-nature-scene")||[]];
+        const current=bg?.querySelector(".sak-nature-scene.is-current");
+        const signature=bg?.querySelector(".sak-nature-signature");
+        if(!bg||!current||!signature)return {ok:false};
+        const style=getComputedStyle(current),hostStyle=getComputedStyle(bg),r=bg.getBoundingClientRect(),sr=signature.getBoundingClientRect();
+        const url=style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];
+        const image=new Image(); if(url)image.src=url;
+        const decoded=url?await image.decode().then(()=>true,()=>false):false;
+        const animation=current.getAnimations().some(a=>a.animationName==="sakNatureDrift"&&a.playState==="running");
+        const character=getComputedStyle(current,"::after").backgroundImage.includes("/assets/login-nature/character-");
+        const ok=scenes.length===12&&bg.querySelectorAll(".is-current").length===1&&decoded&&image.naturalWidth>=640&&
+          url.includes("/assets/login-nature/anime-")&&style.backgroundSize==="cover"&&animation&&character&&
+          hostStyle.display!=="none"&&hostStyle.pointerEvents==="none"&&r.width>=innerWidth-1&&r.height>=innerHeight-1&&
+          signature.textContent==="sakaker.co"&&sr.left>=0&&sr.right<=innerWidth+1&&sr.top>=0&&sr.bottom<=innerHeight+1&&
+          !bg.querySelector("video");
+        return {ok,scenes:scenes.length,decoded,animation,character,viewport:[r.width,r.height]};
       });
+      if(width===390){
+        const before=await page.locator("#sakLoginNatureBackground .is-current").getAttribute("class");
+        row.loginNatureBackground.rotates=await page.waitForFunction(old=>document.querySelector("#sakLoginNatureBackground .is-current")?.className!==old,before,{timeout:15000}).then(()=>true,()=>false);
+      }
       await page.evaluate(() => {
         document.body.classList.remove("locked");
         const login = document.getElementById("loginOverlay");
@@ -166,6 +166,37 @@ try {
       row.siteMediaDialogOpens=await page.locator('#sakMediaLibraryDialog[open]').isVisible();
       await page.locator('#sakMediaLibraryDialog[open] button').first().click();
       row.siteMediaDialogCloses=!await page.locator('#sakMediaLibraryDialog[open]').count();
+      // Exercise both library sections against the shipped index when Drive is unavailable.
+      // A fixture replaces the third-party frame; this checks our UI, not Drive playback.
+      if([390,844,1366,1920].includes(width)){
+        await page.route("**/api/media-library",route=>route.fulfill({status:503,contentType:"application/json",body:'{"error":"test_offline"}'}));
+        await page.route("https://drive.google.com/file/d/*/preview",route=>route.fulfill({status:200,contentType:"text/html",body:"<!doctype html><title>Media preview fixture</title>"}));
+        row.mediaPlayer={};
+        for(const [index,id] of ["movies","umm-kulthum"].entries()){
+          await page.locator('#sakMediaLibraryButton').click();
+          await page.locator('#sakMediaLibraryDialog[open] .sakCastleSectionButton').nth(index).click();
+          const d=page.locator('#sakCastleMedia-'+id+'[open]');
+          const file=d.locator('[data-sak-file-id]').first();
+          await file.waitFor({state:"visible"});
+          const fileId=await file.getAttribute("data-sak-file-id");
+          await file.click();
+          const iframe=d.locator(".sakCastleMediaStage iframe");
+          await iframe.waitFor({state:"visible"});
+          await page.waitForFunction(id=>document.querySelector('#sakCastleMedia-'+id+' .sakMediaFrameStatus')?.hidden,id,{timeout:8000});
+          const player=await d.evaluate((el,fileId)=>{
+            const frame=el.querySelector(".sakCastleMediaStage iframe"),f=frame.getBoundingClientRect(),r=el.getBoundingClientRect();
+            const link=el.querySelector(".sakCastlePlayerControls a"),controls=el.querySelector(".sakCastlePlayerControls").getBoundingClientRect();
+            return frame.src==="https://drive.google.com/file/d/"+fileId+"/preview"&&link.href==="https://drive.google.com/file/d/"+fileId+"/view"&&frame.allowFullscreen&&
+              f.width>100&&f.height>80&&r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&f.top>=controls.bottom-1;
+          },fileId);
+          await d.locator(".sakCastlePlayerControls button").first().click();
+          const returned=await file.isVisible()&&await iframe.count()===0;
+          await d.locator("header button").first().click();
+          await page.locator('#sakMediaLibraryDialog[open] header button').click();
+          row.mediaPlayer[id]=player&&returned;
+        }
+        if(!Object.values(row.mediaPlayer).every(Boolean))addFailure(row,"media player geometry, preview fallback or back navigation failed");
+      }
 
 
       row.layout = await page.evaluate(() => ({
@@ -489,7 +520,7 @@ try {
       if (!row.loginCorner) addFailure(row,"Login language and sound must stay together at top right in both locales");
       if (!row.loginTitleRemoved) addFailure(row,"login lock/title remains visible or controls are missing");
       if(!row.siteOnlyHiddenAtLogin||!row.siteOnlyPlacement?.ok||!row.siteMediaDialogOpens||!row.siteMediaDialogCloses)addFailure(row,"site-only media/countdown/video placement or dialog interaction failed");
-      if (!row.castleBackground?.ok) addFailure(row,"castle playback, poster or sizing failed");
+      if (!row.loginNatureBackground?.ok||(width===390&&!row.loginNatureBackground.rotates)) addFailure(row,"animated login nature background, rotation or sizing failed");
       if (row.layout.documentWidth > width + 1) addFailure(row, "horizontal overflow");
       if (!row.registry.exists || row.registry.live !== "top" || row.registry.videoLibrary !== "dock" || row.registry.creative !== "index" || row.registry.facebook !== "index" || row.registry.ship !== "index" || row.registry.football !== "floating") addFailure(row, "launcher registry is missing or misclassified");
       if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape || !row.dockCloseButtonVisible || !row.dockClosedByButton || !row.dockReopenButtonVisible || !row.dockReopenedByButton || !row.dockOpenForTargetTests) addFailure(row, "main dock close/reopen interaction failed");
