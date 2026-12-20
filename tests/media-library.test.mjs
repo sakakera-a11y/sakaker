@@ -11,15 +11,29 @@ assert.equal(fallback.status,200);assert.equal(fallback.headers.get("Cache-Contr
 const cached=await fallback.json();assert.equal(cached.source,"saved");assert.equal(cached.reason,"missing_configuration");
 assert.deepEqual(cached.sections,saved.savedSections);
 const missing=await onRequestGet({request,env:{}});assert.equal(missing.status,503);
+assert.equal(new Set(saved.savedSections.movies.map(f=>f.id)).size,saved.savedSections.movies.length);
+assert.ok(!saved.savedSections.movies.some(f=>f.id==="1xGQVwFK3mR3Oo8xESjaChKrje_JhNyr_")||!saved.savedSections.movies.some(f=>f.id==="1N3hiT_lmljIPEob59zNqaFuKXTH-IeyG"));
 const originalFetch=globalThis.fetch;
 try{
- const pages=[{files:[{id:"film",name:"Movie",mimeType:"video/mp4"},{id:"bad",name:"Text",mimeType:"text/plain"}],nextPageToken:"next"},{files:[{id:"song",name:"Song",mimeType:"audio/mpeg"}]}];
- globalThis.fetch=async url=>{assert.equal(new URL(url).hostname,"www.googleapis.com");return Response.json(pages.shift());};
+ const hash="a".repeat(32),other="b".repeat(32);
+ const film={id:"film",name:"Movie.mp4",mimeType:"video/mp4",md5Checksum:hash};
+ const pages=[{files:[{...film,id:"copy",name:"نسخة من Movie.mp4"},{id:"bad",name:"Text",mimeType:"text/plain"}],nextPageToken:"next"},{files:[film,film,{...film,id:"renamed",name:"Different.mp4"},{...film,id:"different",md5Checksum:other},{id:"orphan",name:"نسخة من Solo.mp4",mimeType:"video/mp4"},{id:"song",name:"Song",mimeType:"audio/mpeg"},{id:"song2",name:"Song",mimeType:"audio/mpeg"}]}];
+ globalThis.fetch=async url=>{assert.equal(new URL(url).hostname,"www.googleapis.com");assert.match(new URL(url).searchParams.get("fields"),/md5Checksum/);return Response.json(pages.shift());};
  const env={GOOGLE_DRIVE_API_KEY:"test-only",ASSETS:assets};
- const live=await (await onRequestGet({request,env})).json();assert.equal(live.source,"live");assert.equal(live.sections.movies[0].id,"film");assert.equal(live.sections.movies.length,1);assert.equal(live.sections["umm-kulthum"][0].id,"song");
+ const live=await (await onRequestGet({request,env})).json();assert.equal(live.source,"live");assert.equal(live.sections.movies[0].id,"film");assert.deepEqual(live.sections.movies.map(f=>f.id),["film","different","orphan"]);assert.ok(!("md5Checksum" in live.sections.movies[0]));assert.deepEqual(live.sections["umm-kulthum"].map(f=>f.id),["song","song2"]);
  globalThis.fetch=async()=>new Response("",{status:403});
  const failed=await (await onRequestGet({request,env})).json();assert.equal(failed.source,"saved");assert.equal(failed.reason,"drive_request_failed");assert.equal(failed.upstreamStatus,403);
  globalThis.fetch=async()=>{throw Error("offline")};
  const offline=await (await onRequestGet({request,env})).json();assert.equal(offline.source,"saved");assert.equal(offline.reason,"drive_unavailable");
 }finally{globalThis.fetch=originalFetch;}
-console.log("PASS: live pagination, media classification and saved-index fallback");
+// Validate cache migration against the actual browser implementation.
+const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+const helper=html.match(/function valid\(v\)\{return Array\.isArray\(v\)\?\[\.\.\.new Map[\s\S]*?function migrateMovies\(v\)\{[\s\S]*?\n    \}/)?.[0];
+assert.ok(helper,"cache migration helper exists");
+const migrate=new Function(helper+"\nreturn migrateMovies;")();
+const original={id:"1N3hiT_lmljIPEob59zNqaFuKXTH-IeyG",name:"WHGW1726.MP4",mimeType:"video/mp4"};
+const movies=[original,{id:"unique",name:"Unique.mp4",mimeType:"video/mp4"}];
+const copy={...original,id:"1xGQVwFK3mR3Oo8xESjaChKrje_JhNyr_",name:"نسخة من "+original.name};
+assert.deepEqual(migrate([copy,...movies,original]),movies);
+assert.deepEqual(migrate([copy]),[copy]);
+console.log("PASS: content deduplication across pages, saved-index fallback and legacy cache migration");
