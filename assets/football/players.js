@@ -54,6 +54,7 @@ function create(i){
  torso.curve(trim,[[-.145,1.43,.095],[-.157,1.27,.105],[-.139,1.08,.102],[-.135,1.00,.10]],.0035);
  torso.curve(trim,[[.145,1.43,.095],[.157,1.27,.105],[.139,1.08,.102],[.135,1.00,.10]],.0035);
  torso.curve(trim,[[-.11,1.48,.092],[0,1.465,.118],[.11,1.48,.092]],.004);
+ if(slot===0){const keeperAccent=team?0xf5f0d7:0x172b4d;torso.curve(keeperAccent,[[-.19,1.40,.06],[-.17,1.23,.10],[-.15,1.04,.09]],.012);torso.curve(keeperAccent,[[.19,1.40,.06],[.17,1.23,.10],[.15,1.04,.09]],.012);torso.rings(keeperAccent,[[1.02,.19,.116],[1.055,.19,.118]],20);}
  torso.egg(skinTone,0,1.575,0,.075,.105,.072);
  torso.rings(u.short,[[.87,hip*.92,.10],[.945,hip+.012,.127],[1.005,hip+.008,.126]],22);
  if(female){for(const s of [-1,1])torso.curve(trim,[[s*.176,1.48,.082],[s*.165,1.35,.115],[s*.158,1.24,.085]],.009);}
@@ -103,6 +104,8 @@ function create(i){
    [.25+(slot%3)*.009,.001,.001,.016,x-sweep*1.8]
   ],8);
  }
+ // Distinct hair silhouettes: swept quiff, close crop, textured curls and side part.
+ if(!female){if(slot%4===0){face.egg(hair,-.055,.191,.047,.078,.058,.052,-.12,0,-.24);face.curve(shine,[[-.105,.19,.074],[-.045,.231,.092],[.035,.218,.089]],.008);}else if(slot%4===1){for(let j=0;j<5;j++){const x=(j-2)*.039;face.egg(hair,x,.205,.058,.025,.032,.031,-.2,0,(j-2)*.1);}}else if(slot%4===2){face.egg(hair,.075,.177,.046,.062,.041,.052,.15,0,.22);face.curve(shine,[[.02,.218,.079],[.08,.229,.085],[.13,.199,.061]],.006);}else{face.egg(hair,0,.183,.035,.115,.045,.055,-.1);for(const s of [-1,1])face.egg(hair,s*.115,.075,-.01,.018,.052,.047);}}
  face.finish();
  let tail=null;
  if(female){tail=child(head,0,.115,-.126);const a=sculpt(tail);a.egg(trim,0,-.004,-.004,.05,.04,.045);
@@ -120,7 +123,9 @@ function create(i){
   const elbow=child(upper,0,-.31,0);const lower=sculpt(elbow);
   lower.rings(skinTone,[[-.235,.035,.027],[-.17,.041,.035],[-.075,.055,.049],[0,.047,.045]],16);
   lower.egg(slot===0?0xe7e9e3:skinTone,0,-.275,.013,.046,.069,.037,-.12);
-  lower.egg(slot===0?0xe7e9e3:skinTone,-side*.033,-.256,.037,.018,.038,.018,-.28);lower.finish();arms.push([upper,elbow]);
+  lower.egg(slot===0?0xe7e9e3:skinTone,-side*.033,-.256,.037,.018,.038,.018,-.28);
+  if(slot===0){const glove=team?0xe7f0dc:0xf0c34d;lower.egg(glove,0,-.305,.018,.052,.042,.043,0,0,0,true);lower.curve(glove,[[-.035,-.29,.049],[0,-.31,.061],[.035,-.29,.049]],.006);}
+  lower.finish();arms.push([upper,elbow]);
   const thigh=child(body,side*hip*.55,.926,0),th=sculpt(thigh);
   th.rings(u.short,[[-.282,.073,.077],[-.235,.09,.091],[-.125,.104,.103],[.013,.106,.1]],18);
   th.rings(trim,[[-.283,.075,.078],[-.260,.078,.082]],18);
