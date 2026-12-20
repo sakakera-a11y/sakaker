@@ -50,6 +50,10 @@ function create(i){
  torso.rings(kit,[[.97,hip,.109],[1.018,hip,.12],[1.11,waist,.116],[1.24,waist+.022,.132],[1.38,width,.145],[1.47,width+.012,.128],[1.515,width*.86,.105],[1.56,.09,.075],[1.565,.002,.002]],24);
  torso.rings(trim,[[.98,hip+.004,.113],[1.007,hip+.004,.122]],24);
  torso.rings(trim,[[1.526,.100,.083],[1.554,.096,.081],[1.566,.081,.075]],24);
+ // Fine front stitching and tailored side seams add fabric definition.
+ torso.curve(trim,[[-.145,1.43,.095],[-.157,1.27,.105],[-.139,1.08,.102],[-.135,1.00,.10]],.0035);
+ torso.curve(trim,[[.145,1.43,.095],[.157,1.27,.105],[.139,1.08,.102],[.135,1.00,.10]],.0035);
+ torso.curve(trim,[[-.11,1.48,.092],[0,1.465,.118],[.11,1.48,.092]],.004);
  torso.egg(skinTone,0,1.575,0,.075,.105,.072);
  torso.rings(u.short,[[.87,hip*.92,.10],[.945,hip+.012,.127],[1.005,hip+.008,.126]],22);
  if(female){for(const s of [-1,1])torso.curve(trim,[[s*.176,1.48,.082],[s*.165,1.35,.115],[s*.158,1.24,.085]],.009);}
@@ -70,6 +74,10 @@ function create(i){
  }
  face.egg(skinTone,0,.047,.113,.024,.041,.028,-.16,0,0,true);
  face.egg(skinTone,0,.023,.135,.027,.019,.023,0,0,0,true);
+ face.egg(new T.Color(skinTone).lerp(new T.Color(0x754638),.32).getHex(),-.012,.031,.154,.004,.004,.003);
+ face.egg(new T.Color(skinTone).lerp(new T.Color(0x754638),.32).getHex(),.012,.031,.154,.004,.004,.003);
+ // Soft lower eyelids and cheek highlights.
+ for(const s of [-1,1]){face.curve(new T.Color(skinTone).lerp(new T.Color(0x754638),.25).getHex(),[[s*.018,.052,.109],[s*.048,.045,.111],[s*.077,.052,.102]],.0035);face.egg(new T.Color(skinTone).lerp(new T.Color(0xffffff),.13).getHex(),s*.078,-.006,.071,.024,.014,.009);}
  const lip=new T.Color(skinTone).lerp(new T.Color(female?0xa64d53:0x895046),.38).getHex();
  face.curve(lip,[[-.029,-.019,.093],[0,-.014,.107],[.029,-.019,.093]],.006);
  face.curve(lip,[[-.019,-.023,.097],[0,-.028,.108],[.019,-.023,.097]],.004);
@@ -122,6 +130,10 @@ function create(i){
   for(const y of [-.060,-.094])calf.rings(trim,[[y-.009,.074,.071,-.012],[y+.009,.071,.068,-.012]],18);
   const boot=boots[(slot+team*2)%boots.length];calf.egg(boot,0,-.412,.075,.066,.064,.141,0,0,0,true);calf.egg(0x101922,0,-.454,.078,.071,.021,.144);
   for(let j=0;j<3;j++)calf.curve(trim,[[-.037,-.377,.03+j*.035],[0,-.366,.036+j*.035],[.037,-.377,.03+j*.035]],.006);
+  // Boot laces, toe stitching and molded sole studs.
+  for(let j=0;j<4;j++){const y=-.372-j*.014;calf.curve(trim,[[-.024,y,.198],[0,y-.006,.211],[.024,y,.198]],.0035);}
+  for(let j=0;j<4;j++)calf.egg(0x202a32,-.039+j*.026,-.462,.105,.009,.006,.012);
+  calf.curve(trim,[[-.052,-.419,.158],[-.025,-.425,.202],[0,-.427,.211],[.025,-.425,.202],[.052,-.419,.158]],.003);
   calf.finish();legs.push([thigh,knee]);
  }
  const h=(female?.92:1.0)+(slot%5)*.015;p.scale.setScalar(h*1.06);
