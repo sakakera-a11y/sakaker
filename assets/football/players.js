@@ -41,8 +41,40 @@ function patch(parent,i,team,front){
  else{c.fillStyle='#fff';c.font='bold 67px sans-serif';c.fillText(i+1,64,74);c.font='bold 13px sans-serif';c.fillText(team?'EMERALD':'CASTLE',64,22);}
  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const mesh=new T.Mesh(new T.PlaneGeometry(front?.116:.29,front?.116:.29),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));mesh.position.set(front?-.11:0,front?1.43:1.36,front?.154:-.148);if(!front)mesh.rotation.y=Math.PI;parent.add(mesh);
 }
-function create(i){
- const team=Math.floor(i/11),slot=i%11,female=team===1,u=uniforms[team],kit=slot===0?u.gk:u.jersey,trim=u.trim,skinTone=skin[(slot*3+team*2+Math.floor(slot/3))%skin.length],hair=hairs[(slot+team*2)%hairs.length],eye=eyes[(i*2+slot)%eyes.length];
+// A painted face on a curved skin surface, not protruding eye and lip meshes.
+function illustratedFace(head,skinTone,hair,eye,female,slot,jaw){
+ const size=256,canvas=document.createElement('canvas');canvas.width=canvas.height=size;const c=canvas.getContext('2d');
+ const hex=n=>'#'+n.toString(16).padStart(6,'0'),mix=(a,b,t)=>hex(new T.Color(a).lerp(new T.Color(b),t).getHex());
+ const base=hex(skinTone),shadow=mix(skinTone,0x653b44,.36),light=mix(skinTone,0xfff4dd,.46),ink=mix(hair,0x32212c,.35);
+ const gradient=c.createLinearGradient(0,0,256,245);if(gradient){gradient.addColorStop(0,light);gradient.addColorStop(.48,base);gradient.addColorStop(1,shadow);}
+ c.fillStyle=gradient||base;c.fillRect(0,0,size,size);
+ const stroke=(color,width,fn)=>{c.beginPath();fn();c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.stroke();};
+ const fill=(color,fn)=>{c.beginPath();fn();c.closePath();c.fillStyle=color;c.fill();};
+ for(const s of [-1,1]){
+  const x=128+s*53,y=112,outer=x+s*34,inner=x-s*31;
+  fill(shadow,()=>{c.moveTo(x+s*49,78);c.quadraticCurveTo(x+s*62,148,x+s*40,211);c.quadraticCurveTo(x+s*24,166,outer,132);});
+  fill('#fff5e9',()=>{c.moveTo(inner,y);c.quadraticCurveTo(x,y-27,outer,y-5);c.quadraticCurveTo(x,y+18,inner,y);});
+  c.save();c.beginPath();c.ellipse(x+s*3,y-2,15,female?20:17,0,0,Math.PI*2);c.clip();
+  c.fillStyle=hex(eye);c.fillRect(x-21,y-24,42,48);
+  c.fillStyle=mix(eye,0xffdfad,.45);c.fillRect(x-18,y+4,36,18);
+  c.beginPath();c.ellipse(x+s*3,y-3,7,13,0,0,Math.PI*2);c.fillStyle='#111827';c.fill();
+  c.beginPath();c.arc(x-4,y-10,4,0,Math.PI*2);c.fillStyle='#fffdf5';c.fill();c.restore();
+  stroke(ink,female?5:4,()=>{c.moveTo(inner,y);c.quadraticCurveTo(x,y-27,outer,y-5);});
+  stroke(shadow,2,()=>{c.moveTo(inner,y);c.quadraticCurveTo(x,y+18,outer,y-5);});
+  stroke(ink,female?4:6,()=>{c.moveTo(inner,82);c.quadraticCurveTo(x,67,outer,78+(slot%3)*2);});
+  stroke(light,3,()=>{c.moveTo(x-17,151);c.quadraticCurveTo(x,147,x+17,151);});
+ }
+ fill(shadow,()=>{c.moveTo(132,119);c.quadraticCurveTo(142,151,147,163);c.lineTo(125,172);c.lineTo(134,159);});
+ stroke(light,3,()=>{c.moveTo(125,125);c.lineTo(120,152);});
+ stroke(mix(skinTone,0x713f48,.7),3,()=>{c.moveTo(101,197);c.quadraticCurveTo(128,190,155,197);});
+ stroke(light,2,()=>{c.moveTo(114,204);c.quadraticCurveTo(128,208,142,204);});
+ const pos=[],uv=[],idx=[],rows=[[-.080,.035,.057,.018],[-.046,jaw*.78,.086,.018],[.005,jaw,.106,.006],[.067,.117,.111,-.004],[.129,.114,.110,-.009],[.18,.088,.09,-.016]];
+ const cols=24;for(let j=0;j<rows.length;j++){const [y,rx,rz,zc]=rows[j];for(let i=0;i<=cols;i++){const u=i/cols,ang=(u-.5)*Math.PI*.97;pos.push(Math.sin(ang)*(rx+.002),y,zc+Math.cos(ang)*(rz+.003));uv.push(u,(y+.08)/.26);if(j&&i){const a=(j-1)*(cols+1)+i-1,b=a+1,d=j*(cols+1)+i-1,e=d+1;idx.push(a,b,d,b,e,d);}}}
+ const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(pos,3));geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geom.setIndex(idx);geom.computeVertexNormals();
+ const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const mat=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,toneMapped:false});const face=new T.Mesh(geom,mat);face.name='Illustrated anime face';head.add(face);return face;
+}
+function create(i,options={}){
+ const coach=!!options.coach,team=Math.floor(i/11),slot=i%11,female=team===1,u=coach?{jersey:0x263541,trim:0x80b6a5,short:0x202a36,sock:0x202a36,gk:0x263541}:uniforms[team],kit=slot===0?u.gk:u.jersey,trim=u.trim,skinTone=skin[(slot*3+team*2+Math.floor(slot/3))%skin.length],hair=hairs[(slot+team*2)%hairs.length],eye=eyes[(i*2+slot)%eyes.length];
  const p=new T.Group();p.name=(female?'Emerald Moon':'Castle')+' '+(slot+1);p.userData={team,slot,gender:female?'woman':'man'};const body=child(p,0,0,0);
  const width=female?.205:.239,waist=female?.151:.19,hip=female?.205:.194;
  const torso=sculpt(body);
@@ -59,30 +91,12 @@ function create(i){
  torso.rings(u.short,[[.87,hip*.92,.10],[.945,hip+.012,.127],[1.005,hip+.008,.126]],22);
  if(female){for(const s of [-1,1])torso.curve(trim,[[s*.176,1.48,.082],[s*.165,1.35,.115],[s*.158,1.24,.085]],.009);}
  else{for(const s of [-1,1])torso.curve(trim,[[s*.06,1.515,.09],[s*.15,1.514,.076],[s*.229,1.47,.041]],.013);}
- torso.finish();patch(body,slot,team,true);patch(body,slot,team,false);
+ torso.finish();if(!coach){patch(body,slot,team,true);patch(body,slot,team,false);}else{const badge=new T.Mesh(new T.BoxGeometry(.12,.15,.02),new T.MeshStandardMaterial({color:0x9cc6ba}));badge.position.set(-.10,1.36,.15);body.add(badge);}
  // Face, defined jaw and forehead, nose, lips, ears, brows, irises, eye highlights.
  const head=child(body,0,1.68,0),face=sculpt(head),jaw=female?.087:.099;
  face.rings(skinTone,[[-.08,.035,.057,.018],[-.046,jaw*.78,.086,.018],[.005,jaw,.106,.006],[.067,.117,.111,-.004],[.129,.114,.110,-.009],[.18,.088,.09,-.016],[.208,.035,.045,-.019],[.215,.001,.001,-.02]],28);
- for(const s of [-1,1]){
-  face.egg(skinTone,s*.117,.055,-.014,.027,.046,.027,0,0,-s*.09);
-  const eyeY=.075,ex=s*.048;
-  face.egg(0x33241e,ex,eyeY,.100,.043,.026,.014,0,s*.16,s*(female?.055:.02));
-  face.egg(0xfff4e8,ex,eyeY,.107,.038,.020,.012,0,s*.16,s*.04);
-  face.egg(eye,ex+s*.004,eyeY,.118,.018,.021,.008);
-  face.egg(0x101923,ex+s*.004,eyeY,.125,.009,.015,.004);
-  face.egg(0xffffff,ex-.003,eyeY+.005,.129,.004,.004,.003);
-  face.curve(hair,[[ex-s*.034,.111,.105],[ex,.119,.116],[ex+s*.033,.108,.102]],female?.0055:.007);
- }
- face.egg(skinTone,0,.047,.113,.024,.041,.028,-.16,0,0,true);
- face.egg(skinTone,0,.023,.135,.027,.019,.023,0,0,0,true);
- face.egg(new T.Color(skinTone).lerp(new T.Color(0x754638),.32).getHex(),-.012,.031,.154,.004,.004,.003);
- face.egg(new T.Color(skinTone).lerp(new T.Color(0x754638),.32).getHex(),.012,.031,.154,.004,.004,.003);
- // Soft lower eyelids and cheek highlights.
- for(const s of [-1,1]){face.curve(new T.Color(skinTone).lerp(new T.Color(0x754638),.25).getHex(),[[s*.018,.052,.109],[s*.048,.045,.111],[s*.077,.052,.102]],.0035);face.egg(new T.Color(skinTone).lerp(new T.Color(0xffffff),.13).getHex(),s*.078,-.006,.071,.024,.014,.009);}
- const lip=new T.Color(skinTone).lerp(new T.Color(female?0xa64d53:0x895046),.38).getHex();
- face.curve(lip,[[-.029,-.019,.093],[0,-.014,.107],[.029,-.019,.093]],.006);
- face.curve(lip,[[-.019,-.023,.097],[0,-.028,.108],[.019,-.023,.097]],.004);
- if(!female&&slot%4===1){face.egg(new T.Color(hair).lerp(new T.Color(skinTone),.45).getHex(),0,-.052,.046,.072,.027,.048);face.curve(hair,[[-.027,-.01,.094],[0,-.005,.106],[.027,-.01,.094]],.0035);}
+ for(const s of [-1,1])face.egg(skinTone,s*.117,.055,-.014,.027,.046,.027,0,0,-s*.09);
+ illustratedFace(head,skinTone,hair,eye,female,slot,jaw);
  // Layered original hairstyles; women feature ponytails, braids or tied buns.
  face.egg(hair,0,.159,-.032,.127,.084,.121,0,0,0,true);
  face.egg(hair,0,.108,-.075,.126,.115,.073,0,0,0,true);
@@ -119,9 +133,9 @@ function create(i){
   const upper=child(body,side*(width+.013),1.455,0);const a=sculpt(upper);
   a.rings(kit,[[-.14,.068,.061],[-.09,.085,.076],[-.032,.092,.083],[.031,.082,.07],[.063,.037,.032]],16);
   a.rings(trim,[[-.15,.069,.062],[-.125,.072,.064]],16);
-  a.rings(skinTone,[[-.31,.046,.045],[-.255,.054,.053],[-.15,.064,.060]],16);a.finish();
+  a.rings(coach?kit:skinTone,[[-.31,.046,.045],[-.255,.054,.053],[-.15,.064,.060]],16);a.finish();
   const elbow=child(upper,0,-.31,0);const lower=sculpt(elbow);
-  lower.rings(skinTone,[[-.235,.035,.027],[-.17,.041,.035],[-.075,.055,.049],[0,.047,.045]],16);
+  lower.rings(coach?kit:skinTone,[[-.235,.035,.027],[-.17,.041,.035],[-.075,.055,.049],[0,.047,.045]],16);
   lower.egg(slot===0?0xe7e9e3:skinTone,0,-.275,.013,.046,.069,.037,-.12);
   lower.egg(slot===0?0xe7e9e3:skinTone,-side*.033,-.256,.037,.018,.038,.018,-.28);
   if(slot===0){const glove=team?0xe7f0dc:0xf0c34d;lower.egg(glove,0,-.305,.018,.052,.042,.043,0,0,0,true);lower.curve(glove,[[-.035,-.29,.049],[0,-.31,.061],[.035,-.29,.049]],.006);}
@@ -129,11 +143,11 @@ function create(i){
   const thigh=child(body,side*hip*.55,.926,0),th=sculpt(thigh);
   th.rings(u.short,[[-.282,.073,.077],[-.235,.09,.091],[-.125,.104,.103],[.013,.106,.1]],18);
   th.rings(trim,[[-.283,.075,.078],[-.260,.078,.082]],18);
-  th.rings(skinTone,[[-.432,.061,.06],[-.375,.068,.066],[-.283,.073,.073]],18);th.finish();
+  th.rings(coach?u.short:skinTone,[[-.432,.061,.06],[-.375,.068,.066],[-.283,.073,.073]],18);th.finish();
   const knee=child(thigh,0,-.43,0),calf=sculpt(knee);
   calf.rings(u.sock,[[-.407,.048,.045],[-.32,.05,.05],[-.20,.066,.067,-.013],[-.105,.077,.072,-.016],[-.03,.065,.062],[.025,.061,.059]],18);
   for(const y of [-.060,-.094])calf.rings(trim,[[y-.009,.074,.071,-.012],[y+.009,.071,.068,-.012]],18);
-  const boot=boots[(slot+team*2)%boots.length];calf.egg(boot,0,-.412,.075,.066,.064,.141,0,0,0,true);calf.egg(0x101922,0,-.454,.078,.071,.021,.144);
+  const boot=coach?0x121923:boots[(slot+team*2)%boots.length];calf.egg(boot,0,-.412,.075,.066,.064,.141,0,0,0,true);calf.egg(0x101922,0,-.454,.078,.071,.021,.144);
   for(let j=0;j<3;j++)calf.curve(trim,[[-.037,-.377,.03+j*.035],[0,-.366,.036+j*.035],[.037,-.377,.03+j*.035]],.006);
   // Boot laces, toe stitching and molded sole studs.
   for(let j=0;j<4;j++){const y=-.372-j*.014;calf.curve(trim,[[-.024,y,.198],[0,y-.006,.211],[.024,y,.198]],.0035);}
@@ -141,7 +155,7 @@ function create(i){
   calf.curve(trim,[[-.052,-.419,.158],[-.025,-.425,.202],[0,-.427,.211],[.025,-.425,.202],[.052,-.419,.158]],.003);
   calf.finish();legs.push([thigh,knee]);
  }
- const h=(female?.92:1.0)+(slot%5)*.015;if(slot===0)p.scale.set(h*1.02,h*1.08,h*1.02);else p.scale.setScalar(h*.99*.5);
+ const h=(female?.92:1.0)+(slot%5)*.015;if(coach){p.scale.setScalar(1.05);p.name='Touchline coach';p.userData.role='coach';}else if(slot===0)p.scale.set(h*1.02,h*1.08,h*1.02);else p.scale.setScalar(h*.99*.5);
  return {p,body,arms,legs,head,tail,gender:p.userData.gender};
 }
 root.SakFootballPlayers={create,teams:[{name:'Castle',gender:'men'},{name:'Emerald Moon',gender:'women'}]};
