@@ -29,11 +29,38 @@ function create3D(host,quality){
  for(let x of [-48,48])for(let z of [-65,65]){box(.5,23,.5,concrete,x,11,z);box(8,2.1,.7,metal,x,23,z);for(let j=0;j<6;j++)box(.85,1.2,.15,new T.MeshBasicMaterial({color:0xfff7df}),x-3+j*1.2,23,z-.45);}
  const boardCanvas=document.createElement('canvas');boardCanvas.width=512;boardCanvas.height=64;const ctx=boardCanvas.getContext('2d');ctx.fillStyle='#102d36';ctx.fillRect(0,0,512,64);ctx.fillStyle='#def4cf';ctx.font='bold 29px sans-serif';ctx.textAlign='center';ctx.fillText('FOOTBALL  •  CASTLE  ×  EMERALD MOON',256,42);const bm=new T.MeshBasicMaterial({map:new T.CanvasTexture(boardCanvas)});for(let s of [-1,1])for(let z of [-42,-14,14,42]){let o=new T.Mesh(new T.PlaneGeometry(26,1),bm);o.rotation.y=-s*Math.PI/2;o.position.set(s*37,1,z);scene.add(o);}
  const models=Array.from({length:22},(_,i)=>{const model=root.SakFootballPlayers.create(i);scene.add(model.p);return model;});
+ const femaleModels=Array(11).fill(null);
+ (async()=>{
+  try{
+   const [loaderModule,skeletonModule]=await Promise.all([
+    import('three/addons/loaders/GLTFLoader.js'),
+    import('three/addons/utils/SkeletonUtils.js')
+   ]);
+   const loader=new loaderModule.GLTFLoader();
+   loader.load('/assets/football/footballer_female_maroon.glb',gltf=>{
+    const source=gltf.scene;
+    for(let slot=0;slot<11;slot++){
+     const character=skeletonModule.clone(source);
+     const bounds=new T.Box3().setFromObject(character),size=bounds.getSize(new T.Vector3()),scale=1.78/Math.max(.01,size.y);
+     character.scale.setScalar(scale);character.position.y=-bounds.min.y*scale;
+     character.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}});
+     scene.add(character);
+     const mixer=new T.AnimationMixer(character),actions={};
+     for(const clip of gltf.animations||[]){const name=(clip.name||'').toLowerCase(),key=name.includes('run')?'run':name.includes('walk')?'walk':name.includes('idle')?'idle':null;if(key&&!actions[key])actions[key]=mixer.clipAction(clip);}
+     const initial=actions.idle||actions.walk||actions.run||null;if(initial)initial.play();
+     femaleModels[slot]={p:character,mixer,actions,active:initial};
+     models[11+slot].p.visible=false;
+    }
+   },undefined,error=>console.warn('Football: female GLB failed; using procedural fallback.',error));
+  }catch(error){console.warn('Football: GLTFLoader unavailable; using procedural fallback.',error);}
+ })();
  const ball=new T.Group();const whiteBall=new T.Mesh(new T.SphereGeometry(.22,28,18),mat(0xf4f2eb,.36));whiteBall.castShadow=true;ball.add(whiteBall);const ico=new T.IcosahedronGeometry(1,0),unique=[];for(let j=0;j<ico.attributes.position.count;j++){const v=new T.Vector3().fromBufferAttribute(ico.attributes.position,j).normalize();if(!unique.some(u=>u.distanceTo(v)<.02))unique.push(v);}const panels=[];for(const v of unique){const axis=Math.abs(v.y)>.9?new T.Vector3(1,0,0):new T.Vector3(0,1,0),u=new T.Vector3().crossVectors(axis,v).normalize(),w=new T.Vector3().crossVectors(v,u).normalize();const edge=[];for(let j=0;j<5;j++){const a=j/5*Math.PI*2;edge.push(v.clone().multiplyScalar(.96).addScaledVector(u,Math.cos(a)*.32).addScaledVector(w,Math.sin(a)*.32).normalize().multiplyScalar(.223));}for(let j=0;j<5;j++){const center=v.clone().multiplyScalar(.223),a=edge[j],b=edge[(j+1)%5];panels.push(...center.toArray(),...a.toArray(),...b.toArray());}}ico.dispose();const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(panels,3));pg.computeVertexNormals();ball.add(new T.Mesh(pg,new T.MeshStandardMaterial({color:0x151f2a,roughness:.46,side:T.DoubleSide})));scene.add(ball);
  const markers=[0x65f5e2,0xffc75b].map(color=>{let o=new T.Mesh(new T.RingGeometry(.61,.78,32),new T.MeshBasicMaterial({color,side:T.DoubleSide}));o.rotation.x=-Math.PI/2;o.position.y=.035;scene.add(o);return o;});function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();}new ResizeObserver(resize).observe(host);resize();
  return {type:'3D',setQuality(level){const high=level==='high',low=level==='low';renderer.setPixelRatio(Math.min(devicePixelRatio,high?2:low?1:1.35));renderer.shadowMap.enabled=!low;renderer.shadowMap.needsUpdate=true;resize();},setCamera(mode){cameraMode=['broadcast','close','wide'].includes(mode)?mode:'broadcast';},inspect(id){inspectId=Number.isInteger(id)&&id>=0&&id<22?id:null;lastInspect=null;},getRoster(){return models.map(({p})=>({...p.userData,height:p.scale.y*1.92}));},render(m,dt){
   const b=m.ball;scoreboard(m);
-  for(let i=0;i<22;i++){const q=m.players[i],o=models[i],speed=inspectId===null?Math.hypot(q.vx,q.vz):0,f=Math.min(1,speed/6),phase=m.time*9+i*1.7;
+  for(let i=0;i<22;i++){const q=m.players[i],female=i>=11?femaleModels[i-11]:null;
+    if(female){const speed=inspectId===null?Math.hypot(q.vx,q.vz):0,key=speed>1.15?'run':speed>.12?'walk':'idle';female.p.position.set(q.x,0,q.z);female.p.rotation.y=q.angle;female.mixer.update(Math.min(.05,Math.max(0,dt||0)));const next=female.actions[key]||female.actions.idle||female.actions.walk||female.actions.run;if(next&&next!==female.active){next.reset().play();if(female.active)female.active.crossFadeTo(next,.2,false);female.active=next;}continue;}
+    const o=models[i],speed=inspectId===null?Math.hypot(q.vx,q.vz):0,f=Math.min(1,speed/6),phase=m.time*9+i*1.7;
    o.p.position.set(q.x,Math.abs(Math.sin(phase*2))*.045*f,q.z);o.p.rotation.y=q.angle;o.body.rotation.x=.10*f+Math.sin(phase*2)*.018*f;o.body.rotation.z=Math.cos(phase)*.045*f;
    o.legs.forEach(([g,k],j)=>{const swing=Math.sin(phase+j*Math.PI);g.rotation.y=0;g.rotation.x=swing*.78*f;k.rotation.x=Math.max(0,-swing)*1.12*f;});
    o.arms.forEach(([g,k],j)=>{const armSwing=-Math.sin(phase+j*Math.PI);g.rotation.z=j?.13:-.13;g.rotation.x=armSwing*.68*f;k.rotation.x=-.22-Math.max(0,armSwing)*.72*f;});
