@@ -42,7 +42,25 @@ function patch(parent,i,team,front){
  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const mesh=new T.Mesh(new T.PlaneGeometry(front?.116:.29,front?.116:.29),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));mesh.position.set(front?-.11:0,front?1.43:1.36,front?.154:-.148);if(!front)mesh.rotation.y=Math.PI;parent.add(mesh);
 }
 // A painted face on a curved skin surface, not protruding eye and lip meshes.
-function illustratedFace(head,skinTone,hair,eye,female,slot,jaw){
+const portraitSheets=['/assets/football/castle-portraits.webp?v=1','/assets/football/emerald-portraits.webp?v=1'],portraitCache=[];
+function loadPortrait(team){
+ if(typeof root.Image!=='function')return null;
+ if(!portraitCache[team])portraitCache[team]=new Promise(resolve=>{const img=new root.Image();img.onload=()=>resolve(img);img.onerror=()=>resolve(null);img.src=portraitSheets[team];});
+ return portraitCache[team];
+}
+// Use the generated artwork as a soft-edged facial texture while preserving articulated geometry.
+function paintPortrait(canvas,tex,team,slot){
+ const loaded=loadPortrait(team);if(!loaded)return;
+ loaded.then(image=>{
+  if(!image)return;const w=image.naturalWidth/4,h=image.naturalHeight/3;
+  const overlay=document.createElement('canvas');overlay.width=overlay.height=256;const c=overlay.getContext('2d');
+  if(!c)return;const col=slot%4,row=Math.floor(slot/4);
+  c.drawImage(image,(col+.285)*w,(row+.225)*h,w*.43,h*.54,0,0,256,256);
+  c.globalCompositeOperation='destination-in';const gradient=c.createRadialGradient(128,126,64,128,126,126);gradient.addColorStop(0,'rgba(255,255,255,1)');gradient.addColorStop(.67,'rgba(255,255,255,1)');gradient.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gradient;c.fillRect(0,0,256,256);
+  canvas.getContext('2d').drawImage(overlay,0,0);tex.needsUpdate=true;
+ }).catch(()=>{});
+}
+function illustratedFace(head,skinTone,hair,eye,female,slot,jaw,coach){
  const size=256,canvas=document.createElement('canvas');canvas.width=canvas.height=size;const c=canvas.getContext('2d');
  const hex=n=>'#'+n.toString(16).padStart(6,'0'),mix=(a,b,t)=>hex(new T.Color(a).lerp(new T.Color(b),t).getHex());
  const base=hex(skinTone),shadow=mix(skinTone,0x653b44,.36),light=mix(skinTone,0xfff4dd,.46),ink=mix(hair,0x32212c,.35);
@@ -71,10 +89,10 @@ function illustratedFace(head,skinTone,hair,eye,female,slot,jaw){
  const pos=[],uv=[],idx=[],rows=[[-.080,.035,.057,.018],[-.046,jaw*.78,.086,.018],[.005,jaw,.106,.006],[.067,.117,.111,-.004],[.129,.114,.110,-.009],[.18,.088,.09,-.016]];
  const cols=24;for(let j=0;j<rows.length;j++){const [y,rx,rz,zc]=rows[j];for(let i=0;i<=cols;i++){const u=i/cols,ang=(u-.5)*Math.PI*.97;pos.push(Math.sin(ang)*(rx+.002),y,zc+Math.cos(ang)*(rz+.003));uv.push(u,(y+.08)/.26);if(j&&i){const a=(j-1)*(cols+1)+i-1,b=a+1,d=j*(cols+1)+i-1,e=d+1;idx.push(a,b,d,b,e,d);}}}
  const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(pos,3));geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geom.setIndex(idx);geom.computeVertexNormals();
- const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const mat=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,toneMapped:false});const face=new T.Mesh(geom,mat);face.name='Illustrated anime face';head.add(face);return face;
+ const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const mat=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,toneMapped:false});const face=new T.Mesh(geom,mat);face.name='Illustrated anime face';head.add(face);if(!coach)paintPortrait(canvas,tex,female?1:0,slot);return face;
 }
 function create(i,options={}){
- const coach=!!options.coach,team=Math.floor(i/11),slot=i%11,female=team===1,u=coach?{jersey:0x263541,trim:0x80b6a5,short:0x202a36,sock:0x202a36,gk:0x263541}:uniforms[team],kit=slot===0?u.gk:u.jersey,trim=u.trim,skinTone=skin[(slot*3+team*2+Math.floor(slot/3))%skin.length],hair=hairs[(slot+team*2)%hairs.length],eye=eyes[(i*2+slot)%eyes.length];
+ const coach=!!options.coach,team=Math.floor(i/11),slot=i%11,female=team===1,u=coach?{jersey:0x263541,trim:0x80b6a5,short:0x202a36,sock:0x202a36,gk:0x263541}:uniforms[team],kit=slot===0?u.gk:u.jersey,trim=u.trim,skinTone=coach?skin[1]:(team?[0xd8a180,0xf0c7ad,0xe4b58f,0xd39a77,0x946344,0xe1ae90,0xd29a76,0xf1c7aa,0xe4b28d,0xae7654,0xf1c4a6]:[0xe7b897,0xd3a17e,0xc2906b,0x70452f,0xe5b18c,0xd1a17b,0xe3b48c,0xe6b495,0xc29573,0xe1b28d,0x865638])[slot],hair=coach?hairs[1]:(team?[0x493128,0xa07b4a,0x242125,0x3b2824,0x30201d,0x2e2523,0x594034,0xab9b89,0x342923,0x513930,0xa15b37]:[0xb3894d,0x25282c,0x4f3929,0x231d1b,0x6b6668,0x65432e,0x242a38,0xa3592e,0x342823,0x282a2b,0x30211e])[slot],eye=eyes[(i*2+slot)%eyes.length];
  const p=new T.Group();p.name=(female?'Emerald Moon':'Castle')+' '+(slot+1);p.userData={team,slot,gender:female?'woman':'man'};const body=child(p,0,0,0);
  const width=female?.205:.239,waist=female?.151:.19,hip=female?.205:.194;
  const torso=sculpt(body);
@@ -96,7 +114,7 @@ function create(i,options={}){
  const head=child(body,0,1.68,0),face=sculpt(head),jaw=female?.087:.099;
  face.rings(skinTone,[[-.08,.035,.057,.018],[-.046,jaw*.78,.086,.018],[.005,jaw,.106,.006],[.067,.117,.111,-.004],[.129,.114,.110,-.009],[.18,.088,.09,-.016],[.208,.035,.045,-.019],[.215,.001,.001,-.02]],28);
  for(const s of [-1,1])face.egg(skinTone,s*.117,.055,-.014,.027,.046,.027,0,0,-s*.09);
- illustratedFace(head,skinTone,hair,eye,female,slot,jaw);
+ illustratedFace(head,skinTone,hair,eye,female,slot,jaw,coach);
  // Layered original hairstyles; women feature ponytails, braids or tied buns.
  face.egg(hair,0,.159,-.032,.127,.084,.121,0,0,0,true);
  face.egg(hair,0,.108,-.075,.126,.115,.073,0,0,0,true);
