@@ -32,6 +32,7 @@ class Match{
  const blend=trapping?1-Math.exp(-22*dt):1;
  b.x+=(p.x+d*reach-b.x)*blend;b.z+=(p.z+z*reach-b.z)*blend;b.y+=(.22-b.y)*blend;b.vx=p.vx;b.vz=p.vz;const rival=this.players.find(q=>q.team!==p.team&&q.cool<=0&&dist(q,b)<.92);if(rival){p.cool=.55;b.owner=rival.id;b.last=rival.team;this.stats.tackles[rival.team]++;}}
  else{b.x+=b.vx*dt;b.z+=b.vz*dt;b.y+=b.vy*dt;b.vy-=9.8*dt;if(b.y<.22){b.y=.22;b.vy=Math.max(0,-b.vy*.27);}const drag=Math.exp(-dt*(b.y>.36?.15:.83));b.vx*=drag;b.vz*=drag;
+ if(b.y>1.15&&b.y<3.15){const aerial=this.players.filter(p=>p.n!==0&&p.actionTime<=0&&p.cool<=0&&dist(p,b)<1.75).sort((a,c)=>dist(a,b)-dist(c,b))[0];if(aerial){aerial.angle=Math.atan2(b.x-aerial.x,b.z-aerial.z);aerial.action='jump';aerial.actionTime=.62;}}
  if(b.y<1.65){const candidates=this.players.filter(p=>p.cool<=0&&dist(p,b)<(p.n===0?1.65:1.05)).sort((a,c)=>dist(a,b)-dist(c,b));if(candidates.length){const p=candidates[0];b.owner=p.id;b.last=p.team;b.vy=0;if(p.n===0){p.action='save';p.actionTime=.55;}
  else{
   p.angle=Math.atan2(b.x-p.x,b.z-p.z);
