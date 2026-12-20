@@ -41,7 +41,7 @@ function create3D(host,quality){
     const source=gltf.scene;
     for(let slot=1;slot<11;slot++){
      const character=skeletonModule.clone(source);
-     const bounds=new T.Box3().setFromObject(character),size=bounds.getSize(new T.Vector3()),scale=1.90/Math.max(.01,size.y);
+     const bounds=new T.Box3().setFromObject(character),size=bounds.getSize(new T.Vector3()),scale=.95/Math.max(.01,size.y);
      character.scale.setScalar(scale);character.position.y=-bounds.min.y*scale;
      character.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}});
      scene.add(character);
