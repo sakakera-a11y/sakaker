@@ -17,10 +17,15 @@ const originalFetch=globalThis.fetch;
 try{
  const hash="a".repeat(32),other="b".repeat(32);
  const film={id:"film",name:"Movie.mp4",mimeType:"video/mp4",md5Checksum:hash};
- const pages=[{files:[{...film,id:"copy",name:"نسخة من Movie.mp4"},{id:"bad",name:"Text",mimeType:"text/plain"}],nextPageToken:"next"},{files:[film,film,{...film,id:"renamed",name:"Different.mp4"},{...film,id:"different",md5Checksum:other},{id:"orphan",name:"نسخة من Solo.mp4",mimeType:"video/mp4"},{id:"song",name:"Song",mimeType:"audio/mpeg"},{id:"song2",name:"Song",mimeType:"audio/mpeg"}]}];
- globalThis.fetch=async url=>{assert.equal(new URL(url).hostname,"www.googleapis.com");assert.match(new URL(url).searchParams.get("fields"),/md5Checksum/);return Response.json(pages.shift());};
+ const song={id:"song",name:"Song.mp3",mimeType:"audio/mpeg",md5Checksum:"c".repeat(32)};
+ const pages=[{files:[{...film,id:"copy",name:"نسخة من Movie.mp4"},{id:"bad",name:"Text",mimeType:"text/plain"}],nextPageToken:"next"},{files:[film,film,{...film,id:"renamed",name:"Different.mp4"},{...film,id:"different",md5Checksum:other},{id:"orphan",name:"نسخة من Solo.mp4",mimeType:"video/mp4"},{...song,id:"songcopy",name:"نسخة من Song.mp3"},song,{...song,id:"songrenamed",name:"Other.mp3"},{...song,id:"song2",md5Checksum:"d".repeat(32)}]}];
+ globalThis.fetch=async url=>{assert.equal(new URL(url).hostname,"www.googleapis.com");assert.match(new URL(url).searchParams.get("fields"),/md5Checksum/);assert.equal(new URL(url).searchParams.get("supportsAllDrives"),"true");return Response.json(pages.shift());};
  const env={GOOGLE_DRIVE_API_KEY:"test-only",ASSETS:assets};
  const live=await (await onRequestGet({request,env})).json();assert.equal(live.source,"live");assert.equal(live.sections.movies[0].id,"film");assert.deepEqual(live.sections.movies.map(f=>f.id),["film","different","orphan"]);assert.ok(!("md5Checksum" in live.sections.movies[0]));assert.deepEqual(live.sections["umm-kulthum"].map(f=>f.id),["song","song2"]);
+ globalThis.fetch=async()=>Response.json({files:[],incompleteSearch:true});
+ const partial=await (await onRequestGet({request,env})).json();assert.equal(partial.source,"saved");assert.equal(partial.reason,"drive_incomplete");
+ globalThis.fetch=async()=>Response.json({files:[],nextPageToken:"loop"});
+ const loop=await (await onRequestGet({request,env})).json();assert.equal(loop.reason,"drive_incomplete");
  globalThis.fetch=async()=>new Response("",{status:403});
  const failed=await (await onRequestGet({request,env})).json();assert.equal(failed.source,"saved");assert.equal(failed.reason,"drive_request_failed");assert.equal(failed.upstreamStatus,403);
  globalThis.fetch=async()=>{throw Error("offline")};
