@@ -31,3 +31,16 @@ assert.equal(Match.restore(trap.serialize()).players[6].action,'receive');
 for(let i=0;i<35;i++)trap.step(.016);
 assert.equal(recipient.action,'');
 console.log('Pass, controlled first touch and mid-animation restore passed.');
+
+function keeperMatch(team,y=1.92){const a=new Match({mode:'local'});a.eventTime=0;for(const q of a.players){q.x=12;q.z=0;q.cool=2;}const k=a.players[team*11],sign=-a.direction(team);Object.assign(k,{x:0,z:sign*(L-4),vx:0,vz:0,cool:0});a.selected[team]=k.id;Object.assign(a.ball,{x:0,z:k.z+ a.direction(team)*.65,y,vx:0,vz:0,vy:0,owner:null,inHands:false,last:1-team});a.step(.025);return {a,k};}
+for(const team of [0,1]){
+ const {a,k}=keeperMatch(team);assert.equal(a.ball.owner,k.id);assert.equal(a.ball.inHands,true);assert.ok(a.ball.y>1);
+ const rival=a.players[(1-team)*11+9];Object.assign(rival,{x:k.x,z:k.z,cool:0});assert.equal(a.tackle(rival),false);
+ a.step(.025);assert.equal(a.ball.owner,k.id);assert.equal(a.ball.inHands,true);a.switch(team);assert.equal(a.selected[team],k.id);
+ const snap=Match.restore(a.serialize());assert.equal(snap.ball.inHands,true);assert.equal(snap.ball.owner,k.id);
+ assert.ok(a.kick(k,'pass',{z:a.direction(team)}));assert.equal(a.ball.inHands,false);assert.equal(a.ball.owner,null);assert.equal(k.action,'keeperThrow');assert.ok(a.ball.y>1);
+}
+const punt=keeperMatch(0);assert.ok(punt.a.kick(punt.k,'shot',{power:1}));assert.equal(punt.a.ball.owner,null);assert.equal(punt.a.ball.inHands,false);assert.equal(punt.k.action,'keeperKick');assert.ok(Math.hypot(punt.a.ball.vx,punt.a.ball.vz)>30);
+const outside=keeperMatch(0);outside.k.z=0;outside.a.ball.z=0;outside.a.ball.x=0;outside.a.ball.inHands=false;outside.a.ball.owner=null;assert.equal(outside.a.catchBall(outside.k),false);
+const legacy=outside.a.serialize();delete legacy.ball.inHands;assert.equal(Match.restore(legacy).ball.inHands,false);
+console.log('Both keepers catch, hold, protect, throw, punt and restore; penalty area restriction passed.');

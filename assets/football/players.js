@@ -60,6 +60,20 @@ function paintPortrait(canvas,tex,team,slot){
   canvas.getContext('2d').drawImage(overlay,0,0);tex.needsUpdate=true;
  }).catch(()=>{});
 }
+const coachPortraitPath='/file_0000000007f08210880b8da48b007e8a.png';
+function paintCoachPortrait(canvas,tex){
+ if(typeof root.Image!=='function')return;
+ const photo=new root.Image();
+ photo.onload=()=>{try{
+  const overlay=document.createElement('canvas');overlay.width=overlay.height=256;const ctx=overlay.getContext('2d');if(!ctx)return;
+  // The user's original coach portrait: closely crop the face, excluding the checkerboard and outfit.
+  const sx=photo.naturalWidth/1024,sy=photo.naturalHeight/1536;
+  ctx.drawImage(photo,354*sx,52*sy,165*sx,193*sy,0,0,256,256);
+  ctx.globalCompositeOperation='destination-in';const mask=ctx.createRadialGradient(128,130,72,128,130,125);mask.addColorStop(0,'rgba(255,255,255,1)');mask.addColorStop(.75,'rgba(255,255,255,1)');mask.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=mask;ctx.fillRect(0,0,256,256);
+  canvas.getContext('2d').drawImage(overlay,0,0);tex.needsUpdate=true;
+ }catch(error){console.warn('Coach portrait texture unavailable; retaining animated fallback.',error);}};
+ photo.onerror=()=>console.warn('Coach portrait unavailable; retaining animated fallback.');photo.src=coachPortraitPath;
+}
 function illustratedFace(head,skinTone,hair,eye,female,slot,jaw,coach){
  const size=256,canvas=document.createElement('canvas');canvas.width=canvas.height=size;const c=canvas.getContext('2d');
  const hex=n=>'#'+n.toString(16).padStart(6,'0'),mix=(a,b,t)=>hex(new T.Color(a).lerp(new T.Color(b),t).getHex());
@@ -89,10 +103,10 @@ function illustratedFace(head,skinTone,hair,eye,female,slot,jaw,coach){
  const pos=[],uv=[],idx=[],rows=[[-.080,.035,.057,.018],[-.046,jaw*.78,.086,.018],[.005,jaw,.106,.006],[.067,.117,.111,-.004],[.129,.114,.110,-.009],[.18,.088,.09,-.016]];
  const cols=24;for(let j=0;j<rows.length;j++){const [y,rx,rz,zc]=rows[j];for(let i=0;i<=cols;i++){const u=i/cols,ang=(u-.5)*Math.PI*.97;pos.push(Math.sin(ang)*(rx+.002),y,zc+Math.cos(ang)*(rz+.003));uv.push(u,(y+.08)/.26);if(j&&i){const a=(j-1)*(cols+1)+i-1,b=a+1,d=j*(cols+1)+i-1,e=d+1;idx.push(a,b,d,b,e,d);}}}
  const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(pos,3));geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geom.setIndex(idx);geom.computeVertexNormals();
- const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const mat=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,toneMapped:false});const face=new T.Mesh(geom,mat);face.name='Illustrated anime face';head.add(face);if(!coach)paintPortrait(canvas,tex,female?1:0,slot);return face;
+ const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const mat=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,toneMapped:false});const face=new T.Mesh(geom,mat);face.name='Illustrated anime face';head.add(face);if(coach){paintCoachPortrait(canvas,tex);face.userData.portraitPath=coachPortraitPath;}else paintPortrait(canvas,tex,female?1:0,slot);return face;
 }
 function create(i,options={}){
- const coach=!!options.coach,team=Math.floor(i/11),slot=i%11,female=team===1,u=coach?{jersey:0x263541,trim:0x80b6a5,short:0x202a36,sock:0x202a36,gk:0x263541}:uniforms[team],kit=slot===0?u.gk:u.jersey,trim=u.trim,skinTone=coach?skin[1]:(team?[0xd8a180,0xf0c7ad,0xe4b58f,0xd39a77,0x946344,0xe1ae90,0xd29a76,0xf1c7aa,0xe4b28d,0xae7654,0xf1c4a6]:[0xe7b897,0xd3a17e,0xc2906b,0x70452f,0xe5b18c,0xd1a17b,0xe3b48c,0xe6b495,0xc29573,0xe1b28d,0x865638])[slot],hair=coach?hairs[1]:(team?[0x493128,0xa07b4a,0x242125,0x3b2824,0x30201d,0x2e2523,0x594034,0xab9b89,0x342923,0x513930,0xa15b37]:[0xb3894d,0x25282c,0x4f3929,0x231d1b,0x6b6668,0x65432e,0x242a38,0xa3592e,0x342823,0x282a2b,0x30211e])[slot],eye=eyes[(i*2+slot)%eyes.length];
+ const coach=!!options.coach,team=Math.floor(i/11),slot=i%11,female=team===1,u=coach?{jersey:0x101217,trim:0xf5ca22,short:0x12141a,sock:0x12141a,gk:0x101217}:uniforms[team],kit=slot===0?u.gk:u.jersey,trim=u.trim,skinTone=coach?0xd19a79:(team?[0xd8a180,0xf0c7ad,0xe4b58f,0xd39a77,0x946344,0xe1ae90,0xd29a76,0xf1c7aa,0xe4b28d,0xae7654,0xf1c4a6]:[0xe7b897,0xd3a17e,0xc2906b,0x70452f,0xe5b18c,0xd1a17b,0xe3b48c,0xe6b495,0xc29573,0xe1b28d,0x865638])[slot],hair=coach?0xb8b9b9:(team?[0x493128,0xa07b4a,0x242125,0x3b2824,0x30201d,0x2e2523,0x594034,0xab9b89,0x342923,0x513930,0xa15b37]:[0xb3894d,0x25282c,0x4f3929,0x231d1b,0x6b6668,0x65432e,0x242a38,0xa3592e,0x342823,0x282a2b,0x30211e])[slot],eye=eyes[(i*2+slot)%eyes.length];
  const p=new T.Group();p.name=(female?'Emerald Moon':'Castle')+' '+(slot+1);p.userData={team,slot,gender:female?'woman':'man'};const body=child(p,0,0,0);
  const width=female?.205:.239,waist=female?.151:.19,hip=female?.205:.194;
  const torso=sculpt(body);
@@ -109,16 +123,17 @@ function create(i,options={}){
  torso.rings(u.short,[[.87,hip*.92,.10],[.945,hip+.012,.127],[1.005,hip+.008,.126]],22);
  if(female){for(const s of [-1,1])torso.curve(trim,[[s*.176,1.48,.082],[s*.165,1.35,.115],[s*.158,1.24,.085]],.009);}
  else{for(const s of [-1,1])torso.curve(trim,[[s*.06,1.515,.09],[s*.15,1.514,.076],[s*.229,1.47,.041]],.013);}
- torso.finish();if(!coach){patch(body,slot,team,true);patch(body,slot,team,false);}else{const badge=new T.Mesh(new T.BoxGeometry(.12,.15,.02),new T.MeshStandardMaterial({color:0x9cc6ba}));badge.position.set(-.10,1.36,.15);body.add(badge);}
+ if(coach){torso.curve(0x667077,[[0,1.51,.14],[0,1.22,.14],[0,1.00,.12]],.005);torso.curve(0x999da1,[[-.055,1.53,.105],[-.085,1.36,.143],[0,1.20,.15],[.085,1.36,.143],[.055,1.53,.105]],.003);torso.egg(0xc1c5c8,0,1.18,.166,.024,.035,.016);torso.egg(0x11141b,0,1.18,.18,.013,.011,.005);}torso.finish();if(!coach){patch(body,slot,team,true);patch(body,slot,team,false);}else{const badge=new T.Mesh(new T.BoxGeometry(.095,.11,.017),new T.MeshStandardMaterial({color:0xd5b323}));badge.position.set(-.10,1.36,.15);body.add(badge);}
  // Face, defined jaw and forehead, nose, lips, ears, brows, irises, eye highlights.
  const head=child(body,0,1.68,0),face=sculpt(head),jaw=female?.087:.099;
  face.rings(skinTone,[[-.08,.035,.057,.018],[-.046,jaw*.78,.086,.018],[.005,jaw,.106,.006],[.067,.117,.111,-.004],[.129,.114,.110,-.009],[.18,.088,.09,-.016],[.208,.035,.045,-.019],[.215,.001,.001,-.02]],28);
  for(const s of [-1,1])face.egg(skinTone,s*.117,.055,-.014,.027,.046,.027,0,0,-s*.09);
  illustratedFace(head,skinTone,hair,eye,female,slot,jaw,coach);
- // Layered original hairstyles; women feature ponytails, braids or tied buns.
+ // The coach has the close-cropped silver hairstyle of the user's portrait.
+ const shine=new T.Color(hair).lerp(new T.Color(coach?0xffffff:0xd3a572),.16).getHex();
+ if(coach){head.scale.setScalar(1.03);face.egg(hair,0,.165,-.035,.124,.070,.118,0,0,0,true);face.egg(hair,0,.102,-.075,.120,.103,.067,0,0,0,true);for(const s of [-1,1])face.egg(0xa0a1a2,s*.107,.106,-.022,.024,.058,.06);for(let j=-4;j<=4;j++){const x=j*.022;face.curve(j%2?shine:0x9d9fa1,[[x,.195,.053],[x*.92,.211,.018],[x*.87,.205,-.047]],.0028);} }else{
  face.egg(hair,0,.159,-.032,.127,.084,.121,0,0,0,true);
  face.egg(hair,0,.108,-.075,.126,.115,.073,0,0,0,true);
- const shine=new T.Color(hair).lerp(new T.Color(0xd3a572),.16).getHex();
  if(female){
   for(let j=0;j<6;j++){const x=(j-2.5)*.033;face.egg(j%2?hair:shine,x,.158,.064,.028,.081,.043,-.4,0,-.24);}
   for(const s of [-1,1])face.egg(hair,s*.111,.071,.002,.022,.075,.064,-.13,0,s*.13);
@@ -138,6 +153,7 @@ function create(i,options={}){
  }
  // Distinct hair silhouettes: swept quiff, close crop, textured curls and side part.
  if(!female){if(slot%4===0){face.egg(hair,-.055,.191,.047,.078,.058,.052,-.12,0,-.24);face.curve(shine,[[-.105,.19,.074],[-.045,.231,.092],[.035,.218,.089]],.008);}else if(slot%4===1){for(let j=0;j<5;j++){const x=(j-2)*.039;face.egg(hair,x,.205,.058,.025,.032,.031,-.2,0,(j-2)*.1);}}else if(slot%4===2){face.egg(hair,.075,.177,.046,.062,.041,.052,.15,0,.22);face.curve(shine,[[.02,.218,.079],[.08,.229,.085],[.13,.199,.061]],.006);}else{face.egg(hair,0,.183,.035,.115,.045,.055,-.1);for(const s of [-1,1])face.egg(hair,s*.115,.075,-.01,.018,.052,.047);}}
+ }
  face.finish();
  let tail=null;
  if(female){tail=child(head,0,.115,-.126);const a=sculpt(tail);a.egg(trim,0,-.004,-.004,.05,.04,.045);
@@ -151,9 +167,9 @@ function create(i,options={}){
   const upper=child(body,side*(width+.013),1.455,0);const a=sculpt(upper);
   a.rings(kit,[[-.14,.068,.061],[-.09,.085,.076],[-.032,.092,.083],[.031,.082,.07],[.063,.037,.032]],16);
   a.rings(trim,[[-.15,.069,.062],[-.125,.072,.064]],16);
-  a.rings(coach?kit:skinTone,[[-.31,.046,.045],[-.255,.054,.053],[-.15,.064,.060]],16);a.finish();
+  a.rings(coach?kit:skinTone,[[-.31,.046,.045],[-.255,.054,.053],[-.15,.064,.060]],16);if(coach)a.curve(trim,[[side*.068,.02,.012],[side*.078,-.095,.01],[side*.055,-.265,.005]],.012);a.finish();
   const elbow=child(upper,0,-.31,0);const lower=sculpt(elbow);
-  lower.rings(coach?kit:skinTone,[[-.235,.035,.027],[-.17,.041,.035],[-.075,.055,.049],[0,.047,.045]],16);
+  lower.rings(coach?kit:skinTone,[[-.235,.035,.027],[-.17,.041,.035],[-.075,.055,.049],[0,.047,.045]],16);if(coach)lower.curve(trim,[[side*.047,0,.012],[side*.052,-.09,.01],[side*.036,-.215,.005]],.011);
   lower.egg(slot===0?0xe7e9e3:skinTone,0,-.275,.013,.046,.069,.037,-.12);
   lower.egg(slot===0?0xe7e9e3:skinTone,-side*.033,-.256,.037,.018,.038,.018,-.28);
   if(slot===0){const glove=team?0xe7f0dc:0xf0c34d;lower.egg(glove,0,-.305,.018,.052,.042,.043,0,0,0,true);lower.curve(glove,[[-.035,-.29,.049],[0,-.31,.061],[.035,-.29,.049]],.006);}
@@ -161,10 +177,10 @@ function create(i,options={}){
   const thigh=child(body,side*hip*.55,.926,0),th=sculpt(thigh);
   th.rings(u.short,[[-.282,.073,.077],[-.235,.09,.091],[-.125,.104,.103],[.013,.106,.1]],18);
   th.rings(trim,[[-.283,.075,.078],[-.260,.078,.082]],18);
-  th.rings(coach?u.short:skinTone,[[-.432,.061,.06],[-.375,.068,.066],[-.283,.073,.073]],18);th.finish();
+  th.rings(coach?u.short:skinTone,[[-.432,.061,.06],[-.375,.068,.066],[-.283,.073,.073]],18);if(coach)th.curve(trim,[[side*.105,0,.006],[side*.092,-.21,.006],[side*.067,-.418,.006]],.011);th.finish();
   const knee=child(thigh,0,-.43,0),calf=sculpt(knee);
   calf.rings(u.sock,[[-.407,.048,.045],[-.32,.05,.05],[-.20,.066,.067,-.013],[-.105,.077,.072,-.016],[-.03,.065,.062],[.025,.061,.059]],18);
-  for(const y of [-.060,-.094])calf.rings(trim,[[y-.009,.074,.071,-.012],[y+.009,.071,.068,-.012]],18);
+  if(coach)calf.curve(trim,[[side*.064,0,-.01],[side*.077,-.105,-.015],[side*.048,-.4,-.005]],.010);else for(const y of [-.060,-.094])calf.rings(trim,[[y-.009,.074,.071,-.012],[y+.009,.071,.068,-.012]],18);
   const boot=coach?0x121923:boots[(slot+team*2)%boots.length];calf.egg(boot,0,-.412,.075,.066,.064,.141,0,0,0,true);calf.egg(0x101922,0,-.454,.078,.071,.021,.144);
   for(let j=0;j<3;j++)calf.curve(trim,[[-.037,-.377,.03+j*.035],[0,-.366,.036+j*.035],[.037,-.377,.03+j*.035]],.006);
   // Boot laces, toe stitching and molded sole studs.
@@ -173,7 +189,7 @@ function create(i,options={}){
   calf.curve(trim,[[-.052,-.419,.158],[-.025,-.425,.202],[0,-.427,.211],[.025,-.425,.202],[.052,-.419,.158]],.003);
   calf.finish();legs.push([thigh,knee]);
  }
- const h=(female?.92:1.0)+(slot%5)*.015;if(coach){p.scale.setScalar(1.05);p.name='Touchline coach';p.userData.role='coach';}else if(slot===0)p.scale.set(h*1.02,h*1.08,h*1.02);else p.scale.setScalar(h*.99*.5);
+ const h=(female?.92:1.0)+(slot%5)*.015;if(coach){p.scale.setScalar(1.05);p.name='Touchline coach';p.userData.role='coach';p.userData.portraitPath=coachPortraitPath;}else if(slot===0)p.scale.set(h*1.02,h*1.08,h*1.02);else p.scale.setScalar(h*.99);
  return {p,body,arms,legs,head,tail,gender:p.userData.gender};
 }
 root.SakFootballPlayers={create,teams:[{name:'Castle',gender:'men'},{name:'Emerald Moon',gender:'women'}]};
