@@ -34,9 +34,9 @@ function create3D(host,quality){
  return {type:'3D',setQuality(level){const high=level==='high',low=level==='low';renderer.setPixelRatio(Math.min(devicePixelRatio,high?2:low?1:1.35));renderer.shadowMap.enabled=!low;renderer.shadowMap.needsUpdate=true;resize();},setCamera(mode){cameraMode=['broadcast','close','wide'].includes(mode)?mode:'broadcast';},inspect(id){inspectId=Number.isInteger(id)&&id>=0&&id<22?id:null;lastInspect=null;},getRoster(){return models.map(({p})=>({...p.userData,height:p.scale.y*1.92}));},render(m,dt){
   const b=m.ball;scoreboard(m);
   for(let i=0;i<22;i++){const q=m.players[i],o=models[i],speed=inspectId===null?Math.hypot(q.vx,q.vz):0,f=Math.min(1,speed/6),phase=m.time*9+i*1.7;
-   o.p.position.set(q.x,Math.abs(Math.sin(phase))*.035*f,q.z);o.p.rotation.y=q.angle;o.body.rotation.x=.09*f;o.body.rotation.z=Math.cos(phase)*.038*f;
-   o.legs.forEach(([g,k],j)=>{const swing=Math.sin(phase+j*Math.PI);g.rotation.y=0;g.rotation.x=swing*.7*f;k.rotation.x=Math.max(0,-swing)*.95*f;});
-   o.arms.forEach(([g,k],j)=>{g.rotation.z=j?.13:-.13;g.rotation.x=-Math.sin(phase+j*Math.PI)*.58*f;k.rotation.x=-.35-.40*f;});
+   o.p.position.set(q.x,Math.abs(Math.sin(phase*2))*.045*f,q.z);o.p.rotation.y=q.angle;o.body.rotation.x=.10*f+Math.sin(phase*2)*.018*f;o.body.rotation.z=Math.cos(phase)*.045*f;
+   o.legs.forEach(([g,k],j)=>{const swing=Math.sin(phase+j*Math.PI);g.rotation.y=0;g.rotation.x=swing*.78*f;k.rotation.x=Math.max(0,-swing)*1.12*f;});
+   o.arms.forEach(([g,k],j)=>{const armSwing=-Math.sin(phase+j*Math.PI);g.rotation.z=j?.13:-.13;g.rotation.x=armSwing*.68*f;k.rotation.x=-.22-Math.max(0,armSwing)*.72*f;});
    if(inspectId===null&&q.actionTime>0){
     const k=1-Math.min(1,q.actionTime/.5),swing=Math.sin(k*Math.PI);
     if(q.action==='shoot'||q.action==='pass'||q.action==='receive'){
@@ -57,7 +57,7 @@ function create3D(host,quality){
     else if(q.action==='save'){o.arms.forEach(([g,k],j)=>{g.rotation.x=-1.55*swing;g.rotation.z=j?.4:-.4;k.rotation.x=-.15});}
     else if(q.action==='celebrate'&&m.event==='goal'){o.arms.forEach(([g,k],j)=>{g.rotation.z=j?2.45:-2.45;g.rotation.x=-.12;k.rotation.x=-.4});o.p.position.y=.08+Math.abs(Math.sin(performance.now()*.012))*.2;}
    }
-   o.head.rotation.x=q.action==='receive'?.32*Math.sin(Math.PI*q.actionTime*2):0;o.head.rotation.y=Math.sin(phase*.3)*.055*f;if(o.tail){o.tail.rotation.x=-.1+.28*Math.sin(phase-.8)*f;o.tail.rotation.z=.19*Math.cos(phase-.8)*f;}
+   o.head.rotation.x=(q.action==='receive'?.32*Math.sin(Math.PI*q.actionTime*2):0)-.035*f+Math.sin(phase*2)*.018*f;o.head.rotation.y=Math.sin(phase*.3)*.055*f;o.head.rotation.z=Math.sin(phase*.5)*.018*f;if(o.tail){o.tail.rotation.x=-.1+.28*Math.sin(phase-.8)*f;o.tail.rotation.z=.19*Math.cos(phase-.8)*f;}
   }
   ball.position.set(b.x,b.y,b.z);ball.rotation.x+=b.vz*dt*4.5;ball.rotation.z-=b.vx*dt*4.5;
   markers.forEach((o,i)=>{let q=m.players[m.selected[i]];o.visible=inspectId===null&&(i===0||m.settings.mode==='local');o.position.x=q.x;o.position.z=q.z;});
