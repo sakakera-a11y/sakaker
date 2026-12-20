@@ -3,8 +3,8 @@
 const $=id=>document.getElementById(id),{Match}=SakFootballCore;let en=new URLSearchParams(location.search).get('lang')==='en',match=new Match(),running=false,online=false,remoteInput={},lastRemote=0,role='',lastSnapshot=0,networkInput={},lastSend=0;
 let profile='guest';try{profile=sessionStorage.getItem('sakFootballPlayer')||'guest'}catch{}const storage='sak-football-v1:'+profile;const tr=(ar,eng)=>en?eng:ar;
 const playerNames=[
- ['عبدالله العتيبي','خالد الحربي','عمر القحطاني','فارس الشمري','ناصر الدوسري','ماجد المطيري','طارق الغامدي','سامي العنزي','راشد الشهري','زياد المالكي','حمد اليامي'],
- ['مريم الحربي','نورة العتيبي','ليان القحطاني','سارة الشمري','جود الدوسري','ريم المطيري','هيا الغامدي','دانة العنزي','أمل الشهري','شهد المالكي','لينا اليامي']
+ ['عبدالله','خالد','عمر','فارس','ناصر','ماجد','طارق','سامي','راشد','زياد','حمد'],
+ ['مريم','نورة','ليان','سارة','جود','ريم','هيا','دانة','أمل','شهد','لينا']
 ];
 const playerNamesEn=[
  ['Abdullah Al-Otaibi','Khalid Al-Harbi','Omar Al-Qahtani','Faris Al-Shammari','Nasser Al-Dosari','Majed Al-Mutairi','Tariq Al-Ghamdi','Sami Al-Anazi','Rashid Al-Shehri','Ziyad Al-Malki','Hamad Al-Yami'],
