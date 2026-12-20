@@ -7,26 +7,9 @@ const hairs=[0x241b19,0x38261e,0x6c432a,0x121923,0x9e7047,0x503028];
 const eyes=[0x553a26,0x32646c,0x352c25,0x66543b,0x497976];
 const uniforms=[{jersey:0x144aa1,trim:0x72c5fa,short:0x122f61,sock:0x1c4a9b,gk:0xdaa329},{jersey:0xa72348,trim:0xefe1cd,short:0x37213a,sock:0xa72d49,gk:0x39a893}];
 const boots=[0x172631,0xddd8d0,0x29a7b1,0xdc633a,0x312744];
-const sphere=new T.SphereGeometry(1,12,9);
-const detailedSphere=new T.SphereGeometry(1,24,16);
-const material=new T.ShaderMaterial({
- vertexColors:true,
- vertexShader:`varying vec3 pigment, n, viewDir;
- void main(){
-   vec4 v=modelViewMatrix*vec4(position,1.);
-   pigment=color; n=normalMatrix*normal; viewDir=-v.xyz;
-   gl_Position=projectionMatrix*v;
- }`,
- fragmentShader:`varying vec3 pigment, n, viewDir;
- void main(){
-   vec3 N=normalize(n);
-   float light=dot(N,normalize(vec3(-.48,.76,.62)));
-   float band=.48+.38*smoothstep(-.12,-.05,light)+.35*smoothstep(.59,.65,light);
-   float ink=smoothstep(.08,.26,dot(N,normalize(viewDir)));
-   gl_FragColor=vec4(mix(vec3(.006,.009,.024),pigment*band,ink),1.);
-   #include <colorspace_fragment>
- }`
-});
+const sphere=new T.SphereGeometry(1,24,18);
+const detailedSphere=new T.SphereGeometry(1,40,28);
+const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.68,metalness:.015});
 const tmp=new T.Matrix4(),tmpPos=new T.Vector3(),tmpRot=new T.Quaternion(),tmpScale=new T.Vector3();
 function sculpt(group){
  const parts=[];
@@ -47,7 +30,7 @@ function sculpt(group){
   let count=0,indexCount=0;for(const {g} of parts){count+=g.attributes.position.count;indexCount+=g.index?.count||g.attributes.position.count;}
   const pos=new Float32Array(count*3),norm=new Float32Array(count*3),color=new Float32Array(count*3),idx=count>65535?new Uint32Array(indexCount):new Uint16Array(indexCount);let i=0,k=0;
   for(const {g,c} of parts){const p=g.attributes.position.array,n=g.attributes.normal.array,offset=i/3;pos.set(p,i);norm.set(n,i);for(let j=0;j<p.length;j+=3){color[i+j]=c.r;color[i+j+1]=c.g;color[i+j+2]=c.b;}if(g.index){for(let j=0;j<g.index.count;j++)idx[k++]=offset+g.index.array[j];}else{for(let j=0;j<g.attributes.position.count;j++)idx[k++]=offset+j;}i+=p.length;g.dispose();}
-  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('normal',new T.BufferAttribute(norm,3));geo.setAttribute('color',new T.BufferAttribute(color,3));geo.setIndex(new T.BufferAttribute(idx,1));geo.computeBoundingSphere();const mesh=new T.Mesh(geo,material);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('normal',new T.BufferAttribute(norm,3));geo.setAttribute('color',new T.BufferAttribute(color,3));geo.setIndex(new T.BufferAttribute(idx,1));geo.computeVertexNormals();geo.computeBoundingSphere();const mesh=new T.Mesh(geo,material);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;
  }
  return {egg,rings,curve,finish,add};
 }
