@@ -173,7 +173,7 @@ function create(i,options={}){
   calf.curve(trim,[[-.052,-.419,.158],[-.025,-.425,.202],[0,-.427,.211],[.025,-.425,.202],[.052,-.419,.158]],.003);
   calf.finish();legs.push([thigh,knee]);
  }
- const h=(female?.92:1.0)+(slot%5)*.015;if(coach){p.scale.setScalar(1.05);p.name='Touchline coach';p.userData.role='coach';}else if(slot===0)p.scale.set(h*1.02,h*1.08,h*1.02);else p.scale.setScalar(h*.99*.5);
+ const h=(female?.92:1.0)+(slot%5)*.015;if(coach){p.scale.setScalar(1.05);p.name='Touchline coach';p.userData.role='coach';}else if(slot===0)p.scale.set(h*1.02,h*1.08,h*1.02);else p.scale.setScalar(h*.99);
  return {p,body,arms,legs,head,tail,gender:p.userData.gender};
 }
 root.SakFootballPlayers={create,teams:[{name:'Castle',gender:'men'},{name:'Emerald Moon',gender:'women'}]};
