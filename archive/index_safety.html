@@ -44747,8 +44747,15 @@ function init(){
     state.direct=document.createElement('a');state.direct.target='_blank';state.direct.rel='noopener noreferrer';state.direct.textContent=t('فتح في Drive ↗','Open in Drive ↗');
     controls.append(state.returnButton,state.full,state.direct,button(t('إغلاق ×','Close ×'),()=>{clearFrame(state);close(d);}));
     playerHead.append(fileTitle,controls);player.append(playerHead,stage);d.append(sectionHead,library,player);states.set(d.id,state);open(d);
-    let items=[];const key='sakCastleMediaCacheV1';
-    function valid(v){return Array.isArray(v)?v.filter(f=>f&&typeof f.name==='string'&&/^[A-Za-z0-9_-]+$/.test(f.id)):[];}
+    let items=[];const key='sakCastleMediaCacheV2';
+    function valid(v){return Array.isArray(v)?[...new Map(v.filter(f=>f&&typeof f.name==='string'&&typeof f.id==='string'&&/^[A-Za-z0-9_-]+$/.test(f.id)).map(f=>[f.id,f])).values()]:[];}
+    // Migrate the old browser index without losing unique files or songs.
+    // These four copy/original pairs were verified byte-identical in Drive.
+    function migrateMovies(v){
+      const files=valid(v),ids=new Set(files.map(f=>f.id));
+      const copies=new Map([["1xGQVwFK3mR3Oo8xESjaChKrje_JhNyr_","1N3hiT_lmljIPEob59zNqaFuKXTH-IeyG"],["1WBgzSFveRg2V-xkH-A0TWjvrIpEq4wqG","1FCzYfDgDJ-aTxKKn1Qn2XRhL2U0LGmjQ"],["1ppvdoSHmoKhRz4AmCh5SGRNdiE1NYvus","1zT4oy1-vqTDGBnmrrEfUpnJmq6do0lrt"],["1D-BJl4RQeqPBJx4mX6qVdOAWc3ekJO3b","1bXyMcI8dm5S_ctbcRCWpuK2nHvDJzqZ1"]]);
+      return files.filter(f=>!copies.has(f.id)||!ids.has(copies.get(f.id)));
+    }
     function draw(){
       const selected=document.activeElement?.dataset?.sakFileId;
       list.replaceChildren();
@@ -44763,7 +44770,14 @@ function init(){
     search.addEventListener('input',draw);
     function current(){return states.get(d.id)===state&&status.isConnected;}
     function apply(v){items=valid(v);draw();status.textContent=t('الملفات المحفوظة: ','Saved files: ')+items.length;}
-    try{const cached=JSON.parse(localStorage.getItem(key)||'null');if(cached&&Array.isArray(cached[id]))apply(cached[id]);}catch(_){}
+    try{
+      let cached=JSON.parse(localStorage.getItem(key)||'null');
+      if(!cached){
+        const old=JSON.parse(localStorage.getItem('sakCastleMediaCacheV1')||'null');
+        if(old){cached={movies:migrateMovies(old.movies),'umm-kulthum':valid(old['umm-kulthum'])};localStorage.setItem(key,JSON.stringify(cached));}
+      }
+      if(cached&&Array.isArray(cached[id]))apply(cached[id]);
+    }catch(_){}
     try{const res=await fetch('/media-library.json',{cache:'no-cache'});if(res.ok){const cfg=await res.json();if(current()&&!items.length&&Array.isArray(cfg.savedSections?.[id]))apply(cfg.savedSections[id]);}}catch(_){}
     try{
       const res=await fetch('/api/media-library',{cache:'no-store'}),data=await res.json();
