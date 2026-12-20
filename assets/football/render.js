@@ -68,12 +68,12 @@ function create3D(host,quality){
   const active=!m.done&&Math.abs(delta)>.35,velocity=active?clamp(delta*1.35,-2.1,2.1):0;
   coachZ=clamp(coachZ+velocity*dt,-12,12);coachPhase+=Math.abs(velocity)*dt*5.3;
   const step=Math.min(1,Math.abs(velocity)/1.4),celebrate=m.event==='goal';
-  const gesture=celebrate?1:Math.max(0,Math.sin(clock*1.15+.4))**5*.72;
+  const gesture=celebrate?1:Math.max(0,Math.sin(clock*1.15+.4))**5*.92;
   const direction=active?Math.atan2(-.55,velocity):Math.atan2(ball.x-34.85,ball.z-coachZ);
   coachAngle=angleStep(coachAngle,direction,dt);coach.p.position.set(34.85,Math.abs(Math.sin(coachPhase))*.035*step,coachZ);coach.p.rotation.y=coachAngle;
   coach.body.rotation.x=.06*step-.06*gesture;coach.body.rotation.z=.02*Math.sin(coachPhase)*step;
   coach.legs.forEach(([leg,knee],j)=>{const swing=Math.sin(coachPhase+j*Math.PI);leg.rotation.x=swing*.48*step;knee.rotation.x=Math.max(0,-swing)*.67*step;});
-  coach.arms.forEach(([arm,elbow],j)=>{const swing=Math.sin(coachPhase+j*Math.PI);arm.rotation.x=-swing*.36*step-(celebrate?.95: j?gesture*.95:.12);arm.rotation.z=j?.14+gesture*(celebrate?1.28:.64):-.14-gesture*(celebrate?1.28:.35);elbow.rotation.x=-.22-gesture*.55;});
+  coach.arms.forEach(([arm,elbow],j)=>{const swing=Math.sin(coachPhase+j*Math.PI);if(celebrate){arm.rotation.x=-1.65;arm.rotation.z=j?1.55:-1.55;elbow.rotation.x=-.3;}else{arm.rotation.x=-swing*.36*step-(j?1.45*gesture:.12+.15*gesture);arm.rotation.z=j?.14+.24*gesture:-.14-.18*gesture;elbow.rotation.x=j?-.24*(1-gesture):-.22-.52*gesture;}});
   const gaze=Math.atan2(ball.x-34.85,ball.z-coachZ);coach.head.rotation.y=clamp(Math.atan2(Math.sin(gaze-coachAngle),Math.cos(gaze-coachAngle)),-.72,.72);coach.head.rotation.x=-.04+.04*Math.sin(clock*1.8);
  }
  const ball=new T.Group();const whiteBall=new T.Mesh(new T.SphereGeometry(.12,28,18),mat(0xf4f2eb,.36));whiteBall.castShadow=true;ball.add(whiteBall);const ico=new T.IcosahedronGeometry(1,0),unique=[];for(let j=0;j<ico.attributes.position.count;j++){const v=new T.Vector3().fromBufferAttribute(ico.attributes.position,j).normalize();if(!unique.some(u=>u.distanceTo(v)<.02))unique.push(v);}const panels=[];for(const v of unique){const axis=Math.abs(v.y)>.9?new T.Vector3(1,0,0):new T.Vector3(0,1,0),u=new T.Vector3().crossVectors(axis,v).normalize(),w=new T.Vector3().crossVectors(v,u).normalize();const edge=[];for(let j=0;j<5;j++){const a=j/5*Math.PI*2;edge.push(v.clone().multiplyScalar(.96).addScaledVector(u,Math.cos(a)*.32).addScaledVector(w,Math.sin(a)*.32).normalize().multiplyScalar(.123));}for(let j=0;j<5;j++){const center=v.clone().multiplyScalar(.113),a=edge[j],b=edge[(j+1)%5];panels.push(...center.toArray(),...a.toArray(),...b.toArray());}}ico.dispose();const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(panels,3));pg.computeVertexNormals();ball.add(new T.Mesh(pg,new T.MeshStandardMaterial({color:0x151f2a,roughness:.46,side:T.DoubleSide})));scene.add(ball);
@@ -125,7 +125,7 @@ function create3D(host,quality){
    lastInspect=null;
    const q=m.event==='goal'&&cameraMode!=='coach'?m.players.find(p=>p.action==='celebrate'):null;
    if(q){const a=q.angle+.35+Math.sin(clock*.85)*.85;target.set(q.x+Math.sin(a)*3.3,2.0,q.z+Math.cos(a)*3.3);focus.set(q.x,1.18,q.z);desiredFov=42;rate=4.5;}
-   else if(cameraMode==='coach'){target.set(30.5,2.65,coachZ-3.6+Math.sin(clock*.45)*1.2);focus.set(34.85,1.22,coachZ);desiredFov=42;rate=5;}
+   else if(cameraMode==='coach'){target.set(31.1,2.05,coachZ-2.1+Math.sin(clock*.45)*1.05);focus.set(34.85,1.34,coachZ);desiredFov=40;rate=5;}
    else{
     const x=clamp(b.x+b.vx*.075,-32,32),z=clamp(b.z+b.vz*.075,-51,51);
     const py=portrait?1.22:1, side=x>24?-1:1;
