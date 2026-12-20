@@ -1,10 +1,14 @@
 /* Small original synthesized stadium soundscape; no recorded commercial audio. */
 (function(root){
 'use strict';
-let ctx=null,master=null,ambient=null,enabled=true;
+let ctx=null,master=null,ambient=null,enabled=true,musicBus=null,musicOn=false,nextMusic=0,musicStep=0;
 function init(){if(!enabled)return;try{if(!ctx){const Audio=root.AudioContext||root.webkitAudioContext;if(!Audio)return;ctx=new Audio();master=ctx.createGain();master.gain.value=.14;master.connect(ctx.destination);const buffer=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate),data=buffer.getChannelData(0);let old=0;for(let i=0;i<data.length;i++){old=(old+.021*(Math.random()*2-1))/.99;old=Math.max(-.35,Math.min(.35,old));data[i]=old*.9+(Math.random()*2-1)*.06;}ambient=ctx.createBufferSource();ambient.buffer=buffer;ambient.loop=true;const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=650;ambient.connect(filter);filter.connect(master);ambient.start();}ctx.resume().catch(()=>{});master.gain.setTargetAtTime(enabled?.14:0,ctx.currentTime,.08);}catch{}}
-function setEnabled(value){enabled=!!value;if(ctx&&master)master.gain.setTargetAtTime(enabled?.14:0,ctx.currentTime,.08);}
+function setEnabled(value){enabled=!!value;if(ctx&&master)master.gain.setTargetAtTime(enabled?.14:0,ctx.currentTime,.08);if(ctx&&musicBus)musicBus.gain.setTargetAtTime(enabled&&musicOn?.75:0,ctx.currentTime,.08);}
 function cue(kind){if(!ctx||!enabled||ctx.state!=='running')return;try{const t=ctx.currentTime;if(kind==='goal'){master.gain.setValueAtTime(.25,t);master.gain.setTargetAtTime(.14,t+.8,.5);}else if(['kickoff','halftime','fulltime','throwIn','corner','goalKick'].includes(kind)){const a=ctx.createOscillator(),g=ctx.createGain();a.type='sine';a.frequency.setValueAtTime(2200,t);a.frequency.exponentialRampToValueAtTime(3200,t+.13);g.gain.setValueAtTime(.0,t);g.gain.linearRampToValueAtTime(.19,t+.025);g.gain.exponentialRampToValueAtTime(.001,t+.24);a.connect(g);g.connect(master);a.start(t);a.stop(t+.25);}}catch{}}
+// Gentle original synthesized pre-match instrumental: soft sustained harmony and an arpeggiated motif.
+const harmony=[[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,59]],melody=[72,76,79,76,69,72,76,72,65,69,72,69,67,71,74,71];
+function ceremony(on){musicOn=!!on;if(on){musicStep=0;nextMusic=0;}if(ctx&&musicBus)musicBus.gain.setTargetAtTime(on&&enabled?.75:0,ctx.currentTime,.12);}
+function musicTick(){if(!musicOn||!enabled||!ctx||ctx.state!=='running')return;try{if(!musicBus){musicBus=ctx.createGain();musicBus.gain.value=.75;musicBus.connect(master);}if(ctx.currentTime<nextMusic)return;const t=ctx.currentTime+.04;nextMusic=t+2.1;const chord=harmony[musicStep%harmony.length];function note(midi,when,len,level,type){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(midi-69)/12);g.gain.setValueAtTime(.0001,when);g.gain.linearRampToValueAtTime(level,when+.18);g.gain.exponentialRampToValueAtTime(.0001,when+len);o.connect(g);g.connect(musicBus);o.start(when);o.stop(when+len+.02);}chord.forEach(n=>note(n,t,2.08,.045,'sine'));for(let i=0;i<4;i++)note(melody[(musicStep*4+i)%melody.length],t+i*.5,.82,.07,'triangle');musicStep++;}catch{}}
 function running(on){if(!ctx||!master)return;master.gain.setTargetAtTime(on&&enabled?.14:0,ctx.currentTime,.12);}
-root.FootballSound={init,setEnabled,cue,running};
+root.FootballSound={init,setEnabled,cue,running,ceremony,musicTick};
 })(globalThis);
