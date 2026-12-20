@@ -7,6 +7,9 @@ on:
       - 'index.html'
       - 'assets/**'
       - 'tests/ui-smoke.mjs'
+      - 'tests/media-library.test.mjs'
+      - 'functions/api/media-library.js'
+      - 'media-library.json'
       - 'tests/instrument-note-performance.mjs'
       - '.github/workflows/ui-smoke.yml'
   push:
@@ -15,6 +18,9 @@ on:
       - 'index.html'
       - 'assets/**'
       - 'tests/ui-smoke.mjs'
+      - 'tests/media-library.test.mjs'
+      - 'functions/api/media-library.js'
+      - 'media-library.json'
       - 'tests/instrument-note-performance.mjs'
       - '.github/workflows/ui-smoke.yml'
 permissions:
@@ -31,6 +37,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Verify media API and saved index
+        run: node tests/media-library.test.mjs
       - name: Install Playwright Chromium
         run: |
           npm install --no-save playwright@1.52.0
