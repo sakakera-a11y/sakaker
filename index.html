@@ -44778,7 +44778,7 @@ function init(){
       }
       if(cached&&Array.isArray(cached[id]))apply(cached[id]);
     }catch(_){}
-    try{const res=await fetch('/media-library.json',{cache:'no-cache'});if(res.ok){const cfg=await res.json();if(current()&&!items.length&&Array.isArray(cfg.savedSections?.[id]))apply(cfg.savedSections[id]);}}catch(_){}
+    try{const res=await fetch('/media-library.json',{cache:'no-cache'});if(res.ok){const cfg=await res.json();if(current()&&Array.isArray(cfg.savedSections?.[id])&&valid(cfg.savedSections[id]).length>items.length)apply(cfg.savedSections[id]);}}catch(_){}
     try{
       const res=await fetch('/api/media-library',{cache:'no-store'}),data=await res.json();
       if(!res.ok||!Array.isArray(data.sections?.[id]))throw Error(data.error||'connection');
@@ -44786,7 +44786,7 @@ function init(){
       const fresh=valid(data.sections[id]);
       // The edge API can return a saved snapshot during a Drive outage. Never
       // replace a newer cached index or present the fallback as a live refresh.
-      if(data.source==='saved'){if(!items.length)apply(fresh);throw Error(data.reason||'saved_index');}
+      if(data.source==='saved'){if(fresh.length>items.length)apply(fresh);throw Error(data.reason||'saved_index');}
       if(fresh.length||!items.length)apply(fresh);
       try{const saved=JSON.parse(localStorage.getItem(key)||'{}');for(const k of ['movies','umm-kulthum']){const v=valid(data.sections[k]);if(v.length||!Array.isArray(saved[k]))saved[k]=v;}localStorage.setItem(key,JSON.stringify(saved));}catch(_){}
       status.textContent=t('المحتوى المتاح: ','Available files: ')+items.length;
