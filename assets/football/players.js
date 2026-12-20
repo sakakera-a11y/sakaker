@@ -141,7 +141,7 @@ function create(i){
   calf.curve(trim,[[-.052,-.419,.158],[-.025,-.425,.202],[0,-.427,.211],[.025,-.425,.202],[.052,-.419,.158]],.003);
   calf.finish();legs.push([thigh,knee]);
  }
- const h=(female?.92:1.0)+(slot%5)*.015;p.scale.setScalar(h*(slot===0?1.02:.99)*.5);
+ const h=(female?.92:1.0)+(slot%5)*.015;p.scale.setScalar(h*(slot===0?1.02:.99)*(slot===0?1:.5));
  return {p,body,arms,legs,head,tail,gender:p.userData.gender};
 }
 root.SakFootballPlayers={create,teams:[{name:'Castle',gender:'men'},{name:'Emerald Moon',gender:'women'}]};
