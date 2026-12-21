@@ -618,8 +618,7 @@
   const ai=$('sakakerAIToolsLauncher');
   const top=$('sakakerTopCenterActions');
   if(ai&&top){
-   const download=top.querySelector('.sakaker-top-download');
-   if(download&&ai.parentElement!==top)top.insertBefore(ai,download);
+   if(ai.parentElement!==top)top.appendChild(ai);
   }
  }
  function patchCastleIndex(){
@@ -689,8 +688,7 @@
   tile.title=en?'AI World':'عالم الذكاء الاصطناعي';
   tile.setAttribute('aria-expanded',String(!!$('sakakerAIToolsModal')?.classList.contains('is-open')));
   const top=$('sakakerTopCenterActions');
-  const download=top?.querySelector('.sakaker-top-download');
-  if(top&&download&&tile.parentElement!==top)top.insertBefore(tile,download);
+  if(top&&tile.parentElement!==top)top.appendChild(tile);
   else if(!tile.isConnected)document.body.appendChild(tile);
   if(!$('sakaker-ai-tools-style')){
    const style=document.createElement('style');
