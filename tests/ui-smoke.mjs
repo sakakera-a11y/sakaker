@@ -285,6 +285,12 @@ try {
         },{ids,open});
       };
       row.trioOpen=await checkTools(true);
+      if(width===390||width===1366){
+        await page.locator('#sakakerAIToolsLauncher').click({timeout:5000});
+        await page.locator('#sakakerAIToolsModal.is-open').waitFor({state:'visible',timeout:5000});
+        await page.locator('#sakakerAIToolsModal .sakaker-ai-tools-close').click({timeout:5000});
+        await page.locator('#sakakerAIToolsModal').waitFor({state:'hidden',timeout:5000});
+      }
       row.clearTimers=await page.evaluate(()=>['sakChristmasCountdown','sakNewYearCountdown'].every(id=>{
         const card=document.getElementById(id);
         return card&&[card,...card.querySelectorAll('.sak-festival-unit')].every(el=>{

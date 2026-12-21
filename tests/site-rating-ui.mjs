@@ -1,4 +1,4 @@
-/* Verify the new Academy corner and retired feedback entry; exercise the archived rating module only via a test-only trigger. */
+/* Verify the Academy dock placement and retired feedback entry; exercise the archived rating module only via a test-only trigger. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -46,12 +46,20 @@ test('Academy replaces feedback; archived rating module retains bilingual dialog
     assert.equal(await academy.isVisible(),false);
     assert.equal(await page.locator('#sakSiteRatingLauncher').count(),0);
     await page.evaluate(()=>document.body.classList.remove('locked'));
-    await academy.waitFor({state:'visible'});
-    assert.equal(await academy.evaluate(e=>!!e.closest('#sakakerAllIconsDock,#sakakerTopTools')),false);
-    const box=await academy.boundingBox(), footer=await page.locator('footer').boundingBox();
-    assert.ok(box.x<=12 && box.y>450 && box.y+box.height<footer.y);
+    const toggleDock=async open=>{
+      await page.locator('#sakakerAllIconsDock').evaluate((dock,open)=>{
+        dock.classList.toggle('sakaker-main-menu-collapsed',!open);
+        dock.classList.toggle('sakaker-main-menu-open',open);
+      },open);
+      await academy.waitFor({state:open?'visible':'hidden'});
+    };
     const verifyCorner=async()=>{
-      await page.waitForFunction(()=>{const b=document.getElementById('sakAcademyLauncher').getBoundingClientRect(),c=document.getElementById('sakakerBottomTimeDock').getBoundingClientRect();return Math.abs(b.left-c.left)<1&&c.top-b.bottom>=5&&c.top-b.bottom<=8;});
+      await toggleDock(false);
+      assert.equal(await academy.evaluate(e=>e.parentElement.id),'sakakerAllIconsDock');
+      await toggleDock(true);
+      const box=await academy.boundingBox(),dock=await page.locator('#sakakerAllIconsDock').boundingBox();
+      assert.ok(box.width>=44&&box.height>=44&&box.x>=dock.x-1&&box.x+box.width<=dock.x+dock.width+1);
+      await toggleDock(false);
       const c=await page.locator('#sakakerBottomTimeDock').boundingBox(), f=await page.locator('footer').boundingBox();
       assert.ok(c.x<=12 && c.y+c.height<=f.y);
     };
@@ -101,7 +109,6 @@ test('Academy replaces feedback; archived rating module retains bilingual dialog
     await page.evaluate(()=>{document.body.classList.remove('locked');document.documentElement.lang='ar'});
     await button.waitFor({state:'visible'});
     await verifyCorner();
-    const desktop=await academy.boundingBox();assert.ok(desktop.x<=12&&desktop.y>750);
     await button.click();await dialog.locator('[data-choice="dislike"][aria-pressed="true"]').waitFor();
     assert.equal(await dialog.getAttribute('dir'),'rtl');
     assert.equal(postCount,1);
@@ -130,6 +137,7 @@ test('Academy replaces feedback; archived rating module retains bilingual dialog
     assert.equal(postCount,2);
     await dialog.locator('.sr-close').click();
     assert.equal(await page.locator('#sakSiteRatingLauncher').count(),0);
+    await toggleDock(true);
     await Promise.all([page.waitForURL('**/academy.html'),academy.click()]);
   } finally { await browser.close(); }
 });
