@@ -291,7 +291,15 @@ function boot(){
  }
 }
 
-new MutationObserver(boot).observe(document.documentElement,{childList:true,subtree:true});
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
-addEventListener('pageshow',boot);
+// Site-only media must not consume the login page's main thread.
+let scheduled=false;
+function scheduleBoot(){
+ if(document.body?.classList.contains('locked')||scheduled)return;
+ scheduled=true;
+ requestAnimationFrame(()=>{scheduled=false;if(!document.body.classList.contains('locked'))boot()});
+}
+new MutationObserver(scheduleBoot).observe(document.documentElement,{childList:true,subtree:true});
+new MutationObserver(scheduleBoot).observe(document.body,{attributes:true,attributeFilter:['class']});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scheduleBoot,{once:true});else scheduleBoot();
+addEventListener('pageshow',scheduleBoot);
 })();
