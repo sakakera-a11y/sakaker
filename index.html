@@ -39419,7 +39419,8 @@ html body #sakakerAllIconsDock :is(#sakEmeraldChessIcon,#sakShoppingIcon,#sakAud
 (function(){
   'use strict';
 
-  const birdsVideo = 'https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/gemini_video_birds_login.mp4';
+  const birdsVideo = '/gemini_video_birds_login.mp4';
+  const fallbackBirdsVideo = 'https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/gemini_video_birds_login.mp4';
 
   function makeVideo(id){
     let v=document.getElementById(id);
@@ -39449,17 +39450,23 @@ html body #sakakerAllIconsDock :is(#sakEmeraldChessIcon,#sakShoppingIcon,#sakAud
     const login=document.getElementById('loginOverlay');
     if(!login) return;
 
+    let loginVideo=makeVideo('sakakerLoginBirdsVideo');
     let siteVideo=null;
+    if(loginVideo.parentElement!==login)login.insertBefore(loginVideo,login.firstChild);
+    loginVideo.onerror=()=>{if(loginVideo.src!==new URL(fallbackBirdsVideo,location.href).href)loginVideo.src=fallbackBirdsVideo;};
     const sync=function(){
       const locked=document.body.classList.contains('locked');
       if(locked || document.hidden){
         siteVideo?.pause();
+        if(locked)start(loginVideo);else loginVideo.pause();
         return;
       }
       if(!siteVideo){
         siteVideo=makeVideo('sakakerSiteBirdsVideo');
         if(!siteVideo.parentElement) document.body.insertBefore(siteVideo, document.body.firstChild);
+        siteVideo.onerror=()=>{if(siteVideo.src!==new URL(fallbackBirdsVideo,location.href).href)siteVideo.src=fallbackBirdsVideo;};
       }
+      loginVideo.pause();
       start(siteVideo);
     };
 
@@ -40882,6 +40889,18 @@ html body #sakakerTopTools #sakCastleIndexIcon small{font-size:6px!important;lin
     border-radius:50%!important;cursor:pointer!important;pointer-events:auto!important;
     overflow:hidden!important;font-size:7px!important;line-height:1.05!important;text-align:center!important;
   }
+  #sakakerTopCenterActions #sakEmeraldChessIcon{
+    position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+    transform:none!important;translate:none!important;flex:0 0 48px!important;width:48px!important;height:48px!important;
+    min-width:48px!important;min-height:48px!important;max-width:48px!important;max-height:48px!important;
+    margin:0!important;padding:2px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+    gap:1px!important;visibility:visible!important;opacity:1!important;overflow:visible!important;
+    border:1px solid rgba(0,255,204,.7)!important;border-radius:50%!important;
+    background:rgba(0,45,48,.82)!important;box-shadow:0 0 10px rgba(0,255,220,.45)!important;
+    pointer-events:auto!important;
+  }
+  #sakakerTopCenterActions #sakEmeraldChessIcon svg{width:34px!important;height:34px!important}
+  #sakakerTopCenterActions #sakEmeraldChessIcon small{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important}
   #sakakerTopCenterActions #sakakerAIToolsLauncher{
     position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
     transform:none!important;translate:none!important;flex:0 0 48px!important;width:48px!important;height:48px!important;
@@ -40897,6 +40916,7 @@ html body #sakakerTopTools #sakCastleIndexIcon small{font-size:6px!important;lin
   @media(max-width:600px){
     #sakakerTopCenterActions{top:max(48px,calc(env(safe-area-inset-top) + 44px))!important;gap:10px!important}
     #sakakerTopCenterActions #liveFlasher,
+    #sakakerTopCenterActions #sakEmeraldChessIcon,
     #sakakerTopCenterActions #sakakerAIToolsLauncher{
       width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
       max-width:42px!important;max-height:42px!important}
@@ -40916,12 +40936,21 @@ html body #sakakerTopTools #sakCastleIndexIcon small{font-size:6px!important;lin
     }else if(channels.parentElement!==dock){dock.insertBefore(channels,dock.firstChild)}
     var ai=document.getElementById('sakakerAIToolsLauncher');
     if(ai && ai.parentElement!==dock)dock.appendChild(ai);
+    var entertainment=document.getElementById('sakEmeraldChessIcon');
+    if(entertainment && entertainment.parentElement!==dock){
+      dock.appendChild(entertainment);
+    }
     return true;
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountTopActions,{once:true});
   else mountTopActions();
   var tries=0;var retry=setInterval(function(){tries++;if(mountTopActions()||tries>=20)clearInterval(retry)},500);
-  /* The launcher is mounted once after DOM readiness; no document-wide observer is needed here. */
+  var entertainmentObserver=new MutationObserver(function(){
+    var dock=document.getElementById('sakakerTopCenterActions');
+    var entertainment=document.getElementById('sakEmeraldChessIcon');
+    if(dock&&entertainment&&entertainment.parentElement!==dock)dock.appendChild(entertainment);
+  });
+  entertainmentObserver.observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 
