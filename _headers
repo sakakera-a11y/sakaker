@@ -1,5 +1,5 @@
 /assets/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=3600
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
@@ -14,33 +14,51 @@
   Content-Disposition: inline
 
 /*.html
+  ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 
 /*.css
-  Cache-Control: public, max-age=3600
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
 
 /*.js
-  Cache-Control: public, max-age=3600
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.mjs
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.json
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
 
 /*.jpg
-  Cache-Control: public, max-age=31536000, immutable
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
 
 /*.jpeg
-  Cache-Control: public, max-age=31536000, immutable
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
 
 /*.png
-  Cache-Control: public, max-age=31536000, immutable
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
 
 /*.svg
-  Cache-Control: public, max-age=31536000, immutable
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
 
 /*.webp
-  Cache-Control: public, max-age=31536000, immutable
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
 
 /*.mp4
+  ! Cache-Control
   Cache-Control: public, max-age=604800
 
 /*.mp3
+  ! Cache-Control
   Cache-Control: public, max-age=604800
 
 /sw.js
