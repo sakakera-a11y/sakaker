@@ -49,7 +49,11 @@ try{
   await page.waitForSelector("#sakEmeraldChessIcon",{state:"attached",timeout:10000});
   const reopen=page.locator("#sakakerDockReopenButton");if(await reopen.isVisible())await reopen.click({force:true});
   await page.locator("#sakEmeraldChessIcon").click({force:true});
-  await page.locator('#sakEntertainmentGrid .sak-ent-item[data-action="music"]').click();
+  const station=page.locator("#sakEntertainmentStation");
+  await station.waitFor({state:"visible",timeout:5000});
+  const music=page.locator('#sakEntertainmentGrid .sak-ent-item[data-action="music"]');
+  await music.waitFor({state:"visible",timeout:5000});
+  await music.click();
   await page.waitForSelector('#emPanel[data-sak-entertainment-music-studio="1"] .emKey',{state:"visible",timeout:10000});
   await page.waitForSelector("#sakPianoScroll",{state:"attached",timeout:10000});
   await page.waitForTimeout(300);
