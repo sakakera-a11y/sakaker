@@ -43,6 +43,13 @@ try {
     await page.addInitScript(() => {
       const selector = "#sakSecondStreamCorner,#sakSecondStreamCircle,#sakSecondStreamCircleSecure";
       window.__sakRadioLauncherSeen = false;
+      window.__sakLoginLayoutShifts=[];
+      if(PerformanceObserver.supportedEntryTypes.includes('layout-shift')){
+        new PerformanceObserver(list=>{
+          if(!document.body?.classList.contains('locked'))return;
+          for(const entry of list.getEntries())if(!entry.hadRecentInput&&entry.sources?.some(source=>source.node instanceof Element&&source.node.closest('#loginBox,#sakLoginTopControls,#sakakerWatermarkClock,#sakLoginPianoFooter')))window.__sakLoginLayoutShifts.push(entry.value);
+        }).observe({type:'layout-shift',buffered:true});
+      }
       const check = node => {
         if (node instanceof Element && (node.matches(selector) || node.querySelector(selector))) window.__sakRadioLauncherSeen = true;
       };
@@ -156,7 +163,8 @@ try {
         const box=document.getElementById('loginBox').getBoundingClientRect(),clock=document.getElementById('sakakerWatermarkClock').getBoundingClientRect();
         return !!critical&&critical.parentElement===document.head&&!document.getElementById('sakakerSiteBirdsVideo')&&!document.getElementById('sakPayPalSDK')&&box.top>=clock.bottom&&box.left>=0&&box.right<=innerWidth+1;
       });
-      row.loginStartup=row.loginStartup&&!lockedRequests.some(url=>url.includes('gemini_video_birds_login.mp4')||url.includes('paypal.com/sdk/js'));
+      row.loginLayoutShift=await page.evaluate(()=>window.__sakLoginLayoutShifts.reduce((sum,value)=>sum+value,0));
+      row.loginStartup=row.loginStartup&&row.loginLayoutShift<=0.15&&!lockedRequests.some(url=>url.includes('gemini_video_birds_login.mp4')||url.includes('paypal.com/sdk/js'));
       await page.evaluate(() => {
         document.body.classList.remove("locked");
         const login = document.getElementById("loginOverlay");
@@ -548,7 +556,7 @@ try {
       if (!row.pianoFooter?.ok||!row.pianoFooter.translated) addFailure(row,"piano footer language, colour cadence or placement failed");
       if (!row.loginCorner) addFailure(row,"Login language and sound must stay together at top right in both locales");
       if (!row.loginTitleRemoved) addFailure(row,"login lock/title remains visible or controls are missing");
-      if(!row.loginStartup) addFailure(row,"hidden video or checkout SDK loaded before login, or login startup geometry failed");
+      if(!row.loginStartup) addFailure(row,"hidden video or checkout SDK loaded before login, or login startup geometry/CLS failed");
       if(!row.emeraldLoginPanel) addFailure(row,"Emerald login panel colors, sizing or control accessibility failed");
       if(!row.siteOnlyHiddenAtLogin||!row.siteOnlyPlacement?.ok||!row.siteMediaDialogOpens||!row.siteMediaDialogCloses)addFailure(row,"site-only media/countdown/video placement or dialog interaction failed");
       if (!row.loginNatureBackground?.ok||([390,1366].includes(width)&&!row.loginNatureBackground.reducedMotion)) addFailure(row,"responsive animated castle background, reduced motion or sizing failed");
