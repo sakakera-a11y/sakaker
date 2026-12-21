@@ -165,7 +165,7 @@ function installSiteBackgroundStyle(){
       height:100dvh!important;
       object-fit:cover!important;
       object-position:center center!important;
-      z-index:-1!important;
+      z-index:0!important;
       pointer-events:none!important;
       background:#02090b!important;
     }
@@ -524,9 +524,12 @@ function syncSiteBackgroundLock(){
     if(!video)return;
   }
 
-  /* إبقاء الخلفية متوقفة حتى يضغط المستخدم زر تشغيل الخلفية. */
+  /* Keep the visual background running after login; audio stays muted until
+     the user explicitly enables it with the sound control. */
   video.muted=true;
-  video.pause();
+  video.defaultMuted=true;
+  video.preload='auto';
+  video.play().catch(()=>{});
   updateSiteBackgroundButton();
   ensureCastleTourLauncher();
   ensureCastleStoriesLauncher();
