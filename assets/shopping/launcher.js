@@ -58,6 +58,7 @@ function apply(){queued=false;const host=document.getElementById('sakakerAllIcon
  if(combined){const slot=slotFor(host,'facebookShip');if(combined.parentElement!==slot)slot.appendChild(combined);if(slot.style.getPropertyValue('display'))slot.style.removeProperty('display');}
  if(shop){const slot=slotFor(host,'shopping');if(shop.parentElement!==slot)slot.appendChild(shop);if(slot.style.getPropertyValue('display'))slot.style.removeProperty('display');style(shop,'display','flex');style(shop,'visibility','visible');style(shop,'opacity','1');style(shop,'pointer-events','auto');}}
 }
-function schedule(){if(queued)return;queued=true;requestAnimationFrame(apply);}
+function schedule(){if(queued||document.body.classList.contains('locked'))return;queued=true;requestAnimationFrame(()=>{if(document.body.classList.contains('locked')){queued=false;return}apply()});}
+new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['class']});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule,{once:true});else schedule();window.addEventListener('load',schedule,{once:true});new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});[250,800,1800,3500].forEach(ms=>setTimeout(schedule,ms));
 })();
