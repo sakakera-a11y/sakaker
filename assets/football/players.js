@@ -9,9 +9,13 @@ const uniforms=[{jersey:0x144aa1,trim:0x72c5fa,short:0x122f61,sock:0x1c4a9b,gk:0
 const boots=[0x172631,0xddd8d0,0x29a7b1,0xdc633a,0x312744];
 const sphere=new T.SphereGeometry(1,24,18);
 const detailedSphere=new T.SphereGeometry(1,40,28);
-const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.68,metalness:.015});
+// Shared cel-shading palette: a few defined tonal bands rather than glossy plastic.
+const shadeRamp=new T.DataTexture(new Uint8Array([72,125,183,226,255]),5,1,T.RedFormat);
+shadeRamp.minFilter=shadeRamp.magFilter=T.NearestFilter;shadeRamp.generateMipmaps=false;shadeRamp.needsUpdate=true;
+const material=new T.MeshToonMaterial({vertexColors:true,gradientMap:shadeRamp});
+const officialMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.68,metalness:.015});
 const tmp=new T.Matrix4(),tmpPos=new T.Vector3(),tmpRot=new T.Quaternion(),tmpScale=new T.Vector3();
-function sculpt(group){
+function sculpt(group,style=material){
  const parts=[];
  function add(geo,color,x=0,y=0,z=0,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0){
   tmpPos.set(x,y,z);tmpScale.set(sx,sy,sz);tmpRot.setFromEuler(new T.Euler(rx,ry,rz));tmp.compose(tmpPos,tmpRot,tmpScale);
@@ -30,7 +34,7 @@ function sculpt(group){
   let count=0,indexCount=0;for(const {g} of parts){count+=g.attributes.position.count;indexCount+=g.index?.count||g.attributes.position.count;}
   const pos=new Float32Array(count*3),norm=new Float32Array(count*3),color=new Float32Array(count*3),idx=count>65535?new Uint32Array(indexCount):new Uint16Array(indexCount);let i=0,k=0;
   for(const {g,c} of parts){const p=g.attributes.position.array,n=g.attributes.normal.array,offset=i/3;pos.set(p,i);norm.set(n,i);for(let j=0;j<p.length;j+=3){color[i+j]=c.r;color[i+j+1]=c.g;color[i+j+2]=c.b;}if(g.index){for(let j=0;j<g.index.count;j++)idx[k++]=offset+g.index.array[j];}else{for(let j=0;j<g.attributes.position.count;j++)idx[k++]=offset+j;}i+=p.length;g.dispose();}
-  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('normal',new T.BufferAttribute(norm,3));geo.setAttribute('color',new T.BufferAttribute(color,3));geo.setIndex(new T.BufferAttribute(idx,1));geo.computeVertexNormals();geo.computeBoundingSphere();const mesh=new T.Mesh(geo,material);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('normal',new T.BufferAttribute(norm,3));geo.setAttribute('color',new T.BufferAttribute(color,3));geo.setIndex(new T.BufferAttribute(idx,1));geo.computeVertexNormals();geo.computeBoundingSphere();const mesh=new T.Mesh(geo,style);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;
  }
  return {egg,rings,curve,finish,add};
 }
@@ -106,9 +110,12 @@ function illustratedFace(head,skinTone,hair,eye,female,slot,jaw,coach,official){
 }
 function create(i,options={}){
  const coach=!!options.coach,official=!!options.official,team=Math.floor(i/11),slot=i%11,female=team===1,u=coach?{jersey:female?0x2c1520:0x101217,trim:female?0xe4b86b:0xf5ca22,short:0x12141a,sock:0x12141a,gk:0x101217}:official?{jersey:0xd5ea3e,trim:0x111b26,short:0x141b24,sock:0x171c24,gk:0xd5ea3e}:uniforms[team],kit=slot===0?u.gk:u.jersey,trim=u.trim,skinTone=coach?(female?0xd4a185:0xd19a79):(team?[0xd8a180,0xf0c7ad,0xe4b58f,0xd39a77,0x946344,0xe1ae90,0xd29a76,0xf1c7aa,0xe4b28d,0xae7654,0xf1c4a6]:[0xe7b897,0xd3a17e,0xc2906b,0x70452f,0xe5b18c,0xd1a17b,0xe3b48c,0xe6b495,0xc29573,0xe1b28d,0x865638])[slot],hair=coach?(female?0x352520:0xb8b9b9):(team?[0x493128,0xa07b4a,0x242125,0x3b2824,0x30201d,0x2e2523,0x594034,0xab9b89,0x342923,0x513930,0xa15b37]:[0xb3894d,0x25282c,0x4f3929,0x231d1b,0x6b6668,0x65432e,0x242a38,0xa3592e,0x342823,0x282a2b,0x30211e])[slot],eye=eyes[(i*2+slot)%eyes.length];
- const p=new T.Group();p.name=(female?'Emerald Moon':'Castle')+' '+(slot+1);p.userData={team,slot,gender:female?'woman':'man'};const body=child(p,0,0,0);
+ const p=new T.Group();p.name=(female?'Emerald Moon':'Castle')+' '+(slot+1);p.userData={team,slot,gender:female?'woman':'man'};
+ const isPlayer=!coach&&!official,style=isPlayer?material:officialMaterial;
+ const pelvis=child(p,0,isPlayer?.94:0,0),body=child(pelvis,0,isPlayer?-.94:0,0);
+ if(isPlayer)p.userData.artStyle='cinematic-anime';
  const width=female?.205:.239,waist=female?.151:.19,hip=female?.205:.194;
- const torso=sculpt(body);
+ const torso=sculpt(body,style);
  // A tailored jersey with a shaped chest, waist, hem, collar, and shoulder accents.
  torso.rings(kit,[[.97,hip,.109],[1.018,hip,.12],[1.11,waist,.116],[1.24,waist+.022,.132],[1.38,width,.145],[1.47,width+.012,.128],[1.515,width*.86,.105],[1.56,.09,.075],[1.565,.002,.002]],24);
  torso.rings(trim,[[.98,hip+.004,.113],[1.007,hip+.004,.122]],24);
@@ -122,9 +129,18 @@ function create(i,options={}){
  torso.rings(u.short,[[.87,hip*.92,.10],[.945,hip+.012,.127],[1.005,hip+.008,.126]],22);
  if(female){for(const s of [-1,1])torso.curve(trim,[[s*.176,1.48,.082],[s*.165,1.35,.115],[s*.158,1.24,.085]],.009);}
  else{for(const s of [-1,1])torso.curve(trim,[[s*.06,1.515,.09],[s*.15,1.514,.076],[s*.229,1.47,.041]],.013);}
+ if(isPlayer){
+  const darkKit=new T.Color(kit).multiplyScalar(.55).getHex(),lightKit=new T.Color(kit).lerp(new T.Color(0xffffff),.24).getHex();
+  for(const side of [-1,1]){
+   torso.curve(darkKit,[[side*(width-.01),1.43,.067],[side*(waist+.008),1.22,.091],[side*(hip-.022),1.02,.095]],.009);
+   torso.curve(lightKit,[[side*.065,1.48,.121],[side*.12,1.405,.132],[side*.16,1.35,.117]],.006);
+   torso.curve(darkKit,[[side*.04,1.10,.13],[side*.10,1.14,.121],[side*.15,1.19,.104]],.004);
+  }
+  torso.curve(lightKit,[[-.10,1.008,.121],[0,1.023,.124],[.10,1.008,.121]],.004);
+ }
  if(coach){torso.curve(0x667077,[[0,1.51,.14],[0,1.22,.14],[0,1.00,.12]],.005);torso.curve(0x999da1,[[-.055,1.53,.105],[-.085,1.36,.143],[0,1.20,.15],[.085,1.36,.143],[.055,1.53,.105]],.003);torso.egg(0xc1c5c8,0,1.18,.166,.024,.035,.016);torso.egg(0x11141b,0,1.18,.18,.013,.011,.005);}torso.finish();if(!coach&&!official){patch(body,slot,team,true);patch(body,slot,team,false);}else if(coach){const badge=new T.Mesh(new T.BoxGeometry(.095,.11,.017),new T.MeshStandardMaterial({color:0xd5b323}));badge.position.set(-.10,1.36,.15);body.add(badge);}
  // Face, defined jaw and forehead, nose, lips, ears, brows, irises, eye highlights.
- const head=child(body,0,1.68,0),face=sculpt(head),jaw=female?.087:.099;
+ const head=child(body,0,1.68,0),face=sculpt(head,style),jaw=female?.087:.099;
  face.rings(skinTone,[[-.08,.035,.057,.018],[-.046,jaw*.78,.086,.018],[.005,jaw,.106,.006],[.067,.117,.111,-.004],[.129,.114,.110,-.009],[.18,.088,.09,-.016],[.208,.035,.045,-.019],[.215,.001,.001,-.02]],28);
  for(const s of [-1,1])face.egg(skinTone,s*.117,.055,-.014,.027,.046,.027,0,0,-s*.09);
  illustratedFace(head,skinTone,hair,eye,female,slot,jaw,coach,official);
@@ -141,21 +157,25 @@ function create(i,options={}){
   for(const s of [-1,1])face.egg(hair,s*.109,.104,-.017,.025,.061,.06);
  }
  // Tapered fringe with alternating highlighted locks.
- head.scale.setScalar(1.14);
+ head.scale.setScalar(1.17);
  for(let j=-3;j<=3;j++){
-  const x=j*.032, sweep=(slot%2?1:-1)*.027;
+  const x=j*.032, sweep=(slot%2?1:-1)*(.024+(slot%4)*.006);
   face.rings(j%3?hair:shine,[
-   [.103+Math.abs(j)*.009,.001,.002,.139,x+sweep],
+   [.086+Math.abs(j)*.012+(slot%3)*.006,.001,.002,.142,x+sweep],
    [.164,.032,.025,.111,x],[.209,.021,.024,.062,x-sweep],
-   [.25+(slot%3)*.009,.001,.001,.016,x-sweep*1.8]
+   [.25+(slot%3)*.014+Math.max(0,2-Math.abs(j))*.009,.001,.001,.016,x-sweep*1.8]
   ],8);
+ }
+ for(let j=-2;j<=2;j++){
+  const x=j*.036,d=(slot%2?1:-1)*.02;
+  face.curve(shine,[[x+d,.129+Math.abs(j)*.012,.142],[x,.177,.132],[x-d,.218,.087]],.0035);
  }
  // Distinct hair silhouettes: swept quiff, close crop, textured curls and side part.
  if(!female){if(slot%4===0){face.egg(hair,-.055,.191,.047,.078,.058,.052,-.12,0,-.24);face.curve(shine,[[-.105,.19,.074],[-.045,.231,.092],[.035,.218,.089]],.008);}else if(slot%4===1){for(let j=0;j<5;j++){const x=(j-2)*.039;face.egg(hair,x,.205,.058,.025,.032,.031,-.2,0,(j-2)*.1);}}else if(slot%4===2){face.egg(hair,.075,.177,.046,.062,.041,.052,.15,0,.22);face.curve(shine,[[.02,.218,.079],[.08,.229,.085],[.13,.199,.061]],.006);}else{face.egg(hair,0,.183,.035,.115,.045,.055,-.1);for(const s of [-1,1])face.egg(hair,s*.115,.075,-.01,.018,.052,.047);}}
  }
  face.finish();
  let tail=null;
- if(female){tail=child(head,0,.115,-.126);const a=sculpt(tail);a.egg(trim,0,-.004,-.004,.05,.04,.045);
+ if(female){tail=child(head,0,.115,-.126);const a=sculpt(tail,style);a.egg(trim,0,-.004,-.004,.05,.04,.045);
   if(slot%3===2){a.egg(hair,0,.012,-.052,.076,.075,.07,0,0,0,true);}
   else if(slot%3===1){for(let j=0;j<7;j++)a.egg(j%2?hair:shine,(j%2?.012:-.012),-.032-j*.047,-.04-j*.005,.042-j*.0035,.039,.036,0,0,(j%2?.24:-.24));a.egg(trim,0,-.34,-.072,.026,.018,.02);}
   else{a.rings(hair,[[-.35,.008,.012,-.025],[-.29,.024,.032,-.035],[-.22,.044,.046,-.052],[-.12,.061,.054,-.048],[-.035,.046,.046,-.03],[0,.027,.028,-.01]],14);a.curve(shine,[[.02,-.05,-.074],[.028,-.16,-.086],[.014,-.27,-.064]],.007);}
@@ -163,33 +183,36 @@ function create(i,options={}){
  }
  const arms=[],legs=[];
  for(const side of [-1,1]){
-  const upper=child(body,side*(width+.013),1.455,0);const a=sculpt(upper);
+  const upper=child(body,side*(width+.013),1.455,0);const a=sculpt(upper,style);
   a.rings(kit,[[-.14,.068,.061],[-.09,.085,.076],[-.032,.092,.083],[.031,.082,.07],[.063,.037,.032]],16);
   a.rings(trim,[[-.15,.069,.062],[-.125,.072,.064]],16);
   a.rings(coach?kit:skinTone,[[-.31,.046,.045],[-.255,.054,.053],[-.15,.064,.060]],16);if(coach)a.curve(trim,[[side*.068,.02,.012],[side*.078,-.095,.01],[side*.055,-.265,.005]],.012);a.finish();
-  const elbow=child(upper,0,-.31,0);const lower=sculpt(elbow);
+  const elbow=child(upper,0,-.31,0);const lower=sculpt(elbow,style);
   lower.rings(coach?kit:skinTone,[[-.235,.035,.027],[-.17,.041,.035],[-.075,.055,.049],[0,.047,.045]],16);if(coach)lower.curve(trim,[[side*.047,0,.012],[side*.052,-.09,.01],[side*.036,-.215,.005]],.011);
   lower.egg(slot===0?0xe7e9e3:skinTone,0,-.275,.013,.046,.069,.037,-.12);
   lower.egg(slot===0?0xe7e9e3:skinTone,-side*.033,-.256,.037,.018,.038,.018,-.28);
   if(slot===0){const glove=team?0xe7f0dc:0xf0c34d;lower.egg(glove,0,-.305,.018,.052,.042,.043,0,0,0,true);lower.curve(glove,[[-.035,-.29,.049],[0,-.31,.061],[.035,-.29,.049]],.006);}
   lower.finish();arms.push([upper,elbow]);
-  const thigh=child(body,side*hip*.55,.926,0),th=sculpt(thigh);
+  const thigh=child(body,side*hip*.55,.926,0),th=sculpt(thigh,style);
   th.rings(u.short,[[-.282,.073,.077],[-.235,.09,.091],[-.125,.104,.103],[.013,.106,.1]],18);
   th.rings(trim,[[-.283,.075,.078],[-.260,.078,.082]],18);
   th.rings(coach?u.short:skinTone,[[-.432,.061,.06],[-.375,.068,.066],[-.283,.073,.073]],18);if(coach)th.curve(trim,[[side*.105,0,.006],[side*.092,-.21,.006],[side*.067,-.418,.006]],.011);th.finish();
-  const knee=child(thigh,0,-.43,0),calf=sculpt(knee);
+  const knee=child(thigh,0,-.43,0),calf=sculpt(knee,style);
   calf.rings(u.sock,[[-.407,.048,.045],[-.32,.05,.05],[-.20,.066,.067,-.013],[-.105,.077,.072,-.016],[-.03,.065,.062],[.025,.061,.059]],18);
   if(coach)calf.curve(trim,[[side*.064,0,-.01],[side*.077,-.105,-.015],[side*.048,-.4,-.005]],.010);else for(const y of [-.060,-.094])calf.rings(trim,[[y-.009,.074,.071,-.012],[y+.009,.071,.068,-.012]],18);
-  const boot=coach?0x121923:boots[(slot+team*2)%boots.length];calf.egg(boot,0,-.412,.075,.066,.064,.141,0,0,0,true);calf.egg(0x101922,0,-.454,.078,.071,.021,.144);
-  for(let j=0;j<3;j++)calf.curve(trim,[[-.037,-.377,.03+j*.035],[0,-.366,.036+j*.035],[.037,-.377,.03+j*.035]],.006);
+  calf.finish();
+  const ankle=child(knee,0,-.407,0),shoeOrigin=child(ankle,0,.407,0),shoe=sculpt(shoeOrigin,style);
+  const boot=coach?0x121923:boots[(slot+team*2)%boots.length];shoe.egg(boot,0,-.412,.075,.066,.064,.141,0,0,0,true);shoe.egg(0x101922,0,-.454,.078,.071,.021,.144);
+  for(let j=0;j<3;j++)shoe.curve(trim,[[-.037,-.377,.03+j*.035],[0,-.366,.036+j*.035],[.037,-.377,.03+j*.035]],.006);
   // Boot laces, toe stitching and molded sole studs.
-  for(let j=0;j<4;j++){const y=-.372-j*.014;calf.curve(trim,[[-.024,y,.198],[0,y-.006,.211],[.024,y,.198]],.0035);}
-  for(let j=0;j<4;j++)calf.egg(0x202a32,-.039+j*.026,-.462,.105,.009,.006,.012);
-  calf.curve(trim,[[-.052,-.419,.158],[-.025,-.425,.202],[0,-.427,.211],[.025,-.425,.202],[.052,-.419,.158]],.003);
-  calf.finish();legs.push([thigh,knee]);
+  for(let j=0;j<4;j++){const y=-.372-j*.014;shoe.curve(trim,[[-.024,y,.198],[0,y-.006,.211],[.024,y,.198]],.0035);}
+  for(let j=0;j<4;j++)shoe.egg(0x202a32,-.039+j*.026,-.462,.105,.009,.006,.012);
+  shoe.curve(trim,[[-.052,-.419,.158],[-.025,-.425,.202],[0,-.427,.211],[.025,-.425,.202],[.052,-.419,.158]],.003);
+  shoe.finish();legs.push([thigh,knee,ankle]);
  }
  const h=(female?.92:1.0)+(slot%5)*.015;if(coach){p.scale.setScalar(female?.98:1.05);p.name=female?'Emerald Moon head coach':'Castle head coach';p.userData.role='coach';p.userData.portraitPath=female?femaleCoachPortraitPath:coachPortraitPath;}else if(official){p.scale.setScalar(.99);p.name='Match official';p.userData.role='official';}else if(slot===0)p.scale.set(h*1.02,h*1.08,h*1.02);else p.scale.setScalar(h*.99);
- return {p,body,arms,legs,head,tail,gender:p.userData.gender};
+ return {p,body:pelvis,arms,legs,head,tail,gender:p.userData.gender};
 }
 root.SakFootballPlayers={create,teams:[{name:'Castle',gender:'men'},{name:'Emerald Moon',gender:'women'}]};
 })(globalThis);
+
