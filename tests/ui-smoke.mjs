@@ -469,11 +469,14 @@ try {
           const pool=page.frameLocator('#sakPoolDialog iframe');
           await pool.locator('#board').waitFor({state:'visible',timeout:10000});
           await pool.locator('#mode').selectOption('local');
-          const fits=await pool.locator('#board').evaluate(el=>{
+          const dimensions=await pool.locator('#board').evaluate(async el=>{
+            await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
             const b=el.getBoundingClientRect(),s=document.getElementById('shoot').getBoundingClientRect();
-            return b.width>140&&b.height>100&&b.left>=-1&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1&&s.bottom<=innerHeight+1;
+            const fits=b.width>140&&b.height>100&&[b,s].every(r=>r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1);
+            return {fits,board:b.toJSON(),shoot:s.toJSON(),width:innerWidth,height:innerHeight};
           });
-          if(!fits)addFailure(row,'Billiards table overflow');
+          row.poolGeometry=dimensions;
+          if(!dimensions.fits)addFailure(row,'Billiards table overflow '+JSON.stringify(dimensions));
           const first=await pool.locator('#status').textContent();
           await pool.locator('#shoot').click({timeout:5000});
           if(first===await pool.locator('#status').textContent())addFailure(row,'Billiards break did not start');
