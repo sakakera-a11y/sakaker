@@ -4,6 +4,13 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 2 * * *'
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'sw.js'
+      - '_headers'
+      - 'tests/performance-regressions.mjs'
+      - '.github/workflows/site-performance-guard.yml'
   push:
     branches: [main]
     paths:
@@ -80,6 +87,7 @@ jobs:
                   print(f'{s/1024/1024:.2f} MB  {p}')
 
   live-domain-health:
+    if: github.event_name != 'pull_request'
     name: Live domain health
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -151,6 +159,7 @@ jobs:
           echo "Verified deployed dock release: $release"
 
   lighthouse-live:
+    if: github.event_name != 'pull_request'
     name: Lighthouse live domain
     runs-on: ubuntu-latest
     timeout-minutes: 10

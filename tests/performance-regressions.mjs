@@ -8,13 +8,25 @@ const script=id=>{const match=html.match(new RegExp('<script id="'+id+'">([\\s\\
 const ids=['sak-login-nature-staged-loading','sakaker-watermark-clock-js','sak-celestial-countdown-js','sakCastleMediaColorTimer'];
 for(const id of ids)new vm.Script(script(id));
 new vm.Script(sw);
-assert(sw.includes("const CACHE = 'sakaker-static-v19-20261219-performance'"));
+const cacheName=sw.match(/const CACHE = '(sakaker-static-v\d+-\d{8}-[a-z0-9-]+)'/);
+assert(cacheName,'Service worker must have a release-scoped cache name');
+const cacheKey=cacheName[1];
+assert(html.includes("register('/sw.js',{updateViaCache:'none'})"));
 assert(sw.includes("[...new Set(["));
 assert(sw.includes("if (cached)"));
 assert(sw.includes("const fresh = fetch(request, {cache: 'no-cache'})"));
 const style=html.match(/<style id="sak-login-nature-rotation-20261216">([\s\S]*?)<\/style>/)[1];
 assert.equal((style.match(/url\("\/assets\/login-nature\/anime-mountain-lake\.webp"\)/g)||[]).length,1);
-assert(html.includes('href="/assets/login-nature/anime-mountain-lake.webp" fetchpriority="high"'));
+const naturePreload='href="/assets/login-nature/anime-mountain-lake.webp" fetchpriority="high"';
+assert(html.includes(naturePreload) && html.indexOf(naturePreload)<html.indexOf('</head>'));
+assert(!/<link[^>]+rel="preload"[^>]+href="\/assets\/login-castle\/castle\.webp"/.test(html));
+assert(script('sak-login-nature-staged-loading').includes("image.fetchPriority='low'"));
+assert.equal((html.match(/data-sak-facebook-src="https:\/\/www\.facebook\.com\/plugins\//g)||[]).length,3);
+assert(!/<iframe[^>]+\ssrc="https:\/\/www\.facebook\.com\/plugins\//.test(html));
+assert(html.includes('frame.src=frame.dataset.sakFacebookSrc'));
+const headers=fs.readFileSync('_headers','utf8');
+for(const ext of ['js','css','mjs','json'])assert(headers.includes('/*.'+ext+'\n  ! Cache-Control\n  Cache-Control: public, max-age=0, must-revalidate'));
+assert(headers.includes('/sw.js\n  ! Cache-Control\n  Cache-Control: no-cache, must-revalidate'));
 assert.equal((html.match(/<div class="sak-nature-scene sak-nature-/g)||[]).length,12);
 assert(style.includes('transition:opacity 1.2s'));
 assert(style.includes('prefers-reduced-motion'));
@@ -78,5 +90,47 @@ assert(!script('sakCastleMediaColorTimer').includes('setInterval'));
  async function request(path,destination){let result;handler({request:{url:'https://sakaker.test'+path,method:'GET',destination,mode:'cors',headers:new Headers()},respondWith:p=>result=p,waitUntil(){}});return result;}
  assert.equal(await request('/assets/login-nature/anime-mountain-lake.webp','image'),cached);assert.equal(fetches,0);
  assert.equal(await request('/assets/castle-index.js?v=20261217','script'),fresh);assert.equal(fetches,1);
+}
+
+// Exercise navigation, code freshness, offline fallback, and scoped cache cleanup.
+{
+ const listeners={},deleted=[],stored=[];let fetches=0,network='ok',claims=0;
+ const cached=new Response('cached release'),fresh=()=>new Response('fresh release');
+ const cache={match:async()=>cached,put:async(req,response)=>stored.push([req.url,await response.text()])};
+ const self={location:{origin:'https://sakaker.test'},addEventListener:(name,fn)=>listeners[name]=fn,clients:{claim:async()=>claims++}};
+ const caches={open:async name=>{assert.equal(name,cacheKey);return cache},keys:async()=>['sakaker-static-v18-old',cacheKey,'unrelated-user-data'],delete:async name=>deleted.push(name)};
+ const fetch=async(request,options)=>{
+  fetches++;assert.equal(options.cache,'no-cache');
+  if(network==='offline')throw Error('offline');
+  if(network==='server-error')return new Response('unavailable',{status:503});
+  if(network==='private')return new Response('private',{headers:{'Cache-Control':'private, no-store'}});
+  return fresh();
+ };
+ vm.runInNewContext(sw,{self,caches,fetch,URL,Response,Request});
+ const background=[];listeners.activate({waitUntil:p=>background.push(p)});await Promise.all(background.splice(0));
+ assert.deepEqual(deleted,['sakaker-static-v18-old']);assert.equal(claims,1);
+ async function request(path,destination,mode='cors',headers=new Headers()){
+  let result;
+  listeners.fetch({request:{url:'https://sakaker.test'+path,method:'GET',destination,mode,headers},respondWith:p=>result=p,waitUntil:p=>background.push(p)});
+  if(!result)return undefined;
+  const response=await result;await Promise.all(background.splice(0));return response;
+ }
+ assert.equal(await (await request('/','document','navigate')).text(),'fresh release');
+ assert.equal(stored.length,1);
+ assert.equal(await (await request('/assets/main-dock-requested-icons.js','script')).text(),'fresh release');
+ assert.equal(await (await request('/assets/live-media-refresh.css?v=1','style')).text(),'fresh release');
+ network='private';const before=stored.length;
+ assert.equal(await (await request('/','document','navigate')).text(),'private');
+ assert.equal(stored.length,before);
+ network='offline';assert.equal(await request('/','document','navigate'),cached);
+ assert.equal(await request('/assets/main-dock-requested-icons.js','script'),cached);
+ network='server-error';assert.equal(await request('/index.html','document','navigate'),cached);
+ assert.equal(await request('/assets/live-media-refresh.css','style'),cached);
+ const count=fetches;
+ assert.equal(await request('/assets/login-nature/anime-mountain-lake.webp','image'),cached);
+ assert.equal(await request('/api/profile',''),undefined);
+ assert.equal(await request('/','document','navigate',new Headers({Authorization:'test'})),undefined);
+ assert.equal(await request('/assets/song.mp3','audio','cors',new Headers({Range:'bytes=0-99'})),undefined);
+ assert.equal(fetches,count);
 }
 console.log('PASS: staged nature images, animated characters, reduced motion, login/visibility, efficient clock/countdowns, and repeat-visit cache');
