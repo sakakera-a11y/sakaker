@@ -53,16 +53,51 @@ function loadPortrait(team){
  return portraitCache[team];
 }
 // Use the generated artwork as a soft-edged facial texture while preserving articulated geometry.
-function paintPortrait(canvas,tex,team,slot){
+function paintPortrait(canvas,tex,team,slot,onReady){
  const loaded=loadPortrait(team);if(!loaded)return;
  loaded.then(image=>{
   if(!image)return;const w=image.naturalWidth/4,h=image.naturalHeight/3;
   const overlay=document.createElement('canvas');overlay.width=overlay.height=256;const c=overlay.getContext('2d');
   if(!c)return;const col=slot%4,row=Math.floor(slot/4);
-  c.drawImage(image,(col+.285)*w,(row+.225)*h,w*.43,h*.54,0,0,256,256);
+  // Align the original portrait's eyes and mouth to the articulated face UV.
+  // Per-player landmarks are normalized to one atlas tile, preserving each identity.
+  const landmarks=team?[[.411,.59],[.437,.614],[.431,.607],[.414,.59],[.423,.60],[.434,.618],[.406,.586],[.425,.603],[.434,.614],[.412,.59],[.424,.60]]:[[.295,.49],[.307,.506],[.303,.498],[.322,.525],[.334,.535],[.322,.527],[.326,.533],[.34,.54],[.347,.553],[.354,.558],[.357,.579]];
+  const [eyeY,mouthY]=landmarks[slot],scale=(mouthY-eyeY)*256/85,yStart=eyeY-112*scale/256;
+  c.drawImage(image,(col+.285)*w,(row+Math.max(0,yStart))*h,w*.43,scale*h,0,0,256,256);
   c.globalCompositeOperation='destination-in';const gradient=c.createRadialGradient(128,126,64,128,126,126);gradient.addColorStop(0,'rgba(255,255,255,1)');gradient.addColorStop(.67,'rgba(255,255,255,1)');gradient.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gradient;c.fillRect(0,0,256,256);
-  canvas.getContext('2d').drawImage(overlay,0,0);tex.needsUpdate=true;
+  canvas.getContext('2d').drawImage(overlay,0,0);if(onReady)onReady();else tex.needsUpdate=true;
  }).catch(()=>{});
+}
+// Event-driven texture updates: only expression changes upload a new face texture.
+function faceController(canvas,tex,skinTone,hair){
+ const base=document.createElement('canvas');base.width=base.height=256;const bc=base.getContext('2d');bc.drawImage(canvas,0,0);
+ const c=canvas.getContext('2d'),ink='#'+new T.Color(hair).lerp(new T.Color(0x4b2c28),.55).getHex().toString(16).padStart(6,'0');
+ let state='neutral';
+ function draw(next,force=false){
+  if(!force&&state===next)return;state=next;c.clearRect(0,0,256,256);c.drawImage(base,0,0);
+  const stroke=(color,width,fn)=>{c.beginPath();fn();c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke();};
+  function flattenEye(x,amount){
+   c.save();c.beginPath();c.ellipse(x,112,31,13,0,0,Math.PI*2);c.clip();
+   // Sample the same character's skin and compress the original eye.
+   c.drawImage(base,x-31,128,62,9,x-31,99,62,26);
+   c.drawImage(base,x-31,99,62,26,x-31,112-13*amount,62,26*amount);
+   c.restore();
+  }
+  if(next==='blink'){for(const x of [75,181]){flattenEye(x,.08);stroke(ink,2.4,()=>{c.moveTo(x-25,112);c.quadraticCurveTo(x,117,x+25,112);});}}
+  else if(next==='focus'||next==='effort'){
+   for(const x of [75,181]){flattenEye(x,next==='effort'?.68:.86);stroke(ink,1.8,()=>{c.moveTo(x-22,104);c.quadraticCurveTo(x,98,x+22,104);});}
+   if(next==='effort'){c.beginPath();c.ellipse(128,197,12,4.5,0,0,Math.PI*2);c.fillStyle='#653836';c.fill();}
+  }else if(next==='joy'){
+   // Preserve the source lips while curling the ends upward in small, continuous slices.
+   for(let i=0;i<9;i++){const x=98+i*7,up=4*Math.pow(Math.abs(i-4)/4,1.6);c.drawImage(base,x,186,7,23,x,186-up,7,23);}
+   stroke('#71433e',2.6,()=>{c.moveTo(102,194);c.quadraticCurveTo(128,204,154,194);});
+   stroke('#f6ece2',2.1,()=>{c.moveTo(115,197);c.quadraticCurveTo(128,200,141,197);});
+  }else if(next==='disappointed'){
+   stroke(ink,2.2,()=>{c.moveTo(106,201);c.quadraticCurveTo(128,193,150,201);});
+  }
+  tex.needsUpdate=true;
+ }
+ return {base,draw,refresh:()=>draw(state,true),get state(){return state;}};
 }
 const coachPortraitPath='/file_0000000007f08210880b8da48b007e8a.png',femaleCoachPortraitPath='/assets/football/emerald-coach.webp?v=1';
 function paintCoachPortrait(canvas,tex,female){
@@ -106,7 +141,7 @@ function illustratedFace(head,skinTone,hair,eye,female,slot,jaw,coach,official){
  const pos=[],uv=[],idx=[],rows=[[-.080,.035,.057,.018],[-.046,jaw*.78,.086,.018],[.005,jaw,.106,.006],[.067,.117,.111,-.004],[.129,.114,.110,-.009],[.18,.088,.09,-.016]];
  const cols=24;for(let j=0;j<rows.length;j++){const [y,rx,rz,zc]=rows[j];for(let i=0;i<=cols;i++){const u=i/cols,ang=(u-.5)*Math.PI*.97;pos.push(Math.sin(ang)*(rx+.002),y,zc+Math.cos(ang)*(rz+.003));uv.push(u,(y+.08)/.26);if(j&&i){const a=(j-1)*(cols+1)+i-1,b=a+1,d=j*(cols+1)+i-1,e=d+1;idx.push(a,b,d,b,e,d);}}}
  const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(pos,3));geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geom.setIndex(idx);geom.computeVertexNormals();
- const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const mat=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,toneMapped:false});const face=new T.Mesh(geom,mat);face.name='Illustrated anime face';head.add(face);if(coach){paintCoachPortrait(canvas,tex,female);face.userData.portraitPath=female?femaleCoachPortraitPath:coachPortraitPath;}else if(!official)paintPortrait(canvas,tex,female?1:0,slot);return face;
+ const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const mat=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,toneMapped:false});const face=new T.Mesh(geom,mat);face.name='Illustrated anime face';head.add(face);if(coach){paintCoachPortrait(canvas,tex,female);face.userData.portraitPath=female?femaleCoachPortraitPath:coachPortraitPath;}else if(!official){const controller=faceController(canvas,tex,skinTone,hair);face.userData.expressionController=controller;paintPortrait(controller.base,tex,female?1:0,slot,controller.refresh);}return face;
 }
 function create(i,options={}){
  const coach=!!options.coach,official=!!options.official,team=Math.floor(i/11),slot=i%11,female=team===1,u=coach?{jersey:female?0x2c1520:0x101217,trim:female?0xe4b86b:0xf5ca22,short:0x12141a,sock:0x12141a,gk:0x101217}:official?{jersey:0xd5ea3e,trim:0x111b26,short:0x141b24,sock:0x171c24,gk:0xd5ea3e}:uniforms[team],kit=slot===0?u.gk:u.jersey,trim=u.trim,skinTone=coach?(female?0xd4a185:0xd19a79):(team?[0xd8a180,0xf0c7ad,0xe4b58f,0xd39a77,0x946344,0xe1ae90,0xd29a76,0xf1c7aa,0xe4b28d,0xae7654,0xf1c4a6]:[0xe7b897,0xd3a17e,0xc2906b,0x70452f,0xe5b18c,0xd1a17b,0xe3b48c,0xe6b495,0xc29573,0xe1b28d,0x865638])[slot],hair=coach?(female?0x352520:0xb8b9b9):(team?[0x493128,0xa07b4a,0x242125,0x3b2824,0x30201d,0x2e2523,0x594034,0xab9b89,0x342923,0x513930,0xa15b37]:[0xb3894d,0x25282c,0x4f3929,0x231d1b,0x6b6668,0x65432e,0x242a38,0xa3592e,0x342823,0x282a2b,0x30211e])[slot],eye=eyes[(i*2+slot)%eyes.length];
@@ -143,7 +178,7 @@ function create(i,options={}){
  const head=child(body,0,1.68,0),face=sculpt(head,style),jaw=female?.087:.099;
  face.rings(skinTone,[[-.08,.035,.057,.018],[-.046,jaw*.78,.086,.018],[.005,jaw,.106,.006],[.067,.117,.111,-.004],[.129,.114,.110,-.009],[.18,.088,.09,-.016],[.208,.035,.045,-.019],[.215,.001,.001,-.02]],28);
  for(const s of [-1,1])face.egg(skinTone,s*.117,.055,-.014,.027,.046,.027,0,0,-s*.09);
- illustratedFace(head,skinTone,hair,eye,female,slot,jaw,coach,official);
+ const expressionFace=illustratedFace(head,skinTone,hair,eye,female,slot,jaw,coach,official);
  // The coach has the close-cropped silver hairstyle of the user's portrait.
  const shine=new T.Color(hair).lerp(new T.Color(coach?0xffffff:0xd3a572),.16).getHex();
  if(coach&&female){head.scale.setScalar(1.05);face.egg(hair,0,.166,-.035,.125,.08,.12,0,0,0,true);face.egg(hair,0,.101,-.073,.123,.12,.071,0,0,0,true);for(const s of [-1,1])face.egg(hair,s*.108,.078,-.004,.022,.078,.058,-.1,0,s*.16);for(let j=-3;j<=3;j++){const x=j*.031;face.curve(shine,[[x,.194,.064],[x*.9,.208,.02],[x*.82,.185,-.062]],.003);}}else if(coach){head.scale.setScalar(1.03);face.egg(hair,0,.165,-.035,.124,.070,.118,0,0,0,true);face.egg(hair,0,.102,-.075,.120,.103,.067,0,0,0,true);for(const s of [-1,1])face.egg(0xa0a1a2,s*.107,.106,-.022,.024,.058,.06);for(let j=-4;j<=4;j++){const x=j*.022;face.curve(j%2?shine:0x9d9fa1,[[x,.195,.053],[x*.92,.211,.018],[x*.87,.205,-.047]],.0028);} }else{
@@ -211,7 +246,7 @@ function create(i,options={}){
   shoe.finish();legs.push([thigh,knee,ankle]);
  }
  const h=(female?.92:1.0)+(slot%5)*.015;if(coach){p.scale.setScalar(female?.98:1.05);p.name=female?'Emerald Moon head coach':'Castle head coach';p.userData.role='coach';p.userData.portraitPath=female?femaleCoachPortraitPath:coachPortraitPath;}else if(official){p.scale.setScalar(.99);p.name='Match official';p.userData.role='official';}else if(slot===0)p.scale.set(h*1.02,h*1.08,h*1.02);else p.scale.setScalar(h*.99);
- return {p,body:pelvis,arms,legs,head,tail,gender:p.userData.gender};
+ return {p,body:pelvis,arms,legs,head,tail,expression:expressionFace.userData.expressionController||null,gender:p.userData.gender};
 }
 root.SakFootballPlayers={create,teams:[{name:'Castle',gender:'men'},{name:'Emerald Moon',gender:'women'}]};
 })(globalThis);

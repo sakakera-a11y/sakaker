@@ -42,4 +42,14 @@ const shot=motion.actionPose('shoot',.39,baseline),mirror=motion.actionPose('sho
 assert.ok(shot.rHip<-1&&mirror.lHip<-1);
 const header=motion.actionPose('header',.46,baseline);assert.ok(header.lift>.6&&header.pitch>.2);
 q.action='receive';q.actionTime=.5;const before={...state.pose};motion.update(state,q,1/144,1/144);assert.ok(Math.abs(state.pose.rHip-before.rHip)<.3);
-console.log('Anime visual rig, 44 articulated ankles, 10 continuous action clips, mirrored kicks, and refresh-rate-independent stride passed.');
+console.log('Anime visual rig, 44 articulated ankles, continuous action clips, mirrored kicks, and refresh-rate-independent stride passed.');
+
+assert.equal(Object.keys(motion.CLIPS).length,14);
+for(const model of models){assert.ok(model.expression);model.expression.draw('blink');assert.equal(model.expression.state,'blink');model.expression.draw('joy');assert.equal(model.expression.state,'joy');model.expression.draw('neutral');}
+const active={id:0,vx:7,vz:0,action:'shoot',actionTime:.4};assert.equal(motion.expression(active,.9),'effort');assert.equal(motion.expression({...active,action:'celebrate'},.9),'joy');assert.equal(motion.expression(active,0),'blink');
+const {Match}=require('../assets/football/core.js');const celebration=new Match();
+celebration.event='goal';celebration.eventTime=1.25;celebration.players[9].action='celebrate';celebration.players[9].actionTime=2.5;
+Object.assign(celebration.players[8],{x:-2,z:-1});Object.assign(celebration.players[10],{x:3,z:-2});
+const beforeScene=celebration.serialize(),scene=motion.goalScene(celebration);assert.equal(scene.scorer,9);assert.equal(scene.progress,.5);assert.equal(scene.mates.length,2);assert.ok(scene.mates.every(p=>p.id!==9));assert.deepEqual(celebration.serialize(),beforeScene);
+const rightFeint=motion.actionPose('feintRight',.36,baseline),leftFeint=motion.actionPose('feintLeft',.36,baseline,true);assert.equal(rightFeint.rHip,leftFeint.lHip);
+console.log('Portrait expression switching, blink staggering, mirrored feints and render-only team celebration passed.');

@@ -85,3 +85,19 @@ const scorer=freeBall(0,L-.1,.4,0,25,0);scorer.ball.lastPlayer=8;scorer.step(FIX
 const older=scorer.serialize();delete older.ball.lastPlayer;older.players.forEach(p=>delete p.sprintLocked);const upgraded=Match.restore(older);assert.equal(upgraded.ball.lastPlayer,null);assert.ok(upgraded.players.every(p=>p.sprintLocked===false));
 for(const difficulty of ['easy','normal','hard']){const full=new Match({minutes:3,difficulty});for(let i=0;i<18000&&!full.done;i++){full.step(FIXED_DT,[{z:1,x:Math.sin(i/180),sprint:i%300<90,pass:i%107===0,shoot:i%251===0},{}]);}assert.ok(full.done);assert.ok(full.players.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.z)&&p.stamina>=0&&p.stamina<=1));assert.ok(Number.isFinite(full.ball.y));}
 console.log('Tactical support/pressing, passing lanes, keeper prediction, sprint recovery, headers, scorer attribution, legacy saves and full matches at all difficulties passed.');
+
+// Feint: controlled burst with a real directional cut, stamina cost and cooldown.
+const dribble=new Match({mode:'local'});dribble.eventTime=0;const dribbler=dribble.players[9];
+const origin=dribbler.x,energy=dribbler.stamina;
+dribble.step(FIXED_DT,[{x:1,skill:true},{}]);
+assert.equal(dribbler.action,'feintRight');assert.ok(dribbler.skillCooldown>1.7&&dribbler.stamina<energy-.1);
+assert.ok(!dribble.skill(dribbler,{x:-1}));
+for(let i=0;i<12;i++)dribble.step(FIXED_DT,[{},{}]);
+assert.ok(dribbler.x>origin+.2);assert.equal(dribble.ball.owner,dribbler.id);
+assert.ok(Math.hypot(dribble.ball.x-dribbler.x,dribble.ball.z-dribbler.z)<1.1);
+const savedSkill=Match.restore(dribble.serialize());assert.equal(savedSkill.players[9].action,'feintRight');assert.equal(savedSkill.players[9].skillCooldown,dribbler.skillCooldown);
+const tired=new Match({mode:'local'});tired.players[9].stamina=.1;assert.ok(!tired.skill(tired.players[9],{x:1}));assert.ok(!tired.skill(tired.players[20],{x:1}));
+const skillPulse=new Match({mode:'local'}),skillTimer=new FixedStepper();skillPulse.eventTime=0;
+skillTimer.advance(skillPulse,FIXED_DT/2,[{skill:true,x:1},{}]);skillTimer.advance(skillPulse,FIXED_DT/2,[{x:1},{}]);assert.equal(skillPulse.players[9].action,'feintRight');
+const oldSkill=dribble.serialize();for(const p of oldSkill.players){delete p.skillCooldown;delete p.skillAngle;delete p.skillSide;}assert.equal(Match.restore(oldSkill).players[9].skillCooldown,0);
+console.log('Directional dribble, possession, stamina, cooldown, buffered input and old save compatibility passed.');
