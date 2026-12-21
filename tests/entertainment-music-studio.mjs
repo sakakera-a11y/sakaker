@@ -41,15 +41,12 @@ try {
     const background = await page.evaluate(() => ({ calls: window.__sakMusicNativePlayCalls, voices: (window.__sakNoteEngineStats?.samplePlays||0)+(window.__sakNoteEngineStats?.instantPlays||0), panel: !!document.getElementById("emPanel") }));
     if ((background.calls <= before.calls && background.voices <= before.voices) || background.panel) throw new Error(`Background piano regression at ${width}x${height}`);
 
-    // The entertainment station is a top-level control; explicitly restore the signed-in
-    // test state before invoking its click handler, without opening the dock overlay.
-    await page.evaluate(() => {
-      document.body.classList.remove("locked");
-      const login=document.getElementById("loginOverlay");
-      login?.style.setProperty("display","none","important");
-      login?.setAttribute("aria-hidden","true");
-      document.getElementById("sakEmeraldChessIcon")?.click();
-    });
+    const reopen = page.locator("#sakakerDockReopenButton");
+    if (await reopen.isVisible().catch(() => false)) {
+      await reopen.click({ force: true });
+      await page.waitForTimeout(150);
+    }
+    await page.locator("#sakEmeraldChessIcon").click({ force: true });
     await page.waitForSelector("#sakEntertainmentStation[open]", { state: "visible", timeout: 10000 });
     const music = page.locator('#sakEntertainmentGrid .sak-ent-item[data-action="music"]');
     if (await music.count() !== 1) throw new Error(`Music action missing at ${width}x${height}`);
