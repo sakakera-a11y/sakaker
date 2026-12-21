@@ -110,4 +110,12 @@ assert(!script('sakCastleMediaColorTimer').includes('setInterval'));
  assert.equal(await request('/assets/song.mp3','audio','cors',new Headers({Range:'bytes=0-99'})),undefined);
  assert.equal(fetches,count);
 }
+// The first-paint stylesheet and lazy media work are mandatory for login performance.
+assert(html.indexOf('id="sak-login-first-paint-critical"')<html.indexOf('</head>'));
+const birds=script('sakaker-birds-video-background-final-js');
+assert(birds.indexOf('if(locked || document.hidden)')<birds.indexOf("siteVideo=makeVideo('sakakerSiteBirdsVideo')"));
+assert(html.includes('window.sakLoadPayPalSDK=function()')&&html.includes('await (window.sakLoadPayPalSDK?.()||window.sakPayPalReady)'));
+assert(html.includes("media=\"print\" onload=\"this.media='all'\""));
+assert(fs.readFileSync('assets/live-media-refresh.js','utf8').includes("document.body?.classList.contains('locked')||scheduled"));
+assert(fs.readFileSync('assets/shopping/launcher.js','utf8').includes("queued||document.body.classList.contains('locked')"));
 console.log('PASS: responsive castle artwork, bounded image sizes, visibility/reduced motion, efficient clock/countdowns, and repeat-visit cache');
