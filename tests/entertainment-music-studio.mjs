@@ -41,7 +41,11 @@ try {
     const background = await page.evaluate(() => ({ calls: window.__sakMusicNativePlayCalls, voices: (window.__sakNoteEngineStats?.samplePlays||0)+(window.__sakNoteEngineStats?.instantPlays||0), panel: !!document.getElementById("emPanel") }));
     if ((background.calls <= before.calls && background.voices <= before.voices) || background.panel) throw new Error(`Background piano regression at ${width}x${height}`);
 
-    // Keep the dock collapsed: the entertainment launcher is independently reachable above it.
+    const reopen = page.locator("#sakakerDockReopenButton");
+    if (await reopen.isVisible().catch(() => false)) {
+      await reopen.click({ force: true });
+      await page.waitForTimeout(150);
+    }
     await page.locator("#sakEmeraldChessIcon").click({ force: true });
     await page.waitForSelector("#sakEntertainmentStation[open]", { state: "visible", timeout: 10000 });
     const music = page.locator('#sakEntertainmentGrid .sak-ent-item[data-action="music"]');
