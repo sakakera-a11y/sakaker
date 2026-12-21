@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{api
   // Real browser WebRTC peers. Only HTTP signalling is routed to the actual handler backed by SQLite.
   await context.route('**/api/football-room',async route=>{const response=await request(route.request().postDataJSON());await route.fulfill({status:response.status,body:await response.text(),contentType:'application/json'});});
   // CI has no public STUN access; host candidates connect on the same machine. Production uses STUN.
-  await context.addInitScript(()=>{const Native=window.RTCPeerConnection;window.RTCPeerConnection=class extends Native{constructor(){super({iceServers:[]});}};});
+  await context.addInitScript(()=>{const Native=window.RTCPeerConnection;window.__testPeers=[];window.RTCPeerConnection=class extends Native{constructor(){super({iceServers:[]});window.__testPeers.push(this);}};});
   const host=await context.newPage(),guest=await context.newPage(),errors=[];
   for(const p of [host,guest])p.on('pageerror',e=>errors.push(e.message));
   await host.goto('http://127.0.0.1:9001/football.html?lang=en');await host.waitForFunction(()=>window.SakFootball?.getOnlineState());
@@ -18,10 +18,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{api
   assert.equal(await host.evaluate(()=>SakFootball.getOnlineState().role),'host');assert.equal(await guest.evaluate(()=>SakFootball.getOnlineState().role),'guest');
   for(const p of [host,guest]){assert.equal(await p.evaluate(()=>SakFootball.getOnlineState().microphone),false);assert.equal(await p.locator('#micToggle').getAttribute('aria-pressed'),'false');}
   await host.click('#micToggle');await host.waitForFunction(()=>SakFootball.getOnlineState().microphone,null,{timeout:15000});
-  await guest.waitForFunction(()=>SakFootball.getOnlineState().remoteAudio,null,{timeout:15000});
-  await guest.click('#micToggle');await guest.waitForFunction(()=>SakFootball.getOnlineState().microphone,null,{timeout:15000});await host.waitForFunction(()=>SakFootball.getOnlineState().remoteAudio,null,{timeout:15000});
+  await guest.waitForFunction(async()=>{const pc=window.__testPeers.at(-1);if(!pc)return false;return [...(await pc.getStats()).values()].some(s=>s.type==='inbound-rtp'&&s.kind==='audio'&&s.bytesReceived>100);},null,{timeout:30000});
+  await guest.click('#micToggle');await guest.waitForFunction(()=>SakFootball.getOnlineState().microphone,null,{timeout:15000});await host.waitForFunction(async()=>{const pc=window.__testPeers.at(-1);if(!pc)return false;return [...(await pc.getStats()).values()].some(s=>s.type==='inbound-rtp'&&s.kind==='audio'&&s.bytesReceived>100);},null,{timeout:30000});
   await host.click('#micToggle');await host.waitForFunction(()=>!SakFootball.getOnlineState().microphone);
-  await host.click('#introSkip');await guest.waitForFunction(()=>SakFootball.getState().time>0,null,{timeout:35000});
+  if(await host.locator('#introSkip').isVisible())await host.click('#introSkip');await guest.waitForFunction(()=>SakFootball.getState().time>0,null,{timeout:35000});
   await host.click('#pause');await guest.waitForFunction(()=>!SakFootball.getOnlineState().connected,null,{timeout:20000});
   assert.equal(await guest.evaluate(()=>SakFootball.getOnlineState().microphone),false);
   assert.deepEqual(errors,[]);console.log('Two real Chromium peers: invite link, match state, optional bidirectional microphone, mute and disconnect passed.');

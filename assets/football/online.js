@@ -24,7 +24,7 @@ class Link{
  }
  parse(value,type){if(typeof value!=='string'||value.length>MAX_CODE)throw Error('Invalid code');let d;try{d=JSON.parse(atob(value.trim()));}catch{throw Error('Invalid code');}if(d.type!==type||typeof d.sdp!=='string'||!d.sdp.startsWith('v=0'))throw Error('Invalid code');return d;}
  async offer(){this.init('host');const pc=this.pc;this.attach(pc.createDataChannel('football'));pc.addTransceiver('audio',{direction:'sendrecv'});await pc.setLocalDescription(await pc.createOffer());return this.gather(pc);}
- async answer(code){const d=this.parse(code,'offer');this.init('guest');const pc=this.pc;await pc.setRemoteDescription(d);await pc.setLocalDescription(await pc.createAnswer());return this.gather(pc);}
+ async answer(code){const d=this.parse(code,'offer');this.init('guest');const pc=this.pc;await pc.setRemoteDescription(d);const audio=pc.getTransceivers().find(t=>t.receiver.track.kind==='audio');if(audio)audio.direction='sendrecv';await pc.setLocalDescription(await pc.createAnswer());return this.gather(pc);}
  async finish(code){if(this.role!=='host'||!this.pc)throw Error('Create invitation first');await this.pc.setRemoteDescription(this.parse(code,'answer'));}
  async setMicrophone(enabled){
   const generation=++this.micGeneration,pc=this.pc;
