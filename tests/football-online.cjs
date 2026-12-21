@@ -17,6 +17,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{api
   await Promise.all([host,guest].map(p=>p.waitForFunction(()=>SakFootball.getOnlineState().connected,null,{timeout:45000})));
   assert.equal(await host.evaluate(()=>SakFootball.getOnlineState().role),'host');assert.equal(await guest.evaluate(()=>SakFootball.getOnlineState().role),'guest');
   for(const p of [host,guest]){assert.equal(await p.evaluate(()=>SakFootball.getOnlineState().microphone),false);assert.equal(await p.locator('#micToggle').getAttribute('aria-pressed'),'false');}
+  await host.click('#broadcastOpen');await host.click('#broadcastView');await host.click('#broadcastClose');assert.ok(await host.locator('#broadcastBrand').isVisible());assert.equal(await host.evaluate(()=>SakFootball.getOnlineState().connected),true);
   await host.click('#micToggle');await host.waitForFunction(()=>SakFootball.getOnlineState().microphone,null,{timeout:15000});
   await guest.waitForFunction(async()=>{const pc=window.__testPeers.at(-1);if(!pc)return false;return [...(await pc.getStats()).values()].some(s=>s.type==='inbound-rtp'&&s.kind==='audio'&&s.bytesReceived>100);},null,{timeout:30000});
   await guest.click('#micToggle');await guest.waitForFunction(()=>SakFootball.getOnlineState().microphone,null,{timeout:15000});await host.waitForFunction(async()=>{const pc=window.__testPeers.at(-1);if(!pc)return false;return [...(await pc.getStats()).values()].some(s=>s.type==='inbound-rtp'&&s.kind==='audio'&&s.bytesReceived>100);},null,{timeout:30000});
