@@ -247,7 +247,7 @@
   crossword:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('crossword')},
   differences:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('differences')},
   knowledge:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('knowledge')},
-  riddles:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('riddles')},
+  riddles:{placement:'index',selectors:['#visitorPostsCard'],labels:[],run:()=>clickFirst(['#visitorPostsCard'],{allowHidden:true})||openNewspaperTab('riddles')},
   quiz:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('quiz')},
   musicStudio:{placement:'floating',selectors:['#emOpenBtn'],labels:[],run:()=>clickFirst(['#emOpenBtn'],{allowHidden:true})},
   academy:{placement:'floating',selectors:['#sakAcademyLauncher'],labels:[],run:()=>clickFirst(['#sakAcademyLauncher'])},
@@ -272,7 +272,7 @@
   age:{placement:'index',selectors:['#sakAgeCard'],labels:[],run:()=>clickFirst(['#sakAgeCard'],{allowHidden:true})},
   audioVideo:{placement:'index',selectors:['#sakAudioVideoIcon'],labels:[],run:()=>clickFirst(['#sakAudioVideoIcon'],{allowHidden:true})},
   ai:{placement:'top',selectors:['#sakakerAIToolsLauncher'],labels:[],run:()=>openAITools()},
-  castleStories:{placement:'external',selectors:['#sakCastleStoriesBtn'],labels:[],run:()=>navigate('/abwalqmrzmrd-book.html')},
+  castleStories:{placement:'index',selectors:['#sakCastleStoriesBtn'],labels:[],run:()=>navigate('/abwalqmrzmrd-book.html')},
   castleIndex:{placement:'top',selectors:['#sakCastleIndexIcon'],labels:[],run:()=>clickFirst(['#sakCastleIndexIcon'],{allowHidden:true})},
   retiredStories:{placement:'retired',selectors:['#castleStoriesIndexCard','#sakThoughtsStoriesDockIcon'],labels:[],run:()=>callFirst(['openFolder'],[1])}
  };
