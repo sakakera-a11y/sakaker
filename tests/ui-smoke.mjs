@@ -350,8 +350,7 @@ try {
       const entertainment=page.locator("#sakEmeraldChessIcon");
       if(await entertainment.isVisible()){
         await entertainment.scrollIntoViewIfNeeded();
-        // The dock container is a pointer layer over its own managed targets.
-        await entertainment.click({timeout:5000,force:true});
+        await entertainment.click({timeout:5000});
         const station=page.locator("#sakEntertainmentStation");
         await station.waitFor({state:"visible",timeout:5000});
         row.entertainmentLayout=await station.evaluate(el=>{
