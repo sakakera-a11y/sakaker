@@ -253,7 +253,7 @@
   academy:{placement:'floating',selectors:['#sakAcademyLauncher'],labels:[],run:()=>clickFirst(['#sakAcademyLauncher'])},
   manuscripts:{placement:'index',selectors:[],labels:[],run:()=>navigate('/download-app.html')},
   player:{placement:'index',selectors:[],labels:['المشغّل والمحوّل','المشغل والمحول','player & converter','player and converter'],run:()=>callFirst(['openSakMusicPlayer'])},
-  chess:{placement:'dock',selectors:['#sakEmeraldChessIcon'],labels:['الشطرنج','chess'],run:()=>{void openChessDirect();return true}},
+  chess:{placement:'top',selectors:['#sakEmeraldChessIcon'],labels:['الشطرنج','chess'],run:()=>{void openChessDirect();return true}},
   football:{placement:'floating',selectors:['#sakFootballLauncher'],labels:['كرة القدم','football'],run:()=>{try{sessionStorage.setItem('sakFootballPlayer',window.firebaseAuth?.currentUser?.uid||'guest')}catch{};return navigate('/football.html?lang='+(isEn()?'en':'ar'))}},
   pong:{placement:'dock',selectors:['#pongGame-btn'],labels:['بونج','pong'],run:()=>clickFirst(['#pongGame-btn'])||navigate('/pong.html')},
   chat:{placement:'dock',selectors:['#sakChatIcon'],labels:['الدردشة','chat'],run:()=>callFirst(['openSakChat','openChat','toggleChat'])||clickFirst(['#sakChatIcon'],{allowHidden:true})},
@@ -616,9 +616,12 @@
    else if(!top&&live.parentElement!==document.body)document.body.appendChild(live);
   }
   const ai=$('sakakerAIToolsLauncher');
+  const station=$('sakEmeraldChessIcon');
   const top=$('sakakerTopCenterActions');
   if(ai&&top){
    if(ai.parentElement!==top)top.appendChild(ai);
+   if(station&&station.parentElement!==top)top.insertBefore(station,ai.nextSibling);
+   else if(station&&station.previousElementSibling!==ai)top.insertBefore(station,ai.nextSibling);
   }
  }
  function patchCastleIndex(){
