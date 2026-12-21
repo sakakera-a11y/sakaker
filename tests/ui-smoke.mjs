@@ -112,29 +112,30 @@ try {
         return {ok,colors,centered,collisions,flow,rect:[r.left,r.top,r.width,r.height]};
       });
       row.pianoFooter.translated=hintMatches(initialTitleState)&&hintMatches(translatedTitleState);
-      // The current login uses illustrated, animated WebP scenes, not the retired MP4.
+      // Responsive WebP artwork with four lightweight CSS effects.
       row.loginNatureBackground = await page.evaluate(async () => {
         const bg=document.getElementById("sakLoginNatureBackground");
-        const scenes=[...bg?.querySelectorAll(".sak-nature-scene")||[]];
-        const current=bg?.querySelector(".sak-nature-scene.is-current");
+        const img=bg?.querySelector("picture img");
         const signature=bg?.querySelector(".sak-nature-signature");
-        if(!bg||!current||!signature)return {ok:false};
-        const style=getComputedStyle(current),hostStyle=getComputedStyle(bg),r=bg.getBoundingClientRect(),sr=signature.getBoundingClientRect();
-        const url=style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];
-        const image=new Image(); if(url)image.src=url;
-        const decoded=url?await image.decode().then(()=>true,()=>false):false;
-        const animation=current.getAnimations().some(a=>a.animationName==="sakNatureDrift"&&a.playState==="running");
-        const character=getComputedStyle(current,"::after").backgroundImage.includes("/assets/login-nature/character-");
-        const ok=scenes.length===12&&bg.querySelectorAll(".is-current").length===1&&decoded&&image.naturalWidth>=640&&
-          url.includes("/assets/login-nature/anime-")&&style.backgroundSize==="cover"&&animation&&character&&
+        if(!bg||!img||!signature)return {ok:false};
+        const style=getComputedStyle(img),hostStyle=getComputedStyle(bg),r=bg.getBoundingClientRect(),sr=signature.getBoundingClientRect();
+        const decoded=await img.decode().then(()=>true,()=>false);
+        const expected=innerWidth>innerHeight?"emerald-gateway-wide-v1.webp":"emerald-gateway-portrait-v1.webp";
+        const effects=[...bg.querySelectorAll(".sak-castle-effect")];
+        const names=["sakCastleTwinkle","sakCastleGlow","sakCastleFalls","sakCastleRipples"];
+        const animation=effects.length===4&&effects.every((el,i)=>el.getAnimations().some(a=>a.animationName===names[i]&&a.playState==="running"));
+        const imageRequests=performance.getEntriesByType("resource").filter(entry=>/emerald-gateway-(?:wide|portrait)-v1\.webp/.test(entry.name));
+        const onlySelected=imageRequests.every(entry=>entry.name.includes(expected));
+        const ok=decoded&&img.naturalWidth>=640&&img.currentSrc.includes(expected)&&style.objectFit==="cover"&&animation&&onlySelected&&
           hostStyle.display!=="none"&&hostStyle.pointerEvents==="none"&&r.width>=innerWidth-1&&r.height>=innerHeight-1&&
           signature.textContent==="sakaker.co"&&sr.left>=0&&sr.right<=innerWidth+1&&sr.top>=0&&sr.bottom<=innerHeight+1&&
-          !bg.querySelector("video");
-        return {ok,scenes:scenes.length,decoded,animation,character,viewport:[r.width,r.height]};
+          !bg.querySelector("video,canvas");
+        return {ok,decoded,animation,onlySelected,expected,actual:img.currentSrc,viewport:[r.width,r.height]};
       });
-      if(width===390){
-        const before=await page.locator("#sakLoginNatureBackground .is-current").getAttribute("class");
-        row.loginNatureBackground.rotates=await page.waitForFunction(old=>document.querySelector("#sakLoginNatureBackground .is-current")?.className!==old,before,{timeout:15000}).then(()=>true,()=>false);
+      if(width===390||width===1366){
+        await page.emulateMedia({reducedMotion:"reduce"});
+        row.loginNatureBackground.reducedMotion=await page.evaluate(()=>[...document.querySelectorAll("#sakLoginNatureBackground .sak-castle-effect")].every(el=>getComputedStyle(el).animationName==="none"));
+        await page.emulateMedia({reducedMotion:"no-preference"});
       }
       await page.evaluate(() => {
         document.body.classList.remove("locked");
@@ -528,7 +529,7 @@ try {
       if (!row.loginCorner) addFailure(row,"Login language and sound must stay together at top right in both locales");
       if (!row.loginTitleRemoved) addFailure(row,"login lock/title remains visible or controls are missing");
       if(!row.siteOnlyHiddenAtLogin||!row.siteOnlyPlacement?.ok||!row.siteMediaDialogOpens||!row.siteMediaDialogCloses)addFailure(row,"site-only media/countdown/video placement or dialog interaction failed");
-      if (!row.loginNatureBackground?.ok||(width===390&&!row.loginNatureBackground.rotates)) addFailure(row,"animated login nature background, rotation or sizing failed");
+      if (!row.loginNatureBackground?.ok||([390,1366].includes(width)&&!row.loginNatureBackground.reducedMotion)) addFailure(row,"responsive animated castle background, reduced motion or sizing failed");
       if (row.layout.documentWidth > width + 1) addFailure(row, "horizontal overflow");
       if (!row.registry.exists || row.registry.live !== "top" || row.registry.videoLibrary !== "dock" || row.registry.creative !== "index" || row.registry.facebook !== "index" || row.registry.ship !== "index" || row.registry.football !== "floating") addFailure(row, "launcher registry is missing or misclassified");
       if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape || !row.dockCloseButtonVisible || !row.dockClosedByButton || !row.dockReopenButtonVisible || !row.dockReopenedByButton || !row.dockOpenForTargetTests) addFailure(row, "main dock close/reopen interaction failed");
