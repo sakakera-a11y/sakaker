@@ -617,13 +617,9 @@
    else if(!top&&live.parentElement!==document.body)document.body.appendChild(live);
   }
   const ai=$('sakakerAIToolsLauncher');
-  const station=$('sakEmeraldChessIcon');
   const top=$('sakakerTopCenterActions');
-  if(ai&&top){
-   if(ai.parentElement!==top)top.appendChild(ai);
-   if(station&&station.parentElement!==top)top.insertBefore(station,ai.nextSibling);
-   else if(station&&station.previousElementSibling!==ai)top.insertBefore(station,ai.nextSibling);
-  }
+  if(ai&&top&&ai.parentElement!==top)top.appendChild(ai);
+  /* Entertainment Station is anchored above the Academy/Football pair, not in the top action row. */
  }
  function patchCastleIndex(){
   const grid=$('sakCastleIndexGrid');
