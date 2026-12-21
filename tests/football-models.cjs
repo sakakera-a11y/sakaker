@@ -8,3 +8,38 @@ assert.equal(models.filter(m=>m.gender==='woman').length,11);
 assert.ok(models.slice(11).every(m=>m.tail&&m.arms.length===2&&m.legs.length===2));
 let vertices=0,meshCount=0;for(const model of models){assert.equal(model.p.userData.team,model.gender==='man'?0:1);model.p.traverse(node=>{if(node.isMesh){meshCount++;const p=node.geometry.attributes.position;vertices+=p.count;assert.ok(p.array.every(Number.isFinite));}})}
 assert.ok(models.every(m=>m.head.getObjectByName('Illustrated anime face')));const coach=SakFootballPlayers.create(3,{coach:true});assert.equal(coach.p.userData.role,'coach');assert.equal(coach.p.userData.portraitPath,'/file_0000000007f08210880b8da48b007e8a.png');assert.equal(coach.head.getObjectByName('Illustrated anime face').userData.portraitPath,coach.p.userData.portraitPath);assert.equal(coach.arms.length,2);assert.equal(coach.legs.length,2);const womanCoach=SakFootballPlayers.create(14,{coach:true});assert.equal(womanCoach.gender,'woman');assert.equal(womanCoach.p.userData.role,'coach');assert.equal(womanCoach.p.userData.portraitPath,'/assets/football/emerald-coach.webp?v=1');assert.equal(womanCoach.arms.length,2);assert.equal(womanCoach.legs.length,2);assert.equal(womanCoach.head.getObjectByName('Illustrated anime face').userData.portraitPath,womanCoach.p.userData.portraitPath);for(let k=0;k<22;k++){const keeper=models[Math.floor(k/11)*11].p.scale.y;assert.ok(models[k].p.scale.y/keeper>.85&&models[k].p.scale.y/keeper<1.15);}assert.ok(vertices>100000&&vertices<1500000);assert.ok(meshCount<380);console.log('22 articulated original models; men/women rigs and finite geometry passed:',vertices,'vertices,',meshCount,'meshes');
+
+
+// Visual rig contracts: shared cel material, 44 ankle joints, original portrait IDs.
+const motion=require('../assets/football/motion.js');
+for(const model of models){
+ assert.equal(model.p.userData.artStyle,'cinematic-anime');
+ assert.ok(model.legs.every(leg=>leg.length===3&&leg[2].parent===leg[1]));
+ assert.equal(model.body.position.y,.94);
+ let celMeshes=0;model.p.traverse(node=>{if(node.material?.isMeshToonMaterial){celMeshes++;assert.ok(node.material.gradientMap.isDataTexture);}});
+ assert.ok(celMeshes>=9);
+}
+function frameAt(hz){const state=motion.createState(9),q={id:9,angle:0,vx:0,vz:7,action:'',actionTime:0};
+ for(let i=0;i<hz*3;i++)motion.update(state,q,1/hz,1/hz);
+ return state;
+}
+const frames=[30,60,144].map(frameAt);assert.ok(frames.every(f=>Math.abs(f.speed-7)<.001));
+assert.ok(Math.abs(frames[0].phase-frames[2].phase)<.22);
+const state=motion.createState(0),q={id:0,angle:Math.PI-.01,vx:0,vz:0,action:'',actionTime:0};
+motion.update(state,q,1/60,1/60);q.angle=-Math.PI+.01;motion.update(state,q,1/60,1/60);assert.ok(Math.abs(state.angle-Math.PI)<.1);
+const baseline={...state.pose};
+for(const [name,clip] of Object.entries(motion.CLIPS)){
+ let previous=null;
+ for(let i=0;i<=120;i++){
+  const pose=motion.actionPose(name,clip.duration*(1-i/120),baseline);
+  assert.ok(Object.values(pose).every(v=>Number.isFinite(v)&&Math.abs(v)<3.2));
+  if(previous)assert.ok(motion.channels.every(k=>Math.abs(previous[k]-pose[k])<.4));
+  previous=pose;
+ }
+ assert.deepEqual(previous,baseline);
+}
+const shot=motion.actionPose('shoot',.39,baseline),mirror=motion.actionPose('shoot',.39,baseline,true);
+assert.ok(shot.rHip<-1&&mirror.lHip<-1);
+const header=motion.actionPose('header',.46,baseline);assert.ok(header.lift>.6&&header.pitch>.2);
+q.action='receive';q.actionTime=.5;const before={...state.pose};motion.update(state,q,1/144,1/144);assert.ok(Math.abs(state.pose.rHip-before.rHip)<.3);
+console.log('Anime visual rig, 44 articulated ankles, 10 continuous action clips, mirrored kicks, and refresh-rate-independent stride passed.');
