@@ -113,7 +113,12 @@ assert(!script('sakCastleMediaColorTimer').includes('setInterval'));
 // The first-paint stylesheet and lazy media work are mandatory for login performance.
 assert(html.indexOf('id="sak-login-first-paint-critical"')<html.indexOf('</head>'));
 const birds=script('sakaker-birds-video-background-final-js');
-assert(birds.indexOf('if(locked || document.hidden)')<birds.indexOf("siteVideo=makeVideo('sakakerSiteBirdsVideo')"));
+assert(birds.includes("makeVideo('sakakerLoginBirdsVideo')"));
+assert(birds.includes("if(locked && !document.hidden){start(loginVideo);return;}"));
+assert(!birds.includes("makeVideo('sakakerSiteBirdsVideo')"));
+assert(html.includes("retired=['sakakerMainVideoBackground','sakakerSiteBirdsVideo']"));
+const siteBackground=fs.readFileSync('assets/site-background.js','utf8');
+assert(siteBackground.includes("document.body.appendChild(style)"));
 assert(html.includes('window.sakLoadPayPalSDK=function()')&&html.includes('await (window.sakLoadPayPalSDK?.()||window.sakPayPalReady)'));
 assert(html.includes("media=\"print\" onload=\"this.media='all'\""));
 assert(fs.readFileSync('assets/live-media-refresh.js','utf8').includes("document.body?.classList.contains('locked')||scheduled"));
