@@ -96,9 +96,10 @@ try {
         const panel=getComputedStyle(box),before=getComputedStyle(box,"::before"),after=getComputedStyle(box,"::after");
         const buttons=ids.map(id=>{
           const el=document.getElementById(id),style=getComputedStyle(el),r=el.getBoundingClientRect();
-          return style.color==="rgb(255, 246, 220)"&&style.backgroundImage.includes("linear-gradient")&&style.borderTopStyle==="solid"&&style.pointerEvents!=="none"&&r.height>=43&&r.left>=0&&r.right<=innerWidth+1;
+          return style.color==="rgb(255, 220, 115)"&&style.textShadow.includes("rgba(255, 211, 108")&&style.backgroundImage.includes("linear-gradient")&&style.borderTopStyle==="solid"&&style.pointerEvents!=="none"&&r.height>=43&&r.left>=0&&r.right<=innerWidth+1;
         });
-        return panel.backgroundImage.includes("radial-gradient")&&panel.backdropFilter==="none"&&before.pointerEvents==="none"&&after.pointerEvents==="none"&&buttons.every(Boolean);
+        const goldText=["#sakLoginNatureBackground .sak-nature-signature","#loginLanguageButton"].every(selector=>{const style=getComputedStyle(document.querySelector(selector));return style.color==="rgb(255, 220, 115)"&&style.textShadow.includes("rgba(255, 211, 108");});
+        return goldText&&panel.backgroundImage.includes("radial-gradient")&&panel.backdropFilter==="none"&&before.pointerEvents==="none"&&after.pointerEvents==="none"&&buttons.every(Boolean);
       });
       const hintMatches = state => state.hint === (state.lang==="en"?"Enjoy playing the piano in the background using your keyboard.":"استمتع الآن بالعزف على البيانو في الخلفية باستخدام لوحة المفاتيح.");
       row.pianoFooter = await page.evaluate(() => {
@@ -115,7 +116,8 @@ try {
         const collisions=blockers.filter(b=>overlaps(r,b.rect)).map(b=>b.id);
         const flow=innerHeight<=620;
         const centered=Math.abs((r.left+r.right)/2-innerWidth/2)<=3;
-        const timing=colors.slice(0,5).every((c,i)=>i===0||c!==colors[i-1])&&new Set(colors.slice(0,5)).size===5&&colors[0]===colors[5];
+        const goldenPalette=["rgb(255, 220, 115)","rgb(255, 233, 161)","rgb(255, 200, 90)","rgb(255, 223, 133)","rgb(255, 208, 78)"];
+        const timing=goldenPalette.every((color,i)=>color===colors[i])&&colors.slice(0,5).every((c,i)=>i===0||c!==colors[i-1])&&new Set(colors.slice(0,5)).size===5&&colors[0]===colors[5];
         const ok=style.display!=="none"&&style.visibility==="visible"&&r.width>0&&r.height>0&&centered&&r.left>=0&&r.right<=innerWidth+1&&
           (flow?style.position==="relative"&&r.top>=document.getElementById("loginBox").getBoundingClientRect().bottom:style.position==="fixed"&&r.bottom<=innerHeight&&r.top>=innerHeight-170)&&
           (flow?!collisions.includes("loginBox"):collisions.length===0)&&timing;
