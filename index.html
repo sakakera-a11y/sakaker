@@ -39887,6 +39887,11 @@ html body #sakEmeraldChessIcon{position:relative!important;inset:auto!important;
 #sakEmeraldChessIcon .sak-chess-wing{transform-origin:39px 35px;animation:sakChessWing 1.6s ease-in-out infinite alternate}
 #sakEmeraldChessIcon small{display:block;max-width:96px;text-align:center;white-space:normal!important;font:700 10px/1.2 Tahoma,Arial,sans-serif;color:#d0ffec;text-shadow:0 0 7px #00dfab}
 #sakEmeraldChessIcon:focus-visible{outline:2px solid #ffe399!important;border-radius:10px!important}
+#sakakerTopCenterActions{position:fixed!important;top:max(12px,env(safe-area-inset-top))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;z-index:2147483000!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;pointer-events:none!important}
+#sakakerTopCenterActions>*{pointer-events:auto!important}
+#sakakerTopCenterActions #sakEmeraldChessIcon{position:relative!important;inset:auto!important;flex:0 0 48px!important;width:48px!important;height:52px!important;min-width:48px!important;min-height:52px!important;margin:0!important;padding:0!important}
+#sakakerTopCenterActions #sakEmeraldChessIcon svg{width:44px!important;height:40px!important}
+#sakakerTopCenterActions #sakEmeraldChessIcon small{font-size:7px!important;max-width:58px!important}
 @keyframes sakChessFlight{0%,100%{translate:0 0}50%{translate:0 -4px}}
 @keyframes sakChessWing{from{rotate:-5deg}to{rotate:9deg}}
 
@@ -39985,12 +39990,16 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    });
  }
  function mount(){
-   const dock=$('sakakerAllIconsDock');if(!dock)return;
+   if(document.body.classList.contains('locked'))return;
+   let top=$('sakakerTopCenterActions');
+   if(!top){top=document.createElement('div');top.id='sakakerTopCenterActions';document.body.appendChild(top)}
+   const ai=$('sakakerAIToolsLauncher');
+   if(ai&&ai.parentElement!==top)top.appendChild(ai);
    button=$('sakEmeraldChessIcon');
    if(!button){
      button=document.createElement('button');button.id='sakEmeraldChessIcon';button.type='button';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','sakEntertainmentStation');button.dataset.sakRole='entertainment-station';
      button.innerHTML='<svg viewBox="0 0 88 68" aria-hidden="true"><defs><linearGradient id="sakChessBirdMetal" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#d1eee5"/><stop offset="1" stop-color="#639b94"/></linearGradient></defs><path d="M38 38 18 49 12 44 25 35Z" fill="#e3fff4" stroke="#254b4d" stroke-width="1.4"/><path class="sak-chess-wing" d="M38 37C25 25 10 22 3 8C20 12 34 17 45 32L43 38Z" fill="url(#sakChessBirdMetal)" stroke="#234c4d" stroke-width="1.3"/><path class="sak-chess-wing" d="M42 34C52 19 69 14 78 5C76 22 67 32 49 41Z" fill="url(#sakChessBirdMetal)" stroke="#234c4d" stroke-width="1.3"/><path d="M25 37C29 30 39 28 46 33C52 34 51 27 52 18C53 8 62 8 67 12L75 15 67 19C64 18 60 17 59 22C60 34 55 43 45 44C37 46 29 43 25 37Z" fill="url(#sakChessBirdMetal)" stroke="#254b4d" stroke-width="1.5"/><path d="m67 13 13 4-13 2Z" fill="#e7bb53" stroke="#8b5b26"/><circle cx="64" cy="13" r="1.7" fill="#102529"/><path d="m39 43-3 7m10-7-2 7" stroke="#d9b967" stroke-width="2"/></svg><small></small>';
-     dock.append(button);button.addEventListener('click',openPanel);
+     if(ai&&ai.parentElement===top)top.insertBefore(button,ai.nextSibling);else top.append(button);button.addEventListener('click',openPanel);
    }
    label();panel();groupLaunchers();
  }
