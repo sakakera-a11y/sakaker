@@ -39306,11 +39306,9 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    if(!button){
      button=document.createElement('button');button.id='sakEmeraldChessIcon';button.type='button';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','sakEntertainmentStation');button.dataset.sakRole='entertainment-station';
      button.innerHTML='<svg viewBox="0 0 88 68" aria-hidden="true"><defs><linearGradient id="sakChessBirdMetal" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#d1eee5"/><stop offset="1" stop-color="#639b94"/></linearGradient></defs><path d="M38 38 18 49 12 44 25 35Z" fill="#e3fff4" stroke="#254b4d" stroke-width="1.4"/><path class="sak-chess-wing" d="M38 37C25 25 10 22 3 8C20 12 34 17 45 32L43 38Z" fill="url(#sakChessBirdMetal)" stroke="#234c4d" stroke-width="1.3"/><path class="sak-chess-wing" d="M42 34C52 19 69 14 78 5C76 22 67 32 49 41Z" fill="url(#sakChessBirdMetal)" stroke="#234c4d" stroke-width="1.3"/><path d="M25 37C29 30 39 28 46 33C52 34 51 27 52 18C53 8 62 8 67 12L75 15 67 19C64 18 60 17 59 22C60 34 55 43 45 44C37 46 29 43 25 37Z" fill="url(#sakChessBirdMetal)" stroke="#254b4d" stroke-width="1.5"/><path d="m67 13 13 4-13 2Z" fill="#e7bb53" stroke="#8b5b26"/><circle cx="64" cy="13" r="1.7" fill="#102529"/><path d="m39 43-3 7m10-7-2 7" stroke="#d9b967" stroke-width="2"/></svg><small></small>';
-     if(ai&&ai.parentElement===top)top.insertBefore(button,ai.nextSibling);else top.append(button);button.addEventListener('click',openPanel);
+     button.addEventListener('click',openPanel);
    }
-   const currentAI=$('sakakerAIToolsLauncher');
-   if(button.parentElement!==top){if(currentAI&&currentAI.parentElement===top)top.insertBefore(button,currentAI.nextSibling);else top.append(button)}
-   else if(currentAI&&currentAI.parentElement===top&&button.previousElementSibling!==currentAI)top.insertBefore(button,currentAI.nextSibling);
+   /* Entertainment Station positioning is managed by its dedicated launcher script. */
    const tools=$('sakakerTopTools');
    if(tools&&!$('sakStudioShortcut')){
      const shortcut=document.createElement('button');
@@ -40956,21 +40954,13 @@ html body #sakakerTopTools #sakCastleIndexIcon small{font-size:6px!important;lin
     }else if(channels.parentElement!==dock){dock.insertBefore(channels,dock.firstChild)}
     var ai=document.getElementById('sakakerAIToolsLauncher');
     if(ai && ai.parentElement!==dock)dock.appendChild(ai);
-    var entertainment=document.getElementById('sakEmeraldChessIcon');
-    if(entertainment && entertainment.parentElement!==dock){
-      dock.appendChild(entertainment);
-    }
+    /* Entertainment Station is positioned above Academy and Football, outside this row. */
     return true;
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountTopActions,{once:true});
   else mountTopActions();
   var tries=0;var retry=setInterval(function(){tries++;if(mountTopActions()||tries>=20)clearInterval(retry)},500);
-  var entertainmentObserver=new MutationObserver(function(){
-    var dock=document.getElementById('sakakerTopCenterActions');
-    var entertainment=document.getElementById('sakEmeraldChessIcon');
-    if(dock&&entertainment&&entertainment.parentElement!==dock)dock.appendChild(entertainment);
-  });
-  entertainmentObserver.observe(document.documentElement,{childList:true,subtree:true});
+  /* Removed the observer that forced the station back into the top action row. */
 })();
 </script>
 
