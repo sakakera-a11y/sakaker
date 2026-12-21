@@ -46,13 +46,15 @@ try {
       await reopen.click({ force: true });
       await page.waitForTimeout(150);
     }
-    await page.locator("#sakEmeraldChessIcon").click({ force: true });
+    // Use a real click so an overlapping dock or preview cannot mask broken hit-testing.
+    await page.locator("#sakEmeraldChessIcon").click({ timeout: 10000 });
     await page.waitForSelector("#sakEntertainmentStation[open]", { state: "visible", timeout: 10000 });
-    const music = page.locator('#sakEntertainmentGrid .sak-ent-item[data-action="music"]');
-    if (await music.count() !== 1) throw new Error(`Music action missing at ${width}x${height}`);
-    const arabicLabel = (await music.innerText()).replace(/\s+/g," ").trim();
-    if (!arabicLabel.includes("الاستديو الموسيقي الكامل")) throw new Error(`Wrong music label: ${arabicLabel}`);
-    await music.click();
+    const removed=page.locator('#sakEntertainmentGrid [data-action="music"],#sakEntertainmentGrid [data-action="live"]');
+    if(await removed.count())throw new Error("Removed studio or live-channel action still exists in the station");
+    await page.locator("#sakEntertainmentClose").click();
+    await page.locator("#sakEntertainmentStation").waitFor({state:"hidden"});
+    // Independent controls remain available after removal from the station.
+    await page.locator("#sakStudioShortcut").click({timeout:10000});
     try {
       await page.waitForSelector('#emPanel[data-sak-entertainment-music-studio="1"]', { state: "visible", timeout: 10000 });
     } catch (error) {
@@ -123,9 +125,49 @@ try {
     await page.waitForFunction(() => !document.getElementById("emPanel"));
     await page.waitForTimeout(80);
     const focus = await page.evaluate(() => document.activeElement?.id || "");
-    if (focus !== "sakEmeraldChessIcon") throw new Error(`Focus was not restored at ${width}x${height}: ${focus}`);
+    if (focus !== "sakStudioShortcut") throw new Error(`Focus was not restored at ${width}x${height}: ${focus}`);
 
-    report.push({ viewport: `${width}x${height}`, httpStatus: response?.status() || null, background, studio, focus });
+    // Exercise each original game action using the independent launcher. Do not
+    // bypass hit-testing with JS clicks; ensure the real game UI can be reached.
+    const stationButton=page.locator("#sakEmeraldChessIcon");
+    const launch=async action=>{
+      await stationButton.click({timeout:6000});
+      await page.locator("#sakEntertainmentStation[open]").waitFor({state:"visible",timeout:6000});
+      await page.locator('#sakEntertainmentGrid [data-action="'+action+'"]').click({timeout:6000});
+    };
+    const games={};
+    for(const [action,game,close] of [
+      ["chess","#sakEmeraldChess[open]","#sakEmeraldChess #close"],
+      ["checkers","#sakCastleGameModal #cg-board","#cg-close"],
+      ["snake","#sakCastleGameModal #cg-board","#cg-close"],
+      ["pong","#sakPongArena[open]","#sakPongExit"]
+    ]){
+      await launch(action);
+      const target=page.locator(game);
+      await target.waitFor({state:"visible",timeout:6000});
+      const rect=await target.boundingBox();
+      if(!rect||rect.width<40||rect.height<40)throw new Error("Game has no usable viewport: "+action);
+      games[action]=true;
+      await page.locator(close).click({timeout:6000});
+      await target.waitFor({state:"hidden",timeout:6000});
+    }
+    await launch("pong2");
+    await page.waitForURL("**/pong.html",{timeout:8000});
+    await page.locator("#pongGame-btn").click({timeout:6000});
+    await page.locator("#sakPongArena[open]").waitFor({state:"visible",timeout:6000});
+    games.pong2=true;
+    await page.goto("http://127.0.0.1:9001/index.html",{waitUntil:"domcontentloaded",timeout:30000});
+    await page.evaluate(()=>{
+      document.body.classList.remove("locked");
+      const login=document.getElementById("loginOverlay");
+      if(login){login.style.setProperty("display","none","important");login.setAttribute("aria-hidden","true")}
+    });
+    await stationButton.waitFor({state:"visible",timeout:10000});
+    await launch("solitaire");
+    await page.waitForURL("**/solitaire.html?*",{timeout:8000});
+    await page.locator("#columns").waitFor({state:"visible",timeout:8000});
+    games.solitaire=true;
+    report.push({ viewport: `${width}x${height}`, httpStatus: response?.status() || null, background, studio, focus, games });
     await page.close();
   }
 } finally {

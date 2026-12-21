@@ -39063,8 +39063,25 @@ function closeVideo(){
 </script>
 <!-- Restored only: entertainment, shopping, images-to-video. Source history: 06918e2 and 485dd27. -->
 <!-- SAKAKER ENTERTAINMENT STATION — flying gull launcher -->
+<style id="sak-entertainment-independent-action">
+html body.locked #sakEmeraldChessIcon#sakEmeraldChessIcon{display:none!important;visibility:hidden!important;pointer-events:none!important}
+html body:not(.locked) #sakakerTopCenterActions > #sakEmeraldChessIcon#sakEmeraldChessIcon{
+ position:relative!important;inset:auto!important;transform:none!important;translate:none!important;
+ flex:0 0 64px!important;width:64px!important;min-width:64px!important;max-width:64px!important;
+ height:48px!important;min-height:48px!important;max-height:48px!important;box-sizing:border-box!important;
+ display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+ padding:1px!important;gap:0!important;overflow:visible!important;
+}
+html body #sakakerTopCenterActions #sakEmeraldChessIcon svg{width:34px!important;height:28px!important;flex:none;animation:none!important}
+html body #sakakerTopCenterActions #sakEmeraldChessIcon small{font:700 9px/1.05 Tahoma,Arial,sans-serif!important;white-space:normal!important;max-width:100%;text-align:center!important}
+@media(max-width:600px){
+ html body:not(.locked) #sakakerTopCenterActions > #sakEmeraldChessIcon#sakEmeraldChessIcon{flex-basis:58px!important;width:58px!important;min-width:58px!important;max-width:58px!important;height:44px!important;min-height:44px!important;max-height:44px!important}
+ html body #sakakerTopCenterActions #sakEmeraldChessIcon svg{width:30px!important;height:24px!important}
+ html body #sakakerTopCenterActions #sakEmeraldChessIcon small{font-size:8px!important}
+}
+</style>
+
 <style id="sakaker-chess-launcher-style">
-html body #sakakerAllIconsDock #sakEmeraldChessIcon,
 html body #sakEmeraldChessIcon{position:relative!important;inset:auto!important;flex:0 0 74px!important;width:74px!important;height:80px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#e2fff3!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation!important;overflow:visible!important;font:700 11px/1.2 Tahoma,Arial,sans-serif!important;transform:none!important}
 #sakEmeraldChessIcon svg{width:66px;height:58px;overflow:visible;filter:drop-shadow(0 0 7px #a6ffdd);animation:sakChessFlight 3.4s ease-in-out infinite}
 #sakEmeraldChessIcon .sak-chess-wing{transform-origin:39px 35px;animation:sakChessWing 1.6s ease-in-out infinite alternate}
@@ -39089,7 +39106,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
 #sakEntertainmentStation .sak-ent-item:hover,#sakEntertainmentStation .sak-ent-item:focus-visible{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 0 18px rgba(81,255,222,.62);outline:2px solid #ffe99e;outline-offset:2px}
 #sakEntertainmentStation .sak-ent-item .sak-ent-symbol{font-size:34px;line-height:1}
 #sakEntertainmentStation .sak-ent-item[data-action="chess"]{grid-column:1/-1;background:linear-gradient(145deg,rgba(63,43,6,.88),rgba(4,62,58,.9))}
-@media(max-width:700px){html body #sakakerAllIconsDock #sakEmeraldChessIcon{flex-basis:54px!important;width:54px!important;height:62px!important}#sakEmeraldChessIcon svg{width:49px;height:43px}#sakEmeraldChessIcon small{font-size:8px!important}#sakEntertainmentStation{padding:7px}#sakEntertainmentStation .sak-ent-panel{padding:13px;border-radius:18px}#sakEntertainmentGrid{grid-template-columns:1fr;gap:9px}#sakEntertainmentStation .sak-ent-item{min-height:72px;flex-direction:row;justify-content:flex-start;text-align:start}#sakEntertainmentStation .sak-ent-item[data-action="chess"]{grid-column:auto}#sakEntertainmentStation .sak-ent-item .sak-ent-symbol{font-size:28px}}
+@media(max-width:700px){#sakEmeraldChessIcon svg{width:49px;height:43px}#sakEmeraldChessIcon small{font-size:8px!important}#sakEntertainmentStation{padding:7px}#sakEntertainmentStation .sak-ent-panel{padding:13px;border-radius:18px}#sakEntertainmentGrid{grid-template-columns:1fr;gap:9px}#sakEntertainmentStation .sak-ent-item{min-height:72px;flex-direction:row;justify-content:flex-start;text-align:start}#sakEntertainmentStation .sak-ent-item[data-action="chess"]{grid-column:auto}#sakEntertainmentStation .sak-ent-item .sak-ent-symbol{font-size:28px}}
 @media(prefers-reduced-motion:reduce){#sakEmeraldChessIcon svg,#sakEmeraldChessIcon .sak-chess-wing,#sakEntertainmentStation .sak-ent-item{animation:none!important;transition:none!important}}
 </style>
 <script id="sakaker-chess-launcher-js">
@@ -39117,7 +39134,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    if(modal)return modal;
    modal=document.createElement('dialog');
    modal.id='sakEntertainmentStation';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','sakEntertainmentTitle');
-   modal.innerHTML='<div class="sak-ent-panel"><div class="sak-ent-head"><h2 id="sakEntertainmentTitle"></h2><button id="sakEntertainmentClose" type="button" aria-label="Close">×</button></div><div id="sakEntertainmentGrid"><button class="sak-ent-item" type="button" data-action="live"><span class="sak-ent-symbol">📺</span><span></span></button><button class="sak-ent-item" type="button" data-action="music"><span class="sak-ent-symbol">🎹</span><span></span></button><button class="sak-ent-item" type="button" data-action="creative"><span class="sak-ent-symbol">🎨</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong2"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="solitaire"><span class="sak-ent-symbol">♠</span><span></span></button><button class="sak-ent-item" type="button" data-action="chat"><span class="sak-ent-symbol">💬</span><span></span></button><button class="sak-ent-item" type="button" data-action="chess"><span class="sak-ent-symbol">♞</span><span></span></button><button class="sak-ent-item" type="button" data-action="checkers"><span class="sak-ent-symbol">⚫</span><span></span></button><button class="sak-ent-item" type="button" data-action="snake"><span class="sak-ent-symbol">🐍</span><span></span></button></div></div>';
+   modal.innerHTML='<div class="sak-ent-panel"><div class="sak-ent-head"><h2 id="sakEntertainmentTitle"></h2><button id="sakEntertainmentClose" type="button" aria-label="Close">×</button></div><div id="sakEntertainmentGrid"><button class="sak-ent-item" type="button" data-action="creative"><span class="sak-ent-symbol">🎨</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong2"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="solitaire"><span class="sak-ent-symbol">♠</span><span></span></button><button class="sak-ent-item" type="button" data-action="chat"><span class="sak-ent-symbol">💬</span><span></span></button><button class="sak-ent-item" type="button" data-action="chess"><span class="sak-ent-symbol">♞</span><span></span></button><button class="sak-ent-item" type="button" data-action="checkers"><span class="sak-ent-symbol">⚫</span><span></span></button><button class="sak-ent-item" type="button" data-action="snake"><span class="sak-ent-symbol">🐍</span><span></span></button></div></div>';
    document.body.appendChild(modal);
    $('sakEntertainmentClose').addEventListener('click',closePanel);
    modal.addEventListener('click',e=>{if(e.target===modal)closePanel()});modal.addEventListener('cancel',e=>{e.preventDefault();closePanel()});
@@ -39130,11 +39147,11 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    modal.dir=en()?'ltr':'rtl';
    const title=$('sakEntertainmentTitle');if(title)title.textContent=en()?'Entertainment Station':'المحطة الترفيهية';
    const close=$('sakEntertainmentClose');if(close){close.title=en()?'Close':'إغلاق';close.setAttribute('aria-label',close.title)}
-   const names={live:en()?'Live Channels':'القنوات المباشرة',music:en()?'Full Music Studio':'الاستديو الموسيقي الكامل',creative:en()?'Creative Studio':'الاستديو الإبداعي',pong:en()?'Pong Game':'لعبة البونج',pong2:en()?'Pong 2':'بونج 2',solitaire:en()?'Solitaire':'سوليتير',chat:en()?'Chat':'الشات',chess:en()?'Chess Game':'لعبة الشطرنج',checkers:en()?'Checkers':'لعبة الداما',snake:en()?'Snake':'لعبة الثعبان'};
+   const names={creative:en()?'Creative Studio':'الاستديو الإبداعي',pong:en()?'Pong Game':'لعبة البونج',pong2:en()?'Pong 2':'بونج 2',solitaire:en()?'Solitaire':'سوليتير',chat:en()?'Chat':'الشات',chess:en()?'Chess Game':'لعبة الشطرنج',checkers:en()?'Checkers':'لعبة الداما',snake:en()?'Snake':'لعبة الثعبان'};
    modal.querySelectorAll('.sak-ent-item').forEach(item=>{const span=item.querySelector('span:last-child');if(span)span.textContent=names[item.dataset.action]||item.dataset.action;item.title=names[item.dataset.action]||'';item.setAttribute('aria-label',item.title)});
    const musicPanel=$('emPanel');
    if(musicPanel?.dataset.sakEntertainmentMusicStudio==='1'){
-     const musicTitle=names.music;
+     const musicTitle=en()?'Full Music Studio':'الاستديو الموسيقي الكامل';
      musicPanel.setAttribute('aria-label',musicTitle);
    }
  }
@@ -39273,8 +39290,6 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
  }
  function launch(action){
    closePanel();
-   if(action==='live'){clickTarget('liveFlasher','القنوات المباشرة لم تكتمل جاهزيتها بعد. أعد المحاولة.','Live Channels are still loading. Please try again.');return}
-   if(action==='music'){openMusicStudio();return}
    if(action==='chess'){openChess();return}
    if(action==='checkers'){openCastleGame('openCheckers');return}
    if(action==='snake'){openCastleGame('openSnake');return}
@@ -39292,13 +39307,16 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    });
  }
  function mount(){
-   const dock=$('sakakerAllIconsDock');if(!dock)return;
+   const top=$('sakakerTopCenterActions');if(!top)return;
    button=$('sakEmeraldChessIcon');
    if(!button){
      button=document.createElement('button');button.id='sakEmeraldChessIcon';button.type='button';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','sakEntertainmentStation');button.dataset.sakRole='entertainment-station';
      button.innerHTML='<svg viewBox="0 0 88 68" aria-hidden="true"><defs><linearGradient id="sakChessBirdMetal" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#d1eee5"/><stop offset="1" stop-color="#639b94"/></linearGradient></defs><path d="M38 38 18 49 12 44 25 35Z" fill="#e3fff4" stroke="#254b4d" stroke-width="1.4"/><path class="sak-chess-wing" d="M38 37C25 25 10 22 3 8C20 12 34 17 45 32L43 38Z" fill="url(#sakChessBirdMetal)" stroke="#234c4d" stroke-width="1.3"/><path class="sak-chess-wing" d="M42 34C52 19 69 14 78 5C76 22 67 32 49 41Z" fill="url(#sakChessBirdMetal)" stroke="#234c4d" stroke-width="1.3"/><path d="M25 37C29 30 39 28 46 33C52 34 51 27 52 18C53 8 62 8 67 12L75 15 67 19C64 18 60 17 59 22C60 34 55 43 45 44C37 46 29 43 25 37Z" fill="url(#sakChessBirdMetal)" stroke="#254b4d" stroke-width="1.5"/><path d="m67 13 13 4-13 2Z" fill="#e7bb53" stroke="#8b5b26"/><circle cx="64" cy="13" r="1.7" fill="#102529"/><path d="m39 43-3 7m10-7-2 7" stroke="#d9b967" stroke-width="2"/></svg><small></small>';
-     dock.append(button);button.addEventListener('click',openPanel);
+     button.addEventListener('click',openPanel);
    }
+   const ai=$('sakakerAIToolsLauncher');
+   if(button.parentElement!==top)top.append(button);
+   if(ai?.parentElement===top&&ai.nextElementSibling!==button)ai.after(button);
    const tools=$('sakakerTopTools');
    if(tools&&!$('sakStudioShortcut')){
      const shortcut=document.createElement('button');
@@ -39330,15 +39348,15 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
 <!-- تم إلغاء إنشاء أيقونة مشغل الصوت والفيديو المستقلة؛ الوصول متاح من فهرس القلعة -->
 
 <style id="sak-restored-launchers-layout">
-html body #sakakerAllIconsDock :is(#sakEmeraldChessIcon,#sakShoppingIcon,#sakAudioVideoIcon){
+html body #sakakerAllIconsDock :is(#sakShoppingIcon,#sakAudioVideoIcon){
  position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
  width:var(--sak-cell,56px)!important;height:var(--sak-row,76px)!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
  padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;transform:none!important;clip-path:none!important;
  color:#d0ffec!important;cursor:pointer!important;pointer-events:auto!important;text-decoration:none!important;overflow:visible!important;
 }
-html body #sakakerAllIconsDock :is(#sakEmeraldChessIcon,#sakShoppingIcon,#sakAudioVideoIcon) svg{width:var(--sak-cell,56px)!important;height:var(--sak-cell,56px)!important;flex-shrink:0;filter:drop-shadow(0 0 5px #7effd2)}
-html body #sakakerAllIconsDock :is(#sakEmeraldChessIcon,#sakShoppingIcon,#sakAudioVideoIcon) small{font:700 9px/1.2 Tahoma,Arial,sans-serif!important;white-space:normal!important;text-align:center!important;color:#d0ffec!important;text-shadow:0 1px 3px #000}
-html body #sakakerAllIconsDock :is(#sakEmeraldChessIcon,#sakShoppingIcon,#sakAudioVideoIcon):focus-visible{outline:2px solid #ffe399!important;outline-offset:2px}
+html body #sakakerAllIconsDock :is(#sakShoppingIcon,#sakAudioVideoIcon) svg{width:var(--sak-cell,56px)!important;height:var(--sak-cell,56px)!important;flex-shrink:0;filter:drop-shadow(0 0 5px #7effd2)}
+html body #sakakerAllIconsDock :is(#sakShoppingIcon,#sakAudioVideoIcon) small{font:700 9px/1.2 Tahoma,Arial,sans-serif!important;white-space:normal!important;text-align:center!important;color:#d0ffec!important;text-shadow:0 1px 3px #000}
+html body #sakakerAllIconsDock :is(#sakShoppingIcon,#sakAudioVideoIcon):focus-visible{outline:2px solid #ffe399!important;outline-offset:2px}
 </style>
 
 
@@ -40993,7 +41011,7 @@ html body #emeraldMusicHost #emPanel .emBlack{
 
 
 <style id="sakaker-main-dock-closed-by-default-v8">html body #sakakerAllIconsDock:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
-<script defer src="/assets/main-dock-requested-icons.js?v=20261221-unified-castle-media"></script>
+<script defer src="/assets/main-dock-requested-icons.js?v=20261221-entertainment-top"></script>
 
 
 
@@ -41273,6 +41291,23 @@ html body.locked #videoBoxFixed{
      gap=Math.max(gap,Math.ceil(innerHeight-box.top+6));
    }
    if(actions.style.getPropertyValue('--sak-actions-gap')!==gap+'px')actions.style.setProperty('--sak-actions-gap',gap+'px');
+   // Reserve the independent actions' actual screen area instead of letting
+   // the expanded dock cover the entertainment (or AI) button on small screens.
+   const dock=document.getElementById('sakakerAllIconsDock');
+   if(dock?.classList.contains('sakaker-main-menu-open')){
+    const quick=actions.getBoundingClientRect(),panel=dock.getBoundingClientRect();
+    const defaultTop=vw<=480?116:120;
+    let top=defaultTop,max=Math.max(1,vh-top-12);
+    if(quick.width&&quick.height&&panel.width&&quick.left<panel.right+4&&quick.right>panel.left-4){
+     const above=Math.floor(quick.top-defaultTop-8);
+     const below=Math.floor(vh-Math.max(defaultTop,quick.bottom+8)-12);
+     if(above>=120||above>=below)max=Math.max(1,above);
+     else{top=Math.ceil(Math.max(defaultTop,quick.bottom+8));max=Math.max(1,below);}
+    }
+    for(const [key,value] of Object.entries({'--sak-dock-quick-top':top+'px','--sak-dock-quick-limit':max+'px'})){
+     if(dock.style.getPropertyValue(key)!==value)dock.style.setProperty(key,value);
+    }
+   }
   }
   const blockers=['sakakerTopTools','logoutButton','sakakerDockReopenButton','siteLangToggle'].map(id=>document.getElementById(id)?.getBoundingClientRect()).filter(r=>r?.width&&r?.height);
   for(let pass=0;pass<blockers.length;pass++)for(const r of blockers){
@@ -41301,7 +41336,7 @@ html body.locked #videoBoxFixed{
  function schedule(){if(queued)return;queued=true;requestAnimationFrame(place);}
  function language(){if(circle)circle.setAttribute('aria-label',document.documentElement.lang==='en'?'Open video':'فتح الفيديو');}
  language();new MutationObserver(language).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- new MutationObserver(records=>{if(records.some(r=>r.type==='childList'||r.target===document.body||r.target.id==='sakakerDockReopenButton'||r.target.id==='logoutButton'))schedule();}).observe(document.body,{attributes:true,attributeFilter:['class','style','hidden'],childList:true,subtree:true});
+ new MutationObserver(records=>{if(records.some(r=>r.type==='childList'||r.target===document.body||r.target.id==='sakakerDockReopenButton'||r.target.id==='logoutButton'||(r.target.id==='sakakerAllIconsDock'&&r.attributeName==='class')))schedule();}).observe(document.body,{attributes:true,attributeFilter:['class','style','hidden'],childList:true,subtree:true});
  if(frame)new MutationObserver(()=>{if(document.body.classList.contains('locked')&&frame.getAttribute('src')!=='about:blank')frame.setAttribute('src','about:blank');}).observe(frame,{attributes:true,attributeFilter:['src']});
  window.visualViewport?.addEventListener('resize',schedule);window.visualViewport?.addEventListener('scroll',schedule);addEventListener('resize',schedule);addEventListener('load',schedule);addEventListener('pageshow',schedule);schedule();
 })();
@@ -41858,7 +41893,7 @@ html body #sakGlobalPayment #sakakerBusinessIcon{
  'use strict';
  const dockId='sakakerAllIconsDock';
  const groupIds=['sakakerUtilityDock','sakakerCenterFeatureDock','sakUtilityRow'];
- const launcherIds=['emeraldLibraryButton','shipIcon_new','pongGame-btn','sakMapLauncher','sakShoppingIcon','sakCastleForumIcon','sakCreativeIcon','sakChatIcon','sakEmeraldChessIcon','sakakerMapPaymentDock','sakThoughtsStoriesDockIcon'];
+ const launcherIds=['emeraldLibraryButton','shipIcon_new','pongGame-btn','sakMapLauncher','sakShoppingIcon','sakCastleForumIcon','sakCreativeIcon','sakChatIcon','sakakerMapPaymentDock','sakThoughtsStoriesDockIcon'];
  let queued=false;
  function collect(){
   queued=false;
@@ -41905,7 +41940,7 @@ html body #sakGlobalPayment #sakakerBusinessIcon{
 
 <style id="sakaker-unified-dock-all-launchers-v1">
 /* كل أدوات الإطلاق التي جُمعت داخل الرصيف تخضع لحالة الفتح والإغلاق نفسها */
-html body #sakakerAllIconsDock.sakaker-main-menu-open > :is(#sakMapLauncher,#sakShoppingIcon,#sakCastleForumIcon,#sakCreativeIcon,#sakChatIcon,#sakEmeraldChessIcon,#sakakerMapPaymentDock){
+html body #sakakerAllIconsDock.sakaker-main-menu-open > :is(#sakMapLauncher,#sakShoppingIcon,#sakCastleForumIcon,#sakCreativeIcon,#sakChatIcon,#sakakerMapPaymentDock){
   position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
   transform:none!important;flex:0 0 58px!important;width:58px!important;height:58px!important;
   min-width:58px!important;min-height:58px!important;max-width:58px!important;max-height:58px!important;
@@ -42799,7 +42834,7 @@ html body #sakakerBusinessAd{
 <style id="sakaker-dock-floating-items-v3">
 /* Floating launchers become ordinary dock tiles while the dock is open. */
 html body #sakakerAllIconsDock.sakaker-main-menu-open > :is(
-  #sakakerBusinessAd,#facebookVideoIcon,#pongGame-btn,#sakEmeraldChessIcon,
+  #sakakerBusinessAd,#facebookVideoIcon,#pongGame-btn,
   #liveFlasher,#emeraldLibraryButton,#shipIcon_new,#emOpenBtn,#sakakerMapIcon
 ){
   position:relative!important;
@@ -42842,7 +42877,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd{
  'use strict';
  const dockId='sakakerAllIconsDock';
  const extraIds=[
-  'facebookVideoIcon','pongGame-btn','sakEmeraldChessIcon',
+  'facebookVideoIcon','pongGame-btn',
   'emOpenBtn','sakakerMapIcon','emeraldLibraryButton',
 'sakShoppingIcon','sakCreativeIcon','sakChatIcon',
   'sakAgeCard','sakakerOfficialYoutubeCard',
@@ -42890,7 +42925,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd{
 html body #sakakerAllIconsDock.sakaker-main-menu-collapsed{
   display:none!important;visibility:hidden!important;pointer-events:none!important;
 }
-html body #sakakerAllIconsDock.sakaker-main-menu-open > :is(#sakMapLauncher,#liveFlasher,#emeraldLibraryButton,#shipIcon_new,#pongGame-btn,#sakShoppingIcon,#sakEmeraldChessIcon,#sakChatIcon,#sakCreativeIcon){
+html body #sakakerAllIconsDock.sakaker-main-menu-open > :is(#sakMapLauncher,#liveFlasher,#emeraldLibraryButton,#shipIcon_new,#pongGame-btn,#sakShoppingIcon,#sakChatIcon,#sakCreativeIcon){
   position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
   transform:none!important;translate:none!important;visibility:visible!important;pointer-events:auto!important;
 }
@@ -42905,7 +42940,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakMapLauncher{
  const managedIds=[
   'sakMapLauncher','sakakerMapIcon','emeraldLibraryButton',
   'shipIcon_new','pongGame-btn','sakShoppingIcon',
-  'sakEmeraldChessIcon','sakChatIcon','sakCreativeIcon','facebookVideoIcon',
+  'sakChatIcon','sakCreativeIcon','facebookVideoIcon',
 'sakAgeCard','sakakerOfficialYoutubeCard','visitorPostsCard',
   'sakCastleTourBtn','castleStoriesIndexCard','sakCastleForumIcon',
   'sakCastleStoriesBtn','emOpenBtn'
@@ -42946,7 +42981,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakMapLauncher{
 /* Keep independent header controls and the castle index untouched.
    Every other floating launcher is shown/hidden by the same dock state. */
 html body.sakaker-dock-closed :is(
-  #facebookVideoIcon,#pongGame-btn,#sakEmeraldChessIcon,
+  #facebookVideoIcon,#pongGame-btn,
   #liveFlasher,#emeraldLibraryButton,#shipIcon_new,#sakakerMapIcon,
   #sakMapLauncher,#sakShoppingIcon,#sakCreativeIcon,#sakChatIcon,
   #sakCastleTourBtn,#castleStoriesIndexCard,#sakCastleForumIcon,
@@ -42955,7 +42990,7 @@ html body.sakaker-dock-closed :is(
   visibility:hidden!important;opacity:0!important;pointer-events:none!important;
 }
 html body:not(.sakaker-dock-closed) :is(
-  #facebookVideoIcon,#pongGame-btn,#sakEmeraldChessIcon,
+  #facebookVideoIcon,#pongGame-btn,
   #liveFlasher,#emeraldLibraryButton,#shipIcon_new,#sakakerMapIcon,
   #sakMapLauncher,#sakShoppingIcon,#sakCreativeIcon,#sakChatIcon,
   #sakCastleTourBtn,#castleStoriesIndexCard,#sakCastleForumIcon,
@@ -42969,7 +43004,7 @@ html body:not(.sakaker-dock-closed) :is(
  'use strict';
  const dockId='sakakerAllIconsDock';
  const managed=[
-  'facebookVideoIcon','pongGame-btn','sakEmeraldChessIcon',
+  'facebookVideoIcon','pongGame-btn',
   'emeraldLibraryButton','shipIcon_new','sakakerMapIcon',
   'sakMapLauncher','sakShoppingIcon','sakCreativeIcon','sakChatIcon',
 'sakAgeCard','sakakerOfficialYoutubeCard','visitorPostsCard',
@@ -45757,7 +45792,8 @@ html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-m
   justify-content:center!important;justify-items:center!important;
   align-content:start!important;align-items:center!important;
   padding-inline:10px!important;
-  max-height:min(62dvh,calc(100dvh - 132px))!important;
+  top:var(--sak-dock-quick-top,120px)!important;bottom:auto!important;
+  max-height:min(62dvh,calc(100dvh - 132px),var(--sak-dock-quick-limit,100dvh))!important;
   scrollbar-gutter:auto;
   overflow-x:hidden!important;
   overflow-y:auto!important;
@@ -45769,6 +45805,7 @@ html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-m
   html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-main-menu-open{
     --sak-compact-cell:66px;
     --sak-compact-gap:4px;
+    top:var(--sak-dock-quick-top,116px)!important;
     width:min(410px,calc(100vw - 20px))!important;
     max-width:calc(100vw - 20px)!important;
     grid-auto-rows:minmax(72px,auto)!important;
@@ -45810,11 +45847,10 @@ html body #sakCastleIndexModal#sakCastleIndexModal .sak-index-link{
     grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr))!important;gap:5px!important;
   }
 }
-/* Nine game cards form a complete 3 by 3 grid instead of a long single column
-   or a special full-width chess row. Keep its distinct artwork and colour. */
+/* Eight independent entertainment cards: two balanced rows on wider screens. */
 html body #sakEntertainmentStation#sakEntertainmentStation #sakEntertainmentGrid,
 html body #sakEntertainmentStationRuntime#sakEntertainmentStationRuntime #sakEntertainmentGridRuntime{
-  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
   gap:6px!important;align-items:stretch!important;
 }
 html body #sakEntertainmentStation#sakEntertainmentStation .sak-ent-head{margin-bottom:10px!important}
@@ -45833,16 +45869,11 @@ html body #sakEntertainmentStationRuntime#sakEntertainmentStationRuntime .sak-en
   }
   html body #sakEntertainmentStation#sakEntertainmentStation .sak-ent-symbol{font-size:26px!important}
 }
-@media(max-width:300px){
+@media(max-width:360px){
   html body #sakEntertainmentStation#sakEntertainmentStation #sakEntertainmentGrid,
   html body #sakEntertainmentStationRuntime#sakEntertainmentStationRuntime #sakEntertainmentGridRuntime{
     grid-template-columns:repeat(2,minmax(0,1fr))!important;
   }
-}
-/* Fill the final entertainment row cleanly when the tenth tile is added. */
-@media(min-width:301px){
-  html body #sakEntertainmentStation#sakEntertainmentStation #sakEntertainmentGrid .sak-ent-item:last-child,
-  html body #sakEntertainmentStationRuntime#sakEntertainmentStationRuntime #sakEntertainmentGridRuntime .sak-ent-item:last-child{grid-column:1/-1!important}
 }
 /* Compact the existing login stack without hiding or moving any controls. */
 html body.locked #loginOverlay#loginOverlay{gap:6px!important}
