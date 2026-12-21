@@ -284,6 +284,26 @@ try {
         };
       });
 
+      const entertainment=page.locator("#sakEmeraldChessIcon");
+      const checkEntertainmentPlacement=()=>page.evaluate(()=>{
+        const e=document.getElementById("sakEmeraldChessIcon"),ai=document.getElementById("sakakerAIToolsLauncher");
+        if(!e||!ai)return false;
+        const r=e.getBoundingClientRect(), a=ai.getBoundingClientRect(),style=getComputedStyle(e);
+        return e.parentElement?.id==="sakakerTopCenterActions"&&ai.nextElementSibling===e&&
+          document.querySelectorAll("#sakEmeraldChessIcon").length===1&&
+          !e.closest("#sakakerAllIconsDock")&&style.display!=="none"&&style.visibility!=="hidden"&&Number(style.opacity)>0&&
+          r.width>=44&&r.height>=44&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1&&
+          Math.abs((r.top+r.bottom)-(a.top+a.bottom))<=16;
+      });
+      await entertainment.waitFor({state:"visible",timeout:10000});
+      row.entertainmentClosedPlacement=await checkEntertainmentPlacement();
+      // Open from the independent quick action while the dock is still closed.
+      await entertainment.click({timeout:5000});
+      const independentStation=page.locator("#sakEntertainmentStation");
+      await independentStation.waitFor({state:"visible",timeout:5000});
+      await independentStation.locator("#sakEntertainmentClose").click();
+      await independentStation.waitFor({state:"hidden"});
+      row.entertainmentIndependentOpen=await entertainment.evaluate(e=>document.activeElement===e);
       const reopen = page.locator("#sakakerDockReopenButton");
       await reopen.waitFor({ state: "visible", timeout: 10000 });
       row.dockReopenButtonVisible = await reopen.isVisible().catch(() => false);
@@ -347,7 +367,7 @@ try {
           inViewport:r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1};
       });
       // The real entertainment launcher must open a tightly packed three-column grid.
-      const entertainment=page.locator("#sakEmeraldChessIcon");
+      row.entertainmentOpenPlacement=await checkEntertainmentPlacement();
       if(await entertainment.isVisible()){
         await entertainment.scrollIntoViewIfNeeded();
         await entertainment.click({timeout:5000});
@@ -569,7 +589,8 @@ try {
       if (!row.dockTargets.count) addFailure(row, "no visible dock targets found");
       if (!row.compactDock?.inViewport || row.compactDock.columns<3 || row.compactDock.gap>6 || row.compactDock.rowGap>6) addFailure(row,"compact dock layout failed");
       if (!row.indexCompact) addFailure(row,"compact index layout failed");
-      if (row.entertainmentLayout && (row.entertainmentLayout.count!==10 || !row.entertainmentLayout.solitaireAdjacent || row.entertainmentLayout.columns!==3 || row.entertainmentLayout.rows!==4 || row.entertainmentLayout.gap>6 || !row.entertainmentLayout.allInside)) addFailure(row,"compact entertainment layout failed");
+      if (!row.entertainmentClosedPlacement||!row.entertainmentOpenPlacement||!row.entertainmentIndependentOpen) addFailure(row,"Entertainment launcher is not independently accessible beside AI");
+      if (!row.entertainmentLayout || (row.entertainmentLayout.count!==10 || !row.entertainmentLayout.solitaireAdjacent || row.entertainmentLayout.columns!==3 || row.entertainmentLayout.rows!==4 || row.entertainmentLayout.gap>6 || !row.entertainmentLayout.allInside)) addFailure(row,"compact entertainment layout failed");
       if (row.dockTargets.blocked.length) addFailure(row, "one or more dock targets are covered");
       if (row.retiredVisibleInDock.length) addFailure(row, "retired index-only launchers are visible in the dock");
       if (!row.shoppingDialogOpened) addFailure(row, "shopping launcher did not open its dialog");
