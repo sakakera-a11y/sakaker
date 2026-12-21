@@ -473,7 +473,7 @@ function ensureStationButton(){
   }
   if(current.parentElement!==document.body)document.body.appendChild(current);
   current.style.setProperty('position','fixed','important');
-  current.style.setProperty('left','max(8px, calc(env(safe-area-inset-left) + 8px))','important');
+  current.style.setProperty('left','calc(max(8px, env(safe-area-inset-left)) + 43px)','important');
   current.style.setProperty('right','auto','important');
   current.style.setProperty('bottom','calc(var(--sak-academy-countdown-bottom, 90px) + 64px)','important');
   current.style.setProperty('top','auto','important');
