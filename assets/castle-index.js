@@ -30,11 +30,14 @@
       ['live','📺','البث والإذاعة','Live TV & radio'],
       ['radio','📻','إذاعة أم كلثوم','Umm Kulthum radio'],
       ['player','🎧','المشغّل والمحوّل','Player & converter'],
+      ['age','🎂','حاسبة العمر','Age calculator'],
       ['musicStudio','🎹','استوديو الموسيقى','Music studio'],
       ['creative','🎨','الاستوديو الإبداعي','Creative studio'],
       ['chess','♟️','الشطرنج','Chess'],
       ['pong','🏓','بونج','Pong'],
-      ['youtube','▶️','قناة سكاكر على يوتيوب','Sakaker YouTube channel']
+      ['youtube','▶️','قناة سكاكر على يوتيوب','Sakaker YouTube channel'],
+      ['siteNews','📰','أخبار الموقع','Site news'],
+      ['audioVideo','🎞️','الصوت والفيديو','Audio & video']
     ]},
     { ar:'المجتمع والتواصل', en:'Community & social', items:[
       ['forum','💬','منتدى القلعة','Castle forum'],
