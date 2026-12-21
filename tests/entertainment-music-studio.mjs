@@ -49,11 +49,12 @@ try {
     // Use a real click so an overlapping dock or preview cannot mask broken hit-testing.
     await page.locator("#sakEmeraldChessIcon").click({ timeout: 10000 });
     await page.waitForSelector("#sakEntertainmentStation[open]", { state: "visible", timeout: 10000 });
-    const music = page.locator('#sakEntertainmentGrid .sak-ent-item[data-action="music"]');
-    if (await music.count() !== 1) throw new Error(`Music action missing at ${width}x${height}`);
-    const arabicLabel = (await music.innerText()).replace(/\s+/g," ").trim();
-    if (!arabicLabel.includes("الاستديو الموسيقي الكامل")) throw new Error(`Wrong music label: ${arabicLabel}`);
-    await music.click();
+    const removed=page.locator('#sakEntertainmentGrid [data-action="music"],#sakEntertainmentGrid [data-action="live"]');
+    if(await removed.count())throw new Error("Removed studio or live-channel action still exists in the station");
+    await page.locator("#sakEntertainmentClose").click();
+    await page.locator("#sakEntertainmentStation").waitFor({state:"hidden"});
+    // Independent controls remain available after removal from the station.
+    await page.locator("#sakStudioShortcut").click({timeout:10000});
     try {
       await page.waitForSelector('#emPanel[data-sak-entertainment-music-studio="1"]', { state: "visible", timeout: 10000 });
     } catch (error) {
@@ -124,7 +125,7 @@ try {
     await page.waitForFunction(() => !document.getElementById("emPanel"));
     await page.waitForTimeout(80);
     const focus = await page.evaluate(() => document.activeElement?.id || "");
-    if (focus !== "sakEmeraldChessIcon") throw new Error(`Focus was not restored at ${width}x${height}: ${focus}`);
+    if (focus !== "sakStudioShortcut") throw new Error(`Focus was not restored at ${width}x${height}: ${focus}`);
 
     // Exercise each original game action using the independent launcher. Do not
     // bypass hit-testing with JS clicks; ensure the real game UI can be reached.
