@@ -33472,194 +33472,19 @@ body.sak-media-heavy-open #emOpenBtn{
   }
 
   function ensureBackgroundVideo(){
-    if(!document.body || !loggedIn()) return null;
-
-    let video = bgVideo();
-
-    if(video) return video;
-
-    ensurePreconnect();
-
-    video = document.createElement('video');
-
-    video.id =
-      'sakakerMainVideoBackground';
-
-    video.autoplay = true;
-    video.loop = true;
-    video.muted = true;
-    video.playsInline = true;
-
-    video.preload = 'auto';
-
-    video.defaultPlaybackRate = 1.0;
-    video.playbackRate = 1.0;
-    if('preservesPitch' in video) video.preservesPitch = true;
-
-    video.setAttribute('muted','');
-    video.setAttribute('autoplay','');
-    video.setAttribute('loop','');
-    video.setAttribute('playsinline','');
-    video.setAttribute('webkit-playsinline','');
-    video.setAttribute('disablepictureinpicture','');
-    video.setAttribute('aria-hidden','true');
-
-    const source =
-      document.createElement('source');
-
-    source.src = BG_VIDEO_URL;
-    source.type = 'video/mp4';
-
-    video.appendChild(source);
-
-    function rate(){
-      video.defaultPlaybackRate = 1.0;
-      video.playbackRate = 1.0;
-    }
-
-    function showWhenPlaying(){
-      rate();
-
-      if(
-        !document.body.classList.contains(
-          'sak-media-heavy-open'
-        )
-      ){
-        video.classList.add(
-          'sak-bg-playing'
-        );
-      }
-    }
-
-    function fallbackDuringBuffer(){
-      /*
-        لا نخفي الفيديو أثناء buffering/stalled.
-        إبقاء آخر إطار ظاهر يمنع تحول الخلفية إلى شاشة سوداء.
-      */
-      if(
-        loggedIn() &&
-        !document.body.classList.contains('sak-media-heavy-open')
-      ){
-        video.classList.add('sak-bg-playing');
-      }
-    }
-
-    video.addEventListener(
-      'loadedmetadata',
-      rate
-    );
-
-    video.addEventListener(
-      'canplay',
-      rate
-    );
-
-    video.addEventListener(
-      'playing',
-      showWhenPlaying
-    );
-
-    video.addEventListener(
-      'waiting',
-      fallbackDuringBuffer
-    );
-
-    video.addEventListener(
-      'stalled',
-      fallbackDuringBuffer
-    );
-
-    video.dataset.sakakerLoopGuard = '1';
-
-    video.addEventListener(
-      'timeupdate',
-      function(){
-        if(
-          Number.isFinite(video.duration) &&
-          video.duration > 1 &&
-          video.currentTime >= video.duration - 0.06
-        ){
-          try{
-            video.currentTime = 0.02;
-          }catch(e){}
-        }
-      }
-    );
-
-    video.addEventListener(
-      'error',
-      function(){
-        fallbackDuringBuffer();
-
-        clearTimeout(bgRetryTimer);
-
-        bgRetryTimer =
-          setTimeout(
-            function(){
-              if(!loggedIn()) return;
-
-              try{
-                video.load();
-
-                const p =
-                  video.play();
-
-                if(
-                  p &&
-                  typeof p.catch ===
-                  'function'
-                ){
-                  p.catch(function(){});
-                }
-              }catch(e){}
-            },
-            2500
-          );
-      }
-    );
-
-    document.body.insertBefore(
-      video,
-      document.body.firstChild
-    );
-
-    return video;
+    /* Site background is the new static artwork; never create a video layer. */
+    return null;
   }
 
   function playBackground(){
-    if(!loggedIn() || document.hidden || document.body.classList.contains('sak-media-heavy-open')){
-      const current=bgVideo();
-      if(current) try{current.pause()}catch(e){}
-      return;
-    }
-const video =
-      ensureBackgroundVideo();
-
-    if(!video) return;
-
-    video.defaultPlaybackRate = 1.0;
-    video.playbackRate = 1.0;
-
-    try{
-      const p =
-        video.play();
-
-      if(
-        p &&
-        typeof p.catch ===
-        'function'
-      ){
-        p.catch(function(){});
-      }
-
-    }catch(e){}
+    /* Retired legacy main-site video background. */
+    const video=bgVideo();
+    if(video){try{video.pause();}catch(_){} video.remove();}
   }
 
   function pauseBackground(){
-    const video = bgVideo();
-    if(!video) return;
-    video.classList.remove('sak-bg-playing');
-    try{ video.pause(); }catch(e){}
+    const video=bgVideo();
+    if(video){try{video.pause();}catch(_){} video.remove();}
   }
 
   /* =======================================================
@@ -39072,7 +38897,7 @@ html body #sakEmeraldChessIcon{position:relative!important;inset:auto!important;
 #sakEmeraldChessIcon:focus-visible{outline:2px solid #ffe399!important;border-radius:10px!important}
 #sakakerTopCenterActions{position:fixed!important;top:max(12px,env(safe-area-inset-top))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;z-index:2147483000!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;pointer-events:none!important}
 #sakakerTopCenterActions>*{pointer-events:auto!important}
-#sakakerTopCenterActions #sakEmeraldChessIcon{position:relative!important;inset:auto!important;flex:0 0 48px!important;width:48px!important;height:52px!important;min-width:48px!important;min-height:52px!important;margin:0!important;padding:0!important}
+#sakakerTopCenterActions #sakEmeraldChessIcon{display:none!important}
 #sakakerTopCenterActions #sakEmeraldChessIcon svg{width:44px!important;height:40px!important}
 #sakakerTopCenterActions #sakEmeraldChessIcon small{font-size:7px!important;max-width:58px!important}
 @keyframes sakChessFlight{0%,100%{translate:0 0}50%{translate:0 -4px}}
@@ -39306,11 +39131,11 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    if(!button){
      button=document.createElement('button');button.id='sakEmeraldChessIcon';button.type='button';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','sakEntertainmentStation');button.dataset.sakRole='entertainment-station';
      button.innerHTML='<svg viewBox="0 0 88 68" aria-hidden="true"><defs><linearGradient id="sakChessBirdMetal" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#d1eee5"/><stop offset="1" stop-color="#639b94"/></linearGradient></defs><path d="M38 38 18 49 12 44 25 35Z" fill="#e3fff4" stroke="#254b4d" stroke-width="1.4"/><path class="sak-chess-wing" d="M38 37C25 25 10 22 3 8C20 12 34 17 45 32L43 38Z" fill="url(#sakChessBirdMetal)" stroke="#234c4d" stroke-width="1.3"/><path class="sak-chess-wing" d="M42 34C52 19 69 14 78 5C76 22 67 32 49 41Z" fill="url(#sakChessBirdMetal)" stroke="#234c4d" stroke-width="1.3"/><path d="M25 37C29 30 39 28 46 33C52 34 51 27 52 18C53 8 62 8 67 12L75 15 67 19C64 18 60 17 59 22C60 34 55 43 45 44C37 46 29 43 25 37Z" fill="url(#sakChessBirdMetal)" stroke="#254b4d" stroke-width="1.5"/><path d="m67 13 13 4-13 2Z" fill="#e7bb53" stroke="#8b5b26"/><circle cx="64" cy="13" r="1.7" fill="#102529"/><path d="m39 43-3 7m10-7-2 7" stroke="#d9b967" stroke-width="2"/></svg><small></small>';
-     if(ai&&ai.parentElement===top)top.insertBefore(button,ai.nextSibling);else top.append(button);button.addEventListener('click',openPanel);
+     button.addEventListener('click',openPanel);
    }
-   const currentAI=$('sakakerAIToolsLauncher');
-   if(button.parentElement!==top){if(currentAI&&currentAI.parentElement===top)top.insertBefore(button,currentAI.nextSibling);else top.append(button)}
-   else if(currentAI&&currentAI.parentElement===top&&button.previousElementSibling!==currentAI)top.insertBefore(button,currentAI.nextSibling);
+   if(button.parentElement!==document.body)document.body.appendChild(button);
+   Object.entries({position:'fixed',left:'calc(max(8px, env(safe-area-inset-left)) + 43px)',right:'auto',top:'auto',bottom:'calc(var(--sak-academy-countdown-bottom, 90px) + 64px)',zIndex:'800701',width:'80px',height:'58px',minWidth:'80px',minHeight:'58px',display:'flex',alignItems:'center',justifyContent:'center',flexDirection:'column',margin:'0',padding:'4px',background:'linear-gradient(145deg,#0d684f,#07382e)',border:'1px solid #e2bc68',borderRadius:'14px',boxShadow:'0 2px 8px #0008',pointerEvents:'auto'}).forEach(([key,value])=>button.style.setProperty(key.replace(/[A-Z]/g,x=>'-'+x.toLowerCase()),value,'important'));
+   /* The station is anchored above the Academy/Football pair, not in the top action row. */
    const tools=$('sakakerTopTools');
    if(tools&&!$('sakStudioShortcut')){
      const shortcut=document.createElement('button');
@@ -39476,18 +39301,11 @@ html body #sakakerAllIconsDock :is(#sakEmeraldChessIcon,#sakShoppingIcon,#sakAud
     loginVideo.onerror=()=>{if(loginVideo.src!==new URL(fallbackBirdsVideo,location.href).href)loginVideo.src=fallbackBirdsVideo;};
     const sync=function(){
       const locked=document.body.classList.contains('locked');
-      if(locked || document.hidden){
-        siteVideo?.pause();
-        if(locked)start(loginVideo);else loginVideo.pause();
-        return;
-      }
-      if(!siteVideo){
-        siteVideo=makeVideo('sakakerSiteBirdsVideo');
-        if(!siteVideo.parentElement) document.body.insertBefore(siteVideo, document.body.firstChild);
-        siteVideo.onerror=()=>{if(siteVideo.src!==new URL(fallbackBirdsVideo,location.href).href)siteVideo.src=fallbackBirdsVideo;};
-      }
+      if(locked && !document.hidden){start(loginVideo);return;}
       loginVideo.pause();
-      start(siteVideo);
+      if(siteVideo){try{siteVideo.pause();}catch(_){} siteVideo.remove();siteVideo=null;}
+      const oldSiteVideo=document.getElementById('sakakerSiteBirdsVideo');
+      if(oldSiteVideo){try{oldSiteVideo.pause();}catch(_){} oldSiteVideo.remove();}
     };
 
     sync();
@@ -40956,21 +40774,13 @@ html body #sakakerTopTools #sakCastleIndexIcon small{font-size:6px!important;lin
     }else if(channels.parentElement!==dock){dock.insertBefore(channels,dock.firstChild)}
     var ai=document.getElementById('sakakerAIToolsLauncher');
     if(ai && ai.parentElement!==dock)dock.appendChild(ai);
-    var entertainment=document.getElementById('sakEmeraldChessIcon');
-    if(entertainment && entertainment.parentElement!==dock){
-      dock.appendChild(entertainment);
-    }
+    /* Entertainment Station is positioned above Academy and Football, outside this row. */
     return true;
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountTopActions,{once:true});
   else mountTopActions();
   var tries=0;var retry=setInterval(function(){tries++;if(mountTopActions()||tries>=20)clearInterval(retry)},500);
-  var entertainmentObserver=new MutationObserver(function(){
-    var dock=document.getElementById('sakakerTopCenterActions');
-    var entertainment=document.getElementById('sakEmeraldChessIcon');
-    if(dock&&entertainment&&entertainment.parentElement!==dock)dock.appendChild(entertainment);
-  });
-  entertainmentObserver.observe(document.documentElement,{childList:true,subtree:true});
+  /* Removed the observer that forced the station back into the top action row. */
 })();
 </script>
 
@@ -41042,7 +40852,7 @@ html body #emeraldMusicHost #emPanel .emBlack{
 
 
 <style id="sakaker-main-dock-closed-by-default-v8">html body #sakakerAllIconsDock:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
-<script defer src="/assets/main-dock-requested-icons.js?v=20261221-unified-castle-media"></script>
+<script defer src="/assets/main-dock-requested-icons.js?v=20261221-station-position1"></script>
 
 
 
@@ -45060,7 +44870,7 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
-<script id="sak-site-background-loader" src="/assets/site-background.js?v=20261221-bg-fix3" defer></script>
+<script id="sak-site-background-loader" src="/assets/site-background.js?v=20261221-bg-fix4" defer></script>
 </body>
 </html>
 
@@ -46124,3 +45934,34 @@ html body dialog#sakVideoLibraryPageOverlay.sakCastleMediaWindow[open] > iframe{
 }
 @media(max-height:480px){html body dialog#sakVideoLibraryPageOverlay.sakCastleMediaWindow[open]{height:96dvh!important;max-height:96dvh!important}html body dialog#sakVideoLibraryPageOverlay.sakCastleMediaWindow[open] > header{margin-bottom:4px!important}}
 </style>
+
+
+<!-- Retire all legacy video backgrounds on the main site only. Login video and media players remain untouched. -->
+<style id="sakaker-retire-main-video-backgrounds">
+html body:not(.locked) #sakakerMainVideoBackground,
+html body:not(.locked) #sakakerSiteBirdsVideo{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+</style>
+<script id="sakaker-retire-main-video-backgrounds-js">
+(()=>{'use strict';
+const retired=['sakakerMainVideoBackground','sakakerSiteBirdsVideo'];
+function removeRetired(root=document){
+ retired.forEach(id=>root.querySelectorAll?.('#'+id).forEach(video=>{
+  try{video.pause();}catch(_){}
+  video.querySelectorAll?.('source').forEach(source=>source.remove());
+  video.removeAttribute?.('src');
+  video.remove?.();
+ }));
+}
+removeRetired();
+if(document.documentElement){
+ new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
+  if(node.nodeType!==1)return;
+  if(retired.includes(node.id)){
+   try{node.pause?.();}catch(_){}
+   node.querySelectorAll?.('source').forEach(source=>source.remove());
+   node.removeAttribute?.('src');node.remove?.();
+  }else removeRetired(node);
+ }))).observe(document.documentElement,{childList:true,subtree:true});
+}
+})();
+</script>
