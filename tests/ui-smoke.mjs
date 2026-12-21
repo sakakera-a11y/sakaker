@@ -346,12 +346,6 @@ try {
         return {columns:columns.length,gap:parseFloat(s.columnGap),rowGap:parseFloat(s.rowGap),
           inViewport:r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1};
       });
-      // Close the dock overlay before testing the independent top entertainment launcher.
-      const dockForEntertainment=page.locator("#sakakerAllIconsDock");
-      if(await dockForEntertainment.evaluate(el=>el.classList.contains("sakaker-main-menu-open"))){
-        await page.locator("#sakakerDockCloseButton").click({timeout:5000});
-        await page.waitForFunction(()=>document.getElementById("sakakerAllIconsDock")?.classList.contains("sakaker-main-menu-collapsed"));
-      }
       // The real entertainment launcher must open a tightly packed three-column grid.
       const entertainment=page.locator("#sakEmeraldChessIcon");
       if(await entertainment.isVisible()){
@@ -368,11 +362,6 @@ try {
         });
         await station.locator("#sakEntertainmentClose").click();
         await station.waitFor({state:"hidden"});
-        // Restore the dock state for the remaining dock-target assertions.
-        if(await page.locator("#sakakerDockReopenButton").isVisible().catch(()=>false)){
-          await page.locator("#sakakerDockReopenButton").click({force:true});
-          await page.waitForFunction(()=>document.getElementById("sakakerAllIconsDock")?.classList.contains("sakaker-main-menu-open"));
-        }
       }
 
       row.retiredVisibleInDock = await page.evaluate(() => {
