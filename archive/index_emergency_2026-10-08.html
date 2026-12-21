@@ -40089,68 +40089,13 @@ new MutationObserver(()=>{if(shell&&layer.classList.contains('sak-open'))render(
 <!-- sak-site-news-update-20261006 -->
 
 <!-- sak-video-library-videos-html-overlay-20261006 -->
-<style id="sak-video-library-videos-html-overlay-20261006-style">
-#sakVideoLibraryPageOverlay{
-  position:fixed!important;inset:0!important;z-index:2147483647!important;
-  display:none;align-items:stretch;justify-content:stretch;
-  background:#031218!important;
-}
-#sakVideoLibraryPageOverlay.open{display:flex!important}
-#sakVideoLibraryPageOverlay iframe{width:100%!important;height:100%!important;border:0!important;background:#031218!important}
-#sakVideoLibraryPageClose{
-  position:fixed!important;top:max(10px,env(safe-area-inset-top))!important;right:max(10px,env(safe-area-inset-right))!important;
-  z-index:2147483647!important;width:48px!important;height:48px!important;border-radius:50%!important;
-  border:1px solid #8fffe8!important;background:rgba(38,11,22,.96)!important;color:#fff!important;
-  font-size:28px!important;font-weight:900!important;cursor:pointer!important;box-shadow:0 0 18px rgba(0,255,210,.55)!important
-}
-</style>
 <script id="sak-video-library-videos-html-overlay-20261006-js">
-(()=>{
-'use strict';
-let oldOverflow='';
-function ensure(){
-  let o=document.getElementById('sakVideoLibraryPageOverlay');
-  if(o)return o;
-  o=document.createElement('div');
-  o.id='sakVideoLibraryPageOverlay';
-  o.setAttribute('role','dialog');
-  o.setAttribute('aria-modal','true');
-  o.innerHTML='<button id="sakVideoLibraryPageClose" type="button" aria-label="إغلاق / Close">×</button><iframe id="sakVideoLibraryPageFrame" title="مكتبة الفيديو / Video Library" loading="eager"></iframe>';
-  document.body.appendChild(o);
-  o.querySelector('#sakVideoLibraryPageClose').addEventListener('click',close);
-  return o;
-}
-function open(){
-  const o=ensure(),f=o.querySelector('#sakVideoLibraryPageFrame');
-  oldOverflow=document.documentElement.style.overflow;
-  window.sakSetMediaHeavy?.(true);
-  f.src='/videos.html?v=20261006-library2';
-  o.classList.add('open');
-  document.documentElement.style.overflow='hidden';
-  const trigger=document.getElementById('emeraldLibraryButton');
-  if(trigger)trigger.setAttribute('aria-expanded','true');
-  const old=document.getElementById('emeraldLibraryContent');
-  if(old)old.style.setProperty('display','none','important');
-  o.querySelector('#sakVideoLibraryPageClose')?.focus();
-}
-function close(){
-  const o=document.getElementById('sakVideoLibraryPageOverlay');if(!o)return;
-  o.classList.remove('open');
-  const f=o.querySelector('#sakVideoLibraryPageFrame');if(f)f.src='about:blank';
-  window.sakSetMediaHeavy?.(false);
-  document.documentElement.style.overflow=oldOverflow;
-  const trigger=document.getElementById('emeraldLibraryButton');
-  if(trigger){trigger.setAttribute('aria-expanded','false');trigger.focus();}
-}
-document.addEventListener('click',e=>{
-  const btn=e.target.closest?.('#emeraldLibraryButton');
-  if(!btn)return;
-  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();open();
+// Preserve old internal shortcuts without exposing a duplicate launcher.
+document.addEventListener('click',event=>{
+  if(!event.target.closest?.('#emeraldLibraryButton'))return;
+  event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+  window.sakOpenCastleVideoLibrary?.();
 },true);
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&document.getElementById('sakVideoLibraryPageOverlay')?.classList.contains('open')){e.preventDefault();close();}
-},true);
-})();
 </script>
 
 <style id="sak-site-news-compact-fix-20261006">
@@ -41048,7 +40993,7 @@ html body #emeraldMusicHost #emPanel .emBlack{
 
 
 <style id="sakaker-main-dock-closed-by-default-v8">html body #sakakerAllIconsDock:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
-<script defer src="/assets/main-dock-requested-icons.js?v=20261221-remove-downloads"></script>
+<script defer src="/assets/main-dock-requested-icons.js?v=20261221-unified-castle-media"></script>
 
 
 
@@ -44803,7 +44748,8 @@ function init(){
     d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');document.body.append(d);return d;
   };
   const home=make('sakMediaLibraryDialog');
-  btn.setAttribute('aria-controls',home.id);
+  const videoDialog=make('sakVideoLibraryPageOverlay');windows.set('video-library',videoDialog);
+  btn.setAttribute('aria-controls',home.id);btn.setAttribute('aria-expanded','false');
   function isOpen(d){return d.hasAttribute('open');}
   function focus(el){if(!el)return;try{el.focus({preventScroll:true});}catch(_){el.focus();}}
   function open(d){
@@ -44823,7 +44769,7 @@ function init(){
     else d.removeAttribute('open');
   }
   function anyOpen(){return isOpen(home)||Array.from(windows.values()).some(isOpen);}
-  function restoreLauncher(){if(!anyOpen())focus(btn);}
+  function restoreLauncher(){if(!anyOpen()&&!document.body.classList.contains('locked')){btn.setAttribute('aria-expanded','false');focus(btn);}}
   function button(label,fn,cls){
     const b=document.createElement('button');b.type='button';b.textContent=label;
     if(cls)b.className=cls;b.addEventListener('click',fn);return b;
@@ -44838,9 +44784,37 @@ function init(){
     home.setAttribute('aria-label',title);h.append(button(t('إغلاق ×','Close ×'),()=>close(home)));
     home.append(h);
     for(const [id,a,e] of sections){
-      home.append(button(ar()?a:e,()=>{close(home);showSection(id);},'sakCastleSectionButton'));
+      const item=button(ar()?a:e,()=>{close(home);showSection(id);},'sakCastleSectionButton');
+      item.dataset.sakMediaSection=id;home.append(item);
     }
+    const videos=button(t('🎥 مكتبة الفيديو','🎥 Video Library'),openVideoLibrary,'sakCastleSectionButton');
+    videos.dataset.sakMediaSection='video-library';home.append(videos);
   }
+  // The third independent section uses the original video catalogue and weekly
+  // update pipeline. It loads the iframe only when selected and clears it on exit.
+  function openVideoLibrary(){
+    if(document.body.classList.contains('locked'))return false;
+    if(isOpen(videoDialog))return true;
+    close(home);
+    videoDialog.replaceChildren();videoDialog.dir=ar()?'rtl':'ltr';
+    const title=t('مكتبة الفيديو','Video Library');videoDialog.setAttribute('aria-label',title);
+    const h=header(title);
+    const back=button(t('رجوع إلى الأقسام','Back to sections'),()=>goHome(videoDialog));
+    const finish=button(t('إغلاق ×','Close ×'),()=>close(videoDialog));finish.id='sakVideoLibraryPageClose';
+    h.append(back,finish);
+    const frame=document.createElement('iframe');frame.id='sakVideoLibraryPageFrame';
+    frame.title=t('مكتبة الفيديو','Video Library');frame.src='/videos.html?v=20261006-library2';frame.allowFullscreen=true;frame.setAttribute('allow','fullscreen; autoplay; picture-in-picture');
+    videoDialog.append(h,frame);
+    btn.setAttribute('aria-expanded','true');videoDialog.classList.add('open');window.sakSetMediaHeavy?.(true);
+    open(videoDialog);focus(back);return true;
+  }
+  window.sakOpenCastleVideoLibrary=openVideoLibrary;
+  videoDialog.addEventListener('close',()=>{
+    if(isOpen(videoDialog))return;
+    videoDialog.classList.remove('open');videoDialog.querySelector('iframe')?.remove();
+    window.sakSetMediaHeavy?.(false);restoreLauncher();
+  });
+  bindNavigation(videoDialog);
   function fullscreenElement(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
   function leaveNative(player){
     if(fullscreenElement()!==player)return;
@@ -44905,7 +44879,7 @@ function init(){
     },18000);
     state.stage.append(frame);focus(state.returnButton);
   }
-  function goHome(d){close(d);open(home);}
+  function goHome(d){close(d);menu();btn.setAttribute('aria-expanded','true');open(home);}
   function backAction(d){
     const state=states.get(d.id);
     if(state&&d.getAttribute('data-sak-view')==='player'){
@@ -45026,7 +45000,7 @@ function init(){
       const link=document.createElement('a');link.href='https://drive.google.com/drive/folders/1uEqzF8fr0YSUIY8rMIt8e1E7gpJNB41h';link.target='_blank';link.rel='noopener noreferrer';link.textContent=t('فتح المجلد المشترك','Open shared folder');library.append(link);
     }
   }
-  btn.addEventListener('click',()=>{if(document.body.classList.contains('locked'))return;menu();open(home);});
+  btn.addEventListener('click',()=>{if(document.body.classList.contains('locked'))return;menu();btn.setAttribute('aria-expanded','true');open(home);});
   new MutationObserver(()=>{if(document.body.classList.contains('locked')){close(home);for(const d of windows.values())close(d);}}).observe(document.body,{attributes:true,attributeFilter:['class']});
   home.addEventListener('close',restoreLauncher);
   function language(){
@@ -46077,4 +46051,26 @@ html body.locked #loginOverlay #sakLoginTopControls #loginLanguageButton{
     text-shadow:none!important;animation:none!important;
   }
 }
+</style>
+
+<style id="sak-unified-castle-media">
+/* The old launcher remains as an inert compatibility hook; only the castle media button is visible. */
+html body #emeraldLibraryButton#emeraldLibraryButton#emeraldLibraryButton#emeraldLibraryButton{
+  display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;width:0!important;height:0!important;margin:0!important;padding:0!important
+}
+html body dialog#sakVideoLibraryPageOverlay.sakCastleMediaWindow[open]{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ width:min(1500px,96vw)!important;height:92dvh!important;max-width:96vw!important;max-height:92dvh!important;
+ box-sizing:border-box!important;overflow:hidden!important;padding:clamp(6px,1.2vw,14px)!important;
+}
+html body dialog#sakVideoLibraryPageOverlay.sakCastleMediaWindow[open] > header{
+ display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;margin:0 0 8px!important;
+}
+html body dialog#sakVideoLibraryPageOverlay.sakCastleMediaWindow[open] > header h2{
+ flex:1 1 auto!important;margin:0!important;font-size:clamp(15px,2.2vw,24px)!important;
+}
+html body dialog#sakVideoLibraryPageOverlay.sakCastleMediaWindow[open] > iframe{
+ display:block!important;flex:1 1 0!important;width:100%!important;min-height:0!important;height:auto!important;border:0!important;background:#031218!important;border-radius:8px;
+}
+@media(max-height:480px){html body dialog#sakVideoLibraryPageOverlay.sakCastleMediaWindow[open]{height:96dvh!important;max-height:96dvh!important}html body dialog#sakVideoLibraryPageOverlay.sakCastleMediaWindow[open] > header{margin-bottom:4px!important}}
 </style>
