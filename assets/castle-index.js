@@ -35,7 +35,6 @@
       ['creative','🎨','الاستوديو الإبداعي','Creative studio'],
       ['chess','♟️','الشطرنج','Chess'],
       ['pong','🏓','بونج','Pong'],
-      ['youtube','▶️','قناة سكاكر على يوتيوب','Sakaker YouTube channel'],
       ['siteNews','📰','أخبار الموقع','Site news'],
       ['audioVideo','🎞️','الصوت والفيديو','Audio & video']
     ]},
@@ -49,7 +48,6 @@
       ['castleTour','🧭','جولة القلعة','Castle tour'],
       ['maps','🗺️','الخرائط','Maps'],
       ['ship','🚢','السفينة','Ship'],
-      ['shopping','🛍️','التسوق والعروض','Shopping & offers'],
       ['business','💼','الأعمال','Business'],
       ['age','🎂','حاسبة العمر','Age calculator'],
       ['ai','✦','عالم الذكاء الاصطناعي','AI world'],
