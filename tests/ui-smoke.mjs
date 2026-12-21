@@ -511,8 +511,16 @@ try {
 
       row.feedbackRetired=await page.evaluate(()=>!document.querySelector('#sakSiteRatingLauncher,#sakCastleIndexGrid [data-sak-launcher-key="feedback"]')&&!window.SakakerLauncherRegistry.entries.feedback&&!!document.querySelector('#sakCastleIndexGrid [data-sak-launcher-key="academy"]'));
       if(!row.feedbackRetired)addFailure(row,"visitor feedback launcher returned or Academy index entry missing");
-      row.legacyDownloadAbsent = await page.evaluate(() => !document.querySelector("#sakCastleManuscriptsLauncher,#sakCastleManuscriptsSlot") && !!document.querySelector("#sakakerTopCenterActions .sakaker-top-download[href]") && window.SakakerLauncherRegistry.entries.manuscripts.placement==="index");
-      if (!row.legacyDownloadAbsent) addFailure(row,"legacy download dock launcher or missing primary download");
+      row.legacyDownloadAbsent = await page.evaluate(() => !document.querySelector("#sakCastleManuscriptsLauncher,#sakCastleManuscriptsSlot") && !document.querySelector(".sakaker-top-download") && document.querySelector("#sakakerTopCenterActions #sakakerAIToolsLauncher")!==null && window.SakakerLauncherRegistry.entries.manuscripts.placement==="index");
+      if (!row.legacyDownloadAbsent) addFailure(row,"retired download launcher returned or AI launcher moved out of top actions");
+      row.officialDownloadAbsent = await page.evaluate(() => {
+        window.openSakakerOfficialYoutubeStation();
+        const dialog=document.getElementById("sakakerOfficialYoutubeModal");
+        const ok=dialog?.open && !dialog.querySelector(".sak-yt-download-app") && [".sak-yt-subscribe",".sak-yt-visit",".sak-yt-share"].every(selector=>dialog.querySelector(selector));
+        dialog?.querySelector(".sak-yt-close")?.click();
+        return !!ok;
+      });
+      if(!row.officialDownloadAbsent)addFailure(row,"official channel download returned or channel actions missing");
       row.radioLauncherAbsent = await page.evaluate(() => !window.__sakRadioLauncherSeen && !document.querySelector("#sakSecondStreamCorner,#sakSecondStreamCircle,#sakSecondStreamCircleSecure"));
       if (!row.radioLauncherAbsent) addFailure(row, "retired radio launcher was inserted");
       if (width <= 430) await page.screenshot({ path: `artifacts/sakaker-${width}x${height}.png`, fullPage: true });
