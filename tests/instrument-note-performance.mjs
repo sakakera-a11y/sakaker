@@ -46,10 +46,9 @@ try{
   assert.equal(requests.get(cold),1,"Repeated note downloaded again");
   assert.ok(repeat.after.peakFetch<=6&&repeat.after.lastStartMs<100,"Playback queue or attack budget exceeded");
   await page.evaluate(()=>{document.body.classList.remove("locked");const login=document.getElementById("loginOverlay");login.style.setProperty("display","none","important");login.setAttribute("aria-hidden","true")});
-  await page.waitForSelector("#sakEmeraldChessIcon",{state:"attached",timeout:10000});
-  const reopen=page.locator("#sakakerDockReopenButton");if(await reopen.isVisible())await reopen.click({force:true});
-  await page.locator("#sakEmeraldChessIcon").click({force:true});
-  await page.locator('#sakEntertainmentGrid .sak-ent-item[data-action="music"]').click();
+  // Music studio is now an independent shortcut, not a station card.
+  // Keep all playback assertions and require a real actionable click.
+  await page.locator("#sakStudioShortcut").click({timeout:10000});
   await page.waitForSelector('#emPanel[data-sak-entertainment-music-studio="1"] .emKey',{state:"visible",timeout:10000});
   await page.waitForSelector("#sakPianoScroll",{state:"attached",timeout:10000});
   await page.waitForTimeout(300);
