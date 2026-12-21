@@ -620,8 +620,8 @@ function openBilliards(){
   modal.id='sakPoolDialog';
   frame.title=en()?'Billiards':'بلياردو';
   modal.setAttribute('aria-label',frame.title);
-  modal.style.cssText='inset:0;margin:0;padding:0;border:0;width:100vw;height:100%;height:100dvh;max-width:none;max-height:none;background:#051819;overflow:hidden';
-  frame.style.cssText='display:block;border:0;width:100%;height:100%';
+  modal.style.cssText='position:fixed!important;inset:0!important;margin:0!important;padding:0!important;border:0;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;background:#051819;overflow:hidden';
+  frame.style.cssText='display:block!important;position:absolute!important;inset:0!important;border:0!important;margin:0!important;padding:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important';
   frame.src='/billiards.html?lang='+(en()?'en':'ar');
   modal.append(frame);document.body.append(modal);
   const receive=e=>{

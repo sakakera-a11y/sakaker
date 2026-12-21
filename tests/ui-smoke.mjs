@@ -476,7 +476,7 @@ try {
             return {fits,board:b.toJSON(),shoot:s.toJSON(),width:innerWidth,height:innerHeight};
           });
           row.poolGeometry=dimensions;
-          if(!dimensions.fits)addFailure(row,'Billiards table overflow '+JSON.stringify(dimensions));
+          if(!dimensions.fits||dimensions.height<height*.9||dimensions.width<width*.9)addFailure(row,'Billiards table overflow '+JSON.stringify(dimensions));
           const first=await pool.locator('#status').textContent();
           await pool.locator('#shoot').click({timeout:5000});
           if(first===await pool.locator('#status').textContent())addFailure(row,'Billiards break did not start');
