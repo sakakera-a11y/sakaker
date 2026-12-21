@@ -15,14 +15,13 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin/>
 <link rel="preconnect" href="https://sakaker-9247f-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin/>
 <link rel="dns-prefetch" href="//cdn.jsdelivr.net"/>
-<link rel="preload" as="image" href="/sakaker-zamrud-icon-512.png?v=zamrud-20261218"/>
-<link rel="preload" as="image" href="/assets/login-castle/castle.webp" fetchpriority="high"/>
+<link rel="preload" as="image" href="/assets/login-nature/anime-mountain-lake.webp" fetchpriority="high">
 <title>SAKAKER OFFICIAL</title>
 <link rel="icon" type="image/png" href="/sakaker-zamrud-icon-512.png?v=zamrud-20261218"/>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=zamrud-20261218"/>
 <link rel="apple-touch-icon" href="/sakaker-zamrud-icon-192.png?v=zamrud-20261218"/>
 <script>
-if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}),{once:true});
+if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{}),{once:true});
 </script>
 <style>
 body.locked > *:not(#loginOverlay){
@@ -4653,6 +4652,7 @@ html body:not(.locked) #sakSiteVideoPreview{scroll-margin-top:calc(env(safe-area
   if(loaded.has(index)||loading.has(index)||failed.has(index))return;
   loading.add(index);
   const image=new Image();
+  image.fetchPriority='low';
   image.onload=()=>{
    scenes[index].style.setProperty('--sak-scene-image','url("'+urls[index]+'")');
    loaded.add(index);loading.delete(index);
@@ -4818,7 +4818,7 @@ birdBtn.addEventListener('click',async e=>{
 
   <div class="fbPostFrame">
     <iframe loading="lazy"
-      src="https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2FAbwAlqmrZmrd%2Fposts%2Fpfbid07k5Br3eoSwyNP3dF73eRVjYcZjTJmESbZZk1y6GYMCBvPHWhgbV7h11u317Copv9l&show_text=true&width=500"
+      data-sak-facebook-src="https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2FAbwAlqmrZmrd%2Fposts%2Fpfbid07k5Br3eoSwyNP3dF73eRVjYcZjTJmESbZZk1y6GYMCBvPHWhgbV7h11u317Copv9l&show_text=true&width=500"
       width="500"
       height="333"
       style="border:none;overflow:hidden"
@@ -4837,7 +4837,7 @@ birdBtn.addEventListener('click',async e=>{
     </div>
 
 <div class="fbVideoFrame">
-<iframe loading="lazy" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen="true" frameborder="0" height="493" scrolling="no" src="https://www.facebook.com/plugins/video.php?height=378&amp;href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1028563299794826%2F&amp;show_text=true&amp;width=560&amp;t=0" style="border:none;overflow:hidden" width="560">
+<iframe loading="lazy" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen="true" frameborder="0" height="493" scrolling="no" data-sak-facebook-src="https://www.facebook.com/plugins/video.php?height=378&amp;href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1028563299794826%2F&amp;show_text=true&amp;width=560&amp;t=0" style="border:none;overflow:hidden" width="560">
 </iframe>
 </div>
 
@@ -4846,7 +4846,7 @@ birdBtn.addEventListener('click',async e=>{
       فيديو فيسبوك جديد
     </div>
 <div class="fbVideoFrame">
-<iframe loading="lazy" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen="true" frameborder="0" height="493" scrolling="no" src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fshare%2Fr%2F1DnP5p5tW1%2F&show_text=true&width=560" style="border:none;overflow:hidden" width="560"></iframe>
+<iframe loading="lazy" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen="true" frameborder="0" height="493" scrolling="no" data-sak-facebook-src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fshare%2Fr%2F1DnP5p5tW1%2F&show_text=true&width=560" style="border:none;overflow:hidden" width="560"></iframe>
 </div>
 
 <div class="fbComments">
@@ -6578,6 +6578,10 @@ console.log(
 
   function openVideo(){
 
+    popup.querySelectorAll("iframe[data-sak-facebook-src]").forEach(frame=>{
+      frame.src=frame.dataset.sakFacebookSrc;
+      frame.removeAttribute("data-sak-facebook-src");
+    });
     popup.classList.add("active");
 
     document.body.style.overflow="hidden";
@@ -45618,7 +45622,6 @@ html body.locked #loginOverlay #loginBox#loginBox button.loginAction.socialLogin
 html body.locked #loginOverlay#loginOverlay > #sakMediaLibraryButton{margin-block:4px 0!important}
 </style>
 
-<link rel="preload" as="image" href="/assets/login-nature/anime-mountain-lake.webp" fetchpriority="high">
 <style id="sak-login-nature-rotation-20261216">
 /* Login only: 12 illustrated WebP scenes, subtle motion and ten-second rotation. */
 html body.locked #loginOverlay#loginOverlay{background:#092c30!important;isolation:isolate}
