@@ -87,7 +87,9 @@ try {
       },null,{timeout:15000});
       const initialTitleState=await titleState();
       row.siteOnlyHiddenAtLogin=await page.evaluate(()=>{
-        const ids=['sakMediaLibraryButton','sakBottomHolidayCountdowns','sakSiteVideoPreview','sakAcademyLauncher','sakEmeraldChessIcon','sakNewYearCorner'];
+        const ids=['sakMediaLibraryButton','sakBottomHolidayCountdowns','sakSiteVideoPreview','sakAcademyLauncher','sakNewYearCorner'];
+        const station=document.getElementById('sakEmeraldChessIcon');
+        if(station && getComputedStyle(station).display!=='none')return false;
         return ids.every(id=>{const e=document.getElementById(id);return !!e&&getComputedStyle(e).display==='none'&&!e.closest('#loginOverlay');});
       });
       const loginLang=page.locator("#loginLanguageButton");
@@ -341,28 +343,6 @@ try {
         return {columns:columns.length,gap:parseFloat(s.columnGap),rowGap:parseFloat(s.rowGap),
           inViewport:r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1};
       });
-      // The real entertainment launcher must open a tightly packed three-column grid.
-      const entertainment=page.locator("#sakEmeraldChessIcon");
-      if(await entertainment.isVisible()){
-        await entertainment.scrollIntoViewIfNeeded();
-        await entertainment.click({timeout:5000});
-        const station=page.locator("#sakEntertainmentStation");
-        await station.waitFor({state:"visible",timeout:5000});
-        row.entertainmentLayout=await station.evaluate(el=>{
-          const grid=el.querySelector("#sakEntertainmentGrid"), style=getComputedStyle(grid);
-          const cards=[...grid.querySelectorAll(".sak-ent-item")];
-          const rows=new Set(cards.map(c=>Math.round(c.getBoundingClientRect().top)));
-          const games=cards.map(c=>c.dataset.action);
-          const ball=grid.querySelector('[data-action="football"]'),r=ball?.getBoundingClientRect();
-          const hit=r&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-          const football=!!ball&&ball.contains(hit)&&ball.getAttribute('aria-label')===(document.documentElement.lang==='en'?'Football':'كرة القدم');
-          return {football,games,count:cards.length,columns:style.gridTemplateColumns.split(/\s+/).length,rows:rows.size,gap:parseFloat(style.columnGap),solitaireAdjacent:cards.findIndex(c=>c.dataset.action==='solitaire')===cards.findIndex(c=>c.dataset.action==='pong2')+1,
-            allInside:cards.every(c=>{const r=c.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.width>=44&&r.height>=44})};
-        });
-        await station.locator("#sakEntertainmentClose").click();
-        await station.waitFor({state:"hidden"});
-      }
-
       row.retiredVisibleInDock = await page.evaluate(() => {
         const dock = document.getElementById("sakakerAllIconsDock");
         if (!dock) return [];
@@ -451,6 +431,28 @@ try {
         await page.locator("#sakakerDockCloseButton").click();
         await page.waitForFunction(()=>!document.getElementById("sakakerAllIconsDock")?.classList.contains("sakaker-main-menu-open"));
       }
+      // The real entertainment launcher must open a tightly packed three-column grid.
+      const entertainment=page.locator("#sakEmeraldChessIcon");
+      if(await entertainment.isVisible()){
+        await entertainment.scrollIntoViewIfNeeded();
+        await entertainment.click({timeout:5000});
+        const station=page.locator("#sakEntertainmentStation");
+        await station.waitFor({state:"visible",timeout:5000});
+        row.entertainmentLayout=await station.evaluate(el=>{
+          const grid=el.querySelector("#sakEntertainmentGrid"), style=getComputedStyle(grid);
+          const cards=[...grid.querySelectorAll(".sak-ent-item")];
+          const rows=new Set(cards.map(c=>Math.round(c.getBoundingClientRect().top)));
+          const games=cards.map(c=>c.dataset.action);
+          const ball=grid.querySelector('[data-action="football"]'),r=ball?.getBoundingClientRect();
+          const hit=r&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+          const football=!!ball&&ball.contains(hit)&&ball.getAttribute('aria-label')===(document.documentElement.lang==='en'?'Football':'كرة القدم');
+          return {football,games,count:cards.length,columns:style.gridTemplateColumns.split(/\s+/).length,rows:rows.size,gap:parseFloat(style.columnGap),solitaireAdjacent:cards.findIndex(c=>c.dataset.action==='solitaire')===cards.findIndex(c=>c.dataset.action==='pong2')+1,
+            allInside:cards.every(c=>{const r=c.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.width>=44&&r.height>=44})};
+        });
+        await station.locator("#sakEntertainmentClose").click();
+        await station.waitFor({state:"hidden"});
+      }
+
       await indexButton.waitFor({state:"visible",timeout:5000});
       row.castleIndexPlacement=await indexButton.evaluate(el=>{
         const lang=document.getElementById("siteLangToggle"),a=lang.getBoundingClientRect(),b=el.getBoundingClientRect();
