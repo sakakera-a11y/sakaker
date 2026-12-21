@@ -15,7 +15,7 @@ try{
   const signIn=()=>page.evaluate(()=>{document.body.classList.remove('locked');const login=document.getElementById('loginOverlay');login.style.setProperty('display','none','important');login.setAttribute('aria-hidden','true');});
   const hidden=()=>page.evaluate(ids=>ids.every(id=>{const e=document.getElementById(id);return e&&!e.closest('#loginOverlay')&&getComputedStyle(e).display==='none';}),ids);
   await signIn();
-  await page.waitForFunction(()=>ids.every(id=>document.getElementById(id)),ids,{timeout:20000});
+  await page.waitForFunction(ids=>ids.every(id=>document.getElementById(id)),ids,{timeout:20000});
   await signOut();
   assert(await hidden(),'site-only elements must be absent while signed out');
   await signIn();
