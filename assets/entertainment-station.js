@@ -470,7 +470,8 @@ function fallbackGullMarkup(){
 
 function ensureStationButton(){
   if(!unlocked())return null;
-  const dock=$('sakakerAllIconsDock');if(!dock)return null;
+  const top=$('sakakerTopCenterActions');if(!top)return null;
+  const ai=$('sakakerAIToolsLauncher');
   let current=$('sakEmeraldChessIcon');
   if(current&&current.dataset.sakRole!=='entertainment-station'){
     const replacement=current.cloneNode(true);
@@ -478,7 +479,13 @@ function ensureStationButton(){
     current=replacement;
   }
   if(!current){
-    current=document.createElement('button');current.id='sakEmeraldChessIcon';current.type='button';current.innerHTML=fallbackGullMarkup();dock.appendChild(current);
+    current=document.createElement('button');current.id='sakEmeraldChessIcon';current.type='button';current.innerHTML=fallbackGullMarkup();
+  }
+  if(current.parentElement!==top){
+    if(ai&&ai.parentElement===top)top.insertBefore(current,ai.nextSibling);
+    else top.appendChild(current);
+  }else if(ai&&current.previousElementSibling!==ai){
+    top.insertBefore(current,ai.nextSibling);
   }
   if(current.dataset.sakRole!=='entertainment-station'||!current.dataset.sakStationBound){
     current.dataset.sakRole='entertainment-station';
