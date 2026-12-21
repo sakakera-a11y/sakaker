@@ -38,6 +38,7 @@ try {
       if (message.type() === "error") report.consoleErrors.push({ viewport: `${width}x${height}`, message: message.text().slice(0, 500) });
     });
     const row = { viewport: `${width}x${height}` };
+    const lockedRequests=[];const recordLocked=request=>lockedRequests.push(request.url());page.on('request',recordLocked);
     // Record any radio launcher insertion, even if old scripts hide it immediately.
     await page.addInitScript(() => {
       const selector = "#sakSecondStreamCorner,#sakSecondStreamCircle,#sakSecondStreamCircleSecure";
@@ -149,6 +150,13 @@ try {
         row.loginNatureBackground.reducedMotion=await page.evaluate(()=>[...document.querySelectorAll("#sakLoginNatureBackground .sak-castle-effect")].every(el=>getComputedStyle(el).animationName==="none"));
         await page.emulateMedia({reducedMotion:"no-preference"});
       }
+      page.off('request',recordLocked);
+      row.loginStartup=await page.evaluate(()=>{
+        const critical=document.getElementById('sak-login-first-paint-critical');
+        const box=document.getElementById('loginBox').getBoundingClientRect(),clock=document.getElementById('sakakerWatermarkClock').getBoundingClientRect();
+        return !!critical&&critical.parentElement===document.head&&!document.getElementById('sakakerSiteBirdsVideo')&&!document.getElementById('sakPayPalSDK')&&box.top>=clock.bottom&&box.left>=0&&box.right<=innerWidth+1;
+      });
+      row.loginStartup=row.loginStartup&&!lockedRequests.some(url=>url.includes('gemini_video_birds_login.mp4')||url.includes('paypal.com/sdk/js'));
       await page.evaluate(() => {
         document.body.classList.remove("locked");
         const login = document.getElementById("loginOverlay");
@@ -540,6 +548,7 @@ try {
       if (!row.pianoFooter?.ok||!row.pianoFooter.translated) addFailure(row,"piano footer language, colour cadence or placement failed");
       if (!row.loginCorner) addFailure(row,"Login language and sound must stay together at top right in both locales");
       if (!row.loginTitleRemoved) addFailure(row,"login lock/title remains visible or controls are missing");
+      if(!row.loginStartup) addFailure(row,"hidden video or checkout SDK loaded before login, or login startup geometry failed");
       if(!row.emeraldLoginPanel) addFailure(row,"Emerald login panel colors, sizing or control accessibility failed");
       if(!row.siteOnlyHiddenAtLogin||!row.siteOnlyPlacement?.ok||!row.siteMediaDialogOpens||!row.siteMediaDialogCloses)addFailure(row,"site-only media/countdown/video placement or dialog interaction failed");
       if (!row.loginNatureBackground?.ok||([390,1366].includes(width)&&!row.loginNatureBackground.reducedMotion)) addFailure(row,"responsive animated castle background, reduced motion or sizing failed");
