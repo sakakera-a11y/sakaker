@@ -5,7 +5,7 @@ window.__sakakerEntertainmentStationLoaded=true;
 const $=id=>document.getElementById(id);
 let started=false;
 let stationButton=null;
-let chatTarget=null;
+
 let chessLoading=false;
 let settleTimer=0;
 
@@ -384,17 +384,6 @@ function installStyle(){
   document.head.appendChild(style);
 }
 
-function findChatLauncher(){
-  const ids=['sakChatIcon','chatIcon','chatBtn','chatButton','openChatBtn','chatToggle','sakakerChatIcon','onlineChatIcon','onlineViewerIcon'];
-  for(const id of ids){const el=$(id);if(el&&!el.closest('#sakEntertainmentStationRuntime,#loginOverlay'))return el;}
-  const root=$('sakakerAllIconsDock')||document;
-  return [...root.querySelectorAll('button,a,[role="button"],.launcher,.icon-card,[title],[aria-label]')].find(el=>{
-    if(el===stationButton||el.closest('#sakEntertainmentStationRuntime,#loginOverlay'))return false;
-    const meta=((el.id||'')+' '+(typeof el.className==='string'?el.className:'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.getAttribute('title')||'')+' '+(el.textContent||'')).replace(/\s+/g,' ').trim();
-    return /(^|\s|[-_])(chat|الشات|الدردشة|دردشة)(\s|$|[-_])/i.test(meta);
-  })||null;
-}
-
 function groupOne(el){
   /* Keep launchers in their original locations and visible; the station is non-destructive. */
   if(!el)return;
@@ -406,8 +395,6 @@ function groupOne(el){
 function groupLaunchers(){
   if(!unlocked())return;
   ['emOpenBtn','sakCreativeIcon','pongGame-btn'].forEach(id=>groupOne($(id)));
-  chatTarget=findChatLauncher()||chatTarget;
-  groupOne(chatTarget);
 }
 
 function compactDock(){
@@ -424,7 +411,7 @@ function ensurePanel(){
   modal.hidden=true;
   modal.setAttribute('role','dialog');
   modal.setAttribute('aria-modal','true');
-  modal.innerHTML='<div class="sak-ent-panel"><div class="sak-ent-head"><h2 id="sakEntertainmentTitleRuntime"></h2><button id="sakEntertainmentCloseRuntime" type="button">×</button></div><div id="sakEntertainmentGridRuntime"><button class="sak-ent-item" type="button" data-action="football"><span class="sak-ent-symbol">⚽</span><span></span></button><button class="sak-ent-item" type="button" data-action="converter"><span class="sak-ent-symbol">🎬</span><span></span></button><button class="sak-ent-item" type="button" data-action="creative"><span class="sak-ent-symbol">🎨</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong2"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="solitaire"><span class="sak-ent-symbol">♠</span><span></span></button><button class="sak-ent-item" type="button" data-action="chat"><span class="sak-ent-symbol">💬</span><span></span></button><button class="sak-ent-item" type="button" data-action="chess"><span class="sak-ent-symbol">♞</span><span></span></button><button class="sak-ent-item" type="button" data-action="checkers"><span class="sak-ent-symbol">⚫</span><span></span></button><button class="sak-ent-item" type="button" data-action="snake"><span class="sak-ent-symbol">🐍</span><span></span></button></div></div>';
+  modal.innerHTML='<div class="sak-ent-panel"><div class="sak-ent-head"><h2 id="sakEntertainmentTitleRuntime"></h2><button id="sakEntertainmentCloseRuntime" type="button">×</button></div><div id="sakEntertainmentGridRuntime"><button class="sak-ent-item" type="button" data-action="football"><span class="sak-ent-symbol">⚽</span><span></span></button><button class="sak-ent-item" type="button" data-action="converter"><span class="sak-ent-symbol">🎬</span><span></span></button><button class="sak-ent-item" type="button" data-action="creative"><span class="sak-ent-symbol">🎨</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong2"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="solitaire"><span class="sak-ent-symbol">♠</span><span></span></button><button class="sak-ent-item" type="button" data-action="billiards"><span class="sak-ent-symbol">🎱</span><span></span></button><button class="sak-ent-item" type="button" data-action="chess"><span class="sak-ent-symbol">♞</span><span></span></button><button class="sak-ent-item" type="button" data-action="checkers"><span class="sak-ent-symbol">⚫</span><span></span></button><button class="sak-ent-item" type="button" data-action="snake"><span class="sak-ent-symbol">🐍</span><span></span></button></div></div>';
   document.body.appendChild(modal);
   $('sakEntertainmentCloseRuntime')?.addEventListener('click',closePanel);
   modal.addEventListener('click',e=>{if(e.target===modal)closePanel()});
@@ -445,7 +432,7 @@ function updateLanguage(){
   modal.dir=en()?'ltr':'rtl';
   const title=$('sakEntertainmentTitleRuntime');if(title)title.textContent=label;
   const close=$('sakEntertainmentCloseRuntime');if(close){close.title=en()?'Close':'إغلاق';close.setAttribute('aria-label',close.title)}
-  const names={football:en()?'Football':'كرة القدم',music:en()?'Full Music Studio':'الاستديو الموسيقي الكامل',converter:en()?'Image & Audio Converter':'تحويل الصور والصوت',creative:en()?'Creative Studio':'الاستديو الإبداعي',pong:en()?'Pong Game':'لعبة البونج',pong2:en()?'Pong 2':'بونج 2',solitaire:en()?'Solitaire':'سوليتير',chat:en()?'Chat':'الشات',chess:en()?'Chess Game':'لعبة الشطرنج',checkers:en()?'Checkers':'لعبة الداما',snake:en()?'Snake':'لعبة الثعبان'};
+  const names={football:en()?'Football':'كرة القدم',music:en()?'Full Music Studio':'الاستديو الموسيقي الكامل',converter:en()?'Image & Audio Converter':'تحويل الصور والصوت',creative:en()?'Creative Studio':'الاستديو الإبداعي',pong:en()?'Pong Game':'لعبة البونج',pong2:en()?'Pong 2':'بونج 2',solitaire:en()?'Solitaire':'سوليتير',billiards:en()?'Billiards':'بلياردو',chess:en()?'Chess Game':'لعبة الشطرنج',checkers:en()?'Checkers':'لعبة الداما',snake:en()?'Snake':'لعبة الثعبان'};
   modal.querySelectorAll('.sak-ent-item').forEach(item=>{const name=names[item.dataset.action]||'';const text=item.querySelector('span:last-child');if(text)text.textContent=name;item.title=name;item.setAttribute('aria-label',name)});
   const musicPanel=$('emPanel');
   if(musicPanel?.dataset.sakEntertainmentMusicStudio==='1'){
@@ -627,7 +614,32 @@ async function openCastleGame(which){
   catch(error){console.error('[Sakaker Castle Games]',error);alert(en()?'The game could not load. Please refresh and try again.':'تعذر تحميل اللعبة. حدّث الصفحة ثم أعد المحاولة.')}
   finally{castleGamesLoading=false}
 }
-function launch(action){
+function openBilliards(){
+  if(document.body.classList.contains('locked')||$('sakPoolDialog'))return;
+  const modal=document.createElement('dialog'),frame=document.createElement('iframe');
+  modal.id='sakPoolDialog';
+  frame.title=en()?'Billiards':'بلياردو';
+  modal.setAttribute('aria-label',frame.title);
+  modal.style.cssText='inset:0;margin:0;padding:0;border:0;width:100vw;height:100%;height:100dvh;max-width:none;max-height:none;background:#051819;overflow:hidden';
+  frame.style.cssText='display:block;border:0;width:100%;height:100%';
+  frame.src='/billiards.html?lang='+(en()?'en':'ar');
+  modal.append(frame);document.body.append(modal);
+  const receive=e=>{
+    if(e.origin===location.origin&&e.source===frame.contentWindow&&e.data==='sak-pool-close')modal.close();
+  };
+  const auth=new MutationObserver(()=>{if(document.body.classList.contains('locked'))modal.close()});
+  auth.observe(document.body,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('message',receive);
+  modal.addEventListener('close',()=>{
+    auth.disconnect();window.removeEventListener('message',receive);modal.remove();
+    if(!document.body.classList.contains('locked')){
+      openPanel();
+      requestAnimationFrame(()=>document.querySelector('.sak-ent-item[data-action="billiards"]')?.focus());
+    }
+  },{once:true});
+  modal.showModal();frame.focus();
+ }
+ function launch(action){
   closePanel();
   if(action==='chess'){openChess();return}
   if(action==='checkers'){openCastleGame('openCheckers');return}
@@ -643,7 +655,7 @@ function launch(action){
   if(action==='pong2'){location.assign('/pong.html');return}
    if(action==='solitaire'){try{sessionStorage.setItem('sakSolitairePlayer',window.firebaseAuth?.currentUser?.uid||'guest')}catch{}location.assign('/solitaire.html?lang='+(en()?'en':'ar'));return}
   if(action==='pong'){clickTarget($('pongGame-btn'),'لعبة البونج لم تكتمل بعد. أعد المحاولة بعد لحظة.','Pong is still loading. Try again in a moment.');return}
-  if(action==='chat'){chatTarget=findChatLauncher()||chatTarget;clickTarget(chatTarget,'الشات لم يكتمل تحميله بعد. أعد المحاولة بعد لحظة.','Chat is still loading. Try again in a moment.')}
+   if(action==='billiards'){openBilliards();return}
 }
 
 function settle(){

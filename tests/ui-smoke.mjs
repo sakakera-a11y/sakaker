@@ -463,6 +463,29 @@ try {
           return {football,games,count:cards.length,columns:style.gridTemplateColumns.split(/\s+/).length,rows:rows.size,gap:parseFloat(style.columnGap),solitaireAdjacent:cards.findIndex(c=>c.dataset.action==='solitaire')===cards.findIndex(c=>c.dataset.action==='pong2')+1,
             allInside:cards.every(c=>{const r=c.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.width>=44&&r.height>=44})};
         });
+        if([390,844,1366].includes(width)){
+          const poolButton=station.locator('[data-action="billiards"]');
+          await poolButton.click({timeout:5000});
+          const pool=page.frameLocator('#sakPoolDialog iframe');
+          await pool.locator('#board').waitFor({state:'visible',timeout:10000});
+          await pool.locator('#mode').selectOption('local');
+          const fits=await pool.locator('#board').evaluate(el=>{
+            const b=el.getBoundingClientRect(),s=document.getElementById('shoot').getBoundingClientRect();
+            return b.width>140&&b.height>100&&b.left>=-1&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1&&s.bottom<=innerHeight+1;
+          });
+          if(!fits)addFailure(row,'Billiards table overflow');
+          const first=await pool.locator('#status').textContent();
+          await pool.locator('#shoot').click({timeout:5000});
+          if(first===await pool.locator('#status').textContent())addFailure(row,'Billiards break did not start');
+          await pool.locator('#shoot:enabled').waitFor({timeout:12000});
+          await pool.locator('#reset').click();
+          await pool.locator('#help').click();
+          await pool.locator('#ok').click();
+          await pool.locator('#exit').click();
+          await poolButton.waitFor({state:'visible',timeout:5000});
+          row.billiardsReturned=await page.locator('#sakPoolDialog').count()===0;
+          if(!row.billiardsReturned)addFailure(row,'Billiards did not return to station');
+        }
         await station.locator("#sakEntertainmentClose").click();
         await station.waitFor({state:"hidden"});
       }
@@ -584,7 +607,7 @@ try {
       if (!row.dockTargets.count) addFailure(row, "no visible dock targets found");
       if (!row.compactDock?.inViewport || row.compactDock.columns<3 || row.compactDock.gap>6 || row.compactDock.rowGap>6) addFailure(row,"compact dock layout failed");
       if (!row.indexCompact) addFailure(row,"compact index layout failed");
-      if (!row.entertainmentLayout || (!row.entertainmentLayout.football || row.entertainmentLayout.games.join()!=="football,creative,pong,pong2,solitaire,chat,chess,checkers,snake" || row.entertainmentLayout.count!==9 || !row.entertainmentLayout.solitaireAdjacent || row.entertainmentLayout.columns!==3 || row.entertainmentLayout.rows!==3 || row.entertainmentLayout.gap>6 || !row.entertainmentLayout.allInside)) addFailure(row,"compact entertainment layout failed");
+      if (!row.entertainmentLayout || (!row.entertainmentLayout.football || row.entertainmentLayout.games.join()!=="football,creative,pong,pong2,solitaire,billiards,chess,checkers,snake" || row.entertainmentLayout.count!==9 || !row.entertainmentLayout.solitaireAdjacent || row.entertainmentLayout.columns!==3 || row.entertainmentLayout.rows!==3 || row.entertainmentLayout.gap>6 || !row.entertainmentLayout.allInside)) addFailure(row,"compact entertainment layout failed");
       if (row.dockTargets.blocked.length) addFailure(row, "one or more dock targets are covered");
       if (row.retiredVisibleInDock.length) addFailure(row, "retired index-only launchers are visible in the dock");
       if (!row.shoppingDialogOpened) addFailure(row, "shopping launcher did not open its dialog");
