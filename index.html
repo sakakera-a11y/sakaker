@@ -41293,6 +41293,23 @@ html body.locked #videoBoxFixed{
      gap=Math.max(gap,Math.ceil(innerHeight-box.top+6));
    }
    if(actions.style.getPropertyValue('--sak-actions-gap')!==gap+'px')actions.style.setProperty('--sak-actions-gap',gap+'px');
+   // Reserve the independent actions' actual screen area instead of letting
+   // the expanded dock cover the entertainment (or AI) button on small screens.
+   const dock=document.getElementById('sakakerAllIconsDock');
+   if(dock?.classList.contains('sakaker-main-menu-open')){
+    const quick=actions.getBoundingClientRect(),panel=dock.getBoundingClientRect();
+    const defaultTop=vw<=480?116:120;
+    let top=defaultTop,max=Math.max(1,vh-top-12);
+    if(quick.width&&quick.height&&panel.width&&quick.left<panel.right+4&&quick.right>panel.left-4){
+     const above=Math.floor(quick.top-defaultTop-8);
+     const below=Math.floor(vh-Math.max(defaultTop,quick.bottom+8)-12);
+     if(above>=120||above>=below)max=Math.max(1,above);
+     else{top=Math.ceil(Math.max(defaultTop,quick.bottom+8));max=Math.max(1,below);}
+    }
+    for(const [key,value] of Object.entries({'--sak-dock-quick-top':top+'px','--sak-dock-quick-limit':max+'px'})){
+     if(dock.style.getPropertyValue(key)!==value)dock.style.setProperty(key,value);
+    }
+   }
   }
   const blockers=['sakakerTopTools','logoutButton','sakakerDockReopenButton','siteLangToggle'].map(id=>document.getElementById(id)?.getBoundingClientRect()).filter(r=>r?.width&&r?.height);
   for(let pass=0;pass<blockers.length;pass++)for(const r of blockers){
@@ -41321,7 +41338,7 @@ html body.locked #videoBoxFixed{
  function schedule(){if(queued)return;queued=true;requestAnimationFrame(place);}
  function language(){if(circle)circle.setAttribute('aria-label',document.documentElement.lang==='en'?'Open video':'فتح الفيديو');}
  language();new MutationObserver(language).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- new MutationObserver(records=>{if(records.some(r=>r.type==='childList'||r.target===document.body||r.target.id==='sakakerDockReopenButton'||r.target.id==='logoutButton'))schedule();}).observe(document.body,{attributes:true,attributeFilter:['class','style','hidden'],childList:true,subtree:true});
+ new MutationObserver(records=>{if(records.some(r=>r.type==='childList'||r.target===document.body||r.target.id==='sakakerDockReopenButton'||r.target.id==='logoutButton'||(r.target.id==='sakakerAllIconsDock'&&r.attributeName==='class')))schedule();}).observe(document.body,{attributes:true,attributeFilter:['class','style','hidden'],childList:true,subtree:true});
  if(frame)new MutationObserver(()=>{if(document.body.classList.contains('locked')&&frame.getAttribute('src')!=='about:blank')frame.setAttribute('src','about:blank');}).observe(frame,{attributes:true,attributeFilter:['src']});
  window.visualViewport?.addEventListener('resize',schedule);window.visualViewport?.addEventListener('scroll',schedule);addEventListener('resize',schedule);addEventListener('load',schedule);addEventListener('pageshow',schedule);schedule();
 })();
@@ -45777,7 +45794,8 @@ html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-m
   justify-content:center!important;justify-items:center!important;
   align-content:start!important;align-items:center!important;
   padding-inline:10px!important;
-  max-height:min(62dvh,calc(100dvh - 132px))!important;
+  top:var(--sak-dock-quick-top,120px)!important;bottom:auto!important;
+  max-height:min(62dvh,calc(100dvh - 132px),var(--sak-dock-quick-limit,100dvh))!important;
   scrollbar-gutter:auto;
   overflow-x:hidden!important;
   overflow-y:auto!important;
@@ -45789,6 +45807,7 @@ html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-m
   html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-main-menu-open{
     --sak-compact-cell:66px;
     --sak-compact-gap:4px;
+    top:var(--sak-dock-quick-top,116px)!important;
     width:min(410px,calc(100vw - 20px))!important;
     max-width:calc(100vw - 20px)!important;
     grid-auto-rows:minmax(72px,auto)!important;
