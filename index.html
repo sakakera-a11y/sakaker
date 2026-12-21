@@ -33472,194 +33472,19 @@ body.sak-media-heavy-open #emOpenBtn{
   }
 
   function ensureBackgroundVideo(){
-    if(!document.body || !loggedIn()) return null;
-
-    let video = bgVideo();
-
-    if(video) return video;
-
-    ensurePreconnect();
-
-    video = document.createElement('video');
-
-    video.id =
-      'sakakerMainVideoBackground';
-
-    video.autoplay = true;
-    video.loop = true;
-    video.muted = true;
-    video.playsInline = true;
-
-    video.preload = 'auto';
-
-    video.defaultPlaybackRate = 1.0;
-    video.playbackRate = 1.0;
-    if('preservesPitch' in video) video.preservesPitch = true;
-
-    video.setAttribute('muted','');
-    video.setAttribute('autoplay','');
-    video.setAttribute('loop','');
-    video.setAttribute('playsinline','');
-    video.setAttribute('webkit-playsinline','');
-    video.setAttribute('disablepictureinpicture','');
-    video.setAttribute('aria-hidden','true');
-
-    const source =
-      document.createElement('source');
-
-    source.src = BG_VIDEO_URL;
-    source.type = 'video/mp4';
-
-    video.appendChild(source);
-
-    function rate(){
-      video.defaultPlaybackRate = 1.0;
-      video.playbackRate = 1.0;
-    }
-
-    function showWhenPlaying(){
-      rate();
-
-      if(
-        !document.body.classList.contains(
-          'sak-media-heavy-open'
-        )
-      ){
-        video.classList.add(
-          'sak-bg-playing'
-        );
-      }
-    }
-
-    function fallbackDuringBuffer(){
-      /*
-        لا نخفي الفيديو أثناء buffering/stalled.
-        إبقاء آخر إطار ظاهر يمنع تحول الخلفية إلى شاشة سوداء.
-      */
-      if(
-        loggedIn() &&
-        !document.body.classList.contains('sak-media-heavy-open')
-      ){
-        video.classList.add('sak-bg-playing');
-      }
-    }
-
-    video.addEventListener(
-      'loadedmetadata',
-      rate
-    );
-
-    video.addEventListener(
-      'canplay',
-      rate
-    );
-
-    video.addEventListener(
-      'playing',
-      showWhenPlaying
-    );
-
-    video.addEventListener(
-      'waiting',
-      fallbackDuringBuffer
-    );
-
-    video.addEventListener(
-      'stalled',
-      fallbackDuringBuffer
-    );
-
-    video.dataset.sakakerLoopGuard = '1';
-
-    video.addEventListener(
-      'timeupdate',
-      function(){
-        if(
-          Number.isFinite(video.duration) &&
-          video.duration > 1 &&
-          video.currentTime >= video.duration - 0.06
-        ){
-          try{
-            video.currentTime = 0.02;
-          }catch(e){}
-        }
-      }
-    );
-
-    video.addEventListener(
-      'error',
-      function(){
-        fallbackDuringBuffer();
-
-        clearTimeout(bgRetryTimer);
-
-        bgRetryTimer =
-          setTimeout(
-            function(){
-              if(!loggedIn()) return;
-
-              try{
-                video.load();
-
-                const p =
-                  video.play();
-
-                if(
-                  p &&
-                  typeof p.catch ===
-                  'function'
-                ){
-                  p.catch(function(){});
-                }
-              }catch(e){}
-            },
-            2500
-          );
-      }
-    );
-
-    document.body.insertBefore(
-      video,
-      document.body.firstChild
-    );
-
-    return video;
+    /* Site background is the new static artwork; never create a video layer. */
+    return null;
   }
 
   function playBackground(){
-    if(!loggedIn() || document.hidden || document.body.classList.contains('sak-media-heavy-open')){
-      const current=bgVideo();
-      if(current) try{current.pause()}catch(e){}
-      return;
-    }
-const video =
-      ensureBackgroundVideo();
-
-    if(!video) return;
-
-    video.defaultPlaybackRate = 1.0;
-    video.playbackRate = 1.0;
-
-    try{
-      const p =
-        video.play();
-
-      if(
-        p &&
-        typeof p.catch ===
-        'function'
-      ){
-        p.catch(function(){});
-      }
-
-    }catch(e){}
+    /* Retired legacy main-site video background. */
+    const video=bgVideo();
+    if(video){try{video.pause();}catch(_){} video.remove();}
   }
 
   function pauseBackground(){
-    const video = bgVideo();
-    if(!video) return;
-    video.classList.remove('sak-bg-playing');
-    try{ video.pause(); }catch(e){}
+    const video=bgVideo();
+    if(video){try{video.pause();}catch(_){} video.remove();}
   }
 
   /* =======================================================
@@ -39476,18 +39301,11 @@ html body #sakakerAllIconsDock :is(#sakEmeraldChessIcon,#sakShoppingIcon,#sakAud
     loginVideo.onerror=()=>{if(loginVideo.src!==new URL(fallbackBirdsVideo,location.href).href)loginVideo.src=fallbackBirdsVideo;};
     const sync=function(){
       const locked=document.body.classList.contains('locked');
-      if(locked || document.hidden){
-        siteVideo?.pause();
-        if(locked)start(loginVideo);else loginVideo.pause();
-        return;
-      }
-      if(!siteVideo){
-        siteVideo=makeVideo('sakakerSiteBirdsVideo');
-        if(!siteVideo.parentElement) document.body.insertBefore(siteVideo, document.body.firstChild);
-        siteVideo.onerror=()=>{if(siteVideo.src!==new URL(fallbackBirdsVideo,location.href).href)siteVideo.src=fallbackBirdsVideo;};
-      }
+      if(locked && !document.hidden){start(loginVideo);return;}
       loginVideo.pause();
-      start(siteVideo);
+      if(siteVideo){try{siteVideo.pause();}catch(_){} siteVideo.remove();siteVideo=null;}
+      const oldSiteVideo=document.getElementById('sakakerSiteBirdsVideo');
+      if(oldSiteVideo){try{oldSiteVideo.pause();}catch(_){} oldSiteVideo.remove();}
     };
 
     sync();
@@ -46116,3 +45934,34 @@ html body dialog#sakVideoLibraryPageOverlay.sakCastleMediaWindow[open] > iframe{
 }
 @media(max-height:480px){html body dialog#sakVideoLibraryPageOverlay.sakCastleMediaWindow[open]{height:96dvh!important;max-height:96dvh!important}html body dialog#sakVideoLibraryPageOverlay.sakCastleMediaWindow[open] > header{margin-bottom:4px!important}}
 </style>
+
+
+<!-- Retire all legacy video backgrounds on the main site only. Login video and media players remain untouched. -->
+<style id="sakaker-retire-main-video-backgrounds">
+html body:not(.locked) #sakakerMainVideoBackground,
+html body:not(.locked) #sakakerSiteBirdsVideo{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+</style>
+<script id="sakaker-retire-main-video-backgrounds-js">
+(()=>{'use strict';
+const retired=['sakakerMainVideoBackground','sakakerSiteBirdsVideo'];
+function removeRetired(root=document){
+ retired.forEach(id=>root.querySelectorAll?.('#'+id).forEach(video=>{
+  try{video.pause();}catch(_){}
+  video.querySelectorAll?.('source').forEach(source=>source.remove());
+  video.removeAttribute?.('src');
+  video.remove?.();
+ }));
+}
+removeRetired();
+if(document.documentElement){
+ new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
+  if(node.nodeType!==1)return;
+  if(retired.includes(node.id)){
+   try{node.pause?.();}catch(_){}
+   node.querySelectorAll?.('source').forEach(source=>source.remove());
+   node.removeAttribute?.('src');node.remove?.();
+  }else removeRetired(node);
+ }))).observe(document.documentElement,{childList:true,subtree:true});
+}
+})();
+</script>
