@@ -424,7 +424,7 @@ function ensurePanel(){
   modal.hidden=true;
   modal.setAttribute('role','dialog');
   modal.setAttribute('aria-modal','true');
-  modal.innerHTML='<div class="sak-ent-panel"><div class="sak-ent-head"><h2 id="sakEntertainmentTitleRuntime"></h2><button id="sakEntertainmentCloseRuntime" type="button">×</button></div><div id="sakEntertainmentGridRuntime"><button class="sak-ent-item" type="button" data-action="music"><span class="sak-ent-symbol">🎹</span><span></span></button><button class="sak-ent-item" type="button" data-action="converter"><span class="sak-ent-symbol">🎬</span><span></span></button><button class="sak-ent-item" type="button" data-action="creative"><span class="sak-ent-symbol">🎨</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong2"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="solitaire"><span class="sak-ent-symbol">♠</span><span></span></button><button class="sak-ent-item" type="button" data-action="chat"><span class="sak-ent-symbol">💬</span><span></span></button><button class="sak-ent-item" type="button" data-action="chess"><span class="sak-ent-symbol">♞</span><span></span></button><button class="sak-ent-item" type="button" data-action="checkers"><span class="sak-ent-symbol">⚫</span><span></span></button><button class="sak-ent-item" type="button" data-action="snake"><span class="sak-ent-symbol">🐍</span><span></span></button></div></div>';
+  modal.innerHTML='<div class="sak-ent-panel"><div class="sak-ent-head"><h2 id="sakEntertainmentTitleRuntime"></h2><button id="sakEntertainmentCloseRuntime" type="button">×</button></div><div id="sakEntertainmentGridRuntime"><button class="sak-ent-item" type="button" data-action="football"><span class="sak-ent-symbol">⚽</span><span></span></button><button class="sak-ent-item" type="button" data-action="converter"><span class="sak-ent-symbol">🎬</span><span></span></button><button class="sak-ent-item" type="button" data-action="creative"><span class="sak-ent-symbol">🎨</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong2"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="solitaire"><span class="sak-ent-symbol">♠</span><span></span></button><button class="sak-ent-item" type="button" data-action="chat"><span class="sak-ent-symbol">💬</span><span></span></button><button class="sak-ent-item" type="button" data-action="chess"><span class="sak-ent-symbol">♞</span><span></span></button><button class="sak-ent-item" type="button" data-action="checkers"><span class="sak-ent-symbol">⚫</span><span></span></button><button class="sak-ent-item" type="button" data-action="snake"><span class="sak-ent-symbol">🐍</span><span></span></button></div></div>';
   document.body.appendChild(modal);
   $('sakEntertainmentCloseRuntime')?.addEventListener('click',closePanel);
   modal.addEventListener('click',e=>{if(e.target===modal)closePanel()});
@@ -445,7 +445,7 @@ function updateLanguage(){
   modal.dir=en()?'ltr':'rtl';
   const title=$('sakEntertainmentTitleRuntime');if(title)title.textContent=label;
   const close=$('sakEntertainmentCloseRuntime');if(close){close.title=en()?'Close':'إغلاق';close.setAttribute('aria-label',close.title)}
-  const names={music:en()?'Full Music Studio':'الاستديو الموسيقي الكامل',converter:en()?'Image & Audio Converter':'تحويل الصور والصوت',creative:en()?'Creative Studio':'الاستديو الإبداعي',pong:en()?'Pong Game':'لعبة البونج',pong2:en()?'Pong 2':'بونج 2',solitaire:en()?'Solitaire':'سوليتير',chat:en()?'Chat':'الشات',chess:en()?'Chess Game':'لعبة الشطرنج',checkers:en()?'Checkers':'لعبة الداما',snake:en()?'Snake':'لعبة الثعبان'};
+  const names={football:en()?'Football':'كرة القدم',music:en()?'Full Music Studio':'الاستديو الموسيقي الكامل',converter:en()?'Image & Audio Converter':'تحويل الصور والصوت',creative:en()?'Creative Studio':'الاستديو الإبداعي',pong:en()?'Pong Game':'لعبة البونج',pong2:en()?'Pong 2':'بونج 2',solitaire:en()?'Solitaire':'سوليتير',chat:en()?'Chat':'الشات',chess:en()?'Chess Game':'لعبة الشطرنج',checkers:en()?'Checkers':'لعبة الداما',snake:en()?'Snake':'لعبة الثعبان'};
   modal.querySelectorAll('.sak-ent-item').forEach(item=>{const name=names[item.dataset.action]||'';const text=item.querySelector('span:last-child');if(text)text.textContent=name;item.title=name;item.setAttribute('aria-label',name)});
   const musicPanel=$('emPanel');
   if(musicPanel?.dataset.sakEntertainmentMusicStudio==='1'){
@@ -632,7 +632,12 @@ function launch(action){
   if(action==='chess'){openChess();return}
   if(action==='checkers'){openCastleGame('openCheckers');return}
   if(action==='snake'){openCastleGame('openSnake');return}
-  if(action==='music'){openMusicStudio();return}
+  if(action==='football'){
+     if(document.body.classList.contains('locked'))return;
+     if(window.SakakerLauncherRegistry?.run('football'))return;
+     try{sessionStorage.setItem('sakFootballPlayer',window.firebaseAuth?.currentUser?.uid||'guest')}catch{}
+     location.assign('/football.html?lang='+(en()?'en':'ar'));return;
+   }
   if(action==='converter'){openAudioVideo();return}
   if(action==='creative'){clickTarget($('sakCreativeIcon'),'الاستديو الإبداعي لم يكتمل تحميله بعد. أعد المحاولة بعد لحظة.','Creative Studio is still loading. Try again in a moment.');return}
   if(action==='pong2'){location.assign('/pong.html');return}
