@@ -40383,7 +40383,6 @@ html body #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!im
   subscribe:'Subscribe to the channel',
   visit:'Visit channel on YouTube',
   share:'Share channel',
-  download:'Download Sakaker Castle App',
   note:'The latest public videos will appear here after they are published on the channel.'
  }:{
   title:'محطة SAKAKER Official على YouTube',
@@ -40393,7 +40392,6 @@ html body #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!im
   subscribe:'اشترك في القناة',
   visit:'زيارة القناة على YouTube',
   share:'مشاركة القناة',
-  download:'تحميل تطبيق قلعة أبو القمر زمرد',
   note:'ستظهر أحدث الفيديوهات العامة هنا بعد نشرها على القناة.'
  };
  function ensureModal(){
@@ -40436,19 +40434,6 @@ html body #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!im
   const sub=modal.querySelector('.sak-yt-subscribe');sub.textContent='▶ '+w.subscribe;sub.href='https://www.youtube.com/subscribe?channel_id='+CHANNEL_ID;
   const visit=modal.querySelector('.sak-yt-visit');visit.textContent='↗ '+w.visit;visit.href=CHANNEL_URL;
   modal.querySelector('.sak-yt-share').textContent='↗ '+w.share;
-  /* Official app download action inside the SAKAKER Official window. */
-  let appDownload=modal.querySelector('.sak-yt-download-app');
-  if(!appDownload){
-   appDownload=document.createElement('a');
-   appDownload.className='sak-yt-download-app';
-   /* Keep the APK download in the current tab so mobile browsers start the file download directly. */
-   appDownload.removeAttribute('target');
-   appDownload.rel='noopener noreferrer';
-   appDownload.style.cssText='flex:1 1 100%;min-height:54px;display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:14px;padding:12px 18px;text-decoration:none;font-weight:900;font-size:16px;cursor:pointer;border:1px solid #ffe39a;background:linear-gradient(120deg,#ffe9a6,#d9a83f,#fff0bd);color:#18251d;box-shadow:0 0 18px rgba(255,210,105,.28);';
-   modal.querySelector('.sak-yt-actions').appendChild(appDownload);
-  }
-  appDownload.href='https://github.com/sakakera-a11y/sakaker/releases/download/android-v3.9.10/SAKAKER.apk';
-  appDownload.textContent=isEnglish()?'⬇ Download the official Sakaker app':'⬇ تحميل تطبيق قلعة أبو القمر زمرد الرسمي';
   modal.classList.add('is-open');
   /* Re-enter the native top layer each time so it is above maps, games, menus and other dialogs. */
   if(modal.open)modal.close();
@@ -40479,7 +40464,7 @@ html body #sakakerOfficialYoutubeModal[open]{position:fixed!important;inset:0!im
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
  window.addEventListener('load',ensureOfficialCard,{once:true});
  [500,1500,3000].forEach(ms=>setTimeout(ensureOfficialCard,ms));
- const observer=new MutationObserver(()=>{const card=$('sakakerOfficialYoutubeCard');if(card){const w=words();card.querySelector('.icon-label').textContent=w.card;card.querySelector('.sub').textContent=w.cardSub;card.setAttribute('aria-label',w.card+' — '+w.cardSub);}const modal=$('sakakerOfficialYoutubeModal');if(modal&&modal.classList.contains('is-open')){const w=words();modal.querySelector('.sak-yt-title').textContent=w.title;modal.querySelector('.sak-yt-intro').textContent=w.subtitle;modal.querySelector('.sak-yt-subscribe').textContent='▶ '+w.subscribe;modal.querySelector('.sak-yt-visit').textContent='↗ '+w.visit;const download=modal.querySelector('.sak-yt-download-app');if(download)download.textContent='⬇ '+w.download;modal.querySelector('.sak-yt-share').textContent='↗ '+w.share;modal.querySelector('.sak-yt-note').textContent=w.note;}});
+ const observer=new MutationObserver(()=>{const card=$('sakakerOfficialYoutubeCard');if(card){const w=words();card.querySelector('.icon-label').textContent=w.card;card.querySelector('.sub').textContent=w.cardSub;card.setAttribute('aria-label',w.card+' — '+w.cardSub);}const modal=$('sakakerOfficialYoutubeModal');if(modal&&modal.classList.contains('is-open')){const w=words();modal.querySelector('.sak-yt-title').textContent=w.title;modal.querySelector('.sak-yt-intro').textContent=w.subtitle;modal.querySelector('.sak-yt-subscribe').textContent='▶ '+w.subscribe;modal.querySelector('.sak-yt-visit').textContent='↗ '+w.visit;modal.querySelector('.sak-yt-share').textContent='↗ '+w.share;modal.querySelector('.sak-yt-note').textContent=w.note;}});
  observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
@@ -40675,7 +40660,7 @@ html body #sakakerTopTools #sakCastleIndexIcon small{font-size:6px!important;lin
 
 
 
-<!-- Top-center quick actions: Music Studio + direct app download -->
+<!-- Top-center quick actions -->
 <style id="sakaker-top-center-actions-style">
   #sakakerTopCenterActions{
     position:fixed!important;top:max(52px,calc(env(safe-area-inset-top) + 48px))!important;
@@ -40705,23 +40690,14 @@ html body #sakakerTopTools #sakCastleIndexIcon small{font-size:6px!important;lin
   }
   #sakakerTopCenterActions #sakakerAIToolsLauncher .sakaker-ai-tools-symbol{font-size:20px!important;line-height:1!important}
   #sakakerTopCenterActions #sakakerAIToolsLauncher .sakaker-ai-tools-label{font-size:7px!important;line-height:1!important;white-space:nowrap!important}
-  #sakakerTopCenterActions .sakaker-top-download{
-    position:relative!important;left:0!important;
-    width:48px;height:48px;min-width:48px;min-height:48px;display:inline-flex;
-    align-items:center;justify-content:center;color:#eaffff;text-decoration:none;font-size:30px;
-    font-weight:900;background:transparent;border:0;border-radius:50%;
-    filter:drop-shadow(0 0 5px rgba(0,255,220,.65));cursor:pointer;pointer-events:auto;
-  }
-  #sakakerTopCenterActions .sakaker-top-download:focus-visible,
   #sakakerTopCenterActions #liveFlasher:focus-visible{outline:2px solid #ffd700!important;outline-offset:3px!important}
   @media(max-width:600px){
     #sakakerTopCenterActions{top:max(48px,calc(env(safe-area-inset-top) + 44px))!important;gap:10px!important}
-    #sakakerTopCenterActions #liveFlasher,#sakakerTopCenterActions .sakaker-top-download,
+    #sakakerTopCenterActions #liveFlasher,
     #sakakerTopCenterActions #sakakerAIToolsLauncher{
       width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
       max-width:42px!important;max-height:42px!important}
     #sakakerTopCenterActions #sakakerAIToolsLauncher{flex-basis:42px!important}
-    #sakakerTopCenterActions .sakaker-top-download{font-size:27px}
   }
 </style>
 <script id="sakaker-top-center-actions-script">
@@ -40733,16 +40709,10 @@ html body #sakakerTopTools #sakCastleIndexIcon small{font-size:6px!important;lin
     if(!dock){
       dock=document.createElement('div');dock.id='sakakerTopCenterActions';
       dock.setAttribute('aria-label','Quick actions');
-      var download=document.createElement('a');download.className='sakaker-top-download';
-      download.href='https://github.com/sakakera-a11y/sakaker/releases/download/android-v3.9.10/SAKAKER.apk';
-      download.setAttribute('aria-label','تحميل تطبيق سكاكر | Download Sakaker app');
-      download.setAttribute('title','تحميل التطبيق | Download app');
-      download.setAttribute('download','sakaker-3.9.10.apk');download.rel='noopener';download.textContent='⇩';
-      dock.appendChild(channels);dock.appendChild(download);document.body.appendChild(dock);
+      dock.appendChild(channels);document.body.appendChild(dock);
     }else if(channels.parentElement!==dock){dock.insertBefore(channels,dock.firstChild)}
     var ai=document.getElementById('sakakerAIToolsLauncher');
-    var downloadButton=dock.querySelector('.sakaker-top-download');
-    if(ai && downloadButton && ai.parentElement!==dock)dock.insertBefore(ai,downloadButton);
+    if(ai && ai.parentElement!==dock)dock.appendChild(ai);
     return true;
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountTopActions,{once:true});
@@ -40820,7 +40790,7 @@ html body #emeraldMusicHost #emPanel .emBlack{
 
 
 <style id="sakaker-main-dock-closed-by-default-v8">html body #sakakerAllIconsDock:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
-<script defer src="/assets/main-dock-requested-icons.js?v=20261219-holiday-pair"></script>
+<script defer src="/assets/main-dock-requested-icons.js?v=20261221-remove-downloads"></script>
 
 
 
@@ -42229,9 +42199,6 @@ html body.locked #sakakerTopCenterActions #emOpenBtn{
   min-width:48px!important;min-height:48px!important;
   max-width:48px!important;max-height:48px!important;
   pointer-events:auto!important;
-}
-html body.locked #sakakerTopCenterActions .sakaker-top-download{
-  display:none!important;
 }
 @media(max-width:600px){
   html body.locked #sakakerTopCenterActions{
