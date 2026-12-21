@@ -87,7 +87,7 @@ try {
       },null,{timeout:15000});
       const initialTitleState=await titleState();
       row.siteOnlyHiddenAtLogin=await page.evaluate(()=>{
-        const ids=['sakMediaLibraryButton','sakBottomHolidayCountdowns','sakSiteVideoPreview','sakAcademyLauncher','sakNewYearCorner'];
+        const ids=['sakMediaLibraryButton','sakBottomHolidayCountdowns','sakSiteVideoPreview','sakAcademyLauncher','sakEmeraldChessIcon','sakNewYearCorner'];
         return ids.every(id=>{const e=document.getElementById(id);return !!e&&getComputedStyle(e).display==='none'&&!e.closest('#loginOverlay');});
       });
       const loginLang=page.locator("#loginLanguageButton");
@@ -250,7 +250,7 @@ try {
             box:{x:r.x,y:r.y,width:r.width,height:r.height}
           };
         })(),
-        standaloneFootballAbsent: !document.getElementById("sakFootballLauncher"),
+        standaloneFootballAbsent: !document.getElementById("sakFootballLauncher") && document.getElementById("sakEmeraldChessIcon")?.parentElement===document.body,
         businessIcon: (() => {
           const e = document.getElementById("sakakerBusinessIcon");
           if (!e) return { exists: false };

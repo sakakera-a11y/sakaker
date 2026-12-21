@@ -38891,6 +38891,9 @@ function closeVideo(){
 <style id="sakaker-chess-launcher-style">
 html body #sakakerAllIconsDock #sakEmeraldChessIcon,
 html body #sakEmeraldChessIcon{position:relative!important;inset:auto!important;flex:0 0 74px!important;width:74px!important;height:80px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#e2fff3!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation!important;overflow:visible!important;font:700 11px/1.2 Tahoma,Arial,sans-serif!important;transform:none!important}
+html body.locked #sakEmeraldChessIcon{display:none!important}
+body > #sakEmeraldChessIcon svg{width:40px!important;height:31px!important;flex:none}
+body > #sakEmeraldChessIcon small{font-size:8px!important;line-height:1.1!important}
 #sakEmeraldChessIcon svg{width:66px;height:58px;overflow:visible;filter:drop-shadow(0 0 7px #a6ffdd);animation:sakChessFlight 3.4s ease-in-out infinite}
 #sakEmeraldChessIcon .sak-chess-wing{transform-origin:39px 35px;animation:sakChessWing 1.6s ease-in-out infinite alternate}
 #sakEmeraldChessIcon small{display:block;max-width:96px;text-align:center;white-space:normal!important;font:700 10px/1.2 Tahoma,Arial,sans-serif;color:#d0ffec;text-shadow:0 0 7px #00dfab}
@@ -39138,7 +39141,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
      button.addEventListener('click',openPanel);
    }
    if(button.parentElement!==document.body)document.body.appendChild(button);
-   Object.entries({position:'fixed',left:'max(8px, env(safe-area-inset-left))',right:'auto',top:'auto',bottom:'calc(var(--sak-academy-countdown-bottom, 90px) + 64px)',zIndex:'800701',width:'80px',height:'58px',minWidth:'80px',minHeight:'58px',display:'flex',alignItems:'center',justifyContent:'center',flexDirection:'column',margin:'0',padding:'4px',background:'linear-gradient(145deg,#0d684f,#07382e)',border:'1px solid #e2bc68',borderRadius:'14px',boxShadow:'0 2px 8px #0008',pointerEvents:'auto'}).forEach(([key,value])=>button.style.setProperty(key.replace(/[A-Z]/g,x=>'-'+x.toLowerCase()),value,'important'));
+   Object.entries({position:'fixed',left:'max(8px, env(safe-area-inset-left))',right:'auto',top:'auto',bottom:'calc(var(--sak-academy-countdown-bottom, 90px) + 64px)',zIndex:'800701',width:'80px',height:'58px',minWidth:'80px',minHeight:'58px',boxSizing:'border-box',alignItems:'center',justifyContent:'center',flexDirection:'column',margin:'0',padding:'4px',background:'linear-gradient(145deg,#0d684f,#07382e)',border:'1px solid #e2bc68',borderRadius:'14px',boxShadow:'0 2px 8px #0008',pointerEvents:'auto'}).forEach(([key,value])=>button.style.setProperty(key.replace(/[A-Z]/g,x=>'-'+x.toLowerCase()),value,'important'));
    /* Keep the station aligned above the Academy. */
    const tools=$('sakakerTopTools');
    if(tools&&!$('sakStudioShortcut')){
@@ -41741,7 +41744,7 @@ html body #sakGlobalPayment #sakakerBusinessIcon{
  'use strict';
  const dockId='sakakerAllIconsDock';
  const groupIds=['sakakerUtilityDock','sakakerCenterFeatureDock','sakUtilityRow'];
- const launcherIds=['emeraldLibraryButton','shipIcon_new','pongGame-btn','sakMapLauncher','sakShoppingIcon','sakCastleForumIcon','sakCreativeIcon','sakChatIcon','sakEmeraldChessIcon','sakakerMapPaymentDock','sakThoughtsStoriesDockIcon'];
+ const launcherIds=['emeraldLibraryButton','shipIcon_new','pongGame-btn','sakMapLauncher','sakShoppingIcon','sakCastleForumIcon','sakCreativeIcon','sakChatIcon','sakakerMapPaymentDock','sakThoughtsStoriesDockIcon'];
  let queued=false;
  function collect(){
   queued=false;
@@ -42682,7 +42685,7 @@ html body #sakakerBusinessAd{
 <style id="sakaker-dock-floating-items-v3">
 /* Floating launchers become ordinary dock tiles while the dock is open. */
 html body #sakakerAllIconsDock.sakaker-main-menu-open > :is(
-  #sakakerBusinessAd,#facebookVideoIcon,#pongGame-btn,#sakEmeraldChessIcon,
+  #sakakerBusinessAd,#facebookVideoIcon,#pongGame-btn,
   #liveFlasher,#emeraldLibraryButton,#shipIcon_new,#emOpenBtn,#sakakerMapIcon
 ){
   position:relative!important;
@@ -42725,7 +42728,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd{
  'use strict';
  const dockId='sakakerAllIconsDock';
  const extraIds=[
-  'facebookVideoIcon','pongGame-btn','sakEmeraldChessIcon',
+  'facebookVideoIcon','pongGame-btn',
   'emOpenBtn','sakakerMapIcon','emeraldLibraryButton',
 'sakShoppingIcon','sakCreativeIcon','sakChatIcon',
   'sakakerOfficialYoutubeCard',
@@ -42788,7 +42791,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakMapLauncher{
  const managedIds=[
   'sakMapLauncher','sakakerMapIcon','emeraldLibraryButton',
   'shipIcon_new','pongGame-btn','sakShoppingIcon',
-  'sakEmeraldChessIcon','sakChatIcon','sakCreativeIcon','facebookVideoIcon',
+  'sakChatIcon','sakCreativeIcon','facebookVideoIcon',
 'sakakerOfficialYoutubeCard','visitorPostsCard',
   'sakCastleTourBtn','castleStoriesIndexCard','sakCastleForumIcon',
   'sakCastleStoriesBtn','emOpenBtn'
@@ -42829,7 +42832,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakMapLauncher{
 /* Keep independent header controls and the castle index untouched.
    Every other floating launcher is shown/hidden by the same dock state. */
 html body.sakaker-dock-closed :is(
-  #facebookVideoIcon,#pongGame-btn,#sakEmeraldChessIcon,
+  #facebookVideoIcon,#pongGame-btn,
   #liveFlasher,#emeraldLibraryButton,#shipIcon_new,#sakakerMapIcon,
   #sakMapLauncher,#sakShoppingIcon,#sakCreativeIcon,#sakChatIcon,
   #sakCastleTourBtn,#castleStoriesIndexCard,#sakCastleForumIcon,
@@ -42838,7 +42841,7 @@ html body.sakaker-dock-closed :is(
   visibility:hidden!important;opacity:0!important;pointer-events:none!important;
 }
 html body:not(.sakaker-dock-closed) :is(
-  #facebookVideoIcon,#pongGame-btn,#sakEmeraldChessIcon,
+  #facebookVideoIcon,#pongGame-btn,
   #liveFlasher,#emeraldLibraryButton,#shipIcon_new,#sakakerMapIcon,
   #sakMapLauncher,#sakShoppingIcon,#sakCreativeIcon,#sakChatIcon,
   #sakCastleTourBtn,#castleStoriesIndexCard,#sakCastleForumIcon,
@@ -42852,7 +42855,7 @@ html body:not(.sakaker-dock-closed) :is(
  'use strict';
  const dockId='sakakerAllIconsDock';
  const managed=[
-  'facebookVideoIcon','pongGame-btn','sakEmeraldChessIcon',
+  'facebookVideoIcon','pongGame-btn',
   'emeraldLibraryButton','shipIcon_new','sakakerMapIcon',
   'sakMapLauncher','sakShoppingIcon','sakCreativeIcon','sakChatIcon',
 'sakakerOfficialYoutubeCard','visitorPostsCard',
