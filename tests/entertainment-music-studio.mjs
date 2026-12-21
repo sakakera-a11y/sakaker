@@ -41,17 +41,14 @@ try {
     const background = await page.evaluate(() => ({ calls: window.__sakMusicNativePlayCalls, voices: (window.__sakNoteEngineStats?.samplePlays||0)+(window.__sakNoteEngineStats?.instantPlays||0), panel: !!document.getElementById("emPanel") }));
     if ((background.calls <= before.calls && background.voices <= before.voices) || background.panel) throw new Error(`Background piano regression at ${width}x${height}`);
 
-    const reopen = page.locator("#sakakerDockReopenButton");
-    if (await reopen.isVisible().catch(() => false)) {
-      await reopen.click({ force: true });
-      await page.waitForTimeout(150);
-    }
-    await page.locator("#sakEmeraldChessIcon").click({ force: true });
-    await page.waitForSelector("#sakEntertainmentStation[open]", { state: "visible", timeout: 10000 });
-    const music = page.locator('#sakEntertainmentGrid .sak-ent-item[data-action="music"]');
-    if (await music.count() !== 1) throw new Error(`Music action missing at ${width}x${height}`);
-    const arabicLabel = (await music.innerText()).replace(/\s+/g," ").trim();
-    if (!arabicLabel.includes("الاستديو الموسيقي الكامل")) throw new Error(`Wrong music label: ${arabicLabel}`);
+    await page.locator("#sakEmeraldChessIcon").click();
+    const station=page.locator("#sakEntertainmentStation[open]");
+    await station.waitFor({state:"visible"});
+    if(await station.locator('[data-action="live"],[data-action="music"]').count())throw new Error("Removed station entries reappeared");
+    if(await station.locator('[data-action="football"]').count()!==1)throw new Error("Expected one football entry");
+    await station.locator("#sakEntertainmentClose").click();
+    const music=page.locator("#sakStudioShortcut");
+    if(await music.getAttribute("title")!=="الاستديو الموسيقي")throw new Error("Wrong studio shortcut label");
     await music.click();
     try {
       await page.waitForSelector('#emPanel[data-sak-entertainment-music-studio="1"]', { state: "visible", timeout: 10000 });
@@ -123,7 +120,7 @@ try {
     await page.waitForFunction(() => !document.getElementById("emPanel"));
     await page.waitForTimeout(80);
     const focus = await page.evaluate(() => document.activeElement?.id || "");
-    if (focus !== "sakEmeraldChessIcon") throw new Error(`Focus was not restored at ${width}x${height}: ${focus}`);
+    if (focus !== "sakStudioShortcut") throw new Error(`Focus was not restored at ${width}x${height}: ${focus}`);
 
     report.push({ viewport: `${width}x${height}`, httpStatus: response?.status() || null, background, studio, focus });
     await page.close();
