@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>بلياردو القلعة · Castle Billiards</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;width:100%;margin:0}body{background:radial-gradient(ellipse at 50% 40%,#113d37,#051819 76%);color:#f4f3df;font:15px Tahoma,Arial,sans-serif}
+main{grid-template-columns:minmax(0,1fr);height:100%;max-width:1350px;margin:auto;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
+header,footer,section{display:flex;align-items:center;gap:9px;justify-content:center}
+h1{font-size:clamp(14px,2vw,24px);margin:0;color:#ffe4a6;white-space:nowrap;margin-inline-end:auto}
+button,select{border:1px solid #44625c;border-radius:11px;background:#102f2e;color:inherit;cursor:pointer;font:inherit;font-weight:bold;min-height:42px;padding:6px 12px}
+button:hover{border-color:#e0ba72}button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #ffce70;outline-offset:2px}
+#shoot{color:#1e2517;background:linear-gradient(#ffe7a2,#dbac57);min-width:105px;border-color:#f6db92}
+#power{width:clamp(70px,22vw,245px);accent-color:#eaba69;min-height:36px}
+#wrap{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center;min-height:0;min-width:0}
+canvas{min-width:0;min-height:0;display:block;touch-action:none;cursor:crosshair;max-width:100%;max-height:100%}
+section{gap:18px}section span{padding:6px 10px;border-bottom:2px solid transparent;text-align:center;color:#adc6c2}
+.active{color:#ffe3a5;border-color:#ffc66c}
+#status{font-size:14px;line-height:1.55;text-align:center;min-height:1.5em;color:#cef6e4}
+dialog{background:#103632;color:#f5f6e6;max-width:min(430px,90vw);border:1px solid #c59d61;border-radius:18px;line-height:1.9;padding:22px}
+dialog::backdrop{background:#001012bd}h2{margin:0;color:#ffdb95}#end{text-align:center}#end button{margin:7px}
+@media(max-width:680px),(max-height:520px){main{gap:4px;padding:6px 6px max(10px,env(safe-area-inset-bottom))}header,footer,section{gap:4px;min-width:0}footer{flex-wrap:wrap}button,select{font-size:12px;padding:4px 7px;min-height:36px}#shoot{min-width:68px}#status,section,footer{font-size:12px}section span{padding:3px}h1{font-size:14px}#power{width:21vw}}
+@media(max-height:460px) and (orientation:landscape){main{grid-template-columns:minmax(0,1fr) minmax(158px,25%);grid-template-rows:auto 1fr auto auto}header{grid-column:1/-1}#wrap{grid-row:2/5}section,footer{flex-wrap:wrap}#power{width:80%}#status{align-self:center}}
+</style>
+<main>
+<header><h1 id="title"></h1><select id="mode"><option value="cpu"></option><option value="local"></option></select><button id="reset">↻</button><button id="help">?</button><button id="exit">✕</button></header>
+<section><span id="one"></span><span id="two"></span></section>
+<div id="wrap"><canvas tabindex="0" id="board"></canvas></div>
+<div id="status" role="status"></div>
+<footer><button id="minus">−</button><button id="plus">+</button><label id="label" for="power"></label><input type="range" id="power" min="5" max="100" value="85" dir="ltr"><output id="pct">85%</output><button id="shoot"></button></footer>
+</main>
+<dialog id="rules"><h2 id="heading"></h2><p id="instructions"></p><button id="ok"></button></dialog>
+<dialog id="end"><h2 id="result"></h2><p id="reason"></p><button id="again"></button><button id="leave"></button></dialog>
+<script src="/assets/billiards.js?v=1"></script>
+<script>
+'use strict';
+const en=new URLSearchParams(location.search).get('lang')==='en',t=(ar,eng)=>en?eng:ar;
+const $=id=>document.getElementById(id),canvas=$('board'),ctx=canvas.getContext('2d');
+document.documentElement.lang=en?'en':'ar';document.documentElement.dir=en?'ltr':'rtl';
+const labels={title:t('🎱 بلياردو','🎱 Billiards'),shoot:t('اضرب','Shoot'),label:t('القوة','Power'),heading:t('بلياردو القلعة','Castle billiards'),ok:t('العودة','Back'),again:t('مباراة جديدة','New game'),leave:t('خروج','Exit'),
+instructions:t('المس هدفك أو اسحب على الطاولة لتوجيه العصا. اضبط القوة ثم اضغط «اضرب». استخدم + و − للتصويب الدقيق، أو السهمين والمسافة. أول كرة تدخل بلمسة صحيحة تحدد مجموعتك، السادة أو المخططة. المس كرة من مجموعتك أولًا، واستمر إذا أدخلت واحدة منها. عند الخطأ ينتقل الدور، وتعود البيضاء للطاولة إذا سقطت. بعد إنهاء مجموعتك أدخل السوداء بضربة مستقلة للفوز. إدخالها مبكرًا أو مع خطأ يخسرك المباراة. تغيير نمط اللعب يبدأ مباراة جديدة.','Tap or drag to aim. Set power and shoot. Use + and − for fine aim, or arrow keys and Space. The first ball pocketed on a legal shot assigns solids or stripes. Hit your own group first and keep shooting if you pot one. A foul passes the turn and a scratched cue ball is respotted. Clear your group, then pot the 8 on a separate legal shot. An early 8 or a foul on the 8 loses. Changing modes starts a new game.')};
+for(const [id,value] of Object.entries(labels))$(id).textContent=value;
+for(const [id,name] of Object.entries({board:t('طاولة البلياردو','Pool table'),mode:t('نمط اللعب','Mode'),reset:labels.again,help:t('طريقة اللعب','Rules'),exit:labels.leave,minus:t('تصويب عكس الساعة','Aim counterclockwise'),plus:t('تصويب مع الساعة','Aim clockwise')})){
+ $(id).title=name;$(id).setAttribute('aria-label',name);
+}
+$('mode').options[0].text=t('ضد الكمبيوتر','vs CPU');$('mode').options[1].text=t('لاعبان','2 players');
+const {Table,dt}=SakPool;
+let game,angle,vertical,scale,pixel,frame=0,last=0,acc=0,cpuTimer,drag=null;
+const cpu=()=>$('mode').value==='cpu'&&game.turn===1;
+const ready=()=>!game.rolling&&game.winner===null&&!cpu()&&!$('rules').open;
+const name=i=>i?($('mode').value==='cpu'?t('الكمبيوتر','CPU'):t('اللاعب ٢','Player 2')):($('mode').value==='cpu'?t('أنت','You'):t('اللاعب ١','Player 1'));
+function update(){
+ for(const i of [0,1]){
+  const g=game.groups[i],el=$(i?'two':'one');
+  el.textContent=name(i)+(g===null?'':' · '+(game.left(g)?(g?t('مخططة','Stripes'):t('سادة','Solids'))+' '+game.left(g):'🎱'));
+  el.classList.toggle('active',(game.winner??game.turn)===i);
+ }
+ const msg={break:t('وجّه العصا ثم اضغط «اضرب»','Aim and press Shoot'),again:t('ضربة أخرى','Shoot again'),foul:t('خطأ، انتقل الدور','Foul, turn passed'),turn:t('الدور التالي','Next turn'),rolling:t('الكرات تتحرك','Balls in motion'),win:t('ضربة فائزة','Winning shot'),early:t('السوداء في ضربة خاطئة','Illegal 8 ball')};
+ $('status').textContent=msg[game.notice]+' · '+name(game.winner??game.turn);
+ for(const id of ['power','minus','plus','shoot'])$(id).disabled=!ready();
+}
+function reset(){
+ clearTimeout(cpuTimer);cancelAnimationFrame(frame);frame=0;drag=null;acc=0;
+ game=new Table();angle=0;$('power').value=85;$('pct').textContent='85%';$('end').close();update();resize();
+}
+function exit(){
+ if(parent!==window)parent.postMessage('sak-pool-close',location.origin);
+ else location.assign('/');
+}
+function computer(){
+ clearTimeout(cpuTimer);
+ if(cpu()&&!game.rolling&&game.winner===null&&!$('rules').open){
+  const p=game.plan();angle=p.angle;draw();
+  cpuTimer=setTimeout(()=>play(angle+(Math.random()-.5)*.03,p.power),900);
+ }
+}
+function play(a,p){
+ if($('rules').open||!game.shoot(a,p))return;
+ drag=null;last=performance.now();acc=0;update();frame=requestAnimationFrame(tick);
+}
+function tick(now){
+ acc+=Math.min(.08,(now-last)/1000);last=now;
+ while(acc>=dt&&game.rolling){game.step();acc-=dt}
+ draw();
+ if(game.rolling){frame=requestAnimationFrame(tick);return}
+ update();
+ if(game.winner!==null){
+  if($('rules').open)$('rules').close();
+  $('result').textContent=t('الفائز · ','Winner · ')+name(game.winner);
+  $('reason').textContent=$('status').textContent;$('end').showModal();
+ }else computer();
+}
+function resize(){
+ const box=$('wrap').getBoundingClientRect();vertical=box.height>box.width;
+ const w=vertical?534:984,h=vertical?984:534;
+ scale=Math.min(box.width/w,box.height/h);pixel=Math.min(2,window.devicePixelRatio||1);
+ canvas.style.width=w*scale+'px';canvas.style.height=h*scale+'px';
+ canvas.width=Math.round(w*scale*pixel);canvas.height=Math.round(h*scale*pixel);draw();
+}
+const colors=['#fffdf0','#f8bd25','#3666cc','#d33337','#7c45a2','#f47622','#118363','#982641','#101621'];
+const c=ctx;
+function disk(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()}
+function line(x,y,X,Y,color,w){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=color;c.lineWidth=w;c.stroke()}
+function rect(x,y,w,h,r,color){c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function draw(){
+ c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);
+ const k=scale*pixel;c.scale(k,k);
+ if(vertical){c.translate(0,984);c.rotate(-Math.PI/2)}
+ c.translate(42,42);
+ const wood=c.createLinearGradient(0,-40,0,490);
+ ['#e7b469','#66311b','#321b18','#80402a','#ba7543','#351b14'].forEach((color,i)=>wood.addColorStop(i/5,color));
+ rect(-41,-41,982,532,37,'#080f12');rect(-39,-39,978,526,35,wood);
+ rect(-22,-22,944,494,20,'#d5ad69');rect(-20,-20,940,490,19,'#063b33');
+ rect(-15,-15,930,480,16,'#126554');
+ const cloth=c.createRadialGradient(450,190,12,450,225,535);cloth.addColorStop(0,'#209a79');cloth.addColorStop(1,'#075143');
+ rect(0,0,900,450,9,cloth);
+ for(const y of [-29,479])for(let i=1;i<8;i++)if(i!==4)disk(i*112.5,y,3.3,'#fff1bb');
+ for(const x of [-29,929])for(let i=1;i<=3;i++)disk(x,i*112.5,3.3,'#fff1bb');
+ line(210,0,210,450,'#dbffeb40',1.6);
+ for(const x of [210,645])disk(x,225,3,'#e7fff69c');
+ for(const x of [0,450,900])for(const y of [0,450]){
+  disk(x,y,28,'#c29a5b');disk(x,y,25,'#142120');disk(x,y,21,'#030b0b');
+ }
+ c.save();c.translate(450,225);if(vertical)c.rotate(Math.PI/2);
+ c.font='bold 23px Georgia';c.textAlign='center';c.fillStyle='#dbf7ea38';c.fillText('S A K A K E R',0,7);c.restore();
+ const cue=game.balls[0];
+ if(!game.rolling&&game.winner===null){
+  const dx=Math.cos(angle),dy=Math.sin(angle);
+  const rail=(x,v,w)=>v>0?(w-13-x)/v:v<0?(13-x)/v:Infinity;
+  let len=Math.min(rail(cue.x,dx,900),rail(cue.y,dy,450));
+  for(const b of game.balls){
+   if(!b.inPlay||!b.n)continue;
+   const x=b.x-cue.x,y=b.y-cue.y,dot=x*dx+y*dy,side=x*dy-y*dx;
+   if(dot>0&&Math.abs(side)<=26)len=Math.min(len,Math.max(0,dot-Math.sqrt(676-side*side)));
+  }
+  c.save();c.translate(cue.x,cue.y);c.rotate(angle);
+  c.setLineDash([8,7]);line(0,0,len,0,'#ffffffbb',2);c.setLineDash([]);
+  disk(len,0,13,'#ffffff25');c.strokeStyle='#ffffffb0';c.lineWidth=1.6;c.stroke();
+  const tip=-20-(cpu()?15:+$('power').value*.41);
+  line(tip-388,4,tip,4,'#00181670',10);line(tip-390,0,tip-120,0,'#361e1a',11);
+  line(tip-180,0,tip,0,'#e6b876',7);line(tip-180,-2,tip,-2,'#fff1c6',2);
+  line(tip-12,0,tip,0,'#f6f3d6',7);line(tip-3,0,tip,0,'#4c9fd1',7);c.restore();
+ }
+ for(const b of game.balls){
+  if(!b.inPlay)continue;
+  c.save();c.translate(b.x,b.y);if(vertical)c.rotate(Math.PI/2);
+  disk(2,4,14,'#03141570');disk(0,0,13,colors[b.n>8?0:b.n]);
+  c.clip();if(b.n>8){c.fillStyle=colors[b.n-8];c.fillRect(-14,-8,28,16)}
+  const shade=c.createRadialGradient(-4,-6,1,-2,-3,16);
+  shade.addColorStop(0,'#ffffff59');shade.addColorStop(.53,'#ffffff00');shade.addColorStop(1,'#00000091');
+  disk(0,0,13,shade);
+  if(b.n){disk(0,0,7,'#fff8eb');c.fillStyle='#121b20';c.textAlign='center';c.font='bold 10px Arial';c.fillText(b.n,0,3.6)}
+  disk(-6,-8,2.1,'#ffffffae');c.restore();
+ }
+}
+function aim(e){
+ if(!ready())return;
+ const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/scale,y=(e.clientY-rect.top)/scale;
+ const cue=game.balls[0],dx=(vertical?984-y:x)-42-cue.x,dy=(vertical?x:y)-42-cue.y;
+ if(Math.hypot(dx,dy)>4){angle=Math.atan2(dy,dx);draw()}
+}
+canvas.onpointerdown=e=>{if(ready()){drag=e.pointerId;canvas.setPointerCapture(drag);aim(e)}};
+canvas.onpointermove=e=>{if(drag===e.pointerId)aim(e)};
+canvas.onlostpointercapture=()=>drag=null;
+function turn(dir){if(ready()){angle+=dir*.009;draw()}}
+$('minus').onclick=()=>turn(-1);$('plus').onclick=()=>turn(1);
+$('power').oninput=()=>{$('pct').textContent=$('power').value+'%';draw()};
+$('shoot').onclick=()=>{if(ready())play(angle,+$('power').value/100)};
+$('exit').onclick=$('leave').onclick=exit;
+$('help').onclick=()=>{clearTimeout(cpuTimer);$('rules').showModal()};
+$('rules').onclose=()=>{update();computer()};
+$('ok').onclick=()=>$('rules').close();
+$('mode').onchange=$('reset').onclick=$('again').onclick=reset;
+$('end').oncancel=e=>{e.preventDefault();exit()};
+document.addEventListener('keydown',e=>{
+ if($('rules').open||$('end').open)return;
+ if(e.key==='Escape'){exit();return}
+ if(e.target.matches('input,select,button'))return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}
+ if(e.code==='Space'){e.preventDefault();$('shoot').click()}
+});
+reset();new ResizeObserver(resize).observe($('wrap'));window.addEventListener('resize',resize);
+</script>
+</html>

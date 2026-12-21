@@ -38911,7 +38911,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
  'use strict';
  let button=null,loadingChess=false;
  const $=id=>document.getElementById(id);
- const targets={creative:'sakCreativeIcon',pong:'pongGame-btn',chat:'sakChatIcon'};
+ const targets={creative:'sakCreativeIcon',pong:'pongGame-btn'};
  function en(){return document.documentElement.lang==='en'}
  function label(){
    if(!button)return;
@@ -38931,7 +38931,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    if(modal)return modal;
    modal=document.createElement('dialog');
    modal.id='sakEntertainmentStation';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','sakEntertainmentTitle');
-   modal.innerHTML='<div class="sak-ent-panel"><div class="sak-ent-head"><h2 id="sakEntertainmentTitle"></h2><button id="sakEntertainmentClose" type="button" aria-label="Close">×</button></div><div id="sakEntertainmentGrid"><button class="sak-ent-item" type="button" data-action="football"><span class="sak-ent-symbol">⚽</span><span></span></button><button class="sak-ent-item" type="button" data-action="creative"><span class="sak-ent-symbol">🎨</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong2"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="solitaire"><span class="sak-ent-symbol">♠</span><span></span></button><button class="sak-ent-item" type="button" data-action="chat"><span class="sak-ent-symbol">💬</span><span></span></button><button class="sak-ent-item" type="button" data-action="chess"><span class="sak-ent-symbol">♞</span><span></span></button><button class="sak-ent-item" type="button" data-action="checkers"><span class="sak-ent-symbol">⚫</span><span></span></button><button class="sak-ent-item" type="button" data-action="snake"><span class="sak-ent-symbol">🐍</span><span></span></button></div></div>';
+   modal.innerHTML='<div class="sak-ent-panel"><div class="sak-ent-head"><h2 id="sakEntertainmentTitle"></h2><button id="sakEntertainmentClose" type="button" aria-label="Close">×</button></div><div id="sakEntertainmentGrid"><button class="sak-ent-item" type="button" data-action="football"><span class="sak-ent-symbol">⚽</span><span></span></button><button class="sak-ent-item" type="button" data-action="creative"><span class="sak-ent-symbol">🎨</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="pong2"><span class="sak-ent-symbol">🏓</span><span></span></button><button class="sak-ent-item" type="button" data-action="solitaire"><span class="sak-ent-symbol">♠</span><span></span></button><button class="sak-ent-item" type="button" data-action="billiards"><span class="sak-ent-symbol">🎱</span><span></span></button><button class="sak-ent-item" type="button" data-action="chess"><span class="sak-ent-symbol">♞</span><span></span></button><button class="sak-ent-item" type="button" data-action="checkers"><span class="sak-ent-symbol">⚫</span><span></span></button><button class="sak-ent-item" type="button" data-action="snake"><span class="sak-ent-symbol">🐍</span><span></span></button></div></div>';
    document.body.appendChild(modal);
    $('sakEntertainmentClose').addEventListener('click',closePanel);
    modal.addEventListener('click',e=>{if(e.target===modal)closePanel()});modal.addEventListener('cancel',e=>{e.preventDefault();closePanel()});
@@ -38944,7 +38944,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    modal.dir=en()?'ltr':'rtl';
    const title=$('sakEntertainmentTitle');if(title)title.textContent=en()?'Entertainment Station':'المحطة الترفيهية';
    const close=$('sakEntertainmentClose');if(close){close.title=en()?'Close':'إغلاق';close.setAttribute('aria-label',close.title)}
-   const names={football:en()?'Football':'كرة القدم',music:en()?'Full Music Studio':'الاستديو الموسيقي الكامل',creative:en()?'Creative Studio':'الاستديو الإبداعي',pong:en()?'Pong Game':'لعبة البونج',pong2:en()?'Pong 2':'بونج 2',solitaire:en()?'Solitaire':'سوليتير',chat:en()?'Chat':'الشات',chess:en()?'Chess Game':'لعبة الشطرنج',checkers:en()?'Checkers':'لعبة الداما',snake:en()?'Snake':'لعبة الثعبان'};
+   const names={football:en()?'Football':'كرة القدم',music:en()?'Full Music Studio':'الاستديو الموسيقي الكامل',creative:en()?'Creative Studio':'الاستديو الإبداعي',pong:en()?'Pong Game':'لعبة البونج',pong2:en()?'Pong 2':'بونج 2',solitaire:en()?'Solitaire':'سوليتير',billiards:en()?'Billiards':'بلياردو',chess:en()?'Chess Game':'لعبة الشطرنج',checkers:en()?'Checkers':'لعبة الداما',snake:en()?'Snake':'لعبة الثعبان'};
    modal.querySelectorAll('.sak-ent-item').forEach(item=>{const span=item.querySelector('span:last-child');if(span)span.textContent=names[item.dataset.action]||item.dataset.action;item.title=names[item.dataset.action]||'';item.setAttribute('aria-label',item.title)});
    const musicPanel=$('emPanel');
    if(musicPanel?.dataset.sakEntertainmentMusicStudio==='1'){
@@ -39085,6 +39085,31 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    panel.querySelector('.emClose')?.focus();
    return true;
  }
+ function openBilliards(){
+  if(document.body.classList.contains('locked')||$('sakPoolDialog'))return;
+  const modal=document.createElement('dialog'),frame=document.createElement('iframe');
+  modal.id='sakPoolDialog';
+  frame.title=en()?'Billiards':'بلياردو';
+  modal.setAttribute('aria-label',frame.title);
+  modal.style.cssText='position:fixed!important;inset:0!important;margin:0!important;padding:0!important;border:0;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;background:#051819;overflow:hidden';
+  frame.style.cssText='display:block!important;position:absolute!important;inset:0!important;border:0!important;margin:0!important;padding:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important';
+  frame.src='/billiards.html?lang='+(en()?'en':'ar');
+  modal.append(frame);document.body.append(modal);
+  const receive=e=>{
+    if(e.origin===location.origin&&e.source===frame.contentWindow&&e.data==='sak-pool-close')modal.close();
+  };
+  const auth=new MutationObserver(()=>{if(document.body.classList.contains('locked'))modal.close()});
+  auth.observe(document.body,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('message',receive);
+  modal.addEventListener('close',()=>{
+    auth.disconnect();window.removeEventListener('message',receive);modal.remove();
+    if(!document.body.classList.contains('locked')){
+      openPanel();
+      requestAnimationFrame(()=>document.querySelector('.sak-ent-item[data-action="billiards"]')?.focus());
+    }
+  },{once:true});
+  modal.showModal();frame.focus();
+ }
  function launch(action){
    closePanel();
    if(action==='football'){
@@ -39100,7 +39125,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    if(action==='pong2'){location.assign('/pong.html');return}
    if(action==='solitaire'){try{sessionStorage.setItem('sakSolitairePlayer',window.firebaseAuth?.currentUser?.uid||'guest')}catch{}location.assign('/solitaire.html?lang='+(en()?'en':'ar'));return}
    if(action==='pong'){clickTarget(targets.pong,'لعبة البونج لم تكتمل بعد. أعد المحاولة بعد لحظة.','Pong is still loading. Try again in a moment.');return}
-   if(action==='chat'){clickTarget(targets.chat,'الشات لم يكتمل تحميله بعد. أعد المحاولة بعد لحظة.','Chat is still loading. Try again in a moment.');return}
+   if(action==='billiards'){openBilliards();return}
  }
  function groupLaunchers(){
    Object.values(targets).forEach(id=>{
