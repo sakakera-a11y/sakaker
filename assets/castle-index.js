@@ -202,7 +202,9 @@
       });
     }
     updateAcademyLauncher();
-    if(academyButton.parentElement!==document.body)document.body.append(academyButton);
+    const dock=$('sakakerAllIconsDock');
+    if(dock && academyButton.parentElement!==dock)dock.append(academyButton);
+    else if(!academyButton.isConnected)document.body.append(academyButton);
     if (button.parentElement!==toolbar) toolbar.append(button);
     const media=$('sakMediaLibraryButton');if(media&&media.parentElement!==toolbar)toolbar.append(media);
     return true;

@@ -38807,26 +38807,7 @@ html body.locked #sakBusinessGoldAnchor{display:none!important;}
  if(!document.getElementById('sakYachtPaymentImage')){
   const image=document.createElement('img');image.id='sakYachtPaymentImage';image.alt='';image.setAttribute('aria-hidden','true');image.loading='lazy';image.decoding='async';image.src='/file_00000000e530821086e1b6135c3db20e.png';icon.prepend(image);
  }
- let pending=false;
- function place(){
-  pending=false;
-  const payment=document.getElementById('sakGlobalPayment');
-  const paymentButton=document.getElementById('sakPaymentLaunch');
-  const counter=document.getElementById('sakakerVisitorCounter');
-  const paymentStyle=paymentButton?getComputedStyle(paymentButton):null;
-  const paymentVisible=!!payment&&!!paymentButton&&!paymentButton.hidden&&
-    paymentStyle.display!=='none'&&paymentStyle.visibility!=='hidden'&&Number(paymentStyle.opacity)>0;
-  const target=paymentVisible?payment:counter;if(!target)return;
-  const r=target.getBoundingClientRect(),size=innerWidth<=600?54:62;
-  anchor.style.setProperty('--gold-left',Math.max(8,Math.min(innerWidth-size-8,r.left+(r.width-size)/2))+'px');
-  anchor.style.setProperty('--gold-top',Math.max(8,Math.min(innerHeight-size-20,r.top-size-20))+'px');
- }
- function queue(){if(!pending){pending=true;requestAnimationFrame(place);}}
- const resize=new ResizeObserver(queue);
- [document.getElementById('sakGlobalPayment'),document.getElementById('sakakerVisitorCounter')].filter(Boolean).forEach(el=>resize.observe(el));
- new MutationObserver(queue).observe(document.body,{attributes:true,attributeFilter:['class']});
- window.addEventListener('resize',queue,{passive:true});window.addEventListener('load',queue,{once:true});window.visualViewport?.addEventListener('resize',queue,{passive:true});
- document.fonts?.ready.then(queue);queue();
+
 })();
 </script>
 <style id="sak-chat-glass-privacy">
@@ -39132,8 +39113,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    if(document.body.classList.contains('locked'))return;
    let top=$('sakakerTopCenterActions');
    if(!top){top=document.createElement('div');top.id='sakakerTopCenterActions';document.body.appendChild(top)}
-   const ai=$('sakakerAIToolsLauncher');
-   if(ai&&ai.parentElement!==top)top.appendChild(ai);
+
    button=$('sakEmeraldChessIcon');
    if(!button){
      button=document.createElement('button');button.id='sakEmeraldChessIcon';button.type='button';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','sakEntertainmentStation');button.dataset.sakRole='entertainment-station';
@@ -39141,8 +39121,8 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
      button.addEventListener('click',openPanel);
    }
    if(button.parentElement!==document.body)document.body.appendChild(button);
-   Object.entries({position:'fixed',left:'max(8px, env(safe-area-inset-left))',right:'auto',top:'auto',bottom:'calc(var(--sak-academy-countdown-bottom, 90px) + 64px)',zIndex:'800701',width:'80px',height:'58px',minWidth:'80px',minHeight:'58px',boxSizing:'border-box',alignItems:'center',justifyContent:'center',flexDirection:'column',margin:'0',padding:'4px',background:'linear-gradient(145deg,#0d684f,#07382e)',border:'1px solid #e2bc68',borderRadius:'14px',boxShadow:'0 2px 8px #0008',pointerEvents:'auto'}).forEach(([key,value])=>button.style.setProperty(key.replace(/[A-Z]/g,x=>'-'+x.toLowerCase()),value,'important'));
-   /* Keep the station aligned above the Academy. */
+   Object.entries({position:'fixed',left:'max(8px, env(safe-area-inset-left))',right:'auto',top:'auto',bottom:'var(--sak-academy-countdown-bottom, 90px)',zIndex:'800701',width:'80px',height:'58px',minWidth:'80px',minHeight:'58px',boxSizing:'border-box',alignItems:'center',justifyContent:'center',flexDirection:'column',margin:'0',padding:'4px',background:'linear-gradient(145deg,#0d684f,#07382e)',border:'1px solid #e2bc68',borderRadius:'14px',boxShadow:'0 2px 8px #0008',pointerEvents:'auto'}).forEach(([key,value])=>button.style.setProperty(key.replace(/[A-Z]/g,x=>'-'+x.toLowerCase()),value,'important'));
+   /* Keep the station clear of the countdowns. */
    const tools=$('sakakerTopTools');
    if(tools&&!$('sakStudioShortcut')){
      const shortcut=document.createElement('button');
@@ -39172,16 +39152,8 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
    wasLocked=locked;
    if(locked)closePanel();else mount();
  }).observe(document.body,{attributes:true,attributeFilter:['class']});
- /* Watch only for the late AI launcher, then disconnect. Avoid rerunning the full station mount for every DOM insertion. */
- if(document.body&&!$('sakakerAIToolsLauncher')){
-   const aiReadyObserver=new MutationObserver(()=>{
-     if(!$('sakakerAIToolsLauncher'))return;
-     aiReadyObserver.disconnect();
-     mount();
-     groupLaunchers();
-   });
-   aiReadyObserver.observe(document.body,{childList:true,subtree:true});
- }
+
+
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sakEntertainmentStation')?.hidden)closePanel()});
 
 })();
@@ -40135,8 +40107,8 @@ html body .sak-index-link span{font-size:22px!important}
  html body .sak-index-link{font-size:10.5px!important;min-height:62px!important}
 }
 </style>
-<link rel="stylesheet" href="/assets/castle-index.css?v=20261219-holiday-pair">
-<script defer src="/assets/castle-index.js?v=20261217-site-media"></script>
+<link rel="stylesheet" href="/assets/castle-index.css?v=20261221-clear-dock1">
+<script defer src="/assets/castle-index.js?v=20261221-dock1"></script>
 
 
 
@@ -40807,9 +40779,8 @@ html body #sakakerTopTools #sakCastleIndexIcon small{font-size:6px!important;lin
       dock.setAttribute('aria-label','Quick actions');
       dock.appendChild(channels);document.body.appendChild(dock);
     }else if(channels.parentElement!==dock){dock.insertBefore(channels,dock.firstChild)}
-    var ai=document.getElementById('sakakerAIToolsLauncher');
-    if(ai && ai.parentElement!==dock)dock.appendChild(ai);
-    /* Entertainment Station is positioned above Academy, outside this row. */
+
+    /* Entertainment Station stays outside this row. */
     return true;
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountTopActions,{once:true});
@@ -40887,7 +40858,7 @@ html body #emeraldMusicHost #emPanel .emBlack{
 
 
 <style id="sakaker-main-dock-closed-by-default-v8">html body #sakakerAllIconsDock:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
-<script defer src="/assets/main-dock-requested-icons.js?v=20261221-station-football2"></script>
+<script defer src="/assets/main-dock-requested-icons.js?v=20261221-dock-trio1"></script>
 
 
 
@@ -41161,7 +41132,7 @@ html body.locked #videoBoxFixed{
   if(actions){
    const row=actions.getBoundingClientRect();
    let gap=10;
-   for(const id of ['sakAcademyLauncher','sakEmeraldChessIcon','sakakerVisitorCounter','sakNewYearCorner','sakakerBottomTimeDock']){
+   for(const id of ['sakEmeraldChessIcon','sakakerVisitorCounter','sakNewYearCorner','sakakerBottomTimeDock']){
     const box=document.getElementById(id)?.getBoundingClientRect();
     if(box?.height&&box.width&&box.right+6>row.left&&box.left<row.right+6&&box.top>innerHeight/2)
      gap=Math.max(gap,Math.ceil(innerHeight-box.top+6));
@@ -44408,61 +44379,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-collapsed #sakThoughtsStoriesDo
 })();
 </script>
 
-<!-- Keep the Sakaker Business launcher in the top quick-actions bar, outside the collapsible dock. -->
-<style id="sakaker-business-top-actions-style">
-html body #sakakerTopCenterActions > #sakBusinessGoldAnchor{
-  position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
-  transform:none!important;translate:none!important;width:48px!important;height:48px!important;
-  min-width:48px!important;min-height:48px!important;max-width:48px!important;max-height:48px!important;
-  flex:0 0 48px!important;margin:0!important;z-index:auto!important;display:flex!important;
-  align-items:center!important;justify-content:center!important;pointer-events:auto!important;
-}
-html body #sakakerTopCenterActions > #sakBusinessGoldAnchor #sakakerBusinessIcon{
-  position:relative!important;inset:auto!important;transform:none!important;translate:none!important;
-  width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;
-  max-width:48px!important;max-height:48px!important;margin:0!important;pointer-events:auto!important;
-}
-@media(max-width:600px){
-  html body #sakakerTopCenterActions > #sakBusinessGoldAnchor{
-    width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
-    max-width:42px!important;max-height:42px!important;flex-basis:42px!important;
-  }
-  html body #sakakerTopCenterActions > #sakBusinessGoldAnchor #sakakerBusinessIcon{
-    width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
-    max-width:42px!important;max-height:42px!important;
-  }
-}
-</style>
-<script id="sakaker-business-top-actions-mount">
-(()=>{
- 'use strict';
- let queued=false;
- function mount(){
-  queued=false;
-  const icon=document.getElementById('sakakerBusinessIcon');
-  const host=document.getElementById('sakakerTopCenterActions');
-  if(!icon||!host)return;
-  let anchor=document.getElementById('sakBusinessGoldAnchor');
-  if(!anchor){
-   anchor=document.createElement('div');
-   anchor.id='sakBusinessGoldAnchor';
-   anchor.appendChild(icon);
-  }
-  if(anchor.parentElement!==host)host.appendChild(anchor);
- }
- function schedule(){
-  if(queued)return;
-  queued=true;
-  requestAnimationFrame(mount);
- }
- mount();
- const observer=new MutationObserver(schedule);
- observer.observe(document.documentElement,{childList:true,subtree:true});
- document.addEventListener('DOMContentLoaded',mount,{once:true});
- window.addEventListener('load',mount,{once:true});
- window.addEventListener('pageshow',mount);
-})();
-</script>
+
 
 
 <style id="sakaker-login-2027-final-celebration">
@@ -45451,7 +45368,7 @@ html body.locked #sakakerDockReopenButton{display:none!important}
 html body:not(.locked) #sakakerTopCenterActions #liveFlasher{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
 </style>
 <script id="sak-dock-reopen-follow-logout">
-(()=>{function position(){const logout=document.getElementById('logoutButton'),reopen=document.getElementById('sakakerDockReopenButton');if(!logout||!reopen||document.hidden||document.body.classList.contains('locked'))return;const r=logout.getBoundingClientRect();if(!r.width||!r.height)return;const w=reopen.offsetWidth||94,h=reopen.offsetHeight||34,m=6;let left=Math.max(4,Math.min(innerWidth-w-4,r.left+(r.width-w)/2)),top=r.bottom+6;const blockers=[document.getElementById('sakakerTopCenterActions'),document.getElementById('liveFlasher'),document.getElementById('sakakerAIToolsLauncher')].filter(Boolean).map(el=>el.getBoundingClientRect()).filter(q=>q.width&&q.height);const overlaps=(x,y,q)=>x<q.right+m&&x+w>q.left-m&&y<q.bottom+m&&y+h>q.top-m;if(blockers.some(q=>overlaps(left,top,q)))top=Math.min(innerHeight-h-4,Math.max(r.bottom,...blockers.map(q=>q.bottom))+m);if(blockers.some(q=>overlaps(left,top,q))){const free=[4,innerWidth-w-4].find(x=>!blockers.some(q=>overlaps(x,top,q)));if(free!==undefined)left=free;}const values={'--sak-dock-reopen-left':left+'px','--sak-dock-reopen-right':'auto','--sak-dock-reopen-top':top+'px'};for(const [k,v] of Object.entries(values))if(reopen.style.getPropertyValue(k)!==v)reopen.style.setProperty(k,v);}let pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;position();});}schedule();window.addEventListener('resize',schedule);window.addEventListener('load',schedule);window.addEventListener('scroll',schedule,{passive:true});const observer=new MutationObserver(records=>{if(records.some(r=>r.type==='childList'||r.target===document.body||r.target.id==='logoutButton'||r.target.id==='sakakerDockReopenButton'||r.target.contains(document.getElementById('logoutButton'))))schedule();});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});document.addEventListener('visibilitychange',schedule);})();
+(()=>{function position(){const logout=document.getElementById('logoutButton'),reopen=document.getElementById('sakakerDockReopenButton');if(!logout||!reopen||document.hidden||document.body.classList.contains('locked'))return;const r=logout.getBoundingClientRect();if(!r.width||!r.height)return;const w=reopen.offsetWidth||94,h=reopen.offsetHeight||34,m=6;let left=Math.max(4,Math.min(innerWidth-w-4,r.left+(r.width-w)/2)),top=r.bottom+6;const blockers=[document.getElementById('sakakerTopCenterActions'),document.getElementById('liveFlasher')] .filter(Boolean).map(el=>el.getBoundingClientRect()).filter(q=>q.width&&q.height);const overlaps=(x,y,q)=>x<q.right+m&&x+w>q.left-m&&y<q.bottom+m&&y+h>q.top-m;if(blockers.some(q=>overlaps(left,top,q)))top=Math.min(innerHeight-h-4,Math.max(r.bottom,...blockers.map(q=>q.bottom))+m);if(blockers.some(q=>overlaps(left,top,q))){const free=[4,innerWidth-w-4].find(x=>!blockers.some(q=>overlaps(x,top,q)));if(free!==undefined)left=free;}const values={'--sak-dock-reopen-left':left+'px','--sak-dock-reopen-right':'auto','--sak-dock-reopen-top':top+'px'};for(const [k,v] of Object.entries(values))if(reopen.style.getPropertyValue(k)!==v)reopen.style.setProperty(k,v);}let pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;position();});}schedule();window.addEventListener('resize',schedule);window.addEventListener('load',schedule);window.addEventListener('scroll',schedule,{passive:true});const observer=new MutationObserver(records=>{if(records.some(r=>r.type==='childList'||r.target===document.body||r.target.id==='logoutButton'||r.target.id==='sakakerDockReopenButton'||r.target.contains(document.getElementById('logoutButton'))))schedule();});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});document.addEventListener('visibilitychange',schedule);})();
 </script>
 
 <style id="sak-login-radio-above-countdowns">
