@@ -27,3 +27,19 @@ body.roster-preview #matchHud{display:none!important}
 
 
 #voiceControls{position:absolute;z-index:8;top:63px;right:12px;display:flex;align-items:center;gap:6px;max-width:92%;flex-wrap:wrap;background:#102331dd;border:1px solid #6f9caa;border-radius:10px;padding:5px}#voiceControls[hidden]{display:none}#voiceControls button{padding:6px 9px;font-size:13px}#micToggle[aria-pressed="true"]{background:#236b50}#voiceStatus{font-size:12px;max-width:220px}#onlineStatus{min-height:22px;overflow-wrap:anywhere}#invitation{width:100%;direction:ltr;overflow-wrap:anywhere}#online .settings{flex-wrap:wrap}#online .settings button{flex:1 1 40%;min-width:0}#remoteVoice{display:none}@media(max-width:600px){#voiceControls{top:76px;right:6px;padding:4px}#voiceControls button{font-size:11px;padding:4px 6px}#voiceStatus{max-width:150px;font-size:10px}}
+
+/* Presentation is a local visual preference, not an assertion that a channel is live. */
+#broadcastDialog{box-sizing:border-box;width:min(540px,calc(100% - 24px));max-height:calc(100% - 28px);overflow:auto;border:1px solid #7c9cab;background:#112433;color:#f2f6f9;border-radius:16px;padding:18px;box-shadow:0 18px 60px #0009}
+#broadcastDialog::backdrop{background:#07131ace}
+.broadcast-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.broadcast-heading h2{margin:0;font-size:20px}
+#broadcastView{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-block:10px 0}
+#broadcastView[aria-pressed=true],#broadcastOpen.broadcast-active{background:#24694f;border-color:#9ae9bf}
+.broadcast-method{border-top:1px solid #46616f;padding-top:10px;margin-top:12px}.broadcast-method h3{font-size:16px;margin:0}
+.broadcast-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.broadcast-links a{background:#223d4b;border:1px solid #7797a4;color:#f4f9fa;border-radius:8px;padding:9px 12px;text-decoration:none;font-size:13px}
+.broadcast-notice{border:1px solid #a58e61;border-radius:8px;padding:9px;margin-top:12px!important;color:#f4e5b6!important}
+#broadcastBrand{position:absolute;bottom:16px;right:16px;z-index:1;pointer-events:none;background:#103044df;border-inline-start:3px solid #77e7c3;border-radius:5px;padding:6px 10px;color:#fff;text-align:center;line-height:1.1}
+#broadcastBrand span{font-size:13px;font-weight:800;letter-spacing:1px;display:block}#broadcastBrand small{font-size:10px;color:#c6e4e6}
+.broadcast-view #renderMode,.broadcast-view #online,.broadcast-view #drivePanel{display:none!important}
+#broadcastPrivacy{background:#233846;border:1px solid #6e899a;padding:8px;border-radius:8px}
+@media(pointer:coarse){#broadcastBrand{bottom:154px;right:8px}}
+@media(max-width:580px){#broadcastDialog{padding:12px}.broadcast-heading h2{font-size:17px}header .brand strong{display:none}header .topactions{gap:3px}#broadcastOpen{white-space:nowrap}#broadcastBrand span{font-size:10px}#broadcastBrand{padding:5px;right:6px}}
