@@ -265,6 +265,15 @@ function create(i,options={}){
  const h=(female?.92:1.0)+(slot%5)*.015;if(coach){p.scale.setScalar(female?.98:1.05);p.name=female?'Emerald Moon head coach':'Castle head coach';p.userData.role='coach';p.userData.portraitPath=female?femaleCoachPortraitPath:coachPortraitPath;}else if(official){p.scale.setScalar(.99);p.name='Match official';p.userData.role='official';}else if(slot===0)p.scale.set(h*1.02,h*1.08,h*1.02);else p.scale.setScalar(h*.99);
  return {p,body:pelvis,arms,legs,head,tail,expression:expressionFace.userData.expressionController||null,gender:p.userData.gender};
 }
-root.SakFootballPlayers={create,teams:[{name:'Castle',gender:'men'},{name:'Emerald Moon',gender:'women'}]};
+const groundBox=new T.Box3();
+function groundContact(model,weight){
+ if(!(weight>0.001))return 0;
+ model.p.updateMatrixWorld(true);let low=Infinity;
+ model.p.traverse(o=>{if(!o.isMesh)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();groundBox.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);low=Math.min(low,groundBox.min.y);});
+ if(!Number.isFinite(low))return 0;
+ const delta=(.04-low)*Math.min(1,weight);model.p.position.y+=delta;
+ return delta;
+}
+root.SakFootballPlayers={create,groundContact,teams:[{name:'Castle',gender:'men'},{name:'Emerald Moon',gender:'women'}]};
 })(globalThis);
 

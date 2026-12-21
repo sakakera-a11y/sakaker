@@ -44,7 +44,7 @@ const header=motion.actionPose('header',.46,baseline);assert.ok(header.lift>.6&&
 q.action='receive';q.actionTime=.5;const before={...state.pose};motion.update(state,q,1/144,1/144);assert.ok(Math.abs(state.pose.rHip-before.rHip)<.3);
 console.log('Anime visual rig, 44 articulated ankles, continuous action clips, mirrored kicks, and refresh-rate-independent stride passed.');
 
-assert.equal(Object.keys(motion.CLIPS).length,16);
+assert.equal(Object.keys(motion.CLIPS).length,17);
 for(const model of models){assert.ok(model.expression);model.expression.draw('blink');assert.equal(model.expression.state,'blink');model.expression.draw('joy');assert.equal(model.expression.state,'joy');model.expression.draw('neutral');}
 const active={id:0,vx:7,vz:0,action:'shoot',actionTime:.4};assert.equal(motion.expression(active,.9),'effort');assert.equal(motion.expression({...active,action:'celebrate'},.9),'joy');assert.equal(motion.expression(active,0),'blink');
 const {Match}=require('../assets/football/core.js');const celebration=new Match();
@@ -53,10 +53,24 @@ Object.assign(celebration.players[8],{x:-2,z:-1});Object.assign(celebration.play
 const beforeScene=celebration.serialize(),scene=motion.goalScene(celebration);assert.equal(scene.scorer,9);assert.equal(scene.progress,.5);assert.equal(scene.mates.length,2);assert.ok(scene.mates.every(p=>p.id!==9));assert.deepEqual(celebration.serialize(),beforeScene);
 const rightFeint=motion.actionPose('feintRight',.36,baseline),leftFeint=motion.actionPose('feintLeft',.36,baseline,true);assert.equal(rightFeint.rHip,leftFeint.lHip);
 console.log('Portrait expression switching, blink staggering, mirrored feints and render-only team celebration passed.');
-const rightDive=motion.actionPose('diveRight',.45,baseline),leftDive=motion.actionPose('diveLeft',.45,baseline,true);
+const rightDive=motion.actionPose('diveRight',1.65*.75,baseline),leftDive=motion.actionPose('diveLeft',1.65*.75,baseline,true);
 assert.ok(rightDive.lift>.45&&rightDive.roll<-.9&&leftDive.roll>.9);
 for(const model of models.filter(m=>m.gender==='woman')){
  assert.equal(model.p.userData.artVariant,'illustrated-cel');
  let cel=0;model.p.traverse(node=>{if(node.isMesh&&node.material.customProgramCacheKey()==='emerald-ink-cel-v1')cel++;});assert.ok(cel>5);
 }
 console.log('Mirrored diving animation and shared original ink-cel materials for all 11 women passed.');
+const neutral=Object.fromEntries(motion.channels.map(ch=>[ch,0]));
+for(const [model,action,mirror,fraction] of [[models[0],'diveRight',false,.5],[models[11],'diveLeft',true,.5],[models[4],'slide',false,.5],[models[15],'slide',true,.5]]){
+ const clip=motion.CLIPS[action],k=motion.actionPose(action,clip.duration*(1-fraction),neutral,mirror);
+ assert.equal(k.ground,1);
+ model.p.position.set(0,k.lift,0);model.p.rotation.y=0;model.body.rotation.set(k.pitch,0,k.roll);
+ model.legs.forEach(([hip,knee,ankle],j)=>{hip.rotation.set(j?k.rHip:k.lHip,0,0);knee.rotation.x=j?k.rKnee:k.lKnee;ankle.rotation.x=j?k.rFoot:k.lFoot;});
+ model.arms.forEach(([arm,elbow],j)=>{arm.rotation.set(j?k.rArm:k.lArm,0,j?k.rSpread:k.lSpread);elbow.rotation.x=j?k.rElbow:k.lElbow;});
+ SakFootballPlayers.groundContact(model,k.ground);model.p.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(model.p);
+ assert.ok(Math.abs(bounds.min.y-.04)<.001);
+ assert.ok(bounds.max.y-bounds.min.y<1.55);
+ assert.ok(motion.actionPose(action,0,neutral,mirror).ground===0);
+}
+console.log('Actual articulated keeper landings and player slides make turf contact on both teams; recovery returns to standing.');

@@ -125,3 +125,35 @@ for(const team of [0,1]){
 }
 assert.equal(Ceremony.frame(Ceremony.ENTRY_START+.1).stage,'entry');
 console.log('Five-second keeper release in local and AI modes, both lateral save directions, persisted countdown and individual coach introductions passed.');
+
+// Both teams can slide to deflect an opponent's ball; locked direction and recovery prevent repeated hits.
+for(const team of [0,1]){
+ const a=new Match({mode:'local'});a.eventTime=0;
+ for(const p of a.players)Object.assign(p,{x:19,z:20,cool:8,vx:0,vz:0});
+ const defender=a.players[team*11+4],rival=a.players[(1-team)*11+9];
+ Object.assign(defender,{x:0,z:0,cool:0,angle:0});
+ Object.assign(rival,{x:0,z:2.2,angle:0});a.selected[team]=defender.id;a.selected[1-team]=rival.id;
+ Object.assign(a.ball,{owner:rival.id,x:0,z:2.2,y:.22,vx:0,vz:0,vy:0,inHands:false,last:1-team});
+ const input=[{},{}];input[team]={pass:true,z:1};a.step(FIXED_DT,input);
+ assert.equal(defender.action,'slide');assert.ok(!a.slide(defender,{x:1}));
+ const saved=Match.restore(a.serialize());assert.equal(saved.players[defender.id].action,'slide');
+ for(let i=0;i<45&&!defender.slideHit;i++)a.step(FIXED_DT);
+ assert.ok(defender.slideHit);assert.equal(a.stats.tackles[team],1);assert.equal(a.ball.lastPlayer,defender.id);
+ assert.ok(defender.z>0);assert.ok(!a.kick(defender,'shot',{}));
+ for(let i=0;i<100;i++)a.step(FIXED_DT);
+ assert.notEqual(defender.action,'slide');assert.equal(a.stats.tackles[team],1);
+}
+for(const scenario of ['wide','high','behind','hands']){
+ const a=new Match({mode:'local'});const d=a.players[4],r=a.players[20];Object.assign(d,{x:0,z:0,cool:0,angle:0});
+ Object.assign(a.ball,{owner:r.id,x:scenario==='wide'?2:0,z:scenario==='behind'?-1:1,y:scenario==='high'?2:.22,inHands:false});
+ assert.ok(a.slide(d,{z:1}));d.actionTime=1;
+ if(scenario==='hands'){a.ball.owner=11;a.ball.inHands=true;}
+ assert.equal(a.slideContact(d),false);assert.equal(a.stats.tackles[0],0);
+}
+const blocked=keeperMatch(1);assert.equal(blocked.a.slide(blocked.a.players[4],{z:1}),false);
+// A dive with a caught ball completes recovery without releasing it prematurely.
+const recover=keeperMatch(0);recover.k.action='diveRight';recover.k.actionTime=1.2;
+assert.equal(recover.a.kick(recover.k,'shot',{}),false);
+for(let i=0;i<80;i++)recover.a.step(FIXED_DT);
+assert.notEqual(recover.k.action,'diveRight');assert.ok(recover.a.ball.inHands);
+console.log('Both teams slide, deflect only low reachable balls, persist/recover, avoid duplicate touches and protect keeper possession.');
