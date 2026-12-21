@@ -46,3 +46,29 @@ const legacy=outside.a.serialize();delete legacy.ball.inHands;assert.equal(Match
 console.log('Both keepers catch, hold, protect, throw, punt and restore; penalty area restriction passed.');
 
 const Ceremony=require('../assets/football/intro.js');const lineup=new Match({mode:'local'});const startCeremony=Ceremony.frame(0),endCeremony=Ceremony.frame(Ceremony.END);assert.equal(startCeremony.stage,'opening');assert.equal(endCeremony.stage,'done');for(let id=0;id<22;id++){const f=Ceremony.frame(Ceremony.OPEN+(id+.5)*Ceremony.PER_PLAYER);assert.equal(f.stage,'names');assert.equal(f.id,id);const start=Ceremony.player(lineup.players[id],startCeremony),end=Ceremony.player(lineup.players[id],endCeremony);assert.equal(start.z,0);assert.equal(end.x,lineup.players[id].x);assert.equal(end.z,lineup.players[id].z);assert.equal(end.vx,0);assert.equal(end.vz,0);}assert.equal(Ceremony.coach(0,endCeremony).x,34.85);assert.equal(Ceremony.coach(1,endCeremony).x,-34.85);for(let i=0;i<3;i++)assert.equal(Ceremony.official(i,endCeremony).z,Ceremony.officialEnd(i).z);assert.equal(lineup.time,0);console.log('Intro timeline: 22 consecutive names, lineup, coaches and officials reaching match positions without advancing the match clock passed.');
+
+
+// The browser's simulation must not depend on rendering cadence.
+const {FixedStepper,FIXED_DT,W}=require('../assets/football/core.js');
+function simulateAt(hz){const m=new Match({mode:'local'}),stepper=new FixedStepper();m.eventTime=0;
+ for(let i=0;i<hz*3;i++)stepper.advance(m,1/hz,[{x:.2,z:1,sprint:true},{}]);return m.serialize();}
+assert.deepEqual(simulateAt(30),simulateAt(60));
+assert.deepEqual(simulateAt(60),simulateAt(144));
+const pulse=new Match({mode:'local'}),timer=new FixedStepper();pulse.eventTime=0;
+assert.equal(timer.advance(pulse,FIXED_DT/2,[{lob:true,power:1},{}]),0);
+assert.equal(timer.advance(pulse,FIXED_DT/2,[{},{}]),1);
+assert.equal(pulse.stats.shots[0],1);assert.ok(pulse.ball.vy>7);
+timer.advance(pulse,.2,[{},{}]);assert.equal(pulse.stats.shots[0],1);
+const resetTimer=new FixedStepper(),resetMatch=new Match();resetMatch.eventTime=0;
+resetTimer.advance(resetMatch,FIXED_DT/2,[{shoot:true},{}]);resetTimer.reset();resetTimer.advance(resetMatch,FIXED_DT,[{},{}]);assert.equal(resetMatch.stats.shots[0],0);
+console.log('Fixed-step timing agrees exactly at 30, 60 and 144 Hz; buffered lob and reset pass.');
+
+function freeBall(x,z,y,vx,vz,vy,last=0){const m=new Match({mode:'local'});m.eventTime=0;for(const p of m.players)Object.assign(p,{x:18,z:0,cool:10});Object.assign(m.ball,{x,z,y,vx,vz,vy,last,owner:null,inHands:false});return m;}
+const diagonal=freeBall(W-.1,L-.8,.22,20,30,0);diagonal.step(.05);assert.equal(diagonal.event,'throwIn');
+const inside=freeBall(3.4,L-.1,.4,12,30,0);inside.step(.05);assert.equal(inside.event,'goal');
+const outsidePost=freeBall(3.85,L-.1,.4,-12,30,0);outsidePost.step(.05);assert.equal(outsidePost.event,'goalKick');
+const overBar=freeBall(0,L-.1,2.6,0,30,-5);overBar.step(.05);assert.equal(overBar.event,'goalKick');
+const rolling=freeBall(0,0,.22,1,0,0);for(let i=0;i<360;i++)rolling.step(FIXED_DT);assert.equal(rolling.ball.y,.22);assert.equal(rolling.ball.vy,0);assert.equal(rolling.ball.vx,0);
+const airborne=freeBall(0,0,2.5,0,0,0);let airbornePlayer=airborne.players[9];airbornePlayer.x=0;airbornePlayer.z=0;assert.equal(airborne.kick(airbornePlayer,'shot'),false);
+const overlap=new Match({mode:'local'});overlap.eventTime=0;const a=overlap.players[9],c=overlap.players[20];Object.assign(a,{x:0,z:0,vx:0,vz:0});Object.assign(c,{x:0,z:0,vx:0,vz:0});overlap.step(FIXED_DT);assert.ok(Math.hypot(a.x-c.x,a.z-c.z)>=.71);
+console.log('Goal-line crossing, corner ordering, over-bar shot, resting ball and overlap recovery passed.');
