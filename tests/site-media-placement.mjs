@@ -9,11 +9,11 @@ try{
   await page.route(/^https?:\/\/(?!127\.0\.0\.1:9001\/)/,route=>route.abort());
   await page.goto('http://127.0.0.1:9001/index.html',{waitUntil:'commit',timeout:20000});
   await page.waitForFunction(()=>document.readyState!=='loading',null,{timeout:20000});
-  await page.waitForFunction(()=>['sakStudioShortcut','sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher','sakNewYearCorner'].every(id=>document.getElementById(id)),null,{timeout:20000});
-  const ids=['sakStudioShortcut','sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher','sakNewYearCorner'];
+  await page.waitForFunction(()=>['sakCastleIndexIcon','sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher','sakNewYearCorner'].every(id=>document.getElementById(id)),null,{timeout:20000});
+  const ids=['sakCastleIndexIcon','sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher','sakNewYearCorner'];
   // Restore the complete signed-out presentation, as the real auth callback does.
   const signOut=()=>page.evaluate(()=>{const login=document.getElementById('loginOverlay');document.body.classList.add('locked');login.style.setProperty('display','flex','important');login.removeAttribute('aria-hidden');});
-  const hidden=()=>page.evaluate(ids=>ids.every(id=>{const e=document.getElementById(id);return e&&!e.closest('#loginOverlay')&&getComputedStyle(e).display==='none';}),ids);
+  const hidden=()=>page.evaluate(ids=>ids.every(id=>{const e=document.getElementById(id);return e&&!e.closest('#loginOverlay')&&(getComputedStyle(e).display==='none'||!e.getClientRects().length);}),ids);
   assert(await hidden(),'login elements must be absent');
   await page.evaluate(()=>{document.body.classList.remove('locked');const login=document.getElementById('loginOverlay');login.style.setProperty('display','none','important');login.setAttribute('aria-hidden','true');});
   await page.waitForFunction(()=>window.SakakerLauncherRegistry&&document.getElementById('sakakerAIToolsLauncher')&&document.getElementById('sakakerBusinessIcon'));
@@ -23,7 +23,7 @@ try{
   const result=await page.evaluate(()=>{
    const g=id=>document.getElementById(id),r=id=>g(id).getBoundingClientRect();
    const visible=id=>{const e=g(id),b=r(id),s=getComputedStyle(e);return s.display!=='none'&&s.visibility==='visible'&&b.width>0&&b.height>0&&b.left>=-1&&b.right<=innerWidth+1&&b.top>=-1&&b.bottom<=innerHeight+1;};
-   const studio=r('sakStudioShortcut');
+   const studio=r('sakCastleIndexIcon');
    const m=r('sakMediaLibraryButton'),lang=r('siteLangToggle'),a=r('sakAcademyLauncher'),v=r('sakSiteVideoPreview'),ai=r('sakakerAIToolsLauncher'),b=r('sakakerBusinessIcon'),h=r('sakChristmasCountdown'),year=r('sakNewYearCountdown');
    const c=r('sakakerVisitorCounter'),n=r('sakNewYearCorner'),l=r('loginCopyright');
    const row=r('sakakerTopCenterActions'),centered=box=>Math.abs(box.left+box.width/2-document.documentElement.clientWidth/2)<=1;
@@ -31,7 +31,7 @@ try{
    const blockers=['sakakerTopTools','logoutButton','sakakerDockReopenButton'].map(id=>g(id)?.getBoundingClientRect()).filter(r=>r?.width&&r?.height);
    const overlap=blockers.some(r=>v.left<r.right&&v.right>r.left&&v.top<r.bottom&&v.bottom>r.top);
    return {diagnostic:{clip:style.clipPath,radius:style.borderRadius,frameClip:fs.clipPath,frameRadius:fs.borderRadius,overlap,blockers:blockers.map(r=>[r.x,r.y,r.width,r.height]),circle:[circle.offsetWidth,circle.offsetHeight],frame:[frame.offsetWidth,frame.offsetHeight],inline:circle.getAttribute('style'),frameInline:frame.getAttribute('style')},rectangle:Math.abs(v.width/v.height-16/9)<.035&&style.clipPath==='none'&&style.borderRadius==='12px'&&fs.clipPath==='none'&&fs.borderRadius==='0px'&&Math.abs(frame.offsetWidth-circle.clientWidth)<=2&&Math.abs(frame.offsetHeight-circle.clientHeight)<=2&&!overlap,
-    studio:visible('sakStudioShortcut')&&!!g('sakStudioShortcut').querySelector('svg path[fill="#ff80bf"]')&&!visible('emOpenBtn')&&studio.top>=m.bottom&&studio.top-m.bottom<25&&Math.abs(studio.left+studio.width/2-m.left-m.width/2)<2,
+    studio:visible('sakCastleIndexIcon')&&!visible('emOpenBtn')&&studio.width>0&&studio.height>0&&!!g('sakCastleIndexGrid')?.querySelector('[data-sak-launcher-key="musicStudio"]'),
     media:visible('sakMediaLibraryButton')&&g('sakMediaLibraryButton').parentElement?.id==='sakakerTopTools'&&m.left>=lang.right&&m.left-lang.right<=12&&Math.abs(m.top+m.height/2-lang.top-lang.height/2)<=2,
     academy:visible('sakAcademyLauncher')&&g('sakAcademyLauncher').parentElement===document.body&&a.left<=12&&a.bottom<=h.top-4&&a.bottom<=l.top-4&&!g('sakSiteRatingLauncher'),
     video:visible('sakSiteVideoPreview')&&centered(v)&&v.top>=12&&v.top<innerHeight/3&&visible("sakakerTopCenterActions")&&centered(row)&&row.bottom>innerHeight/2&&row.bottom<=innerHeight&&row.top>v.bottom&&v.left>=12&&v.right<=document.documentElement.clientWidth-12&&v.bottom<=document.documentElement.clientHeight-12,
@@ -42,9 +42,17 @@ try{
   });
   console.log(width,height,JSON.stringify(result));assert(result.studio&&result.media&&result.academy&&result.video&&result.countdowns&&result.rectangle&&result.newYear&&result.logo,'site placements and original rectangular preview');
   if(geometryOnly){console.log('Relocking',width,height);await signOut();assert(await hidden(),'login after sign-out');console.log('Closing',width,height);await page.close();continue;}
-  await page.locator('#sakStudioShortcut').click({timeout:8000});
+  await page.locator('#sakCastleIndexIcon').click({timeout:8000});
+  const studioLink=page.locator('#sakCastleIndexGrid [data-sak-launcher-key="musicStudio"]');
+  await studioLink.click();
+  await page.locator('#emPanel').waitFor({state:'visible'});
   await page.locator('#emPanel .emClose').click();
-  await page.waitForFunction(()=>!document.getElementById('emPanel')&&document.activeElement?.id==='sakStudioShortcut');
+  await page.waitForFunction(()=>!document.getElementById('emPanel'));
+  await page.locator('#sakCastleIndexIcon').focus();
+  await page.keyboard.press('Enter');
+  await studioLink.waitFor({state:'visible'});
+  await page.locator('#sakCastleIndexClose').click();
+  await page.waitForFunction(()=>document.activeElement?.id==='sakCastleIndexIcon');
   await page.locator('#sakMediaLibraryButton').click({timeout:8000});
   assert(await page.locator('#sakMediaLibraryDialog[open]').isVisible(),'media opens');
   const menu=page.locator('#sakMediaLibraryDialog[open]');
