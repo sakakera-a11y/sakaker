@@ -85,3 +85,43 @@ const scorer=freeBall(0,L-.1,.4,0,25,0);scorer.ball.lastPlayer=8;scorer.step(FIX
 const older=scorer.serialize();delete older.ball.lastPlayer;older.players.forEach(p=>delete p.sprintLocked);const upgraded=Match.restore(older);assert.equal(upgraded.ball.lastPlayer,null);assert.ok(upgraded.players.every(p=>p.sprintLocked===false));
 for(const difficulty of ['easy','normal','hard']){const full=new Match({minutes:3,difficulty});for(let i=0;i<18000&&!full.done;i++){full.step(FIXED_DT,[{z:1,x:Math.sin(i/180),sprint:i%300<90,pass:i%107===0,shoot:i%251===0},{}]);}assert.ok(full.done);assert.ok(full.players.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.z)&&p.stamina>=0&&p.stamina<=1));assert.ok(Number.isFinite(full.ball.y));}
 console.log('Tactical support/pressing, passing lanes, keeper prediction, sprint recovery, headers, scorer attribution, legacy saves and full matches at all difficulties passed.');
+
+// Feint: controlled burst with a real directional cut, stamina cost and cooldown.
+const dribble=new Match({mode:'local'});dribble.eventTime=0;const dribbler=dribble.players[9];
+const origin=dribbler.x,energy=dribbler.stamina;
+dribble.step(FIXED_DT,[{x:1,skill:true},{}]);
+assert.equal(dribbler.action,'feintRight');assert.ok(dribbler.skillCooldown>1.7&&dribbler.stamina<energy-.1);
+assert.ok(!dribble.skill(dribbler,{x:-1}));
+for(let i=0;i<12;i++)dribble.step(FIXED_DT,[{},{}]);
+assert.ok(dribbler.x>origin+.2);assert.equal(dribble.ball.owner,dribbler.id);
+assert.ok(Math.hypot(dribble.ball.x-dribbler.x,dribble.ball.z-dribbler.z)<1.1);
+const savedSkill=Match.restore(dribble.serialize());assert.equal(savedSkill.players[9].action,'feintRight');assert.equal(savedSkill.players[9].skillCooldown,dribbler.skillCooldown);
+const tired=new Match({mode:'local'});tired.players[9].stamina=.1;assert.ok(!tired.skill(tired.players[9],{x:1}));assert.ok(!tired.skill(tired.players[20],{x:1}));
+const skillPulse=new Match({mode:'local'}),skillTimer=new FixedStepper();skillPulse.eventTime=0;
+skillTimer.advance(skillPulse,FIXED_DT/2,[{skill:true,x:1},{}]);skillTimer.advance(skillPulse,FIXED_DT/2,[{x:1},{}]);assert.equal(skillPulse.players[9].action,'feintRight');
+const oldSkill=dribble.serialize();for(const p of oldSkill.players){delete p.skillCooldown;delete p.skillAngle;delete p.skillSide;}assert.equal(Match.restore(oldSkill).players[9].skillCooldown,0);
+console.log('Directional dribble, possession, stamina, cooldown, buffered input and old save compatibility passed.');
+
+// Five-second maximum applies equally to local players and AI keepers.
+for(const team of [0,1])for(const mode of ['local','ai']){
+ const {a,k}=keeperMatch(team);a.settings.mode=mode;
+ for(let i=0;i<299;i++){a.step(1/60);assert.equal(a.ball.inHands,true);}
+ const restored=Match.restore(a.serialize());assert.ok(restored.ball.holdTime>4.98);
+ restored.step(1/60);assert.equal(restored.ball.inHands,false);assert.equal(restored.ball.holdTime,0);assert.equal(restored.players[k.id].action,'keeperKick');assert.ok(restored.direction(team)*restored.ball.vz>20);
+}
+for(const team of [0,1])for(const side of [-1,1]){
+ const a=new Match({mode:'local'});a.eventTime=0;const k=a.players[team*11],dir=a.direction(team);
+ for(const p of a.players)Object.assign(p,{x:15,z:0,cool:8});
+ Object.assign(k,{x:0,z:-dir*(L-3),cool:0,vx:0,vz:0});a.selected[team]=k.id;
+ Object.assign(a.ball,{owner:null,inHands:false,x:side*2.65,z:k.z+dir*7,y:1.7,vx:0,vz:-dir*20,vy:1.4});
+ a.step(1/60);assert.equal(k.action,side*dir>0?'diveRight':'diveLeft');
+ for(let i=0;i<35&&!a.ball.inHands;i++)a.step(1/60);
+ assert.equal(a.ball.owner,k.id);assert.equal(a.ball.inHands,true);assert.ok(k.x*side>0);
+ assert.equal(Match.restore(a.serialize()).players[k.id].action,k.action);
+}
+for(const team of [0,1]){
+ const f=Ceremony.frame(Ceremony.COACH_START+(team+.5)*Ceremony.PER_COACH);
+ assert.equal(f.stage,'coach');assert.equal(f.id,team);assert.equal(Ceremony.coach(team,f).z,0);
+}
+assert.equal(Ceremony.frame(Ceremony.ENTRY_START+.1).stage,'entry');
+console.log('Five-second keeper release in local and AI modes, both lateral save directions, persisted countdown and individual coach introductions passed.');

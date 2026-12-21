@@ -66,10 +66,13 @@ function create3D(host,quality){
  const markers=[0x65f5e2,0xffc75b].map(color=>{let o=new T.Mesh(new T.RingGeometry(.61,.78,32),new T.MeshBasicMaterial({color,side:T.DoubleSide}));o.rotation.x=-Math.PI/2;o.position.y=.035;scene.add(o);return o;});function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();}new ResizeObserver(resize).observe(host);resize();
  const motion=root.SakFootballMotion,actorMotion=Array.from({length:22},(_,i)=>motion.createState(i));let gaitTime=0,gaitIntro=false;
  return {type:'3D',setQuality(level){const high=level==='high',low=level==='low';renderer.setPixelRatio(Math.min(devicePixelRatio,high?2:low?1:1.35));renderer.shadowMap.enabled=!low;renderer.shadowMap.needsUpdate=true;resize();},setCamera(mode){cameraMode=['broadcast','close','wide','reverse','goal','orbit','coach','femaleCoach','top'].includes(mode)?mode:'broadcast';},getOfficials(){return officials.map(o=>({id:o.id,role:o.model.p.userData.role,x:o.x,z:o.z}));},getCoachState(team=0){const c=coaches[team===1?1:0];return {team:c.team,x:c.x,z:c.z,angle:c.angle,gender:c.model.gender,portraitPath:c.model.p.userData.portraitPath,animated:true};},inspect(id){inspectId=Number.isInteger(id)&&id>=0&&id<22?id:null;lastInspect=null;},getRoster(){return models.map(({p})=>({...p.userData,height:p.scale.y*1.92}));},render(m,dt,intro=null){
-  dt=Math.min(.075,Math.max(0,dt||0));clock+=dt;const b=m.ball;scoreboard(m);if(!intro&&introWas){coaches.forEach(c=>{c.z=0;c.angle=-c.side*Math.PI/2;});officials.forEach(o=>Object.assign(o,ceremony.officialEnd(o.id)));}coaches.forEach(c=>{if(intro){const q=ceremony.coach(c.team,intro);poseRig(c.model,q,intro.elapsed+c.team*.3);if(intro.stage==='entry'){c.z=0;c.angle=-c.side*Math.PI/2;}}else animateCoach(c,m,dt);});officials.forEach(o=>animateOfficial(o,m,dt,intro));let heldAnchor=null;
+  dt=Math.min(.075,Math.max(0,dt||0));clock+=dt;const b=m.ball;scoreboard(m);if(!intro&&introWas){coaches.forEach(c=>{c.z=0;c.angle=-c.side*Math.PI/2;});officials.forEach(o=>Object.assign(o,ceremony.officialEnd(o.id)));}coaches.forEach(c=>{if(intro){const q=ceremony.coach(c.team,intro);poseRig(c.model,q,intro.elapsed+c.team*.3);if(intro.stage==='coach'&&intro.id===c.team){const greet=Math.sin(Math.PI*intro.progress)**2;const arm=c.model.arms[1];arm[0].rotation.x=-1.15*greet;arm[0].rotation.z=.15+.64*greet;arm[1].rotation.x=-.18-.9*greet;c.model.head.rotation.x=.12*Math.sin(Math.PI*intro.progress*2)*greet;}if(intro.stage==='entry'){c.z=0;c.angle=-c.side*Math.PI/2;}}else animateCoach(c,m,dt);});officials.forEach(o=>animateOfficial(o,m,dt,intro));let heldAnchor=null;
   const animationTime=intro?intro.elapsed:m.time;const gaitDt=gaitIntro===!!intro?Math.max(0,Math.min(.2,animationTime-gaitTime)):0;gaitTime=animationTime;gaitIntro=!!intro;
+  const goal=!intro&&inspectId===null?motion.goalScene(m):null;
   for(let i=0;i<22;i++){
-   const q=intro?ceremony.player(m.players[i],intro):m.players[i],o=models[i],holding=!intro&&b.inHands&&b.owner===i;
+   let q=intro?ceremony.player(m.players[i],intro):m.players[i];const o=models[i],holding=!intro&&b.inHands&&b.owner===i;
+   if(goal){const mate=goal.mates.find(p=>p.id===i);q={...q,vx:0,vz:0,actionTime:m.eventTime,action:i===goal.scorer?'celebrate':mate?'cheer':q.team!==goal.team?'disappointed':''};if(mate)q={...q,x:mate.x,z:mate.z,angle:mate.angle};}
+   o.expression?.draw(motion.expression(q,clock,{inspect:inspectId!==null}));
    const actor=motion.update(actorMotion[i],q,dt,gaitDt,{clock,inspect:inspectId!==null,holding,eventTime:m.eventTime,snap:animationTime===0});
    const k=actor.pose;
    // Keep the support foot grounded while the other leg swings; jumping clips override the plant.
@@ -85,12 +88,13 @@ function create3D(host,quality){
    if(holding){o.p.updateMatrixWorld(true);const a=o.arms[0][1].localToWorld(new T.Vector3(0,-.275,.015)),c=o.arms[1][1].localToWorld(new T.Vector3(0,-.275,.015));heldAnchor=a.add(c).multiplyScalar(.5);heldAnchor.y+=.035;}
   }
   ball.visible=!intro||intro.stage==='entry'&&intro.progress>.6;ballShadow.visible=ball.visible&&inspectId===null&&!heldAnchor;ballShadow.position.x=b.x;ballShadow.position.z=b.z;ballShadow.scale.setScalar(.19+Math.min(1,b.y*.1));ballShadow.material.opacity=.47/(1+b.y*.32);if(heldAnchor){ball.position.copy(heldAnchor);}else{ball.position.set(b.x,Math.max(.16,b.y-.06),b.z);ball.rotation.x+=b.vz*gaitDt/.22;ball.rotation.z-=b.vx*gaitDt/.22;}
-  markers.forEach((o,i)=>{let q=m.players[m.selected[i]];o.visible=!intro&&inspectId===null&&(i===0||m.settings.mode==='local');o.position.x=q.x;o.position.z=q.z;});
+  markers.forEach((o,i)=>{let q=m.players[m.selected[i]];o.visible=!intro&&!goal&&inspectId===null&&(i===0||m.settings.mode==='local');o.position.x=q.x;o.position.z=q.z;});
   const portrait=camera.aspect<.85,flight=b.owner===null?Math.min(1,Math.hypot(b.vx,b.vz)/22):0;
   let desiredFov=48,rate=5.5;
   if(intro){
    const wide=()=>{target.set(0,portrait?20:13,portrait?48:36);focus.set(0,1,0);desiredFov=portrait?65:60;};
    if(intro.stage==='opening'){wide();const p=Math.max(0,(intro.progress-.53)/.47),e=p*p*(3-2*p),q=ceremony.linePlayer(0);target.lerp(new T.Vector3(q.x+.25,1.9,portrait?4.5:3.5),e);focus.lerp(new T.Vector3(q.x,1.45,0),e);desiredFov=60-20*e;rate=8;}
+   else if(intro.stage==='coach'){const q=ceremony.lineCoach(intro.id);target.set(q.x+.28-.56*intro.progress,1.75,portrait?3.5:2.9);focus.set(q.x,1.4,0);desiredFov=40;rate=9;}
    else if(intro.stage==='names'){const q=ceremony.linePlayer(intro.id);target.set(q.x+.4-.8*intro.progress,1.92,portrait?4.3:3.45);focus.set(q.x,1.42,0);desiredFov=43;rate=12;}
    else{target.set(-15-14*intro.progress,8+12*(1-intro.progress),0);focus.set(0,1,0);desiredFov=55;rate=5;}
    if(!introWas){camera.position.copy(target);look.copy(focus);camera.fov=desiredFov;camera.updateProjectionMatrix();}introWas=true;
@@ -101,7 +105,10 @@ function create3D(host,quality){
   }else{
    introWas=false;lastInspect=null;
    const q=m.event==='goal'&&!['coach','femaleCoach'].includes(cameraMode)?m.players.find(p=>p.action==='celebrate'):null;
-   if(q){const a=q.angle+.35+Math.sin(clock*.85)*.85;target.set(q.x+Math.sin(a)*3.3,2.0,q.z+Math.cos(a)*3.3);focus.set(q.x,1.18,q.z);desiredFov=42;rate=4.5;}
+   if(q){const t=goal?.progress||0,arc=q.angle-.48+t*1.26,wide=clamp((t-.48)/.48,0,1),ease=wide*wide*(3-2*wide),distance=3.15+ease*3.4;
+    const teammate=goal?.mates[0],fx=q.x+(teammate?(teammate.x-q.x)*ease*.27:0),fz=q.z+(teammate?(teammate.z-q.z)*ease*.27:0);
+    target.set(clamp(fx+Math.sin(arc)*distance,-35,35),1.7+ease*1.5,clamp(fz+Math.cos(arc)*distance,-54,54));focus.set(fx,1.2+ease*.15,fz);desiredFov=39+ease*8;rate=7;}
+
    else if(cameraMode==='coach'||cameraMode==='femaleCoach'){const c=coaches[cameraMode==='femaleCoach'?1:0];target.set(c.x-c.side*3.75,2.05,c.z-2.1+Math.sin(clock*.45)*1.05);focus.set(c.x,c.team===1?1.25:1.34,c.z);desiredFov=40;rate=5;}
    else{
     const x=clamp(b.x+b.vx*.075,-32,32),z=clamp(b.z+b.vz*.075,-51,51);
