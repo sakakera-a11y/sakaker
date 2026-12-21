@@ -44,12 +44,8 @@ const motionScript=script('sak-login-castle-motion');
 assert(!/setInterval|setTimeout|requestAnimationFrame|new Image/.test(motionScript));
 {
  let hidden=false,paused;const events={};
- const host={parentElement:null,classList:{toggle:(name,value)=>{assert.equal(name,'is-paused');paused=value}}};
- const overlay={firstChild:null,insertBefore(node){node.parentElement=this}};
- const body={firstChild:null,classList:{contains:()=>false},insertBefore(node){node.parentElement=this}};
- const document={getElementById:id=>id==='sakLoginNatureBackground'?host:overlay,body,get hidden(){return hidden},addEventListener:(event,fn)=>events[event]=fn};
- class MutationObserver{constructor(callback){this.callback=callback}observe(){}}
- vm.runInNewContext(motionScript,{document,MutationObserver});assert.equal(paused,false);
+ const document={getElementById:()=>({classList:{toggle:(name,value)=>{assert.equal(name,'is-paused');paused=value}}}),get hidden(){return hidden},addEventListener:(event,fn)=>events[event]=fn};
+ vm.runInNewContext(motionScript,{document});assert.equal(paused,false);
  hidden=true;events.visibilitychange();assert.equal(paused,true);
  hidden=false;events.visibilitychange();assert.equal(paused,false);
 }
