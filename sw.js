@@ -1,18 +1,7 @@
-const CACHE = 'sakaker-static-v18-20261218-zamrud-icon';
+const CACHE = 'sakaker-static-v20-20261221-fresh-navigation';
 const CORE = [...new Set([
   '/', '/index.html', '/live.html', '/assets/login-nature/anime-mountain-lake.webp', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png', '/ic_launcher_round.png',
-  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
-  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
-  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
-  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
-  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
-  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
-  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
-  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
-  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
-  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
-  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png', '/ic_launcher_round.png',
   '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png',
   '/assets/live-media-refresh.css', '/assets/live-media-refresh.js',
   '/assets/responsive-compatibility.css'
@@ -61,14 +50,15 @@ self.addEventListener('fetch', event => {
         || ((url.pathname === '/' || url.pathname === '/index.html')
           ? await cache.match('/index.html')
           : undefined);
-      const fresh = fetch(request, {cache: 'no-cache'})
-        .then(response => store(event, response))
-        .catch(() => undefined);
-      if (cached) {
-        event.waitUntil(fresh.catch(() => {}));
-        return cached;
+      // Online visits must see the current release; retain offline navigation and
+      // avoid replacing a valid cached page with a transient server error.
+      try {
+        const response = await fetch(request, {cache: 'no-cache'});
+        if (response.status >= 500 && cached) return cached;
+        return store(event, response);
+      } catch (_) {
+        return cached || Response.error();
       }
-      return (await fresh) || Response.error();
     })());
     return;
   }
@@ -79,9 +69,13 @@ self.addEventListener('fetch', event => {
     // Nature backgrounds are immutable within each release. Avoid a background network request on repeat visits.
     if (cached && request.destination === 'image' && /^\/assets\/login-nature\/[^/]+\.webp$/.test(url.pathname) && !url.search) return cached;
     const fresh = fetch(request, {cache: 'no-cache'}).then(response => store(event, response));
-    // Versioned code must be checked online so a reused query string cannot pin an old script forever.
-    if (url.searchParams.get('v') && ['style', 'script', 'font'].includes(request.destination)) {
-      try { return await fresh; }
+    // Revalidate all code, even when a URL has no version or reuses a version.
+    // This prevents mixing a new HTML release with stale scripts and styles.
+    if (['style', 'script', 'manifest'].includes(request.destination)) {
+      try {
+        const response = await fresh;
+        return response.status >= 500 && cached ? cached : response;
+      }
       catch (_) { return cached || Response.error(); }
     }
     if (cached) {
