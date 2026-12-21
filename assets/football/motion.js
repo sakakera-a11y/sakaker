@@ -5,7 +5,7 @@ const PI=Math.PI,TAU=PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const mix=(a,b,t)=>a+(b-a)*t, smooth=t=>t*t*(3-2*t);
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // Pose channels: pelvis pitch/roll, jump, left/right thigh, knee, ankle, shoulder, elbow, arm spread, head pitch.
-const channels=['pitch','roll','lift','lHip','rHip','lKnee','rKnee','lFoot','rFoot','lArm','rArm','lElbow','rElbow','lSpread','rSpread','head'];
+const channels=['pitch','roll','lift','ground','lHip','rHip','lKnee','rKnee','lFoot','rFoot','lArm','rArm','lElbow','rElbow','lSpread','rSpread','head'];
 const clip=(duration,frames)=>({duration,frames});
 // Anticipation, contact and follow-through are authored as separate poses.
 const FEINT=clip(.48,[
@@ -13,14 +13,24 @@ const FEINT=clip(.48,[
  [.25,{pitch:.18,roll:.26,lHip:.42,rHip:-.76,lKnee:.73,rKnee:.18,rFoot:.19,lSpread:-.4,rSpread:.64}],
  [.58,{pitch:.17,roll:.13,lHip:-.37,rHip:.27,lKnee:.32,rKnee:.6,lArm:-.62,rArm:.42}],
  [1,{}]]);
-const DIVE=clip(.85,[
+// Push-off, airborne reach, side impact, cradle on turf, knee-assisted recovery.
+const DIVE=clip(1.65,[
  [0,{lKnee:.5,rKnee:.42,pitch:.14,roll:-.12,lArm:-.48,rArm:-.63}],
- [.22,{lift:.37,roll:-.67,lHip:.08,rHip:-.32,lKnee:.25,rKnee:.5,lArm:-1.4,rArm:-1.36,lSpread:-.65,rSpread:1.18}],
- [.48,{lift:.55,roll:-1.18,lHip:.19,rHip:-.22,lKnee:.18,rKnee:.45,lArm:-1.4,rArm:-1.55,lSpread:-.8,rSpread:1.34,lElbow:-.35,rElbow:-.35}],
- [.75,{lift:.12,roll:-.67,lKnee:.66,rKnee:.76,lArm:-1.01,rArm:-1.01,lSpread:-.35,rSpread:.4,lElbow:-.68,rElbow:-.68}],
+ [.13,{lift:.37,roll:-.67,lHip:.08,rHip:-.32,lKnee:.25,rKnee:.5,lArm:-1.4,rArm:-1.36,lSpread:-.65,rSpread:1.18}],
+ [.25,{lift:.55,roll:-1.24,lHip:.19,rHip:-.22,lKnee:.18,rKnee:.45,lArm:-1.4,rArm:-1.55,lSpread:-.8,rSpread:1.34,lElbow:-.35,rElbow:-.35}],
+ [.39,{ground:1,roll:-1.52,pitch:.05,lHip:-.2,rHip:-.45,lKnee:.48,rKnee:.8,lArm:-1.02,rArm:-1.1,lSpread:-.34,rSpread:.34,lElbow:-1.05,rElbow:-1.05}],
+ [.62,{ground:1,roll:-1.46,pitch:.12,lHip:-.35,rHip:-.58,lKnee:.62,rKnee:1.03,lArm:-1.02,rArm:-1.1,lSpread:-.34,rSpread:.34,lElbow:-1.05,rElbow:-1.05}],
+ [.82,{ground:.82,roll:-.52,pitch:.48,lHip:-.68,rHip:-.65,lKnee:1.15,rKnee:1.22,lArm:-.75,rArm:-.75,lElbow:-.74,rElbow:-.74}],
+ [1,{}]]);
+const SLIDE=clip(1.25,[
+ [0,{pitch:.12,lKnee:.45,rKnee:.42,lHip:-.23,rHip:.13,lSpread:-.35,rSpread:.36}],
+ [.16,{ground:.68,pitch:-.65,roll:.23,lHip:-.61,rHip:-1.12,lKnee:1.03,rKnee:.18,lSpread:-.78,rSpread:.56,lArm:.12,rArm:-.51}],
+ [.34,{ground:1,pitch:-1.12,roll:.49,lHip:-.46,rHip:-.39,lKnee:1.14,rKnee:.13,rFoot:.22,lSpread:-.76,rSpread:.60,lArm:.18,rArm:-.48}],
+ [.57,{ground:1,pitch:-.93,roll:.38,lHip:-.65,rHip:-.54,lKnee:1.25,rKnee:.33,lArm:.17,rArm:-.35,lSpread:-.63,rSpread:.44}],
+ [.80,{ground:.75,pitch:.32,roll:.18,lHip:-.91,rHip:-.75,lKnee:1.28,rKnee:1.10,lArm:-.91,rArm:-.62}],
  [1,{}]]);
 const CLIPS={
- diveRight:DIVE,diveLeft:DIVE,
+ diveRight:DIVE,diveLeft:DIVE,slide:SLIDE,
  feintRight:FEINT,feintLeft:FEINT,
  cheer:clip(2.5,[[0,{}],[.35,{lArm:-1.1,rArm:-1.75,lSpread:-.4,rSpread:.5,lElbow:-.62,rElbow:-.4,lift:.12}],[.75,{lArm:-1.3,rArm:-1.8,lSpread:-.6,rSpread:.7,lElbow:-.5,rElbow:-.35}],[1,{}]]),
  disappointed:clip(2.5,[[0,{}],[.4,{pitch:.18,head:.25,lArm:-.3,rArm:-.35,lElbow:-.55,rElbow:-.62}],[.75,{pitch:.18,head:.29,lArm:-.35,rArm:-.35}],[1,{}]]),
@@ -96,7 +106,7 @@ function update(state,q,dt,advance,options={}){
  const stride=run*(.44+.27*pace);
  const step=(v,ph)=>({hip:v*stride,knee:Math.max(0,-v)*(.72+.55*pace)*run,foot:(Math.sin(ph+.88)*.18+.06)*run});
  const left=step(a,phase),right=step(b,phase+PI);
- let target={pitch:run*(.055+.14*pace)+idle*.008,roll:Math.cos(phase)*.045*run,lift:Math.abs(Math.sin(phase*2))*.035*run,
+ let target={pitch:run*(.055+.14*pace)+idle*.008,roll:Math.cos(phase)*.045*run,lift:Math.abs(Math.sin(phase*2))*.035*run,ground:0,
   lHip:left.hip,rHip:right.hip,lKnee:left.knee+.045*run,rKnee:right.knee+.045*run,lFoot:left.foot,rFoot:right.foot,
   lArm:-a*(.34+.34*pace)*run,rArm:-b*(.34+.34*pace)*run,lElbow:-.24-(.36+.31*pace)*run*Math.max(0,-a),rElbow:-.24-(.36+.31*pace)*run*Math.max(0,-b),
   lSpread:-.13-.03*pace,rSpread:.13+.03*pace,head:-.07*run+idle*.012};
@@ -115,7 +125,7 @@ function expression(q,clock,options={}){
  if(blink)return 'blink';
  if(['celebrate','cheer'].includes(q.action))return 'joy';
  if(q.action==='disappointed')return 'disappointed';
- if(['shoot','header','tackle','save','diveRight','diveLeft','feintRight','feintLeft'].includes(q.action)||Math.hypot(q.vx||0,q.vz||0)>6.4)return 'effort';
+ if(['shoot','header','tackle','save','diveRight','diveLeft','slide','feintRight','feintLeft'].includes(q.action)||Math.hypot(q.vx||0,q.vz||0)>6.4)return 'effort';
  if(options.inspect)return 'neutral';
  return q.action==='receive'||Math.hypot(q.vx||0,q.vz||0)>2.8?'focus':'neutral';
 }

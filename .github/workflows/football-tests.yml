@@ -1,9 +1,9 @@
 name: Sakaker Football tests
 on:
   pull_request:
-    paths: ['football.html', 'assets/football/**', 'assets/main-dock-requested-icons.js', 'tests/football-*', '.github/workflows/football-tests.yml']
+    paths: ['football.html', 'assets/football/**', 'assets/main-dock-requested-icons.js', 'tests/football-*', 'functions/api/football-room.js', '.github/workflows/football-tests.yml']
   push:
-    paths: ['football.html', 'assets/football/**', 'tests/football-*', '.github/workflows/football-tests.yml']
+    paths: ['football.html', 'assets/football/**', 'tests/football-*', 'functions/api/football-room.js', '.github/workflows/football-tests.yml']
 jobs:
   football:
     runs-on: ubuntu-24.04
@@ -15,6 +15,20 @@ jobs:
           node-version: 22
       - run: node tests/football-core.cjs
       - run: node tests/football-models.cjs
+      - run: node tests/football-rooms.cjs
       - run: npm install --no-save playwright@1.52.0
       - run: npx playwright install --with-deps chromium
       - run: python3 -m http.server 9001 & node tests/football-browser.cjs
+
+  online:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/football-rooms.cjs
+      - run: npm install --no-save playwright@1.52.0
+      - run: npx playwright install --with-deps chromium
+      - run: python3 -m http.server 9001 & node tests/football-online.cjs
