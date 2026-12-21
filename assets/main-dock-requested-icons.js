@@ -234,7 +234,7 @@
   return true;
  }
  const entries={
-  videoLibrary:{placement:'dock',selectors:['#emeraldLibraryButton'],labels:['مكتبة الفيديو','video library'],run:()=>clickFirst(['#emeraldLibraryButton'],{allowHidden:true})||navigate('/videos.html')},
+  videoLibrary:{placement:'index',selectors:['#emeraldLibraryButton'],labels:['مكتبة الفيديو','video library'],run:()=>typeof window.sakOpenCastleVideoLibrary==='function'&&window.sakOpenCastleVideoLibrary()},
   about:{placement:'index',selectors:[],labels:[],run:()=>callFirst(['openFolder'],[5])},
   textLibrary:{placement:'index',selectors:[],labels:['المكتبة النصية','text library'],run:()=>callFirst(['openSakakerTextLibrary'])||navigate('/books.html')},
   ebooks:{placement:'index',selectors:[],labels:['الكتب الإلكترونية','e-books','ebooks'],run:()=>callFirst(['openSakakerEbooks'])||navigate('/books.html')},
@@ -806,7 +806,7 @@
   try{return node.matches(selector)||!!node.querySelector(selector)}catch(_){return false}
  }
  function start(){
-  installVideoLibraryKeyboardBridge();
+  // The visible native media button handles keyboard activation; no legacy dock keyboard bridge.
   refresh();
   const observer=new MutationObserver(records=>{
    if(records.some(record=>
