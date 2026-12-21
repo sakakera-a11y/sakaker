@@ -30,6 +30,7 @@
       ['live','📺','البث والإذاعة','Live TV & radio'],
       ['radio','📻','إذاعة أم كلثوم','Umm Kulthum radio'],
       ['player','🎧','المشغّل والمحوّل','Player & converter'],
+      ['age','🎂','حاسبة العمر','Age calculator'],
       ['musicStudio','🎹','استوديو الموسيقى','Music studio'],
       ['creative','🎨','الاستوديو الإبداعي','Creative studio'],
       ['chess','♟️','الشطرنج','Chess'],
