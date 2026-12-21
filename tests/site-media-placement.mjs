@@ -15,8 +15,16 @@ try{
   const signIn=()=>page.evaluate(()=>{document.body.classList.remove('locked');const login=document.getElementById('loginOverlay');login.style.setProperty('display','none','important');login.setAttribute('aria-hidden','true');});
   const hidden=()=>page.evaluate(ids=>ids.every(id=>{const e=document.getElementById(id);return e&&!e.closest('#loginOverlay')&&getComputedStyle(e).display==='none';}),ids);
   await signIn();
+  await page.waitForFunction(()=>{
+    const bg=document.getElementById('sakLoginNatureBackground'),r=bg?.getBoundingClientRect(),s=bg&&getComputedStyle(bg);
+    return bg?.parentElement===document.body&&s.display!=='none'&&s.visibility==='visible'&&r.width>=innerWidth-1&&r.height>=innerHeight-1;
+  },null,{timeout:5000});
   await page.waitForFunction(ids=>ids.every(id=>document.getElementById(id)),ids,{timeout:20000});
   await signOut();
+  await page.waitForFunction(()=>{
+    const bg=document.getElementById('sakLoginNatureBackground');
+    return bg?.parentElement===document.getElementById('loginOverlay')&&getComputedStyle(bg).display!=='none';
+  },null,{timeout:5000});
   assert(await hidden(),'site-only elements must be absent while signed out');
   await signIn();
   await page.waitForFunction(()=>window.SakakerLauncherRegistry&&document.getElementById('sakakerAIToolsLauncher')&&document.getElementById('sakakerBusinessIcon'));
