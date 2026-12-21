@@ -39332,7 +39332,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
  window.addEventListener('load',()=>{mount();groupLaunchers()},{once:true});
  [250,700,1500,3000,5500,9000].forEach(ms=>setTimeout(()=>{mount();groupLaunchers()},ms));
  new MutationObserver(()=>{label();groupLaunchers()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- const observer=new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(maybeGroupFromNode))){mount();groupLaunchers()}});
+ const observer=new MutationObserver(records=>{if(records.some(r=>r.addedNodes.length)){mount();groupLaunchers()}});
  if(document.body)observer.observe(document.body,{childList:true,subtree:true});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sakEntertainmentStation')?.hidden)closePanel()});
 
