@@ -13,6 +13,16 @@ const detailedSphere=new T.SphereGeometry(1,40,28);
 const shadeRamp=new T.DataTexture(new Uint8Array([72,125,183,226,255]),5,1,T.RedFormat);
 shadeRamp.minFilter=shadeRamp.magFilter=T.NearestFilter;shadeRamp.generateMipmaps=false;shadeRamp.needsUpdate=true;
 const material=new T.MeshToonMaterial({vertexColors:true,gradientMap:shadeRamp});
+const inkRamp=new T.DataTexture(new Uint8Array([105,105,183,183,246,246]),6,1,T.RedFormat);
+inkRamp.minFilter=inkRamp.magFilter=T.NearestFilter;inkRamp.generateMipmaps=false;inkRamp.needsUpdate=true;
+const illustratedMaterial=new T.MeshToonMaterial({vertexColors:true,gradientMap:inkRamp});
+illustratedMaterial.onBeforeCompile=shader=>{
+ shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+ float celEdge=1.0-smoothstep(0.025,0.195,abs(dot(normal,normalize(vViewPosition))));
+ outgoingLight=mix(outgoingLight,vec3(0.045,0.019,0.036),celEdge*0.88);
+ #include <opaque_fragment>`);
+};
+illustratedMaterial.customProgramCacheKey=()=> 'emerald-ink-cel-v1';
 const officialMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.68,metalness:.015});
 const tmp=new T.Matrix4(),tmpPos=new T.Vector3(),tmpRot=new T.Quaternion(),tmpScale=new T.Vector3();
 function sculpt(group,style=material){
@@ -146,10 +156,10 @@ function illustratedFace(head,skinTone,hair,eye,female,slot,jaw,coach,official){
 function create(i,options={}){
  const coach=!!options.coach,official=!!options.official,team=Math.floor(i/11),slot=i%11,female=team===1,u=coach?{jersey:female?0x2c1520:0x101217,trim:female?0xe4b86b:0xf5ca22,short:0x12141a,sock:0x12141a,gk:0x101217}:official?{jersey:0xd5ea3e,trim:0x111b26,short:0x141b24,sock:0x171c24,gk:0xd5ea3e}:uniforms[team],kit=slot===0?u.gk:u.jersey,trim=u.trim,skinTone=coach?(female?0xd4a185:0xd19a79):(team?[0xd8a180,0xf0c7ad,0xe4b58f,0xd39a77,0x946344,0xe1ae90,0xd29a76,0xf1c7aa,0xe4b28d,0xae7654,0xf1c4a6]:[0xe7b897,0xd3a17e,0xc2906b,0x70452f,0xe5b18c,0xd1a17b,0xe3b48c,0xe6b495,0xc29573,0xe1b28d,0x865638])[slot],hair=coach?(female?0x352520:0xb8b9b9):(team?[0x493128,0xa07b4a,0x242125,0x3b2824,0x30201d,0x2e2523,0x594034,0xab9b89,0x342923,0x513930,0xa15b37]:[0xb3894d,0x25282c,0x4f3929,0x231d1b,0x6b6668,0x65432e,0x242a38,0xa3592e,0x342823,0x282a2b,0x30211e])[slot],eye=eyes[(i*2+slot)%eyes.length];
  const p=new T.Group();p.name=(female?'Emerald Moon':'Castle')+' '+(slot+1);p.userData={team,slot,gender:female?'woman':'man'};
- const isPlayer=!coach&&!official,style=isPlayer?material:officialMaterial;
+ const isPlayer=!coach&&!official,style=isPlayer?(female?illustratedMaterial:material):officialMaterial;
  const pelvis=child(p,0,isPlayer?.94:0,0),body=child(pelvis,0,isPlayer?-.94:0,0);
- if(isPlayer)p.userData.artStyle='cinematic-anime';
- const width=female?.205:.239,waist=female?.151:.19,hip=female?.205:.194;
+ if(isPlayer){p.userData.artStyle='cinematic-anime';if(female)p.userData.artVariant='illustrated-cel';}
+ const width=female?.215:.239,waist=female?.173:.19,hip=female?.202:.194;
  const torso=sculpt(body,style);
  // A tailored jersey with a shaped chest, waist, hem, collar, and shoulder accents.
  torso.rings(kit,[[.97,hip,.109],[1.018,hip,.12],[1.11,waist,.116],[1.24,waist+.022,.132],[1.38,width,.145],[1.47,width+.012,.128],[1.515,width*.86,.105],[1.56,.09,.075],[1.565,.002,.002]],24);
@@ -162,7 +172,11 @@ function create(i,options={}){
  if(slot===0){const keeperAccent=team?0xf5f0d7:0x172b4d;torso.curve(keeperAccent,[[-.19,1.40,.06],[-.17,1.23,.10],[-.15,1.04,.09]],.012);torso.curve(keeperAccent,[[.19,1.40,.06],[.17,1.23,.10],[.15,1.04,.09]],.012);torso.rings(keeperAccent,[[1.02,.19,.116],[1.055,.19,.118]],20);}
  torso.egg(skinTone,0,1.575,0,.075,.105,.072);
  torso.rings(u.short,[[.87,hip*.92,.10],[.945,hip+.012,.127],[1.005,hip+.008,.126]],22);
- if(female){for(const s of [-1,1])torso.curve(trim,[[s*.176,1.48,.082],[s*.165,1.35,.115],[s*.158,1.24,.085]],.009);}
+ if(female){for(const s of [-1,1]){
+  torso.curve(trim,[[s*.176,1.48,.082],[s*.165,1.35,.115],[s*.158,1.24,.085]],.009);
+  torso.curve(new T.Color(kit).lerp(new T.Color(0x2e1736),.42).getHex(),[[s*.092,1.14,.116],[s*.14,1.12,.102],[s*.177,1.09,.076]],.006);
+  torso.curve(new T.Color(kit).lerp(new T.Color(0xffe6dd),.55).getHex(),[[s*.06,1.34,.139],[s*.113,1.37,.129],[s*.152,1.4,.111]],.0045);
+ }}
  else{for(const s of [-1,1])torso.curve(trim,[[s*.06,1.515,.09],[s*.15,1.514,.076],[s*.229,1.47,.041]],.013);}
  if(isPlayer){
   const darkKit=new T.Color(kit).multiplyScalar(.55).getHex(),lightKit=new T.Color(kit).lerp(new T.Color(0xffffff),.24).getHex();
@@ -185,7 +199,10 @@ function create(i,options={}){
  face.egg(hair,0,.159,-.032,.127,.084,.121,0,0,0,true);
  face.egg(hair,0,.108,-.075,.126,.115,.073,0,0,0,true);
  if(female){
-  for(let j=0;j<6;j++){const x=(j-2.5)*.033;face.egg(j%2?hair:shine,x,.158,.064,.028,.081,.043,-.4,0,-.24);}
+  for(let j=0;j<6;j++){const x=(j-2.5)*.033,part=slot%4===0?-.46:slot%4===1?.36:slot%4===2?-.15:.12;
+   face.egg(hair,x,.164,.063,.032,.066+Math.abs(j-2.5)*.009,.043,-.4,0,part);
+   face.curve(shine,[[x*.9,.215,.061],[x+.009*part,.188,.103],[x+.028*part,.14,.103]],.0034);
+  }
   for(const s of [-1,1])face.egg(hair,s*.111,.071,.002,.022,.075,.064,-.13,0,s*.13);
  }else{
   for(let j=0;j<7;j++){const x=(j-3)*.031;face.egg(j%3?hair:shine,x,.171,.072,.030,.047+(slot%3)*.008,.056,-.35,0,-.35+(slot%4)*.18);}

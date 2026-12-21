@@ -13,7 +13,14 @@ const FEINT=clip(.48,[
  [.25,{pitch:.18,roll:.26,lHip:.42,rHip:-.76,lKnee:.73,rKnee:.18,rFoot:.19,lSpread:-.4,rSpread:.64}],
  [.58,{pitch:.17,roll:.13,lHip:-.37,rHip:.27,lKnee:.32,rKnee:.6,lArm:-.62,rArm:.42}],
  [1,{}]]);
+const DIVE=clip(.85,[
+ [0,{lKnee:.5,rKnee:.42,pitch:.14,roll:-.12,lArm:-.48,rArm:-.63}],
+ [.22,{lift:.37,roll:-.67,lHip:.08,rHip:-.32,lKnee:.25,rKnee:.5,lArm:-1.4,rArm:-1.36,lSpread:-.65,rSpread:1.18}],
+ [.48,{lift:.55,roll:-1.18,lHip:.19,rHip:-.22,lKnee:.18,rKnee:.45,lArm:-1.4,rArm:-1.55,lSpread:-.8,rSpread:1.34,lElbow:-.35,rElbow:-.35}],
+ [.75,{lift:.12,roll:-.67,lKnee:.66,rKnee:.76,lArm:-1.01,rArm:-1.01,lSpread:-.35,rSpread:.4,lElbow:-.68,rElbow:-.68}],
+ [1,{}]]);
 const CLIPS={
+ diveRight:DIVE,diveLeft:DIVE,
  feintRight:FEINT,feintLeft:FEINT,
  cheer:clip(2.5,[[0,{}],[.35,{lArm:-1.1,rArm:-1.75,lSpread:-.4,rSpread:.5,lElbow:-.62,rElbow:-.4,lift:.12}],[.75,{lArm:-1.3,rArm:-1.8,lSpread:-.6,rSpread:.7,lElbow:-.5,rElbow:-.35}],[1,{}]]),
  disappointed:clip(2.5,[[0,{}],[.4,{pitch:.18,head:.25,lArm:-.3,rArm:-.35,lElbow:-.55,rElbow:-.62}],[.75,{pitch:.18,head:.29,lArm:-.35,rArm:-.35}],[1,{}]]),
@@ -93,8 +100,8 @@ function update(state,q,dt,advance,options={}){
   lHip:left.hip,rHip:right.hip,lKnee:left.knee+.045*run,rKnee:right.knee+.045*run,lFoot:left.foot,rFoot:right.foot,
   lArm:-a*(.34+.34*pace)*run,rArm:-b*(.34+.34*pace)*run,lElbow:-.24-(.36+.31*pace)*run*Math.max(0,-a),rElbow:-.24-(.36+.31*pace)*run*Math.max(0,-b),
   lSpread:-.13-.03*pace,rSpread:.13+.03*pace,head:-.07*run+idle*.012};
- if(!options.inspect&&q.actionTime>0&&CLIPS[q.action])target=actionPose(q.action,['celebrate','cheer','disappointed'].includes(q.action)?options.eventTime??q.actionTime:q.actionTime,target,q.action.startsWith('feint')?q.action==='feintLeft':(q.id||0)%4===1);
- if(options.holding)target={...target,pitch:.035,roll:0,lArm:-1.05,rArm:-1.05,lSpread:-.38,rSpread:.38,lElbow:-.66,rElbow:-.66};
+ if(!options.inspect&&q.actionTime>0&&CLIPS[q.action])target=actionPose(q.action,['celebrate','cheer','disappointed'].includes(q.action)?options.eventTime??q.actionTime:q.actionTime,target,q.action.startsWith('dive')?q.action==='diveLeft':q.action.startsWith('feint')?q.action==='feintLeft':(q.id||0)%4===1);
+ if(options.holding&&!q.action.startsWith('dive'))target={...target,pitch:.035,roll:0,lArm:-1.05,rArm:-1.05,lSpread:-.38,rSpread:.38,lElbow:-.66,rElbow:-.66};
  if(!state.pose)state.pose={...target};
  else for(const key of channels)state.pose[key]=mix(state.pose[key],target[key],1-Math.exp(-dt*(q.actionTime>0?27:15)));
  if(state.angle===null||options.snap)state.angle=q.angle||0;
@@ -108,7 +115,7 @@ function expression(q,clock,options={}){
  if(blink)return 'blink';
  if(['celebrate','cheer'].includes(q.action))return 'joy';
  if(q.action==='disappointed')return 'disappointed';
- if(['shoot','header','tackle','save','feintRight','feintLeft'].includes(q.action)||Math.hypot(q.vx||0,q.vz||0)>6.4)return 'effort';
+ if(['shoot','header','tackle','save','diveRight','diveLeft','feintRight','feintLeft'].includes(q.action)||Math.hypot(q.vx||0,q.vz||0)>6.4)return 'effort';
  if(options.inspect)return 'neutral';
  return q.action==='receive'||Math.hypot(q.vx||0,q.vz||0)>2.8?'focus':'neutral';
 }

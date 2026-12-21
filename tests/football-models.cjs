@@ -44,7 +44,7 @@ const header=motion.actionPose('header',.46,baseline);assert.ok(header.lift>.6&&
 q.action='receive';q.actionTime=.5;const before={...state.pose};motion.update(state,q,1/144,1/144);assert.ok(Math.abs(state.pose.rHip-before.rHip)<.3);
 console.log('Anime visual rig, 44 articulated ankles, continuous action clips, mirrored kicks, and refresh-rate-independent stride passed.');
 
-assert.equal(Object.keys(motion.CLIPS).length,14);
+assert.equal(Object.keys(motion.CLIPS).length,16);
 for(const model of models){assert.ok(model.expression);model.expression.draw('blink');assert.equal(model.expression.state,'blink');model.expression.draw('joy');assert.equal(model.expression.state,'joy');model.expression.draw('neutral');}
 const active={id:0,vx:7,vz:0,action:'shoot',actionTime:.4};assert.equal(motion.expression(active,.9),'effort');assert.equal(motion.expression({...active,action:'celebrate'},.9),'joy');assert.equal(motion.expression(active,0),'blink');
 const {Match}=require('../assets/football/core.js');const celebration=new Match();
@@ -53,3 +53,10 @@ Object.assign(celebration.players[8],{x:-2,z:-1});Object.assign(celebration.play
 const beforeScene=celebration.serialize(),scene=motion.goalScene(celebration);assert.equal(scene.scorer,9);assert.equal(scene.progress,.5);assert.equal(scene.mates.length,2);assert.ok(scene.mates.every(p=>p.id!==9));assert.deepEqual(celebration.serialize(),beforeScene);
 const rightFeint=motion.actionPose('feintRight',.36,baseline),leftFeint=motion.actionPose('feintLeft',.36,baseline,true);assert.equal(rightFeint.rHip,leftFeint.lHip);
 console.log('Portrait expression switching, blink staggering, mirrored feints and render-only team celebration passed.');
+const rightDive=motion.actionPose('diveRight',.45,baseline),leftDive=motion.actionPose('diveLeft',.45,baseline,true);
+assert.ok(rightDive.lift>.45&&rightDive.roll<-.9&&leftDive.roll>.9);
+for(const model of models.filter(m=>m.gender==='woman')){
+ assert.equal(model.p.userData.artVariant,'illustrated-cel');
+ let cel=0;model.p.traverse(node=>{if(node.isMesh&&node.material.customProgramCacheKey()==='emerald-ink-cel-v1')cel++;});assert.ok(cel>5);
+}
+console.log('Mirrored diving animation and shared original ink-cel materials for all 11 women passed.');
