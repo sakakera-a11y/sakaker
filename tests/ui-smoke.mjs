@@ -412,42 +412,38 @@ try {
         row.liveCloseButtonVisible = false;
       }
 
-      row.videoLibraryButtonInDock = await page.evaluate(() => {
-        const dock = document.getElementById("sakakerAllIconsDock"), button = document.getElementById("emeraldLibraryButton");
-        return !!dock && !!button && dock.contains(button);
+      // One visible media launcher, with the legacy dock icon hidden.
+      row.videoLibraryUnified = await page.evaluate(()=>{
+        const old=document.getElementById("emeraldLibraryButton"),button=document.getElementById("sakMediaLibraryButton");
+        return !!button&&button.getClientRects().length>0&&(!old||!old.getClientRects().length)&&button.parentElement?.id==="sakakerTopTools";
       });
-      if (!(await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count())) {
-        await reopen.waitFor({ state: "visible" });
-        await reopen.click({ timeout: 5000, force: true });
-        await page.waitForFunction(() => document.getElementById("sakakerAllIconsDock")?.classList.contains("sakaker-main-menu-open"));
-      }
-      const libraryButton = page.locator("#emeraldLibraryButton");
-      if (await libraryButton.count()) {
-        await libraryButton.waitFor({ state: "visible", timeout: 5000 });
+      const libraryButton=page.locator("#sakMediaLibraryButton");
+      if(await libraryButton.isVisible()){
         await libraryButton.focus();
-        row.libraryFocusBeforeEnter = await libraryButton.evaluate(el => ({ focused: document.activeElement === el, activeId: document.activeElement?.id || document.activeElement?.tagName, tabindex: el.getAttribute("tabindex"), visibility: getComputedStyle(el).visibility, locked: document.body.classList.contains("locked"), dock: document.getElementById("sakakerAllIconsDock")?.className }));
         await page.keyboard.press("Enter");
-        row.libraryOpenedByKeyboard = await page.waitForFunction(() => {
-          const trigger = document.getElementById("emeraldLibraryButton"), overlay = document.getElementById("sakVideoLibraryPageOverlay");
-          return trigger?.getAttribute("aria-expanded") === "true" && !!overlay?.classList.contains("open");
-        }, null, { timeout: 4000 }).then(() => true).catch(() => false);
-        const libraryClose = page.locator("#sakVideoLibraryPageClose");
-        if (row.libraryOpenedByKeyboard && await libraryClose.count()) {
-          await libraryClose.click({ timeout: 5000, force: true });
-          row.libraryClosedAndFocusRestored = await page.waitForFunction(() => {
-            const trigger = document.getElementById("emeraldLibraryButton"), overlay = document.getElementById("sakVideoLibraryPageOverlay");
-            return trigger?.getAttribute("aria-expanded") === "false" &&
-              !overlay?.classList.contains("open") &&
-              document.activeElement === trigger;
-          }, null, { timeout: 2500 }).then(() => true).catch(() => false);
-        } else {
-          row.libraryClosedAndFocusRestored = false;
+        const menu=page.locator("#sakMediaLibraryDialog[open]");
+        await menu.waitFor({state:"visible"});
+        row.mediaSectionKeys=await menu.locator("[data-sak-media-section]").evaluateAll(nodes=>nodes.map(node=>node.dataset.sakMediaSection));
+        const tab=menu.locator('[data-sak-media-section="video-library"]');
+        await tab.focus();await page.keyboard.press("Enter");
+        row.libraryOpenedByKeyboard=await page.waitForFunction(()=>{
+          const trigger=document.getElementById("sakMediaLibraryButton"),overlay=document.getElementById("sakVideoLibraryPageOverlay"),frame=document.getElementById("sakVideoLibraryPageFrame");
+          if(!overlay?.open||!frame)return false;
+          const r=overlay.getBoundingClientRect(),f=frame.getBoundingClientRect();
+          return trigger?.getAttribute("aria-expanded")==="true"&&frame.src.includes("/videos.html?")&&f.width>100&&f.height>80&&r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;
+        },null,{timeout:5000}).then(()=>true).catch(()=>false);
+        if(row.libraryOpenedByKeyboard){
+          await page.locator("#sakVideoLibraryPageOverlay[open] header button").first().click();
+          await menu.waitFor({state:"visible"});
+          row.videoLibraryBackToSections=await menu.locator('[data-sak-media-section="movies"]').isVisible()&&await menu.locator('[data-sak-media-section="umm-kulthum"]').isVisible();
+          await menu.locator('[data-sak-media-section="video-library"]').click();
+          await page.locator("#sakVideoLibraryPageClose").click();
+          row.libraryClosedAndFocusRestored=await page.waitForFunction(()=>{
+            const trigger=document.getElementById("sakMediaLibraryButton"),overlay=document.getElementById("sakVideoLibraryPageOverlay");
+            return trigger?.getAttribute("aria-expanded")==="false"&&!overlay?.open&&!document.getElementById("sakVideoLibraryPageFrame")&&document.activeElement===trigger;
+          },null,{timeout:3000}).then(()=>true).catch(()=>false);
         }
-      } else {
-        row.libraryOpenedByKeyboard = false;
-        row.libraryClosedAndFocusRestored = false;
       }
-
       // The index is a permanent toolbar shortcut, not a dock tile.
       const indexButton=page.locator("#sakCastleIndexIcon");
       const indexModal=page.locator("#sakCastleIndexModal");
@@ -529,7 +525,7 @@ try {
         }
         await indexButton.click();
         await indexModal.locator('[data-sak-launcher-key="videoLibrary"]').click();
-        row.castleIndexDestinations.videoLibrary=await page.waitForFunction(()=>document.getElementById("sakVideoLibraryPageOverlay")?.classList.contains("open"),null,{timeout:5000}).then(()=>true).catch(()=>false);
+        row.castleIndexDestinations.videoLibrary=await page.waitForFunction(()=>document.getElementById("sakVideoLibraryPageOverlay")?.open,null,{timeout:5000}).then(()=>true).catch(()=>false);
         if(row.castleIndexDestinations.videoLibrary)await page.locator("#sakVideoLibraryPageClose").click({force:true});
 
       }
@@ -561,11 +557,11 @@ try {
       if(!row.siteOnlyHiddenAtLogin||!row.siteOnlyPlacement?.ok||!row.siteMediaDialogOpens||!row.siteMediaDialogCloses)addFailure(row,"site-only media/countdown/video placement or dialog interaction failed");
       if (!row.loginNatureBackground?.ok||([390,1366].includes(width)&&!row.loginNatureBackground.reducedMotion)) addFailure(row,"responsive animated castle background, reduced motion or sizing failed");
       if (row.layout.documentWidth > width + 1) addFailure(row, "horizontal overflow");
-      if (!row.registry.exists || row.registry.live !== "top" || row.registry.videoLibrary !== "dock" || row.registry.creative !== "index" || row.registry.facebook !== "index" || row.registry.ship !== "index" || row.registry.football !== "floating") addFailure(row, "launcher registry is missing or misclassified");
+      if (!row.registry.exists || row.registry.live !== "top" || row.registry.videoLibrary !== "index" || row.registry.creative !== "index" || row.registry.facebook !== "index" || row.registry.ship !== "index" || row.registry.football !== "floating") addFailure(row, "launcher registry is missing or misclassified");
       if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape || !row.dockCloseButtonVisible || !row.dockClosedByButton || !row.dockReopenButtonVisible || !row.dockReopenedByButton || !row.dockOpenForTargetTests) addFailure(row, "main dock close/reopen interaction failed");
       if (!row.layout.paymentButtonHidden) addFailure(row, "payment launcher is visible");
       if (!row.liveChannelsButtonIndependent || !row.liveChannelsOpened || !row.liveChannelsClosed || !row.liveCloseButtonVisible) addFailure(row, "live channels launcher open/close interaction failed");
-      if (!row.videoLibraryButtonInDock) addFailure(row, "video library launcher is outside the unified dock");
+      if (!row.videoLibraryUnified||!row.videoLibraryBackToSections||JSON.stringify(row.mediaSectionKeys)!==JSON.stringify(["movies","umm-kulthum","video-library"])) addFailure(row, "unified castle media sections or redundant dock icon failed");
       if (!row.libraryOpenedByKeyboard || !row.libraryClosedAndFocusRestored) addFailure(row, "video library keyboard/open/close interaction failed");
       if (!row.layout.businessIcon.exists || !row.layout.businessIcon.visible) addFailure(row, "Sakaker Business icon is missing/hidden");
       if (!row.layout.academyButton.exists || !row.layout.academyButton.visible || !row.layout.academyButton.outsideDock || !row.layout.academyButton.corner || !row.layout.academyButton.hit || !row.layout.academyButton.inViewport) addFailure(row, "Abu Alqamar Zumurrud Academy icon is missing or hidden");
