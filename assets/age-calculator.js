@@ -23,7 +23,7 @@ const css=`
 const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
 const t=(ar,en)=>document.documentElement.lang==='en'?en:ar;
 const cards=document.querySelector('.cards');if(!cards)return;
-const card=document.createElement('div');card.className='icon-card';card.id='sakAgeCard';card.setAttribute('role','button');card.tabIndex=0;
+const card=document.createElement('div');card.className='icon-card';card.id='sakAgeCard';card.dataset.sakIndexOnly='1';card.setAttribute('role','button');card.tabIndex=0;
 card.innerHTML='<div class="icon-svg" aria-hidden="true">🎂</div><div class="icon-label">حاسبة العمر</div><div class="sub">العمر والبرج وعيد الميلاد</div>';
 cards.appendChild(card);
 const overlay=document.createElement('div');overlay.id='sakAgeOverlay';overlay.innerHTML=`
