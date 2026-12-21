@@ -462,8 +462,6 @@ function fallbackGullMarkup(){
 
 function ensureStationButton(){
   if(!unlocked())return null;
-  const top=$('sakakerTopCenterActions');if(!top)return null;
-  const ai=$('sakakerAIToolsLauncher');
   let current=$('sakEmeraldChessIcon');
   if(current&&current.dataset.sakRole!=='entertainment-station'){
     const replacement=current.cloneNode(true);
@@ -473,12 +471,28 @@ function ensureStationButton(){
   if(!current){
     current=document.createElement('button');current.id='sakEmeraldChessIcon';current.type='button';current.innerHTML=fallbackGullMarkup();
   }
-  if(current.parentElement!==top){
-    if(ai&&ai.parentElement===top)top.insertBefore(current,ai.nextSibling);
-    else top.appendChild(current);
-  }else if(ai&&current.previousElementSibling!==ai){
-    top.insertBefore(current,ai.nextSibling);
-  }
+  if(current.parentElement!==document.body)document.body.appendChild(current);
+  current.style.setProperty('position','fixed','important');
+  current.style.setProperty('left','calc(max(8px, env(safe-area-inset-left)) + 43px)','important');
+  current.style.setProperty('right','auto','important');
+  current.style.setProperty('bottom','calc(var(--sak-academy-countdown-bottom, 90px) + 64px)','important');
+  current.style.setProperty('top','auto','important');
+  current.style.setProperty('z-index','800701','important');
+  current.style.setProperty('width','80px','important');
+  current.style.setProperty('height','58px','important');
+  current.style.setProperty('min-width','80px','important');
+  current.style.setProperty('min-height','58px','important');
+  current.style.setProperty('display','flex','important');
+  current.style.setProperty('align-items','center','important');
+  current.style.setProperty('justify-content','center','important');
+  current.style.setProperty('flex-direction','column','important');
+  current.style.setProperty('background','linear-gradient(145deg,#0d684f,#07382e)','important');
+  current.style.setProperty('border','1px solid #e2bc68','important');
+  current.style.setProperty('border-radius','14px','important');
+  current.style.setProperty('box-shadow','0 2px 8px #0008','important');
+  current.style.setProperty('margin','0','important');
+  current.style.setProperty('padding','4px','important');
+  current.style.setProperty('pointer-events','auto','important');
   if(current.dataset.sakRole!=='entertainment-station'||!current.dataset.sakStationBound){
     current.dataset.sakRole='entertainment-station';
     current.dataset.sakStationBound='1';

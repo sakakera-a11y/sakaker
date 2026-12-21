@@ -15,7 +15,8 @@ function install(){
   background-attachment:fixed!important;
  }
  html body.locked{background-image:none!important}`;
- document.head.appendChild(style);
+ /* Append after the page's legacy style blocks so the artwork wins the cascade. */
+ document.body.appendChild(style);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 window.addEventListener('pageshow',install);
