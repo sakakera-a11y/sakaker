@@ -299,7 +299,6 @@ function installStyle(){
         min-height:34px;
       }
     }
-    html body #sakakerAllIconsDock #sakEmeraldChessIcon,
     html body #sakEmeraldChessIcon{
       position:relative!important;inset:auto!important;flex:0 0 clamp(54px,7vw,76px)!important;
       width:clamp(54px,7vw,76px)!important;min-width:0!important;max-width:90px!important;
@@ -413,15 +412,8 @@ function groupLaunchers(){
 
 function compactDock(){
   if(!unlocked())return;
-  const dock=$('sakakerAllIconsDock');
-  if(!dock)return;
-
-  /* Do not mark, hide, or remove any existing icon slot when opening the station. */
-
-  const station=$('sakEmeraldChessIcon');
-  const businessSlot=dock.querySelector('.sakaker-utility-slot[data-sakaker-util="business"]');
-  if(station)station.style.setProperty('order','0','important');
-  if(businessSlot)businessSlot.style.setProperty('order','1','important');
+  /* The entertainment station is intentionally excluded from the dock.
+     Its only home is the top action row beside the AI launcher. */
 }
 
 function ensurePanel(){
