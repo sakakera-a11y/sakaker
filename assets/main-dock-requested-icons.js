@@ -254,7 +254,7 @@
   manuscripts:{placement:'index',selectors:[],labels:[],run:()=>navigate('/download-app.html')},
   player:{placement:'index',selectors:[],labels:['المشغّل والمحوّل','المشغل والمحول','player & converter','player and converter'],run:()=>callFirst(['openSakMusicPlayer'])},
   chess:{placement:'top',selectors:['#sakEmeraldChessIcon'],labels:['الشطرنج','chess'],run:()=>{void openChessDirect();return true}},
-  football:{placement:'floating',selectors:['#sakFootballLauncher'],labels:['كرة القدم','football'],run:()=>{try{sessionStorage.setItem('sakFootballPlayer',window.firebaseAuth?.currentUser?.uid||'guest')}catch{};return navigate('/football.html?lang='+(isEn()?'en':'ar'))}},
+  football:{placement:'station',selectors:[],labels:['كرة القدم','football'],run:()=>{try{sessionStorage.setItem('sakFootballPlayer',window.firebaseAuth?.currentUser?.uid||'guest')}catch{};return navigate('/football.html?lang='+(isEn()?'en':'ar'))}},
   pong:{placement:'index',selectors:['#pongGame-btn'],labels:['بونج','pong'],run:()=>clickFirst(['#pongGame-btn'])||navigate('/pong.html')},
   chat:{placement:'index',selectors:['#sakChatIcon'],labels:['الدردشة','chat'],run:()=>callFirst(['openSakChat','openChat','toggleChat'])||clickFirst(['#sakChatIcon'],{allowHidden:true})},
   maps:{placement:'index',selectors:['#sakMapLauncher','#sakakerMapIcon'],labels:['الخرائط','maps'],run:()=>callFirst(['openMap'])||clickFirst(['#sakMapLauncher','#sakakerMapIcon'],{allowHidden:true})},
@@ -407,17 +407,7 @@
    @media(max-width:600px){
     html body #${DOCK_ID}.sakaker-main-menu-open{gap:3px!important;border-radius:14px!important;max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 110px)!important;align-content:start!important}
    }
-   /* Football is permanently beside the Academy, outside the collapsible dock. */
-   html body:not(.locked) #sakFootballLauncher#sakFootballLauncher#sakFootballLauncher{
-    position:fixed!important;inset:auto!important;left:calc(max(8px,env(safe-area-inset-left)) + 86px)!important;right:auto!important;top:auto!important;bottom:var(--sak-academy-countdown-bottom,calc(90px + env(safe-area-inset-bottom,0px)))!important;transform:none!important;translate:none!important;
-    z-index:800700!important;width:80px!important;min-width:80px!important;max-width:80px!important;height:58px!important;min-height:58px!important;display:flex!important;visibility:visible!important;opacity:1!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:2px!important;margin:0!important;padding:4px!important;box-sizing:border-box!important;pointer-events:auto!important;
-    border:1px solid #e2bc68!important;border-radius:14px!important;background:linear-gradient(145deg,#0d684f,#07382e)!important;color:#fff4d1!important;box-shadow:0 2px 8px #0008!important;cursor:pointer!important;touch-action:manipulation
-   }
-   html body:not(.locked) :is(#sakAcademyLauncher,#sakFootballLauncher){transition:none!important;animation:none!important;scale:none!important}
-   html body #sakFootballLauncher img{display:block!important;width:30px!important;height:30px!important;object-fit:cover!important;border-radius:7px!important;flex:none!important}
-   html body #sakFootballLauncher small{display:block!important;white-space:normal!important;text-align:center!important;font:800 10px/1.1 Tahoma,Arial,sans-serif!important;color:#fff4ca!important;max-width:68px!important}
-   html body.locked #sakFootballLauncher{display:none!important;visibility:hidden!important;pointer-events:none!important}
-   #sakFootballLauncher:focus-visible{outline:2px solid #ffe49a!important;outline-offset:3px!important}
+   html body:not(.locked) #sakAcademyLauncher{transition:none!important;animation:none!important;scale:none!important}
    @media(prefers-reduced-motion:reduce){
     html body #${DOCK_ID}.sakaker-main-menu-open,html body #${DOCK_ID}.sakaker-main-menu-open>*{
      animation:none!important;transition:none!important;translate:none!important;scale:none!important;
@@ -558,25 +548,9 @@
   const christmas=$('sakChristmasCountdown');
   if(christmas&&christmas.parentElement!==host)host.prepend(christmas);
  }
- function ensureFootballLauncher(){
-  const academy=$('sakAcademyLauncher');
-  if(!academy)return null;
-  let football=$('sakFootballLauncher');
-  if(!football){
-   football=document.createElement('button');football.id='sakFootballLauncher';football.type='button';
-   const img=document.createElement('img');img.src='/assets/football/icon.webp';img.alt='';img.decoding='async';
-   const label=document.createElement('small');football.append(img,label);
-   football.addEventListener('click',()=>{if(!document.body.classList.contains('locked'))run('football')});
-  }
-  const title=isEn()?'Football':'كرة القدم',label=football.querySelector('small');
-  if(label&&label.textContent!==title)label.textContent=title;
-  if(football.title!==title)football.title=title;
-  if(football.getAttribute('aria-label')!==title)football.setAttribute('aria-label',title);
-  if(football.parentElement!==document.body)document.body.append(football);
-  return football;
- }
+
  function syncAcademyCountdownCorner(){
-  const button=$('sakAcademyLauncher'),football=ensureFootballLauncher(),dock=$('sakakerBottomTimeDock'),logo=$('loginCopyright'),newYear=$('sakNewYearCorner'),counter=$('sakakerVisitorCounter');
+  const button=$('sakAcademyLauncher'),dock=$('sakakerBottomTimeDock'),logo=$('loginCopyright'),newYear=$('sakNewYearCorner'),counter=$('sakakerVisitorCounter');
   const nodes=[dock,logo,newYear,counter,button].filter(Boolean);
   if(nodes.length!==bottomCornerNodes.length||nodes.some((node,i)=>node!==bottomCornerNodes[i])){
    bottomCornerResize?.disconnect();bottomCornerNodes=nodes;
@@ -619,7 +593,7 @@
   const ai=$('sakakerAIToolsLauncher');
   const top=$('sakakerTopCenterActions');
   if(ai&&top&&ai.parentElement!==top)top.appendChild(ai);
-  /* Entertainment Station is anchored above the Academy/Football pair, not in the top action row. */
+  /* Entertainment Station is anchored above the Academy, not in the top action row. */
  }
  function patchCastleIndex(){
   const grid=$('sakCastleIndexGrid');
@@ -801,7 +775,7 @@
   const selector=[
    `#${DOCK_ID}`,'#sakCastleIndexGrid','#sakakerTopCenterActions','#livePopup','#closePopup','#loginLiveChannelsButton',
    ...dockSelectors,...indexOnlySelectors,
-   '#liveFlasher','#sakSecondStreamCorner','#sakakerAIToolsLauncher','#sakAcademyLauncher','#sakFootballLauncher','#sakSiteRatingLauncher','#sakakerBottomTimeDock','#sakBottomHolidayCountdowns','#sakNewYearCountdown','#sakChristmasCountdown','#sakNewYearCorner','#loginCopyright','#sakakerVisitorCounter','style[id]','script[id]'
+   '#liveFlasher','#sakSecondStreamCorner','#sakakerAIToolsLauncher','#sakAcademyLauncher','#sakSiteRatingLauncher','#sakakerBottomTimeDock','#sakBottomHolidayCountdowns','#sakNewYearCountdown','#sakChristmasCountdown','#sakNewYearCorner','#loginCopyright','#sakakerVisitorCounter','style[id]','script[id]'
   ].join(',');
   try{return node.matches(selector)||!!node.querySelector(selector)}catch(_){return false}
  }
