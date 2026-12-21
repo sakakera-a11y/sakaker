@@ -9,13 +9,16 @@ try{
   await page.route(/^https?:\/\/(?!127\.0\.0\.1:9001\/)/,route=>route.abort());
   await page.goto('http://127.0.0.1:9001/index.html',{waitUntil:'commit',timeout:20000});
   await page.waitForFunction(()=>document.readyState!=='loading',null,{timeout:20000});
-  await page.waitForFunction(()=>['sakStudioShortcut','sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher','sakNewYearCorner'].every(id=>document.getElementById(id)),null,{timeout:20000});
   const ids=['sakStudioShortcut','sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher','sakNewYearCorner'];
-  // Restore the complete signed-out presentation, as the real auth callback does.
+  // First simulate a successful sign-in so the application can create its site-only controls.
   const signOut=()=>page.evaluate(()=>{const login=document.getElementById('loginOverlay');document.body.classList.add('locked');login.style.setProperty('display','flex','important');login.removeAttribute('aria-hidden');});
+  const signIn=()=>page.evaluate(()=>{document.body.classList.remove('locked');const login=document.getElementById('loginOverlay');login.style.setProperty('display','none','important');login.setAttribute('aria-hidden','true');});
   const hidden=()=>page.evaluate(ids=>ids.every(id=>{const e=document.getElementById(id);return e&&!e.closest('#loginOverlay')&&getComputedStyle(e).display==='none';}),ids);
-  assert(await hidden(),'login elements must be absent');
-  await page.evaluate(()=>{document.body.classList.remove('locked');const login=document.getElementById('loginOverlay');login.style.setProperty('display','none','important');login.setAttribute('aria-hidden','true');});
+  await signIn();
+  await page.waitForFunction(()=>ids.every(id=>document.getElementById(id)),ids,{timeout:20000});
+  await signOut();
+  assert(await hidden(),'site-only elements must be absent while signed out');
+  await signIn();
   await page.waitForFunction(()=>window.SakakerLauncherRegistry&&document.getElementById('sakakerAIToolsLauncher')&&document.getElementById('sakakerBusinessIcon'));
   await page.evaluate(()=>window.SakakerLauncherRegistry.refresh());
   await page.waitForFunction(()=>document.getElementById('sakSiteVideoPreview')?.style.getPropertyValue('--sak-site-video-y'));
