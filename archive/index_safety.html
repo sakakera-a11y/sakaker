@@ -4677,23 +4677,6 @@ html body.locked #loginOverlay #sakLoginNatureBackground{display:block!important
   #sakLoginNatureBackground .sak-castle-effect{animation:none!important;transform:none!important;opacity:.22}
 }
 </style>
-<style id="sak-site-login-artwork-background">
-/* Reuse the exact responsive login artwork as the temporary signed-in page background. */
-html{background:#092c30!important}
-html body:not(.locked){
- background:transparent!important;background-image:none!important;
- position:relative!important;z-index:0!important;isolation:isolate!important;
-}
-html body:not(.locked) > #sakLoginNatureBackground{
- display:block!important;visibility:visible!important;opacity:1!important;
- position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
- z-index:-1!important;pointer-events:none!important;overflow:hidden!important;
- background:#092c30!important;isolation:isolate!important;
-}
-html body.locked #loginOverlay #sakLoginNatureBackground{
- display:block!important;visibility:visible!important;z-index:0!important;
-}
-</style>
 <style id="sak-login-first-paint-critical">
 
 /* Presentation only: preserve authentication, media and existing DOM hooks. */
@@ -4958,20 +4941,9 @@ html body.locked #loginOverlay#loginOverlay#loginOverlay #sakGlobalPayment{displ
 <script id="sak-login-castle-motion">
 (()=>{
  'use strict';
- const host=document.getElementById('sakLoginNatureBackground');
- const overlay=document.getElementById('loginOverlay');
- if(!host||!overlay||!document.body)return;
- const sync=()=>{
-  const locked=document.body.classList.contains('locked');
-  const parent=locked?overlay:document.body;
-  if(host.parentElement!==parent){
-   if(locked)overlay.insertBefore(host,overlay.firstChild);
-   else document.body.insertBefore(host,document.body.firstChild);
-  }
-  host.classList.toggle('is-paused',document.hidden||locked);
- };
+ const host=document.getElementById('sakLoginNatureBackground');if(!host)return;
+ const sync=()=>host.classList.toggle('is-paused',document.hidden);
  document.addEventListener('visibilitychange',sync);
- new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
  sync();
 })();
 </script>
@@ -42922,7 +42894,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakakerBusinessAd{
   'facebookVideoIcon','pongGame-btn','sakEmeraldChessIcon',
   'emOpenBtn','sakakerMapIcon','emeraldLibraryButton',
 'sakShoppingIcon','sakCreativeIcon','sakChatIcon',
-  'sakAgeCard','sakakerOfficialYoutubeCard',
+  'sakakerOfficialYoutubeCard',
   'visitorPostsCard','sakCastleTourBtn','castleStoriesIndexCard',
   'sakCastleForumIcon','sakCastleStoriesBtn'
  ];
@@ -42983,7 +42955,7 @@ html body #sakakerAllIconsDock.sakaker-main-menu-open > #sakMapLauncher{
   'sakMapLauncher','sakakerMapIcon','emeraldLibraryButton',
   'shipIcon_new','pongGame-btn','sakShoppingIcon',
   'sakEmeraldChessIcon','sakChatIcon','sakCreativeIcon','facebookVideoIcon',
-'sakAgeCard','sakakerOfficialYoutubeCard','visitorPostsCard',
+'sakakerOfficialYoutubeCard','visitorPostsCard',
   'sakCastleTourBtn','castleStoriesIndexCard','sakCastleForumIcon',
   'sakCastleStoriesBtn','emOpenBtn'
  ];
@@ -43049,7 +43021,7 @@ html body:not(.sakaker-dock-closed) :is(
   'facebookVideoIcon','pongGame-btn','sakEmeraldChessIcon',
   'emeraldLibraryButton','shipIcon_new','sakakerMapIcon',
   'sakMapLauncher','sakShoppingIcon','sakCreativeIcon','sakChatIcon',
-'sakAgeCard','sakakerOfficialYoutubeCard','visitorPostsCard',
+'sakakerOfficialYoutubeCard','visitorPostsCard',
   'sakCastleTourBtn','castleStoriesIndexCard','sakCastleForumIcon',
   'sakCastleStoriesBtn','sakakerMapPaymentDock'
  ];
@@ -45088,7 +45060,7 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
-<!-- Temporarily use the login artwork as the site background; video asset and script are retained but not loaded. -->
+<script id="sak-site-background-loader" src="/assets/site-background.js?v=20261221-bg-only2" defer></script>
 </body>
 </html>
 
