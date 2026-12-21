@@ -39295,18 +39295,38 @@ html body #sakakerAllIconsDock :is(#sakEmeraldChessIcon,#sakShoppingIcon,#sakAud
     const login=document.getElementById('loginOverlay');
     if(!login) return;
 
-    let loginVideo=makeVideo('sakakerLoginBirdsVideo');
-    let siteVideo=null;
-    if(loginVideo.parentElement!==login)login.insertBefore(loginVideo,login.firstChild);
-    loginVideo.onerror=()=>{if(loginVideo.src!==new URL(fallbackBirdsVideo,location.href).href)loginVideo.src=fallbackBirdsVideo;};
+    const castle=login.querySelector('#sakLoginNatureBackground .sak-castle-picture img');
+    let loginVideo=null;
+    function removeFallback(){
+      if(!loginVideo)return;
+      loginVideo.onerror=null;
+      loginVideo.pause();
+      loginVideo.removeAttribute('src');
+      loginVideo.load();
+      loginVideo.remove();
+      loginVideo=null;
+    }
     const sync=function(){
       const locked=document.body.classList.contains('locked');
+      // A pending responsive image is not a failure. Let the browser choose the orientation.
+      const failed=!castle||(castle.complete && castle.naturalWidth===0);
+      if(!locked||!failed){removeFallback();return;}
+      if(document.hidden){loginVideo?.pause();return;}
+      if(!loginVideo){
+        loginVideo=makeVideo('sakakerLoginBirdsVideo');
+        loginVideo.onerror=()=>{
+          if(loginVideo.src!==new URL(fallbackBirdsVideo,location.href).href)loginVideo.src=fallbackBirdsVideo;
+          else removeFallback();
+        };
+        // Place the video above the empty background and below the login controls.
+        const background=login.querySelector('#sakLoginNatureBackground');
+        if(background)background.after(loginVideo);
+        else login.insertBefore(loginVideo,login.firstChild);
+      }
       if(locked && !document.hidden){start(loginVideo);return;}
-      loginVideo.pause();
-      if(siteVideo){try{siteVideo.pause();}catch(_){} siteVideo.remove();siteVideo=null;}
-      const oldSiteVideo=document.getElementById('sakakerSiteBirdsVideo');
-      if(oldSiteVideo){try{oldSiteVideo.pause();}catch(_){} oldSiteVideo.remove();}
     };
+    castle?.addEventListener('error',sync);
+    castle?.addEventListener('load',sync);
 
     sync();
     document.addEventListener('visibilitychange',sync);

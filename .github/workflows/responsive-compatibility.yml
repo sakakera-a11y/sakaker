@@ -179,18 +179,20 @@ jobs:
             });
             const close = page.locator('#sakakerDockCloseButton');
             await close.waitFor({ state: 'visible' });
-            const map = page.locator('#sakMapLauncher');
-            await map.waitFor({ state: 'visible' });
-            await map.click();
-            const overlay = page.locator('.overlay');
-            await overlay.waitFor({ state: 'visible' });
-            await page.locator('#mapCloseBtn').click();
-            await overlay.waitFor({ state: 'hidden' });
+            if (await page.locator('#sakMapLauncher').isVisible()) failures.push('duplicate map launcher in dock');
             await close.click();
             await page.waitForFunction(() => {
               const el = document.getElementById('sakakerAllIconsDock');
               return el && !el.classList.contains('sakaker-main-menu-open');
             });
+            await page.locator('#sakCastleIndexIcon').click();
+            const map = page.locator('#sakCastleIndexGrid [data-sak-launcher-key="maps"]');
+            await map.waitFor({ state: 'visible' });
+            await map.click();
+            const overlay = page.locator('.overlay:has(#mapCloseBtn)');
+            await overlay.waitFor({ state: 'visible' });
+            await page.locator('#mapCloseBtn').click();
+            await overlay.waitFor({ state: 'hidden' });
             await reopen.waitFor({ state: 'visible' });
             await reopen.click();
             await page.waitForFunction(() => {

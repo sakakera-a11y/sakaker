@@ -74,3 +74,32 @@ for(const [model,action,mirror,fraction] of [[models[0],'diveRight',false,.5],[m
  assert.ok(motion.actionPose(action,0,neutral,mirror).ground===0);
 }
 console.log('Actual articulated keeper landings and player slides make turf contact on both teams; recovery returns to standing.');
+
+for(const [team,model] of [coach,womanCoach].entries()){
+ const m=new Match();
+ SakFootballPlayers.greetCoach(model,.5);
+ assert.ok(Math.abs(model.arms[1-team][0].rotation.z)>.7);
+ const pose=()=>SakFootballPlayers.directCoach(model,m,1,.05,1,0,Math.PI);
+ for(const half of [1,2]){
+  m.half=half;
+  m.ball.owner=team*11+4;
+  assert.equal(pose(),'advance');
+  m.ball.owner=null;
+  m.ball.z=-40*m.direction(team);
+  assert.equal(pose(),'defend');
+  m.ball.z=0;
+  assert.equal(pose(),'watch');
+ }
+ m.event='goal';m.goalScorer=team;
+ const before=JSON.stringify(m.serialize());
+ for(let i=0;i<20;i++)assert.equal(pose(),'cheer');
+ assert.equal(JSON.stringify(m.serialize()),before);
+ assert.ok(model.arms.every(([a])=>a.rotation.x < -2));
+ m.goalScorer=1-team;
+ for(let i=0;i<20;i++)assert.equal(pose(),'regret');
+ assert.ok(model.head.rotation.x>.25);
+ m.done=true;assert.equal(pose(),'rest');
+ model.p.updateMatrixWorld(true);
+ model.p.traverse(n=>assert.ok(n.matrixWorld.elements.every(Number.isFinite)));
+}
+console.log('Both coach greetings, possession, defensive halves and goal reactions passed.');
