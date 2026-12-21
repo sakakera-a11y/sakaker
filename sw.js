@@ -1,6 +1,6 @@
-const CACHE = 'sakaker-static-v21-20261221-stable-worker';
+const CACHE = 'sakaker-static-v22-20261221-emerald-gateway';
 const CORE = [...new Set([
-  '/', '/index.html', '/live.html', '/assets/login-nature/anime-mountain-lake.webp', '/manifest.json',
+  '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png', '/ic_launcher_round.png',
   '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png',
   '/assets/live-media-refresh.css', '/assets/live-media-refresh.js',
@@ -66,7 +66,7 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(request);
-    // Nature backgrounds are immutable within each release. Avoid a background network request on repeat visits.
+    // Versioned login artwork is cached on demand for the visitor's orientation; no background network on repeat visits.
     if (cached && request.destination === 'image' && /^\/assets\/login-nature\/[^/]+\.webp$/.test(url.pathname) && !url.search) return cached;
     const fresh = fetch(request, {cache: 'no-cache'}).then(response => store(event, response));
     // Revalidate all code, even when a URL has no version or reuses a version.
