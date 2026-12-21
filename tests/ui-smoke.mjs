@@ -90,6 +90,16 @@ try {
       await page.waitForFunction(old=>document.documentElement.lang===old,initialTitleState.lang,{timeout:15000});
       row.loginCorner=initialTitleState.corner&&translatedTitleState.corner;
       row.loginTitleRemoved=initialTitleState.hidden&&initialTitleState.controls&&translatedTitleState.hidden&&translatedTitleState.controls;
+      row.emeraldLoginPanel=await page.evaluate(()=>{
+        const box=document.getElementById("loginBox");
+        const ids=["googleButton","microsoftButton","facebookLoginButton"];
+        const panel=getComputedStyle(box),before=getComputedStyle(box,"::before"),after=getComputedStyle(box,"::after");
+        const buttons=ids.map(id=>{
+          const el=document.getElementById(id),style=getComputedStyle(el),r=el.getBoundingClientRect();
+          return style.color==="rgb(255, 246, 220)"&&style.backgroundImage.includes("linear-gradient")&&style.borderTopStyle==="solid"&&style.pointerEvents!=="none"&&r.height>=43&&r.left>=0&&r.right<=innerWidth+1;
+        });
+        return panel.backgroundImage.includes("radial-gradient")&&panel.backdropFilter==="none"&&before.pointerEvents==="none"&&after.pointerEvents==="none"&&buttons.every(Boolean);
+      });
       const hintMatches = state => state.hint === (state.lang==="en"?"Enjoy playing the piano in the background using your keyboard.":"استمتع الآن بالعزف على البيانو في الخلفية باستخدام لوحة المفاتيح.");
       row.pianoFooter = await page.evaluate(() => {
         const el=document.getElementById("sakLoginPianoFooter");
@@ -528,6 +538,7 @@ try {
       if (!row.pianoFooter?.ok||!row.pianoFooter.translated) addFailure(row,"piano footer language, colour cadence or placement failed");
       if (!row.loginCorner) addFailure(row,"Login language and sound must stay together at top right in both locales");
       if (!row.loginTitleRemoved) addFailure(row,"login lock/title remains visible or controls are missing");
+      if(!row.emeraldLoginPanel) addFailure(row,"Emerald login panel colors, sizing or control accessibility failed");
       if(!row.siteOnlyHiddenAtLogin||!row.siteOnlyPlacement?.ok||!row.siteMediaDialogOpens||!row.siteMediaDialogCloses)addFailure(row,"site-only media/countdown/video placement or dialog interaction failed");
       if (!row.loginNatureBackground?.ok||([390,1366].includes(width)&&!row.loginNatureBackground.reducedMotion)) addFailure(row,"responsive animated castle background, reduced motion or sizing failed");
       if (row.layout.documentWidth > width + 1) addFailure(row, "horizontal overflow");
