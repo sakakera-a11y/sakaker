@@ -1,6 +1,8 @@
 (()=>{'use strict';
 if(window.__sakAgeCalculatorLoaded)return;window.__sakAgeCalculatorLoaded=true;
 const css=`
+/* Calculator is launched from Castle Index only, not shown in homepage cards. */
+body:not(.locked) .cards #sakAgeCard{display:none!important;visibility:hidden!important;pointer-events:none!important}
 #sakAgeCard{cursor:pointer}
 #sakAgeCard .icon-svg{font-size:31px;line-height:1.2}
 #sakAgeOverlay{position:fixed;inset:0;z-index:2147483000;background:rgba(0,8,12,.82);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
