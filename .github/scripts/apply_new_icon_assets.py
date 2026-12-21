@@ -111,11 +111,16 @@ html = html.replace('href="/favicon.svg"', 'href="/favicon.svg?v=zamrud-20261218
 html = html.replace('href="/sakaker_app_icon_512.jpg"', 'href="/sakaker-zamrud-icon-192.png?v=zamrud-20261218"')
 index_path.write_text(html, encoding="utf-8")
 
-sw_path = ROOT / "sw.js"
-sw = sw_path.read_text(encoding="utf-8")
-sw = re.sub(r"const CACHE = '[^']+';", "const CACHE = 'sakaker-static-v18-20261218-zamrud-icon';", sw, count=1)
-sw = sw.replace("'/favicon.svg', '/ic_launcher.png',", "'/favicon.svg', '/ic_launcher.png', '/ic_launcher_round.png',\n  '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png',")
-sw_path.write_text(sw, encoding="utf-8")
+# Keep the website cache release owned by the service worker. Re-generating
+# unchanged Android icons must never downgrade it or append duplicate entries.
+sw = (ROOT / "sw.js").read_text(encoding="utf-8")
+cache_match = re.search(r"const CACHE = '([^']+)';", sw)
+if not cache_match:
+    raise SystemExit("Missing website cache version in sw.js")
+cache_version = cache_match.group(1)
+for icon in ("/ic_launcher_round.png", "/sakaker-zamrud-icon-192.png", "/sakaker-zamrud-icon-512.png"):
+    if f"'{icon}'" not in sw:
+        raise SystemExit(f"Missing PWA icon in sw.js: {icon}")
 
 metadata = {
     "source_archive":"SAKAKER-new-icon-assets.zip",
@@ -123,7 +128,7 @@ metadata = {
     "source_dimensions":list(source.size),
     "pwa_icons":["/sakaker-zamrud-icon-192.png","/sakaker-zamrud-icon-512.png","/ic_launcher_round.png"],
     "android_resources":"sakaker-official-app/app/src/main/res",
-    "cache_version":"sakaker-static-v18-20261218-zamrud-icon"
+    "cache_version":cache_version
 }
 meta_path = ROOT / "sakaker-official-app/icon-assets/launcher-assets.json"
 meta_path.parent.mkdir(parents=True, exist_ok=True)
