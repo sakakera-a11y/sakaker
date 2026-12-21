@@ -250,7 +250,7 @@
   riddles:{placement:'index',selectors:['#visitorPostsCard'],labels:[],run:()=>clickFirst(['#visitorPostsCard'],{allowHidden:true})||openNewspaperTab('riddles')},
   quiz:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('quiz')},
   musicStudio:{placement:'floating',selectors:['#emOpenBtn'],labels:[],run:()=>clickFirst(['#emOpenBtn'],{allowHidden:true})},
-  academy:{placement:'floating',selectors:['#sakAcademyLauncher'],labels:[],run:()=>clickFirst(['#sakAcademyLauncher'])},
+  academy:{placement:'dock',selectors:['#sakAcademyLauncher'],labels:[],run:()=>clickFirst(['#sakAcademyLauncher'],{allowHidden:true})},
   manuscripts:{placement:'index',selectors:[],labels:[],run:()=>navigate('/download-app.html')},
   player:{placement:'index',selectors:[],labels:['المشغّل والمحوّل','المشغل والمحول','player & converter','player and converter'],run:()=>callFirst(['openSakMusicPlayer'])},
   chess:{placement:'top',selectors:['#sakEmeraldChessIcon'],labels:['الشطرنج','chess'],run:()=>{void openChessDirect();return true}},
@@ -260,7 +260,7 @@
   maps:{placement:'index',selectors:['#sakMapLauncher','#sakakerMapIcon'],labels:['الخرائط','maps'],run:()=>callFirst(['openMap'])||clickFirst(['#sakMapLauncher','#sakakerMapIcon'],{allowHidden:true})},
   shopping:{placement:'dock',selectors:['#sakShoppingIcon'],labels:['التسوق','shopping'],run:()=>callFirst(['openSakakerShopping','openShopping'])||clickFirst(['#sakShoppingIcon'],{allowHidden:true})},
   creative:{placement:'index',selectors:['#sakCreativeIcon'],labels:['الاستديو الإبداعي','الاستوديو الإبداعي','creative studio'],run:()=>navigate('/draw.html')},
-  business:{placement:'external',selectors:['#sakakerBusinessIcon','#sakakerBusinessAd','#sakYachtPaymentLauncher'],labels:['الأعمال','business'],run:()=>navigate('https://business.sakaker.co/')},
+  business:{placement:'dock',selectors:['#sakBusinessGoldAnchor'],labels:['الأعمال','business'],run:()=>navigate('https://business.sakaker.co/')},
   facebook:{placement:'index',selectors:['#facebookVideoIcon'],labels:['فيسبوك','facebook'],run:()=>navigate('https://www.facebook.com/AbwAlqmrZmrd/',{newTab:true})},
   ship:{placement:'index',selectors:['#shipIcon_new','#sakTitanicShipLauncher'],labels:['السفينة','ship'],run:openShipDirect},
   siteNews:{placement:'index',selectors:['#sakNewsLaunch'],labels:[],run:()=>clickFirst(['#sakNewsLaunch'],{allowHidden:true})},
@@ -271,7 +271,7 @@
   youtube:{placement:'dock',selectors:['#sakakerOfficialYoutubeCard'],labels:[],run:()=>callFirst(['openSakakerOfficialYoutubeStation'])||clickFirst(['#sakakerOfficialYoutubeCard'],{allowHidden:true})},
   age:{placement:'index',selectors:['#sakAgeCard'],labels:[],run:()=>clickFirst(['#sakAgeCard'],{allowHidden:true})},
   audioVideo:{placement:'index',selectors:['#sakAudioVideoIcon'],labels:[],run:()=>clickFirst(['#sakAudioVideoIcon'],{allowHidden:true})},
-  ai:{placement:'top',selectors:['#sakakerAIToolsLauncher'],labels:[],run:()=>openAITools()},
+  ai:{placement:'dock',selectors:['#sakakerAIToolsLauncher'],labels:[],run:()=>openAITools()},
   castleStories:{placement:'index',selectors:['#sakCastleStoriesBtn'],labels:[],run:()=>navigate('/abwalqmrzmrd-book.html')},
   castleIndex:{placement:'top',selectors:['#sakCastleIndexIcon'],labels:[],run:()=>clickFirst(['#sakCastleIndexIcon'],{allowHidden:true})},
   retiredStories:{placement:'retired',selectors:['#castleStoriesIndexCard','#sakThoughtsStoriesDockIcon'],labels:[],run:()=>callFirst(['openFolder'],[1])}
@@ -522,10 +522,20 @@
    dock.querySelectorAll('.sakaker-utility-slot:empty').forEach(slot=>slot.remove());
    dock.dataset.sakDockSlotsReady='1';
   }
+  // Keep keyboard order identical to the first three visible tiles.
+  const leading=[$('sakAcademyLauncher'),$('sakakerAIToolsLauncher'),$('sakBusinessGoldAnchor')];
+  let cursor=dock.firstElementChild;
+  for(const node of leading){
+   if(!node||node.parentElement!==dock)continue;
+   if(cursor?.id==='sakakerDockCloseButton')cursor=cursor.nextElementSibling;
+   if(cursor!==node)dock.insertBefore(node,cursor);
+   cursor=node.nextElementSibling;
+  }
   styleDockLabels(dock);
  }
  function styleDockLabels(dock){
   const labels=[
+   ['#sakakerBusinessIcon',isEn()?'Sakaker Business':'سكاكر بزنس'],
    ['#sakNewsLaunch',isEn()?'Site News':'أخبار الموقع'],
    ['#emeraldLibraryButton',isEn()?'Video Library':'مكتبة الفيديو'],
    ['#sakShoppingIcon',isEn()?'Shopping & offers':'التسوق والعروض']
@@ -550,8 +560,8 @@
  }
 
  function syncAcademyCountdownCorner(){
-  const button=$('sakAcademyLauncher'),dock=$('sakakerBottomTimeDock'),logo=$('loginCopyright'),newYear=$('sakNewYearCorner'),counter=$('sakakerVisitorCounter');
-  const nodes=[dock,logo,newYear,counter,button].filter(Boolean);
+  const dock=$('sakakerBottomTimeDock'),logo=$('loginCopyright'),newYear=$('sakNewYearCorner'),counter=$('sakakerVisitorCounter');
+  const nodes=[dock,logo,newYear,counter].filter(Boolean);
   if(nodes.length!==bottomCornerNodes.length||nodes.some((node,i)=>node!==bottomCornerNodes[i])){
    bottomCornerResize?.disconnect();bottomCornerNodes=nodes;
    if(nodes.length&&typeof ResizeObserver==='function'){
@@ -559,7 +569,7 @@
    }
   }
   if(document.body.classList.contains('locked')){
-   document.body.style.removeProperty('--sak-academy-countdown-bottom');button?.style.removeProperty('--sak-academy-countdown-bottom');return;
+   document.body.style.removeProperty('--sak-academy-countdown-bottom');return;
   }
   const set=(node,name,value)=>{if(node&&node.style.getPropertyValue(name)!==value)node.style.setProperty(name,value)};
   const logoRect=logo?.getBoundingClientRect();
@@ -590,10 +600,7 @@
    if(top&&live.parentElement!==top)top.insertBefore(live,top.firstChild);
    else if(!top&&live.parentElement!==document.body)document.body.appendChild(live);
   }
-  const ai=$('sakakerAIToolsLauncher');
-  const top=$('sakakerTopCenterActions');
-  if(ai&&top&&ai.parentElement!==top)top.appendChild(ai);
-  /* Entertainment Station is anchored above the Academy, not in the top action row. */
+
  }
  function patchCastleIndex(){
   const grid=$('sakCastleIndexGrid');
@@ -661,9 +668,8 @@
   tile.setAttribute('aria-label',en?'Open AI tools':'فتح أدوات الذكاء الاصطناعي');
   tile.title=en?'AI World':'عالم الذكاء الاصطناعي';
   tile.setAttribute('aria-expanded',String(!!$('sakakerAIToolsModal')?.classList.contains('is-open')));
-  const top=$('sakakerTopCenterActions');
-  if(top&&tile.parentElement!==top)top.appendChild(tile);
-  else if(!tile.isConnected)document.body.appendChild(tile);
+  const dock=host();
+  if(tile.parentElement!==dock)dock.appendChild(tile);
   if(!$('sakaker-ai-tools-style')){
    const style=document.createElement('style');
    style.id='sakaker-ai-tools-style';
@@ -756,8 +762,8 @@
 
  function refresh(){
   refreshQueued=false;
-  collectDock();
   ensureAITools();
+  collectDock();
   ensureNewYearCorner();
   retireSiteRatingLauncher();
   ensureExternalPlacement();

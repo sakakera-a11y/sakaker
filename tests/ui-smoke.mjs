@@ -236,29 +236,9 @@ try {
         documentHeight: document.documentElement.scrollHeight,
         menuButton: !!document.getElementById("sakakerDockReopenButton"),
         dock: !!document.getElementById("sakakerAllIconsDock"),
-        academyButton: (() => {
-          const e=document.getElementById("sakAcademyLauncher");
-          if(!e)return {exists:false};
-          const r=e.getBoundingClientRect(),s=getComputedStyle(e);
-          return {
-            exists:true,
-            visible:!!(r.width&&r.height)&&s.display!=="none"&&s.visibility!=="hidden"&&Number(s.opacity)>0,
-            outsideDock:!e.closest("#sakakerAllIconsDock"),
-            corner: (()=>{const c=document.getElementById('sakNewYearCorner')?.getBoundingClientRect(); return !!c&&e.parentElement===document.body&&r.left<=12&&c.top-r.bottom>=5&&c.top-r.bottom<=8;})(),
-            hit: (()=>{const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit===e||e.contains(hit);})(),
-            inViewport:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,
-            label:e.querySelector("small")?.textContent||"",
-            ariaLabel:e.getAttribute("aria-label")||"",
-            box:{x:r.x,y:r.y,width:r.width,height:r.height}
-          };
-        })(),
+
         standaloneFootballAbsent: !document.getElementById("sakFootballLauncher") && document.getElementById("sakEmeraldChessIcon")?.parentElement===document.body,
-        businessIcon: (() => {
-          const e = document.getElementById("sakakerBusinessIcon");
-          if (!e) return { exists: false };
-          const r = e.getBoundingClientRect(), s = getComputedStyle(e);
-          return { exists: true, visible: !!(r.width && r.height) && s.display !== "none" && s.visibility !== "hidden" && Number(s.opacity) > 0, parent: e.parentElement?.id || e.parentElement?.className || e.parentElement?.tagName };
-        })(),
+
         paymentButtonHidden: (() => {
           const e = document.getElementById("sakPaymentLaunch");
           if (!e) return true;
@@ -287,6 +267,37 @@ try {
       await reopen.click({ timeout: 8000, force: true });
       await page.waitForFunction(() => document.getElementById("sakakerAllIconsDock")?.classList.contains("sakaker-main-menu-open"));
       row.menuOpened = true;
+      const checkTools=async open=>{
+        const ids=['sakAcademyLauncher','sakakerAIToolsLauncher','sakakerBusinessIcon'];
+        await page.waitForFunction(({ids,open})=>ids.every(id=>{
+          const el=document.getElementById(id);
+          return el?.closest('#sakakerAllIconsDock')&&!!el.getClientRects().length===open;
+        }),{ids,open},{timeout:5000});
+        if(open)await page.waitForTimeout(450);
+        return page.evaluate(({ids,open})=>{
+          const buttons=ids.map(id=>document.getElementById(id));
+          return buttons.every((el,i)=>{
+            if(document.querySelectorAll('#'+el.id).length!==1)return false;
+            if(!open)return !el.getClientRects().length;
+            const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+            return r.width>=40&&r.height>=40&&el.contains(hit)&&(!i||!!(buttons[i-1].compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING));
+          });
+        },{ids,open});
+      };
+      row.trioOpen=await checkTools(true);
+      if(width===390||width===1366){
+        await page.locator('#sakakerAIToolsLauncher').click({timeout:5000});
+        await page.locator('#sakakerAIToolsModal.is-open').waitFor({state:'visible',timeout:5000});
+        await page.locator('#sakakerAIToolsModal .sakaker-ai-tools-close').click({timeout:5000});
+        await page.locator('#sakakerAIToolsModal').waitFor({state:'hidden',timeout:5000});
+      }
+      row.clearTimers=await page.evaluate(()=>['sakChristmasCountdown','sakNewYearCountdown'].every(id=>{
+        const card=document.getElementById(id);
+        return card&&[card,...card.querySelectorAll('.sak-festival-unit')].every(el=>{
+          const s=getComputedStyle(el);
+          return s.backgroundImage==='none'&&s.backgroundColor==='rgba(0, 0, 0, 0)';
+        });
+      }));
 
       const dockClose = page.locator("#sakakerDockCloseButton");
       row.dockCloseButtonVisible = await dockClose.isVisible().catch(() => false);
@@ -294,14 +305,17 @@ try {
         await dockClose.click({ timeout: 5000 });
         await page.waitForFunction(() => document.getElementById("sakakerAllIconsDock")?.classList.contains("sakaker-main-menu-collapsed"));
         row.dockClosedByButton = true;
+        row.trioClosed=await checkTools(false);
         row.dockReopenButtonVisible = await reopen.isVisible().catch(() => false);
         await reopen.click({ timeout: 5000, force: true });
         await page.waitForFunction(() => document.getElementById("sakakerAllIconsDock")?.classList.contains("sakaker-main-menu-open"));
         row.dockReopenedByButton = true;
+        row.trioReopened=await checkTools(true);
       }
 
       await page.keyboard.press("Escape");
       await page.waitForTimeout(100);
+      row.trioEscape=await checkTools(false);
       row.menuClosedByEscape = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() === 0;
       if (!(await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count())) {
         await reopen.click({ timeout: 5000, force: true });
@@ -537,8 +551,8 @@ try {
 
       row.feedbackRetired=await page.evaluate(()=>!document.querySelector('#sakSiteRatingLauncher,#sakCastleIndexGrid [data-sak-launcher-key="feedback"]')&&!window.SakakerLauncherRegistry.entries.feedback&&!!document.querySelector('#sakCastleIndexGrid [data-sak-launcher-key="academy"]'));
       if(!row.feedbackRetired)addFailure(row,"visitor feedback launcher returned or Academy index entry missing");
-      row.legacyDownloadAbsent = await page.evaluate(() => !document.querySelector("#sakCastleManuscriptsLauncher,#sakCastleManuscriptsSlot") && !document.querySelector(".sakaker-top-download") && document.querySelector("#sakakerTopCenterActions #sakakerAIToolsLauncher")!==null && window.SakakerLauncherRegistry.entries.manuscripts.placement==="index");
-      if (!row.legacyDownloadAbsent) addFailure(row,"retired download launcher returned or AI launcher moved out of top actions");
+      row.legacyDownloadAbsent = await page.evaluate(() => !document.querySelector("#sakCastleManuscriptsLauncher,#sakCastleManuscriptsSlot") && !document.querySelector(".sakaker-top-download") && document.querySelector("#sakakerAllIconsDock #sakakerAIToolsLauncher")!==null && window.SakakerLauncherRegistry.entries.manuscripts.placement==="index");
+      if (!row.legacyDownloadAbsent) addFailure(row,"retired download launcher returned or AI launcher moved outside dock");
       row.officialDownloadAbsent = await page.evaluate(() => {
         window.openSakakerOfficialYoutubeStation();
         const dialog=document.getElementById("sakakerOfficialYoutubeModal");
@@ -564,8 +578,8 @@ try {
       if (!row.liveChannelsButtonIndependent || !row.liveChannelsOpened || !row.liveChannelsClosed || !row.liveCloseButtonVisible) addFailure(row, "live channels launcher open/close interaction failed");
       if (!row.videoLibraryUnified||!row.videoLibraryBackToSections||JSON.stringify(row.mediaSectionKeys)!==JSON.stringify(["movies","umm-kulthum","video-library"])) addFailure(row, "unified castle media sections or redundant dock icon failed");
       if (!row.libraryOpenedByKeyboard || !row.libraryClosedAndFocusRestored) addFailure(row, "video library keyboard/open/close interaction failed");
-      if (!row.layout.businessIcon.exists || !row.layout.businessIcon.visible) addFailure(row, "Sakaker Business icon is missing/hidden");
-      if (!row.layout.academyButton.exists || !row.layout.academyButton.visible || !row.layout.academyButton.outsideDock || !row.layout.academyButton.corner || !row.layout.academyButton.hit || !row.layout.academyButton.inViewport) addFailure(row, "Abu Alqamar Zumurrud Academy icon is missing or hidden");
+      if (!row.trioOpen||!row.trioClosed||!row.trioReopened||!row.trioEscape) addFailure(row,"Dock tools visibility, order or hit testing failed");
+      if (!row.clearTimers) addFailure(row,"Countdown backgrounds must be transparent");
       if(!row.layout.standaloneFootballAbsent)addFailure(row,"Standalone football icon returned");
       if (!row.dockTargets.count) addFailure(row, "no visible dock targets found");
       if (!row.compactDock?.inViewport || row.compactDock.columns<3 || row.compactDock.gap>6 || row.compactDock.rowGap>6) addFailure(row,"compact dock layout failed");
