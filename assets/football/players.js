@@ -5,7 +5,7 @@ const T=root.THREE;
 const skin=[0xe8b48d,0xbe865f,0x845139,0xd39b72,0x70452f,0xf0c6a0];
 const hairs=[0x241b19,0x38261e,0x6c432a,0x121923,0x9e7047,0x503028];
 const eyes=[0x553a26,0x32646c,0x352c25,0x66543b,0x497976];
-const uniforms=[{jersey:0x1455a6,trim:0xf5c51c,short:0x123b78,sock:0xf5c51c,gk:0xf5c51c},{jersey:0x1455a6,trim:0xf5c51c,short:0x123b78,sock:0xf5c51c,gk:0xf5c51c}];
+const uniforms=[{jersey:0x1455a6,trim:0xf5c51c,short:0x123b78,sock:0xf5c51c,gk:0xf5c51c},{jersey:0xd94f91,trim:0xffd8e9,short:0x8f285d,sock:0xd94f91,gk:0xe98ab5}];
 const boots=[0x172631,0xddd8d0,0x29a7b1,0xdc633a,0x312744];
 const sphere=new T.SphereGeometry(1,24,18);
 const detailedSphere=new T.SphereGeometry(1,40,28);
@@ -50,10 +50,13 @@ function sculpt(group,style=material){
 }
 function child(parent,x,y,z){const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g;}
 function patch(parent,i,team,front){
- const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const c=canvas.getContext('2d');c.textAlign='center';c.textBaseline='middle';
- if(front){c.fillStyle='#f3e7bb';c.beginPath();c.moveTo(34,8);c.lineTo(94,8);c.lineTo(94,64);c.quadraticCurveTo(64,104,34,64);c.closePath();c.fill();c.fillStyle=team?'#8a1f43':'#163c83';if(team){c.beginPath();c.arc(64,41,21,0,Math.PI*2);c.fill();c.fillStyle='#f3e7bb';c.beginPath();c.arc(73,33,18,0,Math.PI*2);c.fill();}else{c.fillRect(44,32,40,27);[44,59,74].forEach(x=>c.fillRect(x,23,10,13));c.fillStyle='#f3e7bb';c.fillRect(59,46,10,14);}}
- else{c.fillStyle='#fff';c.font='bold 67px sans-serif';c.fillText(i+1,64,74);c.font='bold 13px sans-serif';c.fillText(team?'EMERALD':'CASTLE',64,22);}
- const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const mesh=new T.Mesh(new T.PlaneGeometry(front?.116:.29,front?.116:.29),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));mesh.position.set(front?-.11:0,front?1.43:1.36,front?.154:-.148);if(!front)mesh.rotation.y=Math.PI;parent.add(mesh);
+ if(front)return; // No club badge or crest on either team's shirt.
+ const canvas=document.createElement('canvas');canvas.width=256;canvas.height=128;const c=canvas.getContext('2d');
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.font='bold 64px sans-serif';c.fillText(i+1,128,49);
+ c.font='bold 23px sans-serif';c.fillText(team?'فريق القمر الزمردي':'فريق القلعة',128,105);
+ const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
+ const mesh=new T.Mesh(new T.PlaneGeometry(.29,.145),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+ mesh.position.set(0,1.36,-.148);mesh.rotation.y=Math.PI;parent.add(mesh);
 }
 // A painted face on a curved skin surface, not protruding eye and lip meshes.
 const portraitSheets=['/assets/football/castle-portraits.webp?v=1','/assets/football/emerald-portraits.webp?v=1'],portraitCache=[];
