@@ -15,14 +15,9 @@ shadeRamp.minFilter=shadeRamp.magFilter=T.NearestFilter;shadeRamp.generateMipmap
 const material=new T.MeshToonMaterial({vertexColors:true,gradientMap:shadeRamp});
 const inkRamp=new T.DataTexture(new Uint8Array([105,105,183,183,246,246]),6,1,T.RedFormat);
 inkRamp.minFilter=inkRamp.magFilter=T.NearestFilter;inkRamp.generateMipmaps=false;inkRamp.needsUpdate=true;
-const illustratedMaterial=new T.MeshToonMaterial({vertexColors:true,gradientMap:inkRamp});
-illustratedMaterial.onBeforeCompile=shader=>{
- shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
- float celEdge=1.0-smoothstep(0.025,0.195,abs(dot(normal,normalize(vViewPosition))));
- outgoingLight=mix(outgoingLight,vec3(0.045,0.019,0.036),celEdge*0.88);
- #include <opaque_fragment>`);
-};
-illustratedMaterial.customProgramCacheKey=()=> 'emerald-ink-cel-v1';
+// Natural skin and facial shading for both teams; retain the existing portrait sheets and rig.
+const illustratedMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.82,metalness:0});
+illustratedMaterial.name='Natural realistic player skin';
 const officialMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.68,metalness:.015});
 const tmp=new T.Matrix4(),tmpPos=new T.Vector3(),tmpRot=new T.Quaternion(),tmpScale=new T.Vector3();
 function sculpt(group,style=material){
