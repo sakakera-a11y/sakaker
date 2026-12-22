@@ -5,7 +5,7 @@ const T=root.THREE;
 const skin=[0xe8b48d,0xbe865f,0x845139,0xd39b72,0x70452f,0xf0c6a0];
 const hairs=[0x241b19,0x38261e,0x6c432a,0x121923,0x9e7047,0x503028];
 const eyes=[0x553a26,0x32646c,0x352c25,0x66543b,0x497976];
-const uniforms=[{jersey:0x144aa1,trim:0x72c5fa,short:0x122f61,sock:0x1c4a9b,gk:0xdaa329},{jersey:0xa72348,trim:0xefe1cd,short:0x37213a,sock:0xa72d49,gk:0x39a893}];
+const uniforms=[{jersey:0x1455a6,trim:0xf5c51c,short:0x123b78,sock:0xf5c51c,gk:0xf5c51c},{jersey:0x1455a6,trim:0xf5c51c,short:0x123b78,sock:0xf5c51c,gk:0xf5c51c}];
 const boots=[0x172631,0xddd8d0,0x29a7b1,0xdc633a,0x312744];
 const sphere=new T.SphereGeometry(1,24,18);
 const detailedSphere=new T.SphereGeometry(1,40,28);
@@ -154,7 +154,7 @@ function illustratedFace(head,skinTone,hair,eye,female,slot,jaw,coach,official){
  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const mat=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,toneMapped:false});const face=new T.Mesh(geom,mat);face.name='Illustrated anime face';head.add(face);if(coach){paintCoachPortrait(canvas,tex,female);face.userData.portraitPath=female?femaleCoachPortraitPath:coachPortraitPath;}else if(!official){const controller=faceController(canvas,tex,skinTone,hair);face.userData.expressionController=controller;paintPortrait(controller.base,tex,female?1:0,slot,controller.refresh);}return face;
 }
 function create(i,options={}){
- const coach=!!options.coach,official=!!options.official,team=Math.floor(i/11),slot=i%11,female=team===1,u=coach?{jersey:female?0x2c1520:0x101217,trim:female?0xe4b86b:0xf5ca22,short:0x12141a,sock:0x12141a,gk:0x101217}:official?{jersey:0xd5ea3e,trim:0x111b26,short:0x141b24,sock:0x171c24,gk:0xd5ea3e}:uniforms[team],kit=slot===0?u.gk:u.jersey,trim=u.trim,skinTone=coach?(female?0xd4a185:0xd19a79):(team?[0xd8a180,0xf0c7ad,0xe4b58f,0xd39a77,0x946344,0xe1ae90,0xd29a76,0xf1c7aa,0xe4b28d,0xae7654,0xf1c4a6]:[0xe7b897,0xd3a17e,0xc2906b,0x70452f,0xe5b18c,0xd1a17b,0xe3b48c,0xe6b495,0xc29573,0xe1b28d,0x865638])[slot],hair=coach?(female?0x352520:0xb8b9b9):(team?[0x493128,0xa07b4a,0x242125,0x3b2824,0x30201d,0x2e2523,0x594034,0xab9b89,0x342923,0x513930,0xa15b37]:[0xb3894d,0x25282c,0x4f3929,0x231d1b,0x6b6668,0x65432e,0x242a38,0xa3592e,0x342823,0x282a2b,0x30211e])[slot],eye=eyes[(i*2+slot)%eyes.length];
+ const coach=!!options.coach,official=!!options.official,team=Math.floor(i/11),slot=i%11,female=team===1,u=coach?{jersey:female?0x2c1520:0x101217,trim:female?0xe4b86b:0xf5ca22,short:0x12141a,sock:0x12141a,gk:0x101217}:official?{jersey:0x111318,trim:0xe5e7eb,short:0x090b0f,sock:0x111318,gk:0x111318}:uniforms[team],kit=slot===0?u.gk:u.jersey,trim=u.trim,skinTone=coach?(female?0xd4a185:0xd19a79):(team?[0xd8a180,0xf0c7ad,0xe4b58f,0xd39a77,0x946344,0xe1ae90,0xd29a76,0xf1c7aa,0xe4b28d,0xae7654,0xf1c4a6]:[0xe7b897,0xd3a17e,0xc2906b,0x70452f,0xe5b18c,0xd1a17b,0xe3b48c,0xe6b495,0xc29573,0xe1b28d,0x865638])[slot],hair=coach?(female?0x352520:0xb8b9b9):(team?[0x493128,0xa07b4a,0x242125,0x3b2824,0x30201d,0x2e2523,0x594034,0xab9b89,0x342923,0x513930,0xa15b37]:[0xb3894d,0x25282c,0x4f3929,0x231d1b,0x6b6668,0x65432e,0x242a38,0xa3592e,0x342823,0x282a2b,0x30211e])[slot],eye=eyes[(i*2+slot)%eyes.length];
  const p=new T.Group();p.name=(female?'Emerald Moon':'Castle')+' '+(slot+1);p.userData={team,slot,gender:female?'woman':'man'};
  const isPlayer=!coach&&!official,style=isPlayer?(female?illustratedMaterial:material):officialMaterial;
  const pelvis=child(p,0,isPlayer?.94:0,0),body=child(pelvis,0,isPlayer?-.94:0,0);
