@@ -265,7 +265,7 @@
   ship:{placement:'index',selectors:['#shipIcon_new','#sakTitanicShipLauncher'],labels:['السفينة','ship'],run:openShipDirect},
   siteNews:{placement:'index',selectors:['#sakNewsLaunch'],labels:[],run:()=>clickFirst(['#sakNewsLaunch'],{allowHidden:true})},
   visitorPosts:{placement:'index',selectors:['#sakVisitorPostsDockLauncher'],labels:['مشاركات الزوار','visitor posts'],run:()=>callFirst(['sakakerOpenVisitorPostsWindow'])},
-  thoughtsStories:{placement:'index',selectors:['#sakThoughtsStoriesLauncher'],labels:['خواطر وقصص','thoughts & stories','thoughts and stories'],run:()=>callFirst(['openFolder'],[1])},
+  thoughtsStories:{placement:'dock',selectors:['#sakThoughtsStoriesLauncher'],labels:['خواطر وقصص','thoughts & stories','thoughts and stories'],run:()=>callFirst(['openFolder'],[1])},
   castleTour:{placement:'index',selectors:['#sakCastleTourBtn'],labels:[],run:()=>clickFirst(['#sakCastleTourBtn'],{allowHidden:true})||navigate('/castle-tour.html')},
   forum:{placement:'index',selectors:['#sakCastleForumIcon'],labels:[],run:()=>clickFirst(['#sakCastleForumIcon'],{allowHidden:true})||navigate('/castle-forum.html')},
   youtube:{placement:'dock',selectors:['#sakakerOfficialYoutubeCard'],labels:[],run:()=>callFirst(['openSakakerOfficialYoutubeStation'])||clickFirst(['#sakakerOfficialYoutubeCard'],{allowHidden:true})},
@@ -416,6 +416,9 @@
 
    html body #${DOCK_ID}>:empty,html body #${DOCK_ID}>[hidden],html body #${DOCK_ID}>[aria-hidden="true"]{display:none!important}
    html body #${DOCK_ID} .icon-card,html body #${DOCK_ID} .sakaker-utility-slot{margin-inline:0!important}
+   html body #sakChatIcon#sakChatIcon,
+   html body #${DOCK_ID} #sakChatIcon#sakChatIcon,
+   html body #${DOCK_ID} #sakThoughtsStoriesDockIcon#sakThoughtsStoriesDockIcon,
    html body [data-sak-index-only="1"],
    html body :is(#facebookVideoIcon,#shipIcon_new,#sakTitanicShipLauncher,#sakCreativeIcon,#castleStoriesIndexCard,#sakThoughtsStoriesDockIcon)[data-sak-index-only="1"]{
     display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;
@@ -530,6 +533,13 @@
    if(cursor?.id==='sakakerDockCloseButton')cursor=cursor.nextElementSibling;
    if(cursor!==node)dock.insertBefore(node,cursor);
    cursor=node.nextElementSibling;
+  }
+  // Keep the hidden chat target for the Castle Index and reuse its dock position.
+  const chat=$('sakChatIcon');
+  const slot=chat?.closest('.sakaker-utility-slot')||chat;
+  const stories=$('sakThoughtsStoriesLauncher');
+  if(stories && slot?.parentElement===dock && stories.nextElementSibling!==slot){
+   dock.insertBefore(stories,slot);
   }
   styleDockLabels(dock);
  }
