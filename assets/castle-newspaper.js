@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const SAK_NEWSPAPER_BUILD='20261216-index-language-v2';
+const SAK_NEWSPAPER_BUILD='20261224-winter-issues';
 if(window.__sakCastleNewspaperBuild===SAK_NEWSPAPER_BUILD)return;
 window.__sakCastleNewspaperLoaded=true;window.__sakCastleNewspaperBuild=SAK_NEWSPAPER_BUILD;
 const $=id=>document.getElementById(id);
@@ -439,6 +439,915 @@ async function loadNews(force=false){
 function tabButton(tab){dialog().querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));}
 const newspaperRiddles=[["ما الشيء الذي له أسنان ولا يعض؟","What has teeth but cannot bite?","المشط","A comb"],["ما الشيء الذي كلما أخذت منه كبر؟","What grows as you take away from it?","الحفرة","A hole"],["ما الشيء الذي له عين ولا يرى؟","What has an eye but cannot see?","الإبرة","A needle"],["ما الشيء الذي يكتب ولا يقرأ؟","What writes but cannot read?","القلم","A pen"],["عدد إذا ضربته بنفسه ثم أضفت إليه نفسه كان الناتج 42، ما العدد الموجب؟","Which positive number squared plus itself equals 42?","6","6"],["ما العدد التالي: 1، 1، 2، 3، 5، 8؟","Next number: 1, 1, 2, 3, 5, 8?","13","13"],["كم مرة يتطابق عقربا الساعة خلال 12 ساعة؟","How many times do clock hands overlap in 12 hours?","11","11"],["كم مربعاً في شبكة مربعات 4×4 بجميع الأحجام؟","How many squares of all sizes are in a 4×4 grid?","30","30"],["كم طريقة لترتيب خمسة أشخاص مختلفين في صف؟","How many ways can five distinct people stand in a row?","120","120"],["كم قطراً في مضلع ذي 20 ضلعاً؟","How many diagonals does a 20-sided polygon have?","170","170"],["ما الشيء الذي له رقبة بلا رأس؟","What has a neck but no head?","الزجاجة","A bottle"],["ما الشيء الذي يجففك ويبتل؟","What gets wet as it dries you?","المنشفة","A towel"],["ما الشيء الذي له مفاتيح ولا يفتح الأبواب؟","What has keys but opens no doors?","البيانو","A piano"],["ما الشيء الذي يسافر حول العالم ويبقى في زاوية الظرف؟","What travels the world while staying in a corner of an envelope?","الطابع البريدي","A postage stamp"],["إذا تجاوزت صاحب المركز الثاني فما مركزك؟","If you overtake second place, what place are you in?","الثاني","Second"],["ثلاث قطط تصطاد ثلاث فئران في ثلاث دقائق، كم دقيقة تحتاج ست قطط لست فئران بالمعدل نفسه؟","Three cats catch three mice in three minutes. How many minutes for six cats to catch six mice at the same rate?","3","3"],["كم مربعاً في شبكة 5×5 بجميع الأحجام؟","How many squares of all sizes are in a 5×5 grid?","55","55"],["كم طريقة لترتيب ستة أشخاص مختلفين في صف؟","How many ways can six distinct people stand in a row?","720","720"],["كم قطراً في مضلع ذي 15 ضلعاً؟","How many diagonals does a 15-sided polygon have?","90","90"],["كم مجموع الأعداد الصحيحة من 1 إلى 100؟","Sum of integers from 1 to 100?","5050","5050"]];
 const newspaperQuiz=[["ما لون السماء الصافية عادة؟","Usual color of a clear daytime sky?","أزرق","Blue"],["كم يوماً في الأسبوع؟","Days in a week?","7","7"],["أكبر كوكب؟","Largest planet?","المشتري","Jupiter"],["أكبر محيط؟","Largest ocean?","الهادئ","Pacific"],["رمز الحديد؟","Chemical symbol of iron?","Fe","Fe"],["سنة تأسيس الأمم المتحدة؟","UN founding year?","1945","1945"],["العدد الذري للذهب؟","Atomic number of gold?","79","79"],["كم ضلعاً للمضلع الذي مجموع زواياه الداخلية 1800 درجة؟","How many sides has a polygon whose interior angles total 1800 degrees?","12","12"],["ما العدد الذري للتنغستن؟","Atomic number of tungsten?","74","74"],["كم عدد الأعداد الأولية الأصغر من 100؟","How many primes are less than 100?","25","25"],["كم ساعة في اليوم؟","Hours in a day?","24","24"],["كم ضلعاً للمثلث؟","Sides of a triangle?","3","3"],["أقرب كوكب للشمس؟","Closest planet to the Sun?","عطارد","Mercury"],["عدد قلوب الأخطبوط؟","Number of octopus hearts?","3","3"],["رمز الفضة؟","Chemical symbol of silver?","Ag","Ag"],["سنة هبوط أبولو 11؟","Apollo 11 landing year?","1969","1969"],["العدد الذري للنيون؟","Atomic number of neon?","10","10"],["كم بتاً في عنوان IPv6؟","Bits in an IPv6 address?","128","128"],["كم عدد أوجه عشروني السطوح المنتظم؟","Faces of a regular icosahedron?","20","20"],["ما أصغر عدد موجب يقبل القسمة على جميع الأعداد من 1 إلى 10؟","Smallest positive integer divisible by every integer from 1 to 10?","2520","2520"]];
+const winterIssues={
+  "2026-12-24": {
+    "quiz": [
+      [
+        "كم ضلعاً للمربع؟",
+        "How many sides does a square have?",
+        "4",
+        "4"
+      ],
+      [
+        "ما عاصمة السعودية؟",
+        "Capital of Saudi Arabia?",
+        "الرياض",
+        "Riyadh"
+      ],
+      [
+        "ما أكبر محيط مساحة؟",
+        "Largest ocean by area?",
+        "المحيط الهادئ",
+        "Pacific Ocean",
+        "هادئ",
+        "Pacific"
+      ],
+      [
+        "ما الأداة التي تقيس درجة الحرارة؟",
+        "What instrument measures temperature?",
+        "مقياس الحرارة",
+        "thermometer",
+        "ترمومتر",
+        "ميزان حرارة",
+        "ميزان الحرارة",
+        "مقياس درجة الحرارة"
+      ],
+      [
+        "ما البحر الذي تقع جدة على ساحله؟",
+        "Which sea borders Jeddah?",
+        "البحر الأحمر",
+        "Red Sea",
+        "أحمر"
+      ],
+      [
+        "ما اسم تحول الماء السائل إلى بخار من سطحه؟",
+        "What is liquid water turning to vapour at its surface called?",
+        "تبخر",
+        "evaporation"
+      ],
+      [
+        "ما وحدة قياس السرعة البحرية الشائعة؟",
+        "Common nautical unit of speed?",
+        "عقدة",
+        "knot",
+        "عقد",
+        "knots"
+      ],
+      [
+        "ما المضيق بين المغرب وإسبانيا؟",
+        "Which strait separates Morocco and Spain?",
+        "جبل طارق",
+        "Strait of Gibraltar",
+        "مضيق جبل طارق",
+        "Gibraltar"
+      ],
+      [
+        "ما العنصر ذو الرمز Ag؟",
+        "Which element has symbol Ag?",
+        "فضة",
+        "silver"
+      ],
+      [
+        "كم متراً في الميل البحري الدولي؟",
+        "Metres in one international nautical mile?",
+        "1852",
+        "1852"
+      ]
+    ],
+    "riddles": [
+      [
+        "أسير على الماء وأحمل الركاب ولي شراع",
+        "I carry passengers on water under a sail",
+        "قارب",
+        "boat",
+        "سفينة",
+        "sailboat",
+        "مركب"
+      ],
+      [
+        "أقف على الساحل وأرشد السفن بضوئي",
+        "I stand on shore guiding ships with my light",
+        "منارة",
+        "lighthouse"
+      ],
+      [
+        "أهبط إلى القاع كي تبقى السفينة مكانها",
+        "I sink to keep a ship in place",
+        "مرساة",
+        "anchor"
+      ],
+      [
+        "إبرتي تدلك على الشمال ولا تخيط",
+        "My needle points north but never sews",
+        "بوصلة",
+        "compass"
+      ],
+      [
+        "لي شاطئ من كل جانب وأنا يابسة",
+        "I am land with a shore on every side",
+        "جزيرة",
+        "island"
+      ],
+      [
+        "أظهر حيث تلتقي السماء بالبحر وأبتعد كلما اقتربت",
+        "I mark where sky meets sea yet you can never reach me",
+        "أفق",
+        "horizon"
+      ],
+      [
+        "على قارب شخصان، كل منهما أبو الآخر أو ابنه. كم أباً بينهما إذا لم يكن للابن أطفال؟",
+        "Two people sail together, a father and his childless son. How many are fathers?",
+        "1",
+        "1"
+      ],
+      [
+        "ثلاث سفن تحيّي كل منها الأخرى بصفارة واحدة لكل سفينة أخرى. كم صفارة؟",
+        "Three ships each sound one horn blast for each other ship. Total blasts?",
+        "6",
+        "6"
+      ],
+      [
+        "يزور قارب الميناء كل 6 أيام وآخر كل 8. غادرا اليوم، بعد كم يوم يعودان معاً أول مرة؟",
+        "Boats return every 6 and 8 days. Both left today. Days until their first joint return?",
+        "24",
+        "24"
+      ],
+      [
+        "حبل في الماء نصفه وثلثه على الرصيف والمتران الباقيان بيدي. كم متراً طوله؟",
+        "Half a rope is submerged, a third lies on the dock and I hold the last 2 m. Total metres?",
+        "12",
+        "12"
+      ]
+    ],
+    "facts": [
+      [
+        "تغطي المحيطات نحو 71٪ من سطح الأرض.",
+        "Oceans cover about 71% of Earth.",
+        "https://science.nasa.gov/earth/facts/"
+      ],
+      [
+        "يبلغ متوسط عمق المحيط نحو 3.7 كيلومترات.",
+        "Ocean depth averages about 3.7 km.",
+        "https://science.nasa.gov/earth/facts/"
+      ],
+      [
+        "تضم المحيطات نحو 97٪ من مياه الأرض.",
+        "Oceans hold roughly 97% of Earth's water.",
+        "https://science.nasa.gov/earth/facts/"
+      ],
+      [
+        "الوشاح أسمك طبقات الأرض.",
+        "The mantle is Earth's thickest layer.",
+        "https://science.nasa.gov/earth/facts/"
+      ],
+      [
+        "لب الأرض الداخلي صلب رغم حرارته الشديدة.",
+        "Earth's inner core stays solid despite intense heat.",
+        "https://science.nasa.gov/earth/facts/"
+      ],
+      [
+        "يحيط باللب الداخلي لب خارجي سائل.",
+        "A liquid outer core surrounds the solid centre.",
+        "https://science.nasa.gov/earth/facts/"
+      ],
+      [
+        "يبلغ نصف قطر اللب الداخلي نحو 1221 كيلومتراً.",
+        "The inner core has a radius of about 1,221 km.",
+        "https://science.nasa.gov/earth/facts/"
+      ],
+      [
+        "النيتروجين يشكل نحو 78٪ من الهواء الجاف قرب سطح الأرض.",
+        "Near the ground, dry air is about 78% nitrogen.",
+        "https://science.nasa.gov/earth/facts/"
+      ],
+      [
+        "يشكل الأكسجين قرابة خمس الهواء الجاف.",
+        "Oxygen makes up about one fifth of dry air.",
+        "https://science.nasa.gov/earth/facts/"
+      ],
+      [
+        "تستجيب إبرة البوصلة للمجال المغناطيسي للأرض.",
+        "Earth's magnetic field guides a compass needle.",
+        "https://science.nasa.gov/earth/facts/"
+      ],
+      [
+        "انعكست قطبية المجال المغناطيسي للأرض مرات عديدة.",
+        "Earth's magnetic poles have reversed many times.",
+        "https://science.nasa.gov/earth/facts/"
+      ],
+      [
+        "الأرض أكبر الكواكب الصخرية الأربعة في مجموعتنا.",
+        "Earth is the largest of our four rocky planets.",
+        "https://science.nasa.gov/earth/facts/"
+      ]
+    ],
+    "image": "/assets/winter-0.webp",
+    "zones": [
+      [
+        224,
+        204,
+        31
+      ],
+      [
+        559,
+        122,
+        23
+      ],
+      [
+        183,
+        394,
+        24
+      ],
+      [
+        461,
+        368,
+        25
+      ],
+      [
+        114,
+        501,
+        29
+      ]
+    ]
+  },
+  "2026-12-31": {
+    "quiz": [
+      [
+        "كم شهراً في السنة الميلادية؟",
+        "Months in a Gregorian year?",
+        "12",
+        "12"
+      ],
+      [
+        "ما الشهر التالي لديسمبر؟",
+        "Which month follows December?",
+        "يناير",
+        "January",
+        "كانون الثاني"
+      ],
+      [
+        "كم دقيقة في ربع ساعة؟",
+        "Minutes in a quarter hour?",
+        "15",
+        "15"
+      ],
+      [
+        "أي كوكب يعرف بالكوكب الأحمر؟",
+        "Which planet is called the Red Planet?",
+        "مريخ",
+        "Mars"
+      ],
+      [
+        "ما عاصمة اليابان؟",
+        "Capital of Japan?",
+        "طوكيو",
+        "Tokyo"
+      ],
+      [
+        "كم يوماً في السنة الميلادية الكبيسة؟",
+        "Days in a Gregorian leap year?",
+        "366",
+        "366"
+      ],
+      [
+        "ما العدد العشري الذي يمثله الرقم الروماني XL؟",
+        "What decimal number does Roman XL represent?",
+        "40",
+        "40"
+      ],
+      [
+        "ما وحدة التردد في النظام الدولي؟",
+        "SI unit of frequency?",
+        "هرتز",
+        "hertz",
+        "Hz",
+        "هيرتز"
+      ],
+      [
+        "ما اسم خط الطول الصفري الشائع؟",
+        "Which English district gives its name to the traditional prime meridian?",
+        "غرينتش",
+        "Greenwich",
+        "جرينتش",
+        "غرينيتش",
+        "خط غرينتش"
+      ],
+      [
+        "كم سنة كبيسة في دورة ميلادية كاملة من 400 سنة؟",
+        "Leap years in a full 400-year Gregorian cycle?",
+        "97",
+        "97"
+      ]
+    ],
+    "riddles": [
+      [
+        "أوقظك في موعد تختاره برنين متكرر",
+        "I ring repeatedly at a time you set to wake you",
+        "منبه",
+        "alarm clock",
+        "alarm"
+      ],
+      [
+        "أتناقص كلما أضأت ودموعي من شمع",
+        "I shrink as I glow and shed wax tears",
+        "شمعة",
+        "candle"
+      ],
+      [
+        "أنقل الرمل بين حجرتين زجاجيتين لقياس الوقت",
+        "Sand moves between my glass chambers to measure time",
+        "ساعة رملية",
+        "hourglass"
+      ],
+      [
+        "أدور حول وجه الساعة مرة كل دقيقة، أي عقرب أنا؟",
+        "Which clock hand completes one lap each minute?",
+        "عقرب الثواني",
+        "second hand",
+        "ثواني",
+        "seconds hand"
+      ],
+      [
+        "أمس كان الأحد، فما يوم غد؟",
+        "Yesterday was Sunday. What day is tomorrow?",
+        "الثلاثاء",
+        "Tuesday"
+      ],
+      [
+        "كم مرة يمر عقرب الدقائق بالرقم 3 من ١٢:٠٠ حتى ٤:٠٠؟",
+        "How often does the minute hand pass 3 from noon to 4 pm?",
+        "4",
+        "4"
+      ],
+      [
+        "تدق ساعة 4 دقات في 6 ثوانٍ بفواصل متساوية. كم ثانية تستغرق 7 دقات؟",
+        "Four chimes span 6 seconds at equal intervals. How many seconds span seven?",
+        "12",
+        "12"
+      ],
+      [
+        "ساعة تتقدم 5 دقائق كل ساعتين. بعد كم ساعة حقيقية تسبق بنصف ساعة؟",
+        "A clock gains 5 minutes every two hours. Real hours to gain half an hour?",
+        "12",
+        "12"
+      ],
+      [
+        "قراءة ساعة بعقارب في المرآة ٢:٤٠. اكتب الوقت الحقيقي بصيغة س:دد",
+        "A mirror shows 2:40 on an analogue clock. Real time in h:mm?",
+        "9:20",
+        "9:20",
+        "09:20"
+      ],
+      [
+        "كم درجة في الزاوية الصغرى بين العقربين عند ٣:٣٠؟",
+        "Smaller angle in degrees between clock hands at 3:30?",
+        "75",
+        "75"
+      ]
+    ],
+    "facts": [
+      [
+        "يبلغ نصف قطر القمر نحو 1740 كيلومتراً.",
+        "The Moon has a radius of about 1,740 km.",
+        "https://science.nasa.gov/moon/facts/"
+      ],
+      [
+        "يبعد القمر عنا في المتوسط نحو 384400 كيلومتر.",
+        "The Moon averages 384,400 km from Earth.",
+        "https://science.nasa.gov/moon/facts/"
+      ],
+      [
+        "تتسع المسافة المتوسطة إلى القمر لنحو 30 كرة بحجم الأرض.",
+        "About 30 Earths could fit across the average lunar distance.",
+        "https://science.nasa.gov/moon/facts/"
+      ],
+      [
+        "يستغرق دوران القمر حول الأرض بالنسبة إلى النجوم نحو 27 يوماً.",
+        "One lunar orbit relative to the stars takes about 27 days.",
+        "https://science.nasa.gov/moon/facts/"
+      ],
+      [
+        "تستغرق دورة أطوار القمر نحو 29 يوماً ونصف.",
+        "Lunar phases repeat about every 29.5 days.",
+        "https://science.nasa.gov/moon/facts/"
+      ],
+      [
+        "يدور القمر حول نفسه مرة كل دورة حول الأرض، فنرى الوجه نفسه تقريباً.",
+        "The Moon spins once per orbit, keeping nearly the same face towards us.",
+        "https://science.nasa.gov/moon/facts/"
+      ],
+      [
+        "جلب رواد أبولو نحو 382 كيلوغراماً من الصخور والتربة القمرية.",
+        "Apollo crews returned about 382 kg of lunar samples.",
+        "https://science.nasa.gov/moon/facts/"
+      ],
+      [
+        "المناطق الفاتحة على القمر هي المرتفعات.",
+        "The bright lunar regions are highlands.",
+        "https://science.nasa.gov/moon/facts/"
+      ],
+      [
+        "بحار القمر الداكنة سهول من حمم قديمة متصلبة.",
+        "Dark lunar seas are plains of hardened lava.",
+        "https://science.nasa.gov/moon/facts/"
+      ],
+      [
+        "قشرة القمر أسمك عموماً على جانبه البعيد.",
+        "Lunar crust is generally thicker on the far side.",
+        "https://science.nasa.gov/moon/facts/"
+      ],
+      [
+        "توجد مياه متجمدة في مناطق قطبية دائمة الظل على القمر.",
+        "Permanently shadowed polar regions hold lunar ice.",
+        "https://science.nasa.gov/moon/facts/"
+      ],
+      [
+        "تبلغ جاذبية سطح القمر نحو سدس جاذبية سطح الأرض.",
+        "Lunar surface gravity is roughly one sixth of Earth's.",
+        "https://science.nasa.gov/moon/facts/"
+      ]
+    ],
+    "image": "/assets/winter-1.webp",
+    "zones": [
+      [
+        214,
+        130,
+        32
+      ],
+      [
+        451,
+        109,
+        25
+      ],
+      [
+        88,
+        385,
+        25
+      ],
+      [
+        311,
+        348,
+        26
+      ],
+      [
+        514,
+        421,
+        31
+      ]
+    ]
+  },
+  "2027-01-07": {
+    "quiz": [
+      [
+        "كم ساقاً للنملة؟",
+        "How many legs does an ant have?",
+        "6",
+        "6"
+      ],
+      [
+        "ما الثمرة التي تنتجها نخلة التمر عند اكتمال نضجها؟",
+        "What fruit grows on a date palm?",
+        "تمر",
+        "date",
+        "dates",
+        "تمرة"
+      ],
+      [
+        "ما الغاز الذي تطلقه النباتات الخضراء في البناء الضوئي؟",
+        "Which gas do green plants release during photosynthesis?",
+        "أكسجين",
+        "oxygen",
+        "أوكسجين",
+        "O2"
+      ],
+      [
+        "ما أكبر حيوان يعيش اليوم؟",
+        "Largest living animal?",
+        "حوت أزرق",
+        "blue whale",
+        "الحوت الأزرق"
+      ],
+      [
+        "كم جناحاً للفراشة البالغة عادة؟",
+        "How many wings does a typical adult butterfly have?",
+        "4",
+        "4"
+      ],
+      [
+        "ما الصبغة الخضراء التي تمتص الضوء في الأوراق؟",
+        "Which green pigment absorbs light in leaves?",
+        "كلوروفيل",
+        "chlorophyll",
+        "يخضور"
+      ],
+      [
+        "ما اسم انتقال حبوب اللقاح من المتك إلى الميسم؟",
+        "Transfer of pollen from anther to stigma?",
+        "تلقيح",
+        "pollination",
+        "تأبير"
+      ],
+      [
+        "ما الفتحات الدقيقة التي تتبادل الأوراق عبرها الغازات؟",
+        "Tiny pores for gas exchange in leaves?",
+        "ثغور",
+        "stomata",
+        "ثغور ورقية"
+      ],
+      [
+        "ما النسيج الناقل للماء من جذور النبات الوعائي؟",
+        "Vascular tissue carrying water up from roots?",
+        "خشب",
+        "xylem",
+        "نسيج الخشب",
+        "النسيج الخشبي"
+      ],
+      [
+        "ما اسم فقد النبات الماء على هيئة بخار عبر الثغور؟",
+        "What is the loss of water vapour through stomata called?",
+        "نتح",
+        "transpiration"
+      ]
+    ],
+    "riddles": [
+      [
+        "ألبس الشجرة ثوباً أخضر وأسقط في الخريف، ما أنا بالمفرد؟",
+        "I dress a tree in green and fall in autumn. Singular noun?",
+        "ورقة",
+        "leaf"
+      ],
+      [
+        "لي أجنحة ملونة وكنت يرقة",
+        "My wings are colourful and I was a caterpillar",
+        "فراشة",
+        "butterfly"
+      ],
+      [
+        "أحمل بيتي الحلزوني وأترك أثراً لامعاً",
+        "I carry a spiral home and leave a shiny trail",
+        "حلزون",
+        "snail"
+      ],
+      [
+        "أصنع العسل وأتنقل بين الأزهار",
+        "I make honey and fly between flowers",
+        "نحلة",
+        "bee",
+        "نحل",
+        "honeybee"
+      ],
+      [
+        "جزء النبات الذي يثبته ويمتص الماء من التربة، بالمفرد",
+        "Which plant part anchors it and absorbs water from soil? Singular",
+        "جذر",
+        "root"
+      ],
+      [
+        "في أصيص ٧ زهرات، ذبلت كلها إلا اثنتين. كم ذبلت؟",
+        "All but two of seven flowers wilt. How many wilted?",
+        "5",
+        "5"
+      ],
+      [
+        "غرست 6 أشجار في صف بفاصل 3 أمتار. كم متراً بين الأولى والأخيرة؟",
+        "Six trees in a row are 3 m apart. Metres from first to last?",
+        "15",
+        "15"
+      ],
+      [
+        "حوض يتضاعف غطاؤه النباتي يومياً ويمتلئ يوم 30. في أي يوم غُطّي ربعه؟",
+        "Pond cover doubles daily and fills it on day 30. Which day was it a quarter full?",
+        "28",
+        "28"
+      ],
+      [
+        "في الحديقة 10 فراشات وعناكب معاً لها 68 ساقاً سليمة. كم عنكبوتاً؟",
+        "Ten butterflies and spiders have 68 legs altogether. How many spiders?",
+        "4",
+        "4"
+      ],
+      [
+        "وزعت أزهاراً في مجموعات من 5 فبقيت 2، ومن 7 فبقيت 3. ما أصغر عدد ممكن؟",
+        "Flowers grouped in fives leave 2, in sevens leave 3. Smallest possible total?",
+        "17",
+        "17"
+      ]
+    ],
+    "facts": [
+      [
+        "نشأت الشمس قبل نحو 4.6 مليارات سنة.",
+        "The Sun formed about 4.6 billion years ago.",
+        "https://science.nasa.gov/sun/facts/"
+      ],
+      [
+        "بدأت الشمس في سحابة دوارة من الغاز والغبار.",
+        "Our star began in a spinning cloud of gas and dust.",
+        "https://science.nasa.gov/sun/facts/"
+      ],
+      [
+        "نصف قطر الشمس يقارب 700 ألف كيلومتر.",
+        "The Sun's radius is close to 700,000 km.",
+        "https://science.nasa.gov/sun/facts/"
+      ],
+      [
+        "تدور الشمس مع كواكبها حول مركز مجرة درب التبانة.",
+        "The Sun carries its planets around the Milky Way's centre.",
+        "https://science.nasa.gov/sun/facts/"
+      ],
+      [
+        "تستغرق دورة الشمس حول المجرة نحو 230 مليون سنة.",
+        "One galactic orbit takes the Sun about 230 million years.",
+        "https://science.nasa.gov/sun/facts/"
+      ],
+      [
+        "تدور منطقة خط استواء الشمس أسرع من قطبيها.",
+        "The Sun spins faster at its equator than at its poles.",
+        "https://science.nasa.gov/sun/facts/"
+      ],
+      [
+        "تنتج الشمس طاقتها باندماج نوى الهيدروجين لتكوين الهيليوم.",
+        "Hydrogen nuclei fuse into helium to power the Sun.",
+        "https://science.nasa.gov/sun/facts/"
+      ],
+      [
+        "تبلغ حرارة قلب الشمس نحو 15 مليون درجة مئوية.",
+        "The solar core reaches around 15 million °C.",
+        "https://science.nasa.gov/sun/facts/"
+      ],
+      [
+        "يُسمى الجزء المرئي من الشمس الغلاف الضوئي.",
+        "The visible solar layer is the photosphere.",
+        "https://science.nasa.gov/sun/facts/"
+      ],
+      [
+        "تبدو البقع الشمسية داكنة لأنها أبرد من محيطها.",
+        "Sunspots look dark because their surroundings are hotter.",
+        "https://science.nasa.gov/sun/facts/"
+      ],
+      [
+        "تتغير شدة النشاط الشمسي في دورة تقارب 11 سنة.",
+        "Solar activity follows a roughly 11-year cycle.",
+        "https://science.nasa.gov/sun/facts/"
+      ],
+      [
+        "ستتمدد الشمس في مرحلة لاحقة من عمرها لتصبح عملاقاً أحمر.",
+        "The Sun will expand into a red giant late in life.",
+        "https://science.nasa.gov/sun/facts/"
+      ]
+    ],
+    "image": "/assets/winter-2.webp",
+    "zones": [
+      [
+        47,
+        214,
+        31
+      ],
+      [
+        533,
+        39,
+        25
+      ],
+      [
+        399,
+        257,
+        27
+      ],
+      [
+        199,
+        409,
+        28
+      ],
+      [
+        77,
+        515,
+        30
+      ]
+    ]
+  },
+  "2027-01-14": {
+    "quiz": [
+      [
+        "ما الاتجاه المقابل للغرب؟",
+        "Opposite of west?",
+        "شرق",
+        "east"
+      ],
+      [
+        "كم ضلعاً للمسدس؟",
+        "Sides of a hexagon?",
+        "6",
+        "6"
+      ],
+      [
+        "ما عاصمة سلطنة عمان؟",
+        "Capital of Oman?",
+        "مسقط",
+        "Muscat"
+      ],
+      [
+        "في أي قارة تقع الصحراء الكبرى؟",
+        "Which continent contains the Sahara?",
+        "أفريقيا",
+        "Africa",
+        "إفريقيا"
+      ],
+      [
+        "ما الكوكب الأقرب للشمس؟",
+        "Closest planet to the Sun?",
+        "عطارد",
+        "Mercury"
+      ],
+      [
+        "ما عاصمة المغرب؟",
+        "Capital of Morocco?",
+        "رباط",
+        "Rabat"
+      ],
+      [
+        "ما المعدن السائل عند 20 درجة مئوية وضغط جوي عادي؟",
+        "Which metal is liquid at 20 °C and normal atmospheric pressure?",
+        "زئبق",
+        "mercury"
+      ],
+      [
+        "ما اسم المثلث الذي تتساوى أطوال أضلاعه الثلاثة؟",
+        "What kind of triangle has three equal sides?",
+        "متساوي الأضلاع",
+        "equilateral",
+        "مثلث متساوي الأضلاع",
+        "equilateral triangle"
+      ],
+      [
+        "ما اسم المدار الواقع شمال خط الاستواء؟",
+        "Which tropic is north of the equator?",
+        "مدار السرطان",
+        "Tropic of Cancer",
+        "سرطان",
+        "Cancer"
+      ],
+      [
+        "ما مجموع الزوايا الداخلية لمضلع بسيط له 12 ضلعاً بالدرجات؟",
+        "Sum of interior angles of a simple 12-sided polygon in degrees?",
+        "1800",
+        "1800"
+      ]
+    ],
+    "riddles": [
+      [
+        "أسافر في الصحراء وعلى ظهري سنام",
+        "I cross deserts with a hump on my back",
+        "جمل",
+        "camel",
+        "بعير"
+      ],
+      [
+        "أخضر وسط الرمال وحولي ماء ونخيل",
+        "I am a green spot with water and palms in the desert",
+        "واحة",
+        "oasis"
+      ],
+      [
+        "أبدو ماءً على الطريق الحار وأختفي عند الاقتراب",
+        "I look like water on a hot road and vanish as you approach",
+        "سراب",
+        "mirage"
+      ],
+      [
+        "أنسج من الرمل تلالاً متنقلة بهبوبي",
+        "I blow sand into moving hills",
+        "رياح",
+        "wind",
+        "ريح"
+      ],
+      [
+        "أنام فوق الرمال وسقفي قماش تشده الأوتاد",
+        "My canvas roof is held by pegs on the sand",
+        "خيمة",
+        "tent"
+      ],
+      [
+        "خمسة جمال في صف، كم جملاً أمام الثاني من الخلف؟",
+        "Five camels in line. How many are ahead of the second from last?",
+        "3",
+        "3"
+      ],
+      [
+        "مشى رحالة 3 كم شرقاً ثم 4 شمالاً. كم كيلومتراً يبعد بخط مستقيم عن البداية؟",
+        "A traveller walks 3 km east then 4 north. Straight-line distance in km from start?",
+        "5",
+        "5"
+      ],
+      [
+        "أربع خيام مربعة متلاصقة تشكل مربعاً أكبر. كم زاوية خارجية للشكل كله؟",
+        "Four square tents form one larger square. How many outer corners in all?",
+        "4",
+        "4"
+      ],
+      [
+        "تقاسم ثلاثة مسافرين 35 تمرة بنسبة 1 إلى 2 إلى 4. كم تمرة لأكبر حصة؟",
+        "Three travellers split 35 dates in a 1 to 2 to 4 ratio. Largest share?",
+        "20",
+        "20"
+      ],
+      [
+        "تعبر قافلة طولها 120 م جسراً طوله 180 م بسرعة مترين في الثانية. كم ثانية حتى يغادر آخرها من لحظة دخول أولها؟",
+        "A 120 m caravan crosses a 180 m bridge at 2 m/s. Seconds from first entering until last exits?",
+        "150",
+        "150"
+      ]
+    ],
+    "facts": [
+      [
+        "يبلغ عرض المريخ نحو نصف عرض الأرض.",
+        "Mars is about half as wide as Earth.",
+        "https://science.nasa.gov/mars/facts/"
+      ],
+      [
+        "يستغرق اليوم الشمسي المريخي نحو 24 ساعة و39 دقيقة.",
+        "A Martian solar day lasts about 24 hours and 39 minutes.",
+        "https://science.nasa.gov/mars/facts/"
+      ],
+      [
+        "تستغرق سنة المريخ نحو 687 يوماً أرضياً.",
+        "A year on Mars spans about 687 Earth days.",
+        "https://science.nasa.gov/mars/facts/"
+      ],
+      [
+        "للمريخ فصول تختلف أطوالها بسبب شكل مداره.",
+        "Mars has uneven seasons because of its elliptical orbit.",
+        "https://science.nasa.gov/mars/facts/"
+      ],
+      [
+        "يمنح الحديد المؤكسد في الغبار المريخ لونه المحمر.",
+        "Oxidised iron in dust gives Mars its rusty colour.",
+        "https://science.nasa.gov/mars/facts/"
+      ],
+      [
+        "يشكل ثاني أكسيد الكربون معظم غلاف المريخ الجوي.",
+        "Carbon dioxide dominates the Martian atmosphere.",
+        "https://science.nasa.gov/mars/facts/"
+      ],
+      [
+        "توجد على المريخ آثار دلتا أنهار قديمة.",
+        "Ancient river deltas survive on Mars.",
+        "https://science.nasa.gov/mars/facts/"
+      ],
+      [
+        "يضم المريخ بركان أوليمبوس مونس الهائل.",
+        "Mars hosts the giant volcano Olympus Mons.",
+        "https://science.nasa.gov/mars/facts/"
+      ],
+      [
+        "يمتد نظام أودية مارينر على المريخ لأكثر من 4000 كيلومتر.",
+        "Valles Marineris stretches over 4,000 km across Mars.",
+        "https://science.nasa.gov/mars/facts/"
+      ],
+      [
+        "لا يملك المريخ اليوم مجالاً مغناطيسياً شاملاً للكوكب.",
+        "Mars lacks a global magnetic field today.",
+        "https://science.nasa.gov/mars/facts/"
+      ],
+      [
+        "ما زالت أجزاء من قشرة المريخ الجنوبية ممغنطة.",
+        "Parts of the southern Martian crust remain magnetised.",
+        "https://science.nasa.gov/mars/facts/"
+      ],
+      [
+        "يقترب فوبوس تدريجياً من المريخ في مداره.",
+        "Phobos is gradually spiralling towards Mars.",
+        "https://science.nasa.gov/mars/facts/"
+      ]
+    ],
+    "image": "/assets/winter-3.webp",
+    "zones": [
+      [
+        293,
+        79,
+        26
+      ],
+      [
+        422,
+        119,
+        28
+      ],
+      [
+        118,
+        363,
+        30
+      ],
+      [
+        487,
+        479,
+        22
+      ],
+      [
+        311,
+        560,
+        28
+      ]
+    ]
+  }
+};
 const activityState={};
 function renderWeeklyActivity(p,type){
  const en=language==='en', bank=type==='quiz'?newspaperQuiz:newspaperRiddles;
@@ -446,7 +1355,8 @@ function renderWeeklyActivity(p,type){
  const week=Math.max(0,Math.floor((date.getTime()-Date.UTC(2026,11,10))/604800000));
  const key=type+':'+date.toISOString().slice(0,10);
  const state=activityState[key]||(activityState[key]={index:0,score:0,checked:false,correct:false});
- const count=10, item=bank[(week*count+state.index)%bank.length];
+ const issue=winterIssues[date.toISOString().slice(0,10)];
+ const count=10, item=issue?.[type][state.index] ?? bank[(week*count+state.index)%bank.length];
  const box=document.createElement('section');box.className='cn-game';box.lang=en?'en':'ar';box.dir=en?'ltr':'rtl';
  const title=document.createElement('h3');title.textContent=type==='quiz'?(en?'Test Your Knowledge':'اختبر معلوماتك'):(en?'Riddles':'الألغاز');
  const meta=document.createElement('p');meta.textContent=(en?'New challenge every Thursday · Score: ':'تحدٍ جديد كل خميس · النقاط: ')+state.score+' / '+count;
@@ -493,7 +1403,7 @@ function renderWeeklyActivity(p,type){
  const level=document.createElement('p');level.textContent=(en?['Easy','Medium','Hard','Very hard','Expert']:['سهل','متوسط','صعب','صعب جداً','شبه مستحيل'])[Math.floor(state.index/2)];box.append(level);
  const input=document.createElement('input');input.type='text';input.dir='auto';input.lang=en?'en':'ar';input.value=state.draft||'';input.addEventListener('input',()=>{state.draft=input.value;});input.setAttribute('aria-label',en?'Your answer':'إجابتك');input.placeholder=en?'Your answer':'اكتب إجابتك';input.disabled=state.checked;box.append(input);
  const normalize=x=>String(x).normalize('NFKC').trim().replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).toLowerCase().replace(/[أإآ]/g,'ا').replace(/[ً-ْ]/g,'').replace(/^(ال|a |an |the )/,'').trim();
- const check=()=>{if(state.checked||!input.value.trim())return;state.checked=true;state.correct=[item[2],item[3]].some(answer=>normalize(input.value)===normalize(answer));if(state.correct)state.score++;renderWeeklyActivity(p,type);};
+ const check=()=>{if(state.checked||!input.value.trim())return;state.checked=true;state.correct=item.slice(2).some(answer=>normalize(input.value)===normalize(answer));if(state.correct)state.score++;renderWeeklyActivity(p,type);};
  const submit=button(en?'Check':'تحقق',check);submit.disabled=state.checked;box.append(submit);
  input.addEventListener('keydown',e=>{if(e.key==='Enter')check();});
  const reveal=button(en?'Show answer':'إظهار الحل',()=>{state.checked=true;state.correct=false;renderWeeklyActivity(p,type);});reveal.disabled=state.checked;box.append(reveal);
@@ -533,9 +1443,10 @@ function differences(panel){
   };
   // Enable all 30 image pairs now. Days 7–30 use provisional click zones;
   // their exact answer coordinates can be refined in a later content pass.
-  const puzzle=puzzleSets[assetDay]||{width:768,height:1024,zones:[[400,130],[570,130],[200,500],[500,700],[650,850]]};
+  const issue=winterIssues[dateKey];
+  const puzzle=issue?{width:623,height:623,zones:issue.zones}:puzzleSets[assetDay]||{width:768,height:1024,zones:[[400,130],[570,130],[200,500],[500,700],[650,850]]};
   const dayFolder=String(assetDay).padStart(2,'0');
-  const imagePair=['/assets/five-differences/day_'+dayFolder+'/original.jpg','/assets/five-differences/day_'+dayFolder+'/differences.jpg'];
+  const imagePair=issue?[issue.image,issue.image]:['/assets/five-differences/day_'+dayFolder+'/original.jpg','/assets/five-differences/day_'+dayFolder+'/differences.jpg'];
   const w=document.createElement('div');w.className='cn-game cn-difference-game';
   const title=document.createElement('h3');title.textContent=language==='ar'?'🔎 اكتشف الفروقات الخمس':'🔎 Find the five differences';w.appendChild(title);
   const intro=document.createElement('p');intro.textContent=language==='ar'?'قارن المشهدين واكتشف خمس فروقات؛ يتجدد التحدي أسبوعياً كل خميس.':'Compare both scenes and find five differences; a new challenge is released every Thursday.';w.appendChild(intro);
@@ -549,10 +1460,15 @@ function differences(panel){
   const labels=language==='ar'?['الصورة الأولى','الصورة الثانية — اضغط هنا']:['Picture 1','Picture 2 — tap here'];
   left.innerHTML='<div class="cn-picture-label">'+labels[0]+'</div>';
   right.innerHTML='<div class="cn-picture-label">'+labels[1]+'</div>';
+  // Use a single download. The five clipped colour changes share the tap coordinates.
   function scene(isRight){
+   const changes=issue && isRight ?
+    '<defs><clipPath id="winterSpots">'+zonesMarkup()+'</clipPath></defs>'+
+    '<g clip-path="url(#winterSpots)"><image href="'+issue.image+'" width="623" height="623" style="filter:hue-rotate(145deg) saturate(1.6)"/></g>' : '';
+   function zonesMarkup(){return puzzle.zones.map(([x,y,r])=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'"/>').join('');}
    return '<svg class="cn-picture" viewBox="0 0 '+puzzle.width+' '+puzzle.height+'" role="img" aria-label="'+(language==='ar'?'مشهد الفروقات الخمس':'Five differences scene')+'">'+
     '<image href="'+imagePair[isRight?1:0]+'" x="0" y="0" width="'+puzzle.width+'" height="'+puzzle.height+'" preserveAspectRatio="none"/>'+
-    '</svg>';
+    changes+'</svg>';
   }
   left.insertAdjacentHTML('beforeend',scene(false));right.insertAdjacentHTML('beforeend',scene(true));pics.append(left,right);w.appendChild(pics);
   const svg=right.querySelector('svg'),out=document.createElement('p');out.className='cn-picture-hint';out.setAttribute('aria-live','polite');out.textContent=language==='ar'?'تم العثور على 0 من 5':'Found 0 of 5';w.appendChild(out);
@@ -593,12 +1509,12 @@ function differences(panel){
    }
   }catch(error){console.warn('[Castle Newspaper] Difference detection failed; using saved coordinates.',error);}
  }
- detectDifferenceZones();
+ if(!issue)detectDifferenceZones();
  const storageKey='sakaker-anime-differences-'+dateKey;
  function paintFound(idx){
   if(svg.querySelector('[data-difference="'+idx+'"]'))return;
   const mark=document.createElementNS('http://www.w3.org/2000/svg','circle');
-  mark.setAttribute('cx',zones[idx][0]);mark.setAttribute('cy',zones[idx][1]);mark.setAttribute('r','28');
+  mark.setAttribute('cx',zones[idx][0]);mark.setAttribute('cy',zones[idx][1]);mark.setAttribute('r',issue?zones[idx][2]+4:'28');
   mark.setAttribute('fill','#ffdf5e44');mark.setAttribute('stroke','#ffdf5e');mark.setAttribute('stroke-width','6');
   mark.setAttribute('pointer-events','none');mark.setAttribute('data-difference',String(idx));svg.appendChild(mark);
  }
@@ -631,14 +1547,14 @@ function differences(panel){
   const y=Math.max(0,Math.min(puzzle.height,(e.clientY-rect.top)/rect.height*puzzle.height));
   let idx=-1,dist=Infinity;
   zones.forEach((point,i)=>{const d=Math.hypot(x-point[0],y-point[1]);if(d<dist){dist=d;idx=i;}});
-  const hitRadius=Math.max(88,Math.min(124,Math.round(puzzle.width*.16)));
+  const hitRadius=issue?zones[idx][2]+16:Math.max(88,Math.min(124,Math.round(puzzle.width*.16)));
   if(idx>=0&&dist<=hitRadius&&!found.has(idx)){
    found.add(idx);paintFound(idx);
    try{localStorage.setItem(storageKey,JSON.stringify(Array.from(found)));}catch(_){}
    refreshProgress();
   }
  });
- const meta=document.createElement('div');meta.className='cn-meta';meta.textContent=language==='ar'?'الأسبوع '+campaignDay+' من 30 • الصور 30 من 30 • '+dateKey:'Week '+campaignDay+' of 30 • 30 of 30 image pairs • '+dateKey;w.appendChild(meta);
+ const meta=document.createElement('div');meta.className='cn-meta';meta.textContent=issue?dateKey:language==='ar'?'الأسبوع '+campaignDay+' من 30 • الصور 30 من 30 • '+dateKey:'Week '+campaignDay+' of 30 • 30 of 30 image pairs • '+dateKey;w.appendChild(meta);
  panel.appendChild(w);
 }
 const signs=['الحمل','الثور','الجوزاء','السرطان','الأسد','العذراء','الميزان','العقرب','القوس','الجدي','الدلو','الحوت'];
@@ -654,7 +1570,7 @@ function knowledge(panel){
  const start=(week*12)%knowledgeFacts.length;
  const list=document.createElement('ol');list.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;padding-inline-start:24px;';
  for(let i=0;i<12;i++){
-  const fact=weeklyKnowledge?.week===date.toISOString().slice(0,10)?weeklyKnowledge.facts[i]:knowledgeFacts[(start+i)%knowledgeFacts.length];
+  const fact=winterIssues[date.toISOString().slice(0,10)]?.facts[i] ?? (weeklyKnowledge?.week===date.toISOString().slice(0,10)?weeklyKnowledge.facts[i]:knowledgeFacts[(start+i)%knowledgeFacts.length]);
   const li=document.createElement('li');li.style.cssText='padding:12px;border:1px solid #a9f4ff66;border-radius:12px;line-height:1.7;';
   const p=document.createElement('p');p.textContent=fact[ar?0:1];
   const link=document.createElement('a');link.href=fact[2];link.target='_blank';link.rel='noopener noreferrer';link.textContent=ar?'المصدر':'Source';link.style.color='inherit';
