@@ -403,7 +403,9 @@
     border-radius:12px;background:rgba(255,255,255,.06);color:#fff;cursor:pointer;
     font:700 12px/1.35 Tajawal,Tahoma,Arial,sans-serif;text-align:center;overflow-wrap:anywhere;
    }
-   html body #${DOCK_ID} :is(#sakThoughtsStoriesLauncher,#sakVisitorPostsDockLauncher) .sak-ostrich-art{font-size:25px;line-height:1.2}
+   html body #${DOCK_ID} #sakThoughtsStoriesLauncher{padding:2px!important;background:transparent!important;border:0!important}
+   html body #${DOCK_ID} #sakThoughtsStoriesLauncher svg{display:block;width:54px;max-width:100%;height:auto;pointer-events:none}
+   html body #${DOCK_ID} #sakVisitorPostsDockLauncher .sak-ostrich-art{font-size:25px;line-height:1.2}
    @media(max-width:600px){
     html body #${DOCK_ID}.sakaker-main-menu-open{gap:3px!important;border-radius:14px!important;max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 110px)!important;align-content:start!important}
    }
@@ -459,11 +461,23 @@
   }
   return target;
  }
+ const storyBookIcon=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true" focusable="false">
+   <defs>
+    <linearGradient id="sakTalePaper" x2="0" y2="1"><stop stop-color="#fffef2"/><stop offset="1" stop-color="#ffcf78"/></linearGradient>
+   </defs>
+   <circle cx="32" cy="31" r="29" fill="#073737" stroke="#eebf62" stroke-width="1.5"/>
+   <path fill="#ffd673" d="M36 6a11 11 0 1 0 9 16A12 12 0 0 1 36 6Z"/>
+   <path fill="#fff4bc" d="m16 14 1.5 4.5L22 20l-4.5 1.5L16 26l-1.5-4.5L10 20l4.5-1.5ZM47 10l1.4 4.6L53 16l-4.6 1.4L47 22l-1.4-4.6L41 16l4.6-1.4Z"/>
+   <path fill="#049a80" stroke="#ffcc69" stroke-width="2" stroke-linejoin="round" d="M4 31q15-1 28 9 13-10 28-9v22q-14-3-28 5-14-8-28-5Z"/>
+   <path fill="url(#sakTalePaper)" stroke="#603b1b" stroke-linejoin="round" d="M32 35Q22 26 8 27v21q13-1 24 7 11-8 24-7V27q-14-1-24 8v20Z"/>
+   <path fill="none" stroke="#956136" stroke-linecap="round" stroke-width="1.6" d="M13 34q7 0 14 5m-14 1q7 0 14 5m10-6q7-5 14-5m-14 11q7-5 14-5"/>
+   <path fill="#b62942" d="M42 47l6-2v13l-3-2-3 4Z"/>
+  </svg>`;
  function ensureRestoredLaunchers(dock){
   if(document.body.classList.contains('locked'))return;
   const en=isEn();
   for(const [id,key,mark,ar,english] of [
-   ['sakThoughtsStoriesLauncher','thoughtsStories','📖','خواطر وقصص','Thoughts & Stories'],
+   ['sakThoughtsStoriesLauncher','thoughtsStories',null,'خواطر وقصص','Thoughts & Stories'],
    ['sakVisitorPostsDockLauncher','visitorPosts','🕊️','مشاركات الزوار','Visitor Posts']
   ]){
    let button=$(id);
@@ -472,15 +486,20 @@
     button.id=id;button.type='button';
     button.className='sak-ostrich-icon sakaker-dock-entry';
     button.dataset.sakakerDockKey=key;
-    const art=document.createElement('span');art.className='sak-ostrich-art';art.setAttribute('aria-hidden','true');art.textContent=mark;
-    const label=document.createElement('span');label.className='sak-ostrich-name';
-    button.append(art,label);
+    if(key==='thoughtsStories'){
+     button.innerHTML=storyBookIcon;
+    }else{
+     const art=document.createElement('span');art.className='sak-ostrich-art';art.setAttribute('aria-hidden','true');art.textContent=mark;
+     const label=document.createElement('span');label.className='sak-ostrich-name';
+     button.append(art,label);
+    }
     button.addEventListener('click',()=>run(key));
    }
    const label=en?english:ar;
    const name=button.querySelector('.sak-ostrich-name');
-   if(name.textContent!==label)name.textContent=label;
-   button.title=label;button.setAttribute('aria-label',label);
+   if(name && name.textContent!==label)name.textContent=label;
+   if(key!=='thoughtsStories')button.title=label;
+   button.setAttribute('aria-label',label);
    if(button.parentElement!==dock)dock.appendChild(button);
   }
  }
