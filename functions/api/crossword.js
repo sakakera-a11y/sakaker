@@ -135,10 +135,55 @@ function blockOrderForPuzzle(count, puzzleIndex) {
   return order;
 }
 
+const winterWeeks = [
+ "2026-12-24",
+ "2026-12-31",
+ "2027-01-07",
+ "2027-01-14"
+];
+const winterSquares = {
+  ar: [
+ [ [  "بلح",  "ثمر النخيل قبل أن يصير تمراً" ], [  "لعب",  "مارس لعبة" ], [  "حبل",  "يربط به البحار قاربه" ]],
+ [ [  "نجم",  "جرم مضيء كالشمس" ], [  "جبل",  "مرتفع أعلى من التل" ], [  "ملح",  "يضفي على البحر مذاقه" ]],
+ [ [  "قمر",  "تابع الأرض الطبيعي" ], [  "موج",  "ارتفاع وانخفاض سطح البحر" ], [  "رجل",  "إنسان بالغ من الذكور" ]],
+ [ [  "شحن",  "نقل البضائع بالسفن مثلاً" ], [  "حرف",  "لبنة الكلمة" ], [  "نفق",  "ممر تحت الأرض" ]],
+ [ [  "شمع",  "مادة تصنع منها الشموع" ], [  "مصر",  "بلد الأهرامات" ], [  "عرف",  "أدرك بعد جهل" ]],
+ [ [  "دفع",  "سدد الثمن" ], [  "فوز",  "عكس الهزيمة" ], [  "عزم",  "تصميم وإرادة" ]],
+ [ [  "خسر",  "لم يربح" ], [  "سمك",  "كائنات لها زعانف وخياشيم" ], [  "ركض",  "جرى بسرعة" ]],
+ [ [  "جرم",  "جسم سماوي كالكوكب" ], [  "رعد",  "صوت يصحب البرق" ], [  "مدد",  "عون يصل عند الحاجة" ]],
+ [ [  "زهر",  "ما يتفتح على الأغصان" ], [  "هرم",  "مجسم له قاعدة وأوجه مثلثة تلتقي عند القمة" ], [  "رمح",  "سلاح طويل مدبب" ]],
+ [ [  "سمح",  "أذن بالأمر" ], [  "مرج",  "أرض خضراء واسعة" ], [  "حجر",  "قطعة من الصخر" ]],
+ [ [  "وطن",  "بلد الانتماء" ], [  "طلب",  "سأل أن يُعطى شيئاً" ], [  "نبع",  "مصدر طبيعي للماء" ]],
+ [ [  "ركن",  "زاوية الغرفة" ], [  "كرم",  "عكس البخل" ], [  "نمر",  "حيوان مفترس مرقط" ]],
+ [ [  "برك",  "جلس الجمل على الأرض" ], [  "رمل",  "حبيبات تكوّن الكثبان" ], [  "كلب",  "حيوان ينبح" ]],
+ [ [  "سبق",  "تقدم على منافسه" ], [  "بئر",  "حفرة عميقة لاستخراج الماء" ], [  "قرن",  "مئة سنة" ]],
+ [ [  "صدر",  "موضع القلب والرئتين" ], [  "دبس",  "شراب كثيف يصنع من التمر" ], [  "رسم",  "خط صورة بالقلم" ]],
+ [ [  "فول",  "من البقول يؤكل مدمساً" ], [  "وجه",  "فيه العينان والأنف" ], [  "لهب",  "لسان النار" ]]
+],
+  en: [
+ [ [  "cod",  "Fish often served with chips" ], [  "oar",  "Tool for rowing" ], [  "dry",  "Opposite of wet" ]],
+ [ [  "ash",  "Powder left by a fire" ], [  "sea",  "Salty expanse of water" ], [  "hat",  "Head covering" ]],
+ [ [  "air",  "What we breathe" ], [  "ice",  "Frozen water" ], [  "red",  "Colour of a ripe tomato" ]],
+ [ [  "law",  "Rule enforced by courts" ], [  "axe",  "Tool for chopping wood" ], [  "wet",  "Covered in water" ]],
+ [ [  "key",  "What opens a lock" ], [  "eye",  "Organ of sight" ], [  "yet",  "Not so far, as in “not …”" ]],
+ [ [  "dew",  "Morning droplets on grass" ], [  "era",  "Period in history" ], [  "wax",  "Candle material" ]],
+ [ [  "hot",  "Opposite of cold" ], [  "our",  "Belonging to us" ], [  "try",  "Make an attempt" ]],
+ [ [  "tab",  "Browser page selector" ], [  "ate",  "Past tense of eat" ], [  "beg",  "Ask earnestly" ]],
+ [ [  "pea",  "Small green vegetable in a pod" ], [  "ear",  "Organ of hearing" ], [  "art",  "Painting and sculpture, for example" ]],
+ [ [  "cat",  "Pet that purrs" ], [  "ape",  "Primate without a tail" ], [  "tea",  "Drink brewed from leaves" ]],
+ [ [  "zoo",  "Place to see captive wildlife" ], [  "owl",  "Bird that hoots" ], [  "old",  "Opposite of young" ]],
+ [ [  "bog",  "Wetland with peat" ], [  "one",  "First positive integer" ], [  "gem",  "Precious stone" ]],
+ [ [  "gas",  "State of matter like steam" ], [  "ask",  "Pose a question" ], [  "sky",  "Where clouds float" ]],
+ [ [  "pad",  "Stack of paper for notes" ], [  "ace",  "Playing card with a single pip" ], [  "den",  "Wild animal's lair" ]],
+ [ [  "act",  "Perform on stage" ], [  "cow",  "Farm animal that moos" ], [  "two",  "Number of wheels on a bicycle" ]],
+ [ [  "cop",  "Informal word for police officer" ], [  "ore",  "Rock mined for metal" ], [  "pen",  "Writing tool with ink" ]]
+]
+};
+
 function puzzleFor(day, lang) {
   const bank = BANKS[lang];
   const puzzleIndex = releaseIndex(day);
-  // Daily 30-day content cycle begins on 2026-12-13 (Riyadh time).
+  const winter = winterWeeks.indexOf(day);
   const blockOrder = day < "2026-11-12"
     ? Array.from({ length: 4 }, (_, index) => (puzzleIndex + index) % bank.blocks.length)
     : blockOrderForPuzzle(bank.blocks.length, puzzleIndex);
@@ -146,7 +191,8 @@ function puzzleFor(day, lang) {
   const grid = Array.from({ length: SIZE }, () => Array(WIDTH).fill(null));
 
   for (let blockIndex = 0; blockIndex < 4; blockIndex++) {
-    const source = bank.blocks[blockOrder[blockIndex]];
+    const rows = winterSquares[lang][winter * 4 + blockIndex];
+    const source = rows ? { rows, columns: rows } : bank.blocks[blockOrder[blockIndex]];
     const block = {
       ...source,
       rowOffset: Math.floor(blockIndex / 2) * 3,
