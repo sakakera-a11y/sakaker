@@ -243,7 +243,7 @@
   wisdom:{placement:'index',selectors:[],labels:['حكم وأمثال','wisdom & proverbs','wisdom and proverbs'],run:()=>callFirst(['openWisdomLibrary'])},
   live:{placement:'top',selectors:['#liveFlasher'],labels:['البث والإذاعة','live tv & radio','live tv and radio'],run:()=>openLivePopup()},
   radio:{placement:'floating',selectors:['#sakSecondStreamCorner'],labels:[],run:()=>clickFirst(['#sakSecondStreamCircleSecure','#sakSecondStreamCircle'],{allowHidden:true})||callFirst(['openUmmKulthumRadio'])},
-  newspaper:{placement:'index',selectors:['#sakCastleNewspaperLauncher'],labels:[],run:()=>openNewspaperTab()},
+  newspaper:{placement:'top',selectors:['#sakCastleNewspaperLauncher'],labels:[],run:()=>openNewspaperTab()},
   crossword:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('crossword')},
   differences:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('differences')},
   knowledge:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('knowledge')},
