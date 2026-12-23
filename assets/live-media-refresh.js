@@ -259,11 +259,6 @@ function repairLauncherEdges(){
    node.style.setProperty(property,value,'important');
   });
  });
- const close=document.getElementById('sakakerDockCloseButton');
- if(close){
-  const styles={position:'relative',top:'auto',right:'auto',bottom:'auto',left:'auto',inset:'auto',transform:'none',gridColumn:'1 / -1',justifySelf:'end',alignSelf:'start',order:'-1000',margin:'0 0 8px auto',zIndex:'2147483647'};
-  for(const [property,value] of Object.entries(styles))close.style.setProperty(property.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important');
- }
 }
 
 function boot(){
