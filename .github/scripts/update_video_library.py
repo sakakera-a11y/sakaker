@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import time
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
@@ -191,6 +192,53 @@ def fetch_commons_fallback(category: str, used: set[str], needed: int):
     return found
 
 
+# One-off replacement. Ordinary weekly publications continue to prepend.
+REPLACEMENT_TIME = datetime(2026, 12, 24, 5, tzinfo=timezone.utc)
+
+
+def title_key(title: str) -> str:
+    return " ".join(unicodedata.normalize("NFKC", title).casefold().split())
+
+
+def replace_december_batch(data, pending, used):
+    if set(data) != set(TARGETS) | {"religious", "general", "kitchen"}:
+        raise RuntimeError("Unexpected category set; preserving library")
+    if any(len(data[key]["seeds"]) != 130 for key in TARGETS):
+        raise RuntimeError("Published library changed; review before replacing")
+
+    seen_titles = set()
+    for key, category in data.items():
+        for item in category["seeds"]:
+            if item.get("id"):
+                used.add(item["id"])
+            seen_titles.update(title_key(item.get(lang, "")) for lang in ("ar", "en"))
+
+    expected = {"music": 68, "doc": 98, "cartoon": 86, "movies": 100, "sports": 100, "education": 99}
+    replacements = {}
+    for key in TARGETS:
+        candidates = pending["categories"].get(key, [])
+        if len(candidates) != 100:
+            raise RuntimeError(f"Incomplete replacement batch: {key}")
+        fresh = []
+        for item in candidates:
+            vid = item.get("id")
+            titles = {title_key(item.get(lang, "")) for lang in ("ar", "en")}
+            if not vid or not available_video(vid) or "" in titles:
+                raise RuntimeError(f"Invalid replacement entry: {key}")
+            if vid in used or titles & seen_titles:
+                continue
+            fresh.append(item)
+            used.add(vid)
+            seen_titles.update(titles)
+        if len(fresh) != expected[key]:
+            raise RuntimeError(f"Unexpected unique video count: {key}")
+        replacements[key] = fresh
+
+    for key, fresh in replacements.items():
+        data[key]["seeds"] = fresh
+        print(f"{key}: replacing old entries with {len(fresh)} unique videos")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--history-file", default="video-library-history.json")
@@ -219,17 +267,23 @@ def main():
         prepared = datetime.fromisoformat(pending["prepared_at"])
         if not timedelta(0) <= datetime.now(timezone.utc) - prepared <= timedelta(hours=48):
             raise RuntimeError("Prepared videos are stale")
-        existing = {item.get("id") for key in TARGETS for item in data[key]["seeds"]}
-        for key in TARGETS:
-            fresh = []
-            for item in pending["categories"].get(key, [])[:100]:
-                vid = item.get("id")
-                if vid and available_video(vid) and vid not in existing and vid not in used:
-                    fresh.append(item)
-                    existing.add(vid)
-                    used.add(vid)
-            data[key]["seeds"] = fresh + data[key]["seeds"]
-            print(f"{key}: publishing {len(fresh)} new videos")
+        now = datetime.now(timezone.utc)
+        if prepared.astimezone(timezone.utc).date().isoformat() == "2026-12-23":
+            if now < REPLACEMENT_TIME or now.date() != REPLACEMENT_TIME.date():
+                raise RuntimeError("Replacement allowed only on Dec 24 from 08:00 Riyadh")
+            replace_december_batch(data, pending, used)
+        else:
+            existing = {item.get("id") for key in TARGETS for item in data[key]["seeds"]}
+            for key in TARGETS:
+                fresh = []
+                for item in pending["categories"].get(key, [])[:100]:
+                    vid = item.get("id")
+                    if vid and available_video(vid) and vid not in existing and vid not in used:
+                        fresh.append(item)
+                        existing.add(vid)
+                        used.add(vid)
+                data[key]["seeds"] = fresh + data[key]["seeds"]
+                print(f"{key}: publishing {len(fresh)} new videos")
         rebuilt = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         new_html = html[:match.start(1)] + rebuilt + html[match.end(1):]
         checked_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
