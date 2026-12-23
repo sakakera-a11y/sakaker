@@ -165,6 +165,8 @@ try {
         const box=document.getElementById('loginBox').getBoundingClientRect(),clock=document.getElementById('sakakerWatermarkClock').getBoundingClientRect();
         return !!critical&&critical.parentElement===document.head&&!document.getElementById('sakakerSiteBirdsVideo')&&!document.getElementById('sakPayPalSDK')&&box.top>=clock.bottom&&box.left>=0&&box.right<=innerWidth+1;
       });
+      const paperButton=page.locator('#sakCastleNewspaperLauncher');
+      if(await paperButton.isVisible())addFailure(row,'newspaper visible on login');
       row.loginLayoutShift=await page.evaluate(()=>window.__sakLoginLayoutShifts.reduce((sum,value)=>sum+value,0));
       row.loginStartup=row.loginStartup&&row.loginLayoutShift<=0.15&&!lockedRequests.some(url=>url.includes('gemini_video_birds_login.mp4')||url.includes('paypal.com/sdk/js'));
       await page.evaluate(() => {
@@ -316,6 +318,23 @@ try {
       await page.keyboard.press("Escape");
       await page.waitForTimeout(100);
       row.trioEscape=await checkTools(false);
+      await paperButton.waitFor({state:'visible',timeout:5000});
+      row.paperPosition=await paperButton.evaluate(button=>{
+        const live=document.getElementById('liveFlasher'),row=live.parentElement;
+        const a=live.getBoundingClientRect(),b=button.getBoundingClientRect(),r=row.getBoundingClientRect();
+        const gap=Math.max(b.left-a.right,a.left-b.right);
+        return live.nextElementSibling===button && !!button.querySelector('svg') &&
+          !button.textContent.trim() && !!button.getAttribute('aria-label') &&
+          gap>=-1 && gap<=12 && Math.abs(a.top+a.height/2-b.top-b.height/2)<2 &&
+          b.width>=40 && b.bottom<=innerHeight+1 && b.top>innerHeight/2 &&
+          Math.abs(r.left+r.width/2-document.documentElement.clientWidth/2)<3;
+      });
+      if(!row.paperPosition) addFailure(row,'newspaper misplaced beside live channels');
+      await paperButton.click({timeout:5000});
+      const paperDialog=page.locator('#sakCastleNewspaperDialog');
+      await paperDialog.waitFor({state:'visible',timeout:5000});
+      await page.keyboard.press('Escape');
+      await paperDialog.waitFor({state:'hidden',timeout:5000});
       row.menuClosedByEscape = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() === 0;
       if (!(await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count())) {
         await reopen.click({ timeout: 5000, force: true });
