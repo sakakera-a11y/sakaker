@@ -46254,14 +46254,16 @@ html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-m
   --sak-compact-cell:72px;
   --sak-compact-gap:6px;
   display:grid!important;
-  width:min(560px,calc(100vw - 24px))!important;
+  width:min(568px,calc(100vw - 24px))!important;
   max-width:calc(100vw - 24px)!important;
   grid-template-columns:repeat(auto-fit,var(--sak-compact-cell))!important;
   grid-auto-rows:minmax(74px,auto)!important;
   gap:var(--sak-compact-gap)!important;
   justify-content:center!important;justify-items:center!important;
   align-content:start!important;align-items:center!important;
-  padding-inline:10px!important;
+  box-sizing:border-box!important;
+  padding:38px 10px 10px!important;
+  height:auto!important;min-height:0!important;
   max-height:min(62dvh,calc(100dvh - 132px))!important;
   scrollbar-gutter:auto;
   overflow-x:hidden!important;
@@ -46270,19 +46272,35 @@ html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-m
 html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-main-menu-open > :is(.sakaker-utility-slot:empty,[hidden],[data-sak-index-only="1"]){
   display:none!important;
 }
+/* Index-only tiles can also be inside display:contents groups. */
+html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-main-menu-open :is(#sakAgeCard,#sakCastleNewspaperLauncher,.sakaker-utility-slot)[data-sak-index-only="1"],
+html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-main-menu-open .sakaker-utility-slot:has(> #sakSocialShipIcon:only-child){
+  display:none!important;
+}
+html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-main-menu-open > #sakakerDockCloseButton{
+  position:absolute!important;inset:5px 8px auto auto!important;
+  grid-area:auto!important;margin:0!important;
+}
+html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-main-menu-open #sakakerOfficialYoutubeCard.sak-shore-gull::before{
+  inset:0 0 auto!important;height:60%!important;
+}
+html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-main-menu-open #sakakerOfficialYoutubeCard.sak-shore-gull::after{
+  top:60%!important;width:66px!important;
+  font-size:9px!important;line-height:1.1!important;
+}
 @media(max-width:600px){
   html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-main-menu-open{
     --sak-compact-cell:66px;
     --sak-compact-gap:4px;
-    width:min(410px,calc(100vw - 20px))!important;
+    width:min(302px,calc(100vw - 20px))!important;
     max-width:calc(100vw - 20px)!important;
-    grid-auto-rows:minmax(72px,auto)!important;
+    grid-auto-rows:minmax(80px,auto)!important;
     padding-inline:6px!important;
   }
 }
 @media(max-width:300px){
   html body #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsDock.sakaker-main-menu-open{
-    --sak-compact-cell:62px;
+    --sak-compact-cell: min(62px, calc((100vw - 52px) / 4));
   }
 }
 @media(min-width:1600px) and (min-height:820px){
