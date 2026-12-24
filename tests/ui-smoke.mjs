@@ -134,31 +134,21 @@ try {
         return {ok,colors,centered,collisions,flow,rect:[r.left,r.top,r.width,r.height]};
       });
       row.pianoFooter.translated=hintMatches(initialTitleState)&&hintMatches(translatedTitleState);
-      // Responsive WebP artwork with four lightweight CSS effects.
+      // Login uses the repository's Firefly MP4 as a muted, responsive background.
       row.loginNatureBackground = await page.evaluate(async () => {
         const bg=document.getElementById("sakLoginNatureBackground");
-        const img=bg?.querySelector("picture img");
+        const video=bg?.querySelector("#sakLoginFireflyVideo");
+        const source=video?.querySelector("source");
         const signature=bg?.querySelector(".sak-nature-signature");
-        if(!bg||!img||!signature)return {ok:false};
-        const style=getComputedStyle(img),hostStyle=getComputedStyle(bg),r=bg.getBoundingClientRect(),sr=signature.getBoundingClientRect();
-        const decoded=await img.decode().then(()=>true,()=>false);
-        const expected=innerWidth>innerHeight?"emerald-gateway-wide-v1.webp":"emerald-gateway-portrait-v1.webp";
-        const effects=[...bg.querySelectorAll(".sak-castle-effect")];
-        const names=["sakCastleTwinkle","sakCastleGlow","sakCastleFalls","sakCastleRipples"];
-        const animation=effects.length===4&&effects.every((el,i)=>el.getAnimations().some(a=>a.animationName===names[i]&&a.playState==="running"));
-        const imageRequests=performance.getEntriesByType("resource").filter(entry=>/emerald-gateway-(?:wide|portrait)-v1\.webp/.test(entry.name));
-        const onlySelected=imageRequests.every(entry=>entry.name.includes(expected));
-        const ok=decoded&&img.naturalWidth>=640&&img.currentSrc.includes(expected)&&style.objectFit==="cover"&&animation&&onlySelected&&
+        if(!bg||!video||!source||!signature)return {ok:false};
+        const style=getComputedStyle(video),hostStyle=getComputedStyle(bg),r=bg.getBoundingClientRect(),sr=signature.getBoundingClientRect();
+        const ok=source.getAttribute("src")==="/Firefly%20.mp4"&&source.type==="video/mp4"&&
+          video.muted&&video.loop&&video.playsInline&&style.objectFit==="cover"&&style.position==="absolute"&&
           hostStyle.display!=="none"&&hostStyle.pointerEvents==="none"&&r.width>=innerWidth-1&&r.height>=innerHeight-1&&
           signature.textContent==="sakaker.co"&&sr.left>=0&&sr.right<=innerWidth+1&&sr.top>=0&&sr.bottom<=innerHeight+1&&
-          !bg.querySelector("video,canvas");
-        return {ok,decoded,animation,onlySelected,expected,actual:img.currentSrc,viewport:[r.width,r.height]};
+          !bg.querySelector("canvas");
+        return {ok,muted:video.muted,loop:video.loop,playsInline:video.playsInline,source:source.getAttribute("src"),viewport:[r.width,r.height]};
       });
-      if(width===390||width===1366){
-        await page.emulateMedia({reducedMotion:"reduce"});
-        row.loginNatureBackground.reducedMotion=await page.evaluate(()=>[...document.querySelectorAll("#sakLoginNatureBackground .sak-castle-effect")].every(el=>getComputedStyle(el).animationName==="none"));
-        await page.emulateMedia({reducedMotion:"no-preference"});
-      }
       page.off('request',recordLocked);
       row.loginStartup=await page.evaluate(()=>{
         const critical=document.getElementById('sak-login-first-paint-critical');
