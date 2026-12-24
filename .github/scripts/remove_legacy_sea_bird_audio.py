@@ -48,7 +48,7 @@ idx=p.read_text(encoding='utf-8')
 runtime=Path('assets/main-runtime-locks.js').read_text(encoding='utf-8')
 icons=Path('assets/final-three-icons.js').read_text(encoding='utf-8')
 assert 'gemini_video_birds_login.mp4' in runtime
-assert 'gemini_generated_video_34118154.mp4' in icons
+assert 'gemini_generated_video_5b142333.mp4' in icons
 assert 'sakSiteSoundBtn' in icons
 print('Legacy independent sea/bird sound cleanup prepared.')
 

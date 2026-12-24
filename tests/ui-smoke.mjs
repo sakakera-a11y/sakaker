@@ -182,6 +182,8 @@ try {
         const v=document.getElementById('sakSiteGeminiBackground'), r=v.getBoundingClientRect(), style=getComputedStyle(v);
         return !!v && v.getAttribute('src')==='/gemini_generated_video_5b142333.mp4' && v.muted && v.loop && v.playsInline &&
           style.objectFit==='cover' && style.pointerEvents==='none' && r.width>=innerWidth-1 && r.height>=innerHeight-1 &&
+          document.querySelectorAll('video#sakSiteGeminiBackground').length===1 &&
+          !document.getElementById('sakSiteBackgroundVideo') &&
           !document.querySelector('#sakakerMainVideoBackground,#sakakerSiteBirdsVideo');
       });
       if(!row.siteBackground)addFailure(row,'signed-in video background configuration or sizing failed');
