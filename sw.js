@@ -1,4 +1,4 @@
-const CACHE = 'sakaker-static-v22-20261221-emerald-gateway';
+const CACHE = 'sakaker-static-v23-20261224-site-video-background';
 const CORE = [...new Set([
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png', '/ic_launcher_round.png',
