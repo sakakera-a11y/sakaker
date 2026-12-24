@@ -17,14 +17,21 @@ function sync(){
  }
  if(failed)return;
  if(!video){
-  const next=document.createElement('video');video=next;next.id=ID;
-  next.muted=true;next.defaultMuted=true;next.loop=true;next.autoplay=true;next.playsInline=true;
-  next.preload='metadata';next.setAttribute('muted','');next.setAttribute('playsinline','');
-  next.setAttribute('webkit-playsinline','');next.setAttribute('aria-hidden','true');
-  next.setAttribute('tabindex','-1');next.disablePictureInPicture=true;
-  next.addEventListener('playing',()=>{if(video===next)next.dataset.ready='true';});
-  next.addEventListener('error',()=>{if(video===next){failed=true;removeVideo();}});
-  document.body.prepend(next);next.src=SRC;
+  const existing=document.getElementById(ID);
+  if(existing instanceof HTMLVideoElement){video=existing;}
+  else{
+   const next=document.createElement('video');video=next;next.id=ID;
+   next.muted=true;next.defaultMuted=true;next.loop=true;next.autoplay=true;next.playsInline=true;
+   next.preload='metadata';next.setAttribute('muted','');next.setAttribute('playsinline','');
+   next.setAttribute('webkit-playsinline','');next.setAttribute('aria-hidden','true');
+   next.setAttribute('tabindex','-1');next.disablePictureInPicture=true;
+   document.body.prepend(next);next.src=SRC;
+  }
+ }
+ if(video&&!video.dataset.sakGeminiLifecycle){
+  video.dataset.sakGeminiLifecycle='1';
+  video.addEventListener('playing',()=>{if(video)video.dataset.ready='true';});
+  video.addEventListener('error',()=>{if(video){failed=true;removeVideo();}});
  }
  if(video.paused){const current=video;current.play().catch(()=>{/* Keep the still artwork if autoplay is unavailable. */});}
 }
