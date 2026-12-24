@@ -1,10 +1,11 @@
-const CACHE = 'sakaker-static-v28-20261224-static-castle-home';
+const CACHE = 'sakaker-static-v29-20261224-static-castle-home';
 const CORE = [...new Set([
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png', '/ic_launcher_round.png',
   '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png',
   '/assets/live-media-refresh.css', '/assets/live-media-refresh.js',
-  '/assets/responsive-compatibility.css'
+  '/assets/responsive-compatibility.css',
+  '/قلعة زمردية تحت ضوء القمر.png'
 ])];
 
 self.addEventListener('install', event => {
