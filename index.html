@@ -22,7 +22,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=zamrud-20261218"/>
 <link rel="apple-touch-icon" href="/sakaker-zamrud-icon-192.png?v=zamrud-20261218"/>
 <script>
-if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=sakaker-static-v29-20261224-static-castle-home',{updateViaCache:'none'}).catch(()=>{}),{once:true});
+if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=sakaker-static-v30-20261224-retired-main-video',{updateViaCache:'none'}).catch(()=>{}),{once:true});
 </script>
 <style>
 body.locked > *:not(#loginOverlay){
@@ -34092,17 +34092,7 @@ html body.locked #loginOverlay{
   z-index:2147483647 !important;
 }
 
-/* الفيديو الخلفي لا يبدأ ولا يظهر قبل تسجيل الدخول */
-html body.locked #sakakerMainVideoBackground{
-  display:none !important;
-  visibility:hidden !important;
-  opacity:0 !important;
-}
-
-/* بعد تسجيل الدخول يعود المحتوى إلى وضعه الطبيعي */
-html body:not(.locked) #sakakerMainVideoBackground{
-  display:block !important;
-}
+/* تم حذف فيديو الخلفية الرئيسي القديم؛ فيديو الدخول منفصل. */
 
 </style>
 
@@ -36215,7 +36205,7 @@ html body:not(.locked) #sakakerBusinessAd{
   /* تظهر طبقة بحرية فوراً أثناء جلب الفيديو، ثم تختفي خلف الفيديو عند جاهزيته. */
   document.documentElement.style.background = 'linear-gradient(145deg,#062b3d,#0b6e85 52%,#03141e)';
   document.body.style.backgroundColor = '#062b3d';
-  document.querySelectorAll('#sakLoginBackgroundVideo,#sakakerMainVideoBackground').forEach(video=>{
+  document.querySelectorAll('#sakLoginBackgroundVideo').forEach(video=>{
     video.preload = 'metadata';
     video.setAttribute('preload','metadata');
   });
@@ -36277,10 +36267,10 @@ html body:not(.locked) #sakakerBusinessAd{
 
   function prioritizeBackground(){
     if(document.hidden || document.body.classList.contains('sak-media-heavy-open')){
-      document.querySelectorAll('#sakLoginBackgroundVideo,#sakakerMainVideoBackground').forEach(video=>{try{video.pause()}catch(_){}});
+      document.querySelectorAll('#sakLoginBackgroundVideo').forEach(video=>{try{video.pause()}catch(_){}});
       return;
     }
-    document.querySelectorAll('#sakLoginBackgroundVideo,#sakakerMainVideoBackground').forEach(video=>{
+    document.querySelectorAll('#sakLoginBackgroundVideo').forEach(video=>{
       video.preload = 'auto';
       video.setAttribute('preload','auto');
       video.setAttribute('fetchpriority','high');
@@ -36381,9 +36371,8 @@ html body:not(.locked) #sakakerBusinessAd{
   img,svg,canvas{max-width:100%;height:auto;}
   iframe,video{max-width:100%;}
 
-  /* فيديو الخلفية يملأ مساحة العرض المرئية المتغيرة في الجوال. */
-  html body.locked #loginOverlay #sakLoginBackgroundVideo,
-  html body:not(.locked) #sakakerMainVideoBackground{
+  /* فيديو شاشة الدخول فقط؛ لا يوجد فيديو خلفية للصفحة الرئيسية. */
+  html body.locked #loginOverlay #sakLoginBackgroundVideo{
     position:fixed !important;
     inset:0 !important;
     width:100% !important;
@@ -36402,14 +36391,6 @@ html body:not(.locked) #sakakerBusinessAd{
     -webkit-backface-visibility:hidden !important;
     will-change:transform;
   }
-  html body:not(.locked) #sakakerMainVideoBackground{
-    display:block !important;
-    visibility:visible !important;
-    opacity:1 !important;
-    /* طبقة مرئية مستقلة؛ المحتوى يُرفع فوقها آليًا بالكود أدناه. */
-    z-index:0 !important;
-  }
-
   html body:not(.locked) > .sakaker-site-content-layer{
     z-index:1;
   }
