@@ -16,13 +16,12 @@
 <link rel="preconnect" href="https://sakaker-9247f-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin/>
 <link rel="dns-prefetch" href="//cdn.jsdelivr.net"/>
 <link rel="preload" as="image" href="/assets/login-nature/emerald-gateway-wide-v1.webp" media="(orientation: landscape)" fetchpriority="high">
-<link rel="preload" as="image" href="/assets/login-nature/emerald-gateway-portrait-v1.webp" media="(orientation: portrait)" fetchpriority="high">
 <title>SAKAKER OFFICIAL</title>
 <link rel="icon" type="image/png" href="/sakaker-zamrud-icon-512.png?v=zamrud-20261218"/>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=zamrud-20261218"/>
 <link rel="apple-touch-icon" href="/sakaker-zamrud-icon-192.png?v=zamrud-20261218"/>
 <script>
-if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=sakaker-static-v26-20261224-no-homepage-video',{updateViaCache:'none'}).catch(()=>{}),{once:true});
+if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=sakaker-static-v31-20261224-home-video-background',{updateViaCache:'none'}).catch(()=>{}),{once:true});
 </script>
 <style>
 body.locked > *:not(#loginOverlay){
@@ -4921,23 +4920,59 @@ html body.locked #loginOverlay#loginOverlay#loginOverlay #sakGlobalPayment{displ
 @media(max-width:360px){html body.locked #loginOverlay#loginOverlay#loginOverlay > #loginBox#loginBox{padding:10px!important}}
 
 </style>
+<style id="sak-login-firefly-video-background">
+html body.locked #loginOverlay #sakLoginNatureBackground{
+  background:#02090b!important;
+}
+html body.locked #loginOverlay #sakLoginFireflyVideo{
+  position:absolute!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;
+  max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center center!important;
+  margin:0!important;padding:0!important;border:0!important;z-index:0!important;
+  pointer-events:none!important;background:#02090b!important;
+}
+html body.locked #loginOverlay #sakLoginNatureBackground .sak-nature-shade{
+  position:absolute!important;inset:0!important;z-index:2!important;pointer-events:none!important;
+}
+html body.locked #loginOverlay #sakLoginNatureBackground .sak-nature-signature{
+  z-index:3!important;
+}
+html body.locked #loginOverlay #sakLoginNatureBackground .sak-castle-picture,
+html body.locked #loginOverlay #sakLoginNatureBackground .sak-castle-effect{display:none!important}
+html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
+@media(prefers-reduced-motion:reduce){
+  html body.locked #loginOverlay #sakLoginFireflyVideo{display:none!important}
+}
+</style>
 </head>
 <body class="locked">
 <style id="sak-site-only-entry-guard">html body.locked #sakMediaLibraryButton#sakMediaLibraryButton,html body.locked #sakSiteVideoPreview#sakSiteVideoPreview,html body.locked #sakakerBottomTimeDock#sakakerBottomTimeDock,html body.locked #sakBottomHolidayCountdowns#sakBottomHolidayCountdowns{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
 
 <div id="loginOverlay">
 <div id="sakLoginNatureBackground" aria-hidden="true">
-  <picture class="sak-castle-picture">
-    <source media="(orientation: portrait)" srcset="/assets/login-nature/emerald-gateway-portrait-v1.webp">
-    <img src="/assets/login-nature/emerald-gateway-wide-v1.webp" alt="" width="1672" height="941" decoding="async" fetchpriority="high">
-  </picture>
-  <div class="sak-castle-effect sak-castle-stars"></div>
-  <div class="sak-castle-effect sak-castle-window-glow"></div>
-  <div class="sak-castle-effect sak-castle-waterfall"></div>
-  <div class="sak-castle-effect sak-castle-water"></div>
+  <video id="sakLoginFireflyVideo" autoplay muted loop playsinline webkit-playsinline preload="auto"
+    poster="/assets/login-nature/emerald-gateway-wide-v1.webp">
+    <source src="/Firefly%20.mp4" type="video/mp4">
+  </video>
   <div class="sak-nature-shade"></div>
   <span class="sak-nature-signature" dir="ltr">sakaker.co</span>
 </div>
+<script id="sak-login-firefly-video-control">
+(()=>{
+ 'use strict';
+ const video=document.getElementById('sakLoginFireflyVideo');
+ if(!video)return;
+ const sync=()=>{
+   const active=document.body.classList.contains('locked')&&!document.hidden;
+   if(active){const p=video.play();if(p&&p.catch)p.catch(()=>{});}
+   else video.pause();
+ };
+ document.addEventListener('visibilitychange',sync);
+ new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
+ video.addEventListener('canplay',()=>video.classList.add('sak-login-video-ready'));
+ sync();
+})();
+</script>
 <script id="sak-login-castle-motion">
 (()=>{
  'use strict';
@@ -34092,17 +34127,7 @@ html body.locked #loginOverlay{
   z-index:2147483647 !important;
 }
 
-/* الفيديو الخلفي لا يبدأ ولا يظهر قبل تسجيل الدخول */
-html body.locked #sakakerMainVideoBackground{
-  display:none !important;
-  visibility:hidden !important;
-  opacity:0 !important;
-}
-
-/* بعد تسجيل الدخول يعود المحتوى إلى وضعه الطبيعي */
-html body:not(.locked) #sakakerMainVideoBackground{
-  display:block !important;
-}
+/* تم حذف فيديو الخلفية الرئيسي القديم؛ فيديو الدخول منفصل. */
 
 </style>
 
@@ -36071,36 +36096,8 @@ html body:not(.locked) #sakLoginBackgroundVideo{
   pointer-events:none !important;
 }
 
-/* =========================================================
-   الموقع بعد الدخول: فيديو Dreamina الرئيسي فقط
-========================================================= */
-html body:not(.locked){
-  position:relative !important;
-  isolation:isolate !important;
-  min-height:100vh !important;
-}
-
-html body:not(.locked) #sakakerMainVideoBackground{
-  display:block !important;
-  visibility:visible !important;
-  position:fixed !important;
-  inset:0 !important;
-  width:100vw !important;
-  height:100dvh !important;
-  max-width:none !important;
-  max-height:none !important;
-  object-fit:cover !important;
-  object-position:center center !important;
-  z-index:-1 !important;
-  pointer-events:none !important;
-  background:#02090b !important;
-  filter:none !important;
-  transform:none !important;
-}
-
-html body:not(.locked) #sakakerMainVideoBackground.sak-bg-playing{
-  opacity:1 !important;
-}
+/* الموقع بعد الدخول: صورة القلعة الثابتة فقط؛ لا فيديو خلفية قديم. */
+html body:not(.locked){position:relative!important;isolation:isolate!important;min-height:100vh!important;}
 
 /* الدائرتان تبقيان ظاهرتين عند فتح المشغل */
 html body.sak-fixed-video-open .video-top-container-fixed,
@@ -36223,23 +36220,7 @@ html body:not(.locked) #sakakerBusinessAd{
 <script id="sakaker-feature-repair-update">
 (() => {
   'use strict';
-  /* رابط GitHub الخام، لا رابط صفحة المعاينة. */
-  const videoUrl = 'https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/%D8%B6%D8%B9_%D8%A7%D9%84%D8%A7%D9%85%D9%88%D8%A7%D8%AC_%D8%AA%D8%AA%D9%84%D8%A7%D8%B7%D9%85_%D9%88%D9%83%D8%B0%D9%84%D9%83_%D8%A7%D9%84%D8%B3%D9%81%D9%8A%D9%86.mp4';
-  function setVideoSource(video){
-    if(!video || video.dataset.sakakerNewBackground === '1') return;
-    video.dataset.sakakerNewBackground = '1';
-    video.muted = true; video.loop = true; video.autoplay = true; video.playsInline = true;
-    const source = video.querySelector('source');
-    if(source) source.src = videoUrl;
-    else video.src = videoUrl;
-    try { video.load(); video.play().catch(() => {}); } catch (_) {}
-  }
-  function refreshBackgrounds(){
-    setVideoSource(document.getElementById('sakLoginBackgroundVideo'));
-    setVideoSource(document.getElementById('sakakerMainVideoBackground'));
-  }
-  refreshBackgrounds();
-  new MutationObserver(refreshBackgrounds).observe(document.documentElement,{childList:true,subtree:true});
+  /* Login background is handled by the dedicated login-video controller. */
 
   /* لا لعب شبكي في Pong: تبقى فقط أزرار اللاعب والكمبيوتر المحلية. */
   document.getElementById('sakPongLobby')?.remove();
@@ -36259,7 +36240,7 @@ html body:not(.locked) #sakakerBusinessAd{
   /* تظهر طبقة بحرية فوراً أثناء جلب الفيديو، ثم تختفي خلف الفيديو عند جاهزيته. */
   document.documentElement.style.background = 'linear-gradient(145deg,#062b3d,#0b6e85 52%,#03141e)';
   document.body.style.backgroundColor = '#062b3d';
-  document.querySelectorAll('#sakLoginBackgroundVideo,#sakakerMainVideoBackground').forEach(video=>{
+  document.querySelectorAll('#sakLoginBackgroundVideo').forEach(video=>{
     video.preload = 'metadata';
     video.setAttribute('preload','metadata');
   });
@@ -36321,10 +36302,10 @@ html body:not(.locked) #sakakerBusinessAd{
 
   function prioritizeBackground(){
     if(document.hidden || document.body.classList.contains('sak-media-heavy-open')){
-      document.querySelectorAll('#sakLoginBackgroundVideo,#sakakerMainVideoBackground').forEach(video=>{try{video.pause()}catch(_){}});
+      document.querySelectorAll('#sakLoginBackgroundVideo').forEach(video=>{try{video.pause()}catch(_){}});
       return;
     }
-    document.querySelectorAll('#sakLoginBackgroundVideo,#sakakerMainVideoBackground').forEach(video=>{
+    document.querySelectorAll('#sakLoginBackgroundVideo').forEach(video=>{
       video.preload = 'auto';
       video.setAttribute('preload','auto');
       video.setAttribute('fetchpriority','high');
@@ -36425,9 +36406,8 @@ html body:not(.locked) #sakakerBusinessAd{
   img,svg,canvas{max-width:100%;height:auto;}
   iframe,video{max-width:100%;}
 
-  /* فيديو الخلفية يملأ مساحة العرض المرئية المتغيرة في الجوال. */
-  html body.locked #loginOverlay #sakLoginBackgroundVideo,
-  html body:not(.locked) #sakakerMainVideoBackground{
+  /* فيديو شاشة الدخول فقط؛ لا يوجد فيديو خلفية للصفحة الرئيسية. */
+  html body.locked #loginOverlay #sakLoginBackgroundVideo{
     position:fixed !important;
     inset:0 !important;
     width:100% !important;
@@ -36446,14 +36426,6 @@ html body:not(.locked) #sakakerBusinessAd{
     -webkit-backface-visibility:hidden !important;
     will-change:transform;
   }
-  html body:not(.locked) #sakakerMainVideoBackground{
-    display:block !important;
-    visibility:visible !important;
-    opacity:1 !important;
-    /* طبقة مرئية مستقلة؛ المحتوى يُرفع فوقها آليًا بالكود أدناه. */
-    z-index:0 !important;
-  }
-
   html body:not(.locked) > .sakaker-site-content-layer{
     z-index:1;
   }
@@ -39160,6 +39132,8 @@ html body #sakakerAllIconsDock :is(#sakEmeraldChessIcon,#sakShoppingIcon,#sakAud
   function init(){
     const login=document.getElementById('loginOverlay');
     if(!login) return;
+    // The Firefly video is now the login background; do not create the retired image-fallback video.
+    if(document.getElementById('sakLoginFireflyVideo')) return;
 
     const castle=login.querySelector('#sakLoginNatureBackground .sak-castle-picture img');
     let loginVideo=null;
@@ -45369,7 +45343,7 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
-<script id="sak-site-background-loader" src="/assets/site-background.js?v=20261224-no-homepage-video" defer></script>
+<script id="sak-site-background-loader" src="/assets/site-background.js?v=20261224-home-video-v5" defer></script>
 </body>
 </html>
 
@@ -46483,4 +46457,43 @@ if(document.documentElement){
 })();
 </script>
 
-<script src="/assets/site-background.js" defer></script>
+
+<style id="sak-login-gold-message-at-brand-position-20261225">
+/* Replace the old corner site-name with the existing piano hint; presentation only. */
+html body.locked #loginOverlay #sakLoginNatureBackground .sak-nature-signature{
+  display:none!important;
+}
+html body.locked #loginOverlay#loginOverlay > #sakLoginPianoFooter{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  position:fixed!important;top:max(14px,env(safe-area-inset-top))!important;
+  left:max(16px,env(safe-area-inset-left))!important;right:auto!important;bottom:auto!important;
+  transform:none!important;translate:none!important;
+  width:auto!important;max-width:min(300px,calc(100vw - 32px))!important;
+  margin:0!important;padding:2px 4px!important;box-sizing:border-box!important;
+  z-index:2147483646!important;pointer-events:none!important;text-align:left!important;
+  font:700 clamp(10px,0.82vw,13px)/1.45 "Noto Kufi Arabic",Tahoma,Arial,sans-serif!important;
+  color:#ffdc73!important;-webkit-text-fill-color:#ffdc73!important;
+  text-shadow:0 1px 3px rgba(0,12,15,.95),0 0 5px rgba(255,211,108,.82),0 0 10px rgba(255,185,78,.55)!important;
+  animation:none!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+@media(max-width:600px){
+  html body.locked #loginOverlay#loginOverlay > #sakLoginPianoFooter{
+    top:max(12px,env(safe-area-inset-top))!important;
+    left:max(10px,env(safe-area-inset-left))!important;
+    max-width:min(230px,calc(100vw - 24px))!important;
+    font-size:10px!important;
+  }
+}
+@media(max-height:620px){
+  html body.locked #loginOverlay#loginOverlay > #sakLoginPianoFooter{
+    position:fixed!important;top:max(12px,env(safe-area-inset-top))!important;
+    left:max(10px,env(safe-area-inset-left))!important;right:auto!important;bottom:auto!important;
+    margin:0!important;transform:none!important;order:initial!important;
+  }
+}
+@media(forced-colors:active){
+  html body.locked #loginOverlay#loginOverlay > #sakLoginPianoFooter{
+    color:CanvasText!important;-webkit-text-fill-color:CanvasText!important;text-shadow:none!important;
+  }
+}
+</style>
