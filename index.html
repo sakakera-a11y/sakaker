@@ -4921,23 +4921,59 @@ html body.locked #loginOverlay#loginOverlay#loginOverlay #sakGlobalPayment{displ
 @media(max-width:360px){html body.locked #loginOverlay#loginOverlay#loginOverlay > #loginBox#loginBox{padding:10px!important}}
 
 </style>
+<style id="sak-login-firefly-video-background">
+html body.locked #loginOverlay #sakLoginNatureBackground{
+  background:#02090b!important;
+}
+html body.locked #loginOverlay #sakLoginFireflyVideo{
+  position:absolute!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;
+  max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center center!important;
+  margin:0!important;padding:0!important;border:0!important;z-index:0!important;
+  pointer-events:none!important;background:#02090b!important;
+}
+html body.locked #loginOverlay #sakLoginNatureBackground .sak-nature-shade{
+  position:absolute!important;inset:0!important;z-index:2!important;pointer-events:none!important;
+}
+html body.locked #loginOverlay #sakLoginNatureBackground .sak-nature-signature{
+  z-index:3!important;
+}
+html body.locked #loginOverlay #sakLoginNatureBackground .sak-castle-picture,
+html body.locked #loginOverlay #sakLoginNatureBackground .sak-castle-effect{display:none!important}
+html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
+@media(prefers-reduced-motion:reduce){
+  html body.locked #loginOverlay #sakLoginFireflyVideo{display:none!important}
+}
+</style>
 </head>
 <body class="locked">
 <style id="sak-site-only-entry-guard">html body.locked #sakMediaLibraryButton#sakMediaLibraryButton,html body.locked #sakSiteVideoPreview#sakSiteVideoPreview,html body.locked #sakakerBottomTimeDock#sakakerBottomTimeDock,html body.locked #sakBottomHolidayCountdowns#sakBottomHolidayCountdowns{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
 
 <div id="loginOverlay">
 <div id="sakLoginNatureBackground" aria-hidden="true">
-  <picture class="sak-castle-picture">
-    <source media="(orientation: portrait)" srcset="/assets/login-nature/emerald-gateway-portrait-v1.webp">
-    <img src="/assets/login-nature/emerald-gateway-wide-v1.webp" alt="" width="1672" height="941" decoding="async" fetchpriority="high">
-  </picture>
-  <div class="sak-castle-effect sak-castle-stars"></div>
-  <div class="sak-castle-effect sak-castle-window-glow"></div>
-  <div class="sak-castle-effect sak-castle-waterfall"></div>
-  <div class="sak-castle-effect sak-castle-water"></div>
+  <video id="sakLoginFireflyVideo" autoplay muted loop playsinline webkit-playsinline preload="auto"
+    poster="/assets/login-nature/emerald-gateway-wide-v1.webp">
+    <source src="/Firefly%20.mp4" type="video/mp4">
+  </video>
   <div class="sak-nature-shade"></div>
   <span class="sak-nature-signature" dir="ltr">sakaker.co</span>
 </div>
+<script id="sak-login-firefly-video-control">
+(()=>{
+ 'use strict';
+ const video=document.getElementById('sakLoginFireflyVideo');
+ if(!video)return;
+ const sync=()=>{
+   const active=document.body.classList.contains('locked')&&!document.hidden;
+   if(active){const p=video.play();if(p&&p.catch)p.catch(()=>{});}
+   else video.pause();
+ };
+ document.addEventListener('visibilitychange',sync);
+ new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
+ video.addEventListener('canplay',()=>video.classList.add('sak-login-video-ready'));
+ sync();
+})();
+</script>
 <script id="sak-login-castle-motion">
 (()=>{
  'use strict';
