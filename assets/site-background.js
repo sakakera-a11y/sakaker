@@ -10,7 +10,7 @@ function installStyle(){
  const style=document.createElement('style');style.id=STYLE;
  style.textContent=`html{background:#02090b!important}
  html body:not(.locked){background-color:#02090b!important;background-image:url("${FALLBACK}")!important;background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important;isolation:isolate!important}
- #${ID}{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center center!important;z-index:0!important;pointer-events:none!important;background:#02090b url("${FALLBACK}") center/cover no-repeat!important}
+ #${ID}{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center center!important;z-index:-1!important;pointer-events:none!important;background:#02090b url("${FALLBACK}") center/cover no-repeat!important}
  html body.locked #${ID}{display:none!important}
  @media(prefers-reduced-motion:reduce){html body:not(.locked){background-image:url("${FALLBACK}")!important}#${ID}{display:none!important}}`;
  document.body.appendChild(style);
