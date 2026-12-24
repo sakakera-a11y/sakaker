@@ -39133,6 +39133,8 @@ html body #sakakerAllIconsDock :is(#sakEmeraldChessIcon,#sakShoppingIcon,#sakAud
   function init(){
     const login=document.getElementById('loginOverlay');
     if(!login) return;
+    // The Firefly video is now the login background; do not create the retired image-fallback video.
+    if(document.getElementById('sakLoginFireflyVideo')) return;
 
     const castle=login.querySelector('#sakLoginNatureBackground .sak-castle-picture img');
     let loginVideo=null;
