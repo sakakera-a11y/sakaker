@@ -68,7 +68,7 @@ function install(){
   transition:opacity .65s ease!important;
  }
  html body:not(.locked) > #${ID}[data-ready="true"]{opacity:1!important}
- html body.locked > #${ID]{display:none!important}
+ html body.locked > #${ID}{display:none!important}
  @media(prefers-reduced-motion:reduce){html body > #${ID}{display:none!important}}`;
  document.body.appendChild(style);
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
