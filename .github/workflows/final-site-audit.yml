@@ -71,7 +71,7 @@ jobs:
           checks={
             'title abwalqmrzmrd castle': '<title>abwalqmrzmrd castle</title>' in idx.lower(),
             'new login video ref': 'gemini_video_birds_login.mp4' in idx or Path('assets/main-runtime-locks.js').read_text(encoding='utf-8').find('gemini_video_birds_login.mp4')>=0,
-            'main background ref': 'gemini_generated_video_34118154.mp4' in idx or Path('assets/final-three-icons.js').read_text(encoding='utf-8').find('gemini_generated_video_34118154.mp4')>=0,
+            'main background ref': 'gemini_generated_video_5b142333.mp4' in idx or Path('assets/final-three-icons.js').read_text(encoding='utf-8').find('gemini_generated_video_5b142333.mp4')>=0,
             'video modal repair loaded': 'video-modal-fix.js' in idx and 'video-modal-fix.js' in vid,
             'ebooks Drive IDs present': '1gwOaOxZe75ADi4lQbjxfvDS-qP4qGEhv' in idx,
             'text-library ebooks bridge': 'sak-open-ebooks' in Path('assets/main-runtime-locks.js').read_text(encoding='utf-8'),
@@ -112,7 +112,7 @@ jobs:
               if hits: print(wf, hits)
 
           # Only hard-fail on truly missing critical files.
-          critical=['index.html','books.html','videos.html','assets/main-runtime-locks.js','assets/final-three-icons.js','assets/video-modal-fix.js','gemini_video_birds_login.mp4','gemini_generated_video_34118154.mp4']
+          critical=['index.html','books.html','videos.html','assets/main-runtime-locks.js','assets/final-three-icons.js','assets/video-modal-fix.js','gemini_video_birds_login.mp4','gemini_generated_video_5b142333.mp4']
           absent=[p for p in critical if not Path(p).exists()]
           if absent:
               raise SystemExit('Critical files missing: '+', '.join(absent))
@@ -129,7 +129,7 @@ jobs:
             'https://sakaker.co/assets/final-three-icons.js?v=20261003-sound2'
             'https://sakaker.co/assets/video-modal-fix.js?v=20261003-video1'
             'https://sakaker.co/gemini_video_birds_login.mp4'
-            'https://sakaker.co/gemini_generated_video_34118154.mp4'
+            'https://sakaker.co/gemini_generated_video_5b142333.mp4'
             'https://sakaker.co/robots.txt'
             'https://sakaker.co/sitemap.xml'
           )
