@@ -19,36 +19,19 @@ for(const icon of ['/ic_launcher_round.png','/sakaker-zamrud-icon-192.png','/sak
 assert(sw.includes("[...new Set(["));
 assert(sw.includes("if (cached)"));
 assert(sw.includes("const fresh = fetch(request, {cache: 'no-cache'})"));
-const style=html.match(/<style id="sak-login-emerald-gateway-style">([\s\S]*?)<\/style>/)[1];
-const wide='/assets/login-nature/emerald-gateway-wide-v1.webp';
-const portrait='/assets/login-nature/emerald-gateway-portrait-v1.webp';
-for(const [path,orientation] of [[wide,'landscape'],[portrait,'portrait']]){
- const preload='href="'+path+'" media="(orientation: '+orientation+')" fetchpriority="high"';
- assert(html.includes(preload) && html.indexOf(preload)<html.indexOf('</head>'));
- const image=fs.readFileSync('.'+path);
- assert.equal(image.subarray(0,4).toString(),'RIFF');
- assert.equal(image.subarray(8,12).toString(),'WEBP');
- assert(image.byteLength<150000,path+' exceeds 150 KB');
- assert(!sw.split('self.addEventListener')[0].includes(path),'Do not preload both orientations during service-worker installation');
-}
-assert(html.includes('<source media="(orientation: portrait)" srcset="'+portrait+'">'));
-assert(html.includes('<img src="'+wide+'" alt=""'));
-assert(!html.includes('sak-login-nature-staged-loading'));
-assert(!/<link[^>]+rel="preload"[^>]+href="\/assets\/login-castle\/castle\.webp"/.test(html));
-assert.equal((html.match(/class="sak-castle-effect sak-castle-/g)||[]).length,4);
-for(const name of ['sakCastleTwinkle','sakCastleGlow','sakCastleFalls','sakCastleRipples'])assert(style.includes('@keyframes '+name));
-assert(style.includes('object-fit:cover')&&style.includes('pointer-events:none'));
-assert(style.includes('prefers-reduced-motion:reduce')&&style.includes('animation:none!important'));
-assert(style.includes('animation-play-state:paused!important'));
-const motionScript=script('sak-login-castle-motion');
-assert(!/setInterval|setTimeout|requestAnimationFrame|new Image/.test(motionScript));
-{
- let hidden=false,paused;const events={};
- const document={getElementById:()=>({classList:{toggle:(name,value)=>{assert.equal(name,'is-paused');paused=value}}}),get hidden(){return hidden},addEventListener:(event,fn)=>events[event]=fn};
- vm.runInNewContext(motionScript,{document});assert.equal(paused,false);
- hidden=true;events.visibilitychange();assert.equal(paused,true);
- hidden=false;events.visibilitychange();assert.equal(paused,false);
-}
+const loginVideoStyle=html.match(/<style id="sak-login-firefly-video-background">([\\s\\S]*?)<\\/style>/)[1];
+const loginVideoSource='<source src="/Firefly%20.mp4" type="video/mp4">';
+assert(html.includes(loginVideoSource));
+assert(html.includes('<link rel="preload" as="image" href="/assets/login-nature/emerald-gateway-wide-v1.webp" media="(orientation: landscape)" fetchpriority="high">'));
+assert(!html.includes('emerald-gateway-portrait-v1.webp" media="(orientation: portrait)"'));
+const firefly=fs.readFileSync('./Firefly .mp4');
+assert.equal(firefly.subarray(4,8).toString(),'ftyp','Firefly background must be a valid MP4 asset');
+assert(loginVideoStyle.includes('object-fit:cover')&&loginVideoStyle.includes('pointer-events:none'));
+assert(loginVideoStyle.includes('prefers-reduced-motion:reduce')&&loginVideoStyle.includes('display:none!important'));
+assert(html.includes("if(document.getElementById('sakLoginFireflyVideo')) return;"));
+const motionScript=script('sak-login-firefly-video-control');
+assert(!/setInterval|setTimeout|requestAnimationFrame/.test(motionScript));
+assert(motionScript.includes("document.addEventListener('visibilitychange',sync)"));
 assert.equal((html.match(/data-sak-facebook-src="https:\/\/www\.facebook\.com\/plugins\//g)||[]).length,3);
 assert(!/<iframe[^>]+\ssrc="https:\/\/www\.facebook\.com\/plugins\//.test(html));
 assert(html.includes('frame.src=frame.dataset.sakFacebookSrc'));
