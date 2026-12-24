@@ -118,7 +118,7 @@ assert(birds.includes("if(locked && !document.hidden){start(loginVideo);return;}
 assert(!birds.includes("makeVideo('sakakerSiteBirdsVideo')"));
 assert(html.includes("retired=['sakakerMainVideoBackground','sakakerSiteBirdsVideo','sakSiteGeminiBackground']"));
 const siteBackground=fs.readFileSync('assets/site-background.js','utf8');
-assert(siteBackground.includes("document.body.appendChild(style)"));
+assert(siteBackground.includes("document.head.appendChild(style)"));
 assert(siteBackground.includes("قلعة%20زمردية%20تحت%20ضوء%20القمر.png"));
 assert(siteBackground.includes("sakSiteGeminiBackground"));
 assert(siteBackground.includes("const RETIRED=['sakakerMainVideoBackground','sakakerSiteBirdsVideo','sakSiteGeminiBackground']"));
