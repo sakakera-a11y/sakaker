@@ -19,7 +19,7 @@ for(const icon of ['/ic_launcher_round.png','/sakaker-zamrud-icon-192.png','/sak
 assert(sw.includes("[...new Set(["));
 assert(sw.includes("if (cached)"));
 assert(sw.includes("const fresh = fetch(request, {cache: 'no-cache'})"));
-const loginVideoStyle=html.match(/<style id="sak-login-firefly-video-background">([\\s\\S]*?)<\\/style>/)[1];
+const loginVideoStyle=html.match(/<style id="sak-login-firefly-video-background">([\s\S]*?)<\/style>/)[1];
 const loginVideoSource='<source src="/Firefly%20.mp4" type="video/mp4">';
 assert(html.includes(loginVideoSource));
 assert(html.includes('<link rel="preload" as="image" href="/assets/login-nature/emerald-gateway-wide-v1.webp" media="(orientation: landscape)" fetchpriority="high">'));
