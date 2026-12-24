@@ -1,4 +1,4 @@
-const CACHE = 'sakaker-static-v24-20261224-poster-loop-fallback';
+const CACHE = 'sakaker-static-v25-20261224-static-castle-only';
 const CORE = [...new Set([
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png', '/ic_launcher_round.png',
