@@ -126,7 +126,7 @@ jobs:
             'https://sakaker.co/books.html'
             'https://sakaker.co/videos.html'
             'https://sakaker.co/assets/main-runtime-locks.js?v=20261003-final6'
-            'https://sakaker.co/assets/final-three-icons.js?v=20261003-sound2'
+            'https://sakaker.co/assets/final-three-icons.js?v=20261224-video1'
             'https://sakaker.co/assets/video-modal-fix.js?v=20261003-video1'
             'https://sakaker.co/gemini_video_birds_login.mp4'
             'https://sakaker.co/gemini_generated_video_5b142333.mp4'
@@ -149,7 +149,7 @@ jobs:
           set -e
           curl -L -sS --max-time 30 https://sakaker.co/ -o /tmp/home.html
           echo "bytes $(wc -c </tmp/home.html)"
-          for m in 'abwalqmrzmrd castle' 'main-runtime-locks.js?v=20261003-final6' 'final-three-icons.js?v=20261003-sound2' 'video-modal-fix.js?v=20261003-video1'; do
+          for m in 'abwalqmrzmrd castle' 'main-runtime-locks.js?v=20261003-final6' 'final-three-icons.js?v=20261224-video1' 'video-modal-fix.js?v=20261003-video1'; do
             if grep -Fq "$m" /tmp/home.html; then echo "PASS live marker: $m"; else echo "WARN missing live marker: $m"; fi
           done
           echo "old sea labels: $(grep -o 'تشغيل صوت البحر' /tmp/home.html | wc -l)"
