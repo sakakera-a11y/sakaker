@@ -1,4 +1,4 @@
-const CACHE = 'sakaker-static-v31-20261224-home-video-background';
+const CACHE = 'sakaker-static-v32-20261224-home-video-visible';
 const CORE = [...new Set([
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png', '/ic_launcher_round.png',
