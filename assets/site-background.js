@@ -29,7 +29,7 @@ function install(){
   style.textContent=`
    html{background:#02090b!important}
    html body:not(.locked){isolation:isolate;background-color:#02090b!important;background-image:url("${POSTER}")!important;background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
-   html body:not(.locked) #${VIDEO_ID}{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;object-fit:cover!important;object-position:center center!important;z-index:-1!important;display:block!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;background:#02090b!important}
+   html body:not(.locked) #${VIDEO_ID}{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;object-fit:cover!important;object-position:center center!important;z-index:0!important;display:block!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;background:#02090b!important}
    html body:not(.locked) #${VIDEO_ID}.sak-video-ready{opacity:1!important;visibility:visible!important}
    html body.locked #${VIDEO_ID}{display:none!important}
    @media(prefers-reduced-motion:reduce){html body:not(.locked) #${VIDEO_ID}{display:none!important}}
