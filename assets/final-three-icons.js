@@ -2,8 +2,6 @@
 
 const NS='http://www.w3.org/2000/svg';
 const EXCLUDED='#facebookVideoPopup,#livePopup,#shipPopup_new,#sakakerBusinessPopup,#emeraldLibraryContent,#sakMusicPlayer,#sakTextLibraryModal,#loginOverlay';
-const SITE_BG_SRC='/gemini_generated_video_5b142333.mp4';
-let siteSoundUserMuted=true;
 
 /* Requested row order first, then the remaining site tools. */
 const utilityItems=[
@@ -16,7 +14,6 @@ const utilityItems=[
   {key:'textLibrary',finder:findTextLibrary},
   {key:'videoLibrary',selectors:['#emeraldLibraryButton']},
   {key:'live',selectors:['#liveFlasher']},
-  {key:'siteBackground',selectors:['#sakSiteBackgroundBtn']}
 ];
 
 const labels={
@@ -26,7 +23,6 @@ const labels={
   live:{ar:'إذاعة أم كلثوم',en:'Om Kalthoum Radio'},
   castleTour:{ar:'تجول بالقلعة',en:'Castle Tour'},
   pong:{ar:'لعبة البونج',en:'Pong'},
-  siteBackground:{ar:'خلفية الصفحة',en:'Page Background'},
   ship:{ar:'أبوالقمر زمرد',en:'Abwalqmrzmrd'},
   music:{ar:'تحويل الصوت',en:'Audio'},
   map:{ar:'الخرائط',en:'Maps'},
@@ -89,10 +85,7 @@ function hideFacebookLaunchers(){
 function installSiteBackgroundStyle(){
   if(document.getElementById('sakSiteBackgroundStyle'))return;
   const style=document.createElement('style');style.id='sakSiteBackgroundStyle';
-  style.textContent='body:not(.locked){background-image:url("/قلعة%20زمردية%20تحت%20ضوء%20القمر.png")!important;background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important;background-color:#02090b!important;isolation:isolate!important}'+
-  '#sakSiteGeminiBackground{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;object-fit:cover!important;object-position:center center!important;z-index:0!important;pointer-events:none!important;background:transparent!important;opacity:0!important}'+
-  '#sakSiteGeminiBackground[data-ready="true"]{opacity:1!important}#sakSiteGeminiBackground[data-failed="true"]{display:none!important}'+
-  'body:not(.locked)>:not(#sakSiteGeminiBackground){z-index:1}body.locked #sakSiteGeminiBackground{display:none!important}#sakSiteBackgroundBtn{cursor:pointer!important;touch-action:manipulation!important}';
+  style.textContent='html{background:#02090b!important}body:not(.locked){background-image:url("/قلعة%20زمردية%20تحت%20ضوء%20القمر.png")!important;background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important;background-color:#02090b!important}';
   document.head.appendChild(style);
 }
 function removeLegacySoundNode(id){const el=document.getElementById(id);if(!el||el.closest('#loginOverlay'))return;try{if(typeof el.pause==='function'){el.pause();el.currentTime=0}}catch(_){}el.remove()}
@@ -102,19 +95,18 @@ function removeOldSeaSoundControl(){
   document.querySelectorAll('.video-top-container-fixed,#sakSecondStreamCorner,#sakakerVideoSlot').forEach(root=>root.querySelectorAll('button,[role="button"],span,[title],[aria-label],[id],[class]').forEach(el=>{if(el.closest('#loginOverlay')||el.id==='sakSiteSoundBtn'||el.id==='sakSiteBackgroundBtn'||el.matches('video,iframe'))return;const ownText=[...el.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent||'').join(' ').trim();const meta=((el.id||'')+' '+(typeof el.className==='string'?el.className:'')+' '+(el.getAttribute('title')||'')+' '+(el.getAttribute('aria-label')||'')+' '+ownText).replace(/\s+/g,' ').trim();if(/sound|audio|mute|volume|speaker|صوت|🔊|🔇|🔈|🔉|🎵|🎶|🌊/i.test(meta))el.remove()}));
 }
 function visibleRect(el){if(!el)return null;const style=getComputedStyle(el);if(style.display==='none'||style.visibility==='hidden'||style.opacity==='0')return null;const r=el.getBoundingClientRect();return r.width<2||r.height<2?null:r}
-function placeSiteSoundAboveClock(){
-  if(isLocked())return;const btn=document.getElementById('sakSiteSoundBtn');if(!btn)return;
-  const controls=[...document.querySelectorAll('button,[role="button"],a,[tabindex]')].filter(el=>el!==btn&&!el.closest('#loginOverlay')&&!el.closest('#sakakerAllIconsDock')&&!el.closest('[role="dialog"],dialog')&&visibleRect(el));
-  const languageControl=controls.find(el=>/language|switch language|تبديل اللغة|تغيير اللغة|التبديل إلى|switch to english|\benglish\b|\barabic\b|العربية|^\s*EN\s*$/i.test(((el.id||'')+' '+(typeof el.className==='string'?el.className:'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.getAttribute('title')||'')+' '+(el.textContent||'')).replace(/\s+/g,' ').trim()));
-  const btnWidth=Math.max(btn.offsetWidth||150,120),btnHeight=Math.max(btn.offsetHeight||44,38);let left=8,top=window.innerHeight-btnHeight-10;const languageRect=languageControl&&visibleRect(languageControl);
-  if(languageRect){left=languageRect.left>window.innerWidth/2?languageRect.left-btnWidth-8:languageRect.right+8;top=languageRect.top+languageRect.height/2-btnHeight/2}else{const paymentRect=visibleRect(document.getElementById('sakGlobalPayment'));if(paymentRect){left=paymentRect.right+10;top=paymentRect.top-btnHeight-17}}
-  left=Math.max(8,Math.min(window.innerWidth-btnWidth-8,left));top=Math.max(8,Math.min(window.innerHeight-btnHeight-8,top));btn.style.setProperty('position','fixed','important');btn.style.setProperty('left',Math.round(left)+'px','important');btn.style.setProperty('right','auto','important');btn.style.setProperty('top',Math.round(top)+'px','important');btn.style.setProperty('bottom','auto','important');btn.style.setProperty('transform','none','important');
+function placeSiteSoundAboveClock(){}
+function updateSiteBackgroundButton(){}
+async function startSiteBackgroundSound(){return false}
+function ensureSiteSoundButton(){return null}
+function ensureSiteBackground(){installSiteBackgroundStyle()}
+function syncSiteBackgroundLock(){
+ if(isLocked())return;
+ installSiteBackgroundStyle();
+ loadVisitorCounterModule();ensureCastleRatingLauncher();loadPaymentClock();watchFacebookEmbeds();
+ ensureCastleTourLauncher();ensureCastleStoriesLauncher();ensureTitanicShipLauncher();hideFacebookLaunchers();
+ rebuildIconAppearance();installRadioPopupLauncher();removeOldSeaSoundControl();
 }
-function updateSiteBackgroundButton(){const btn=document.getElementById('sakSiteBackgroundBtn'),soundBtn=document.getElementById('sakSiteSoundBtn'),video=document.getElementById('sakSiteGeminiBackground');if(!video)return;const en=document.documentElement.lang==='en',playing=!video.paused&&!video.muted;if(btn){const label=en?'Page Background':'خلفية الصفحة';btn.setAttribute('aria-label',label);btn.title=label;btn.dataset.sound=playing?'on':'off';if(!btn.classList.contains('sak-ostrich-icon'))btn.textContent=playing?'🔊':'🎬'}if(soundBtn){soundBtn.dataset.sound=playing?'on':'off';soundBtn.setAttribute('aria-pressed',playing?'true':'false');const label=playing?(en?'Background sound is on':'صوت الخلفية يعمل'):(en?'Turn on background sound':'تشغيل صوت الخلفية');soundBtn.setAttribute('aria-label',label);soundBtn.title=label;soundBtn.textContent=playing?(en?'Background sound':'صوت الخلفية'):(en?'Turn on sound':'تشغيل الصوت');requestAnimationFrame(placeSiteSoundAboveClock)}}
-async function startSiteBackgroundSound(force=false){const video=document.getElementById('sakSiteGeminiBackground');if(!video||isLocked())return false;video.volume=1;if(siteSoundUserMuted&&!force){video.muted=true;try{await video.play()}catch(_){}updateSiteBackgroundButton();return false}video.muted=false;try{await video.play();updateSiteBackgroundButton();return true}catch(_){video.muted=true;try{await video.play()}catch(__){}updateSiteBackgroundButton();return false}}
-function ensureSiteSoundButton(video){let soundBtn=document.getElementById('sakSiteSoundBtn');if(soundBtn)return soundBtn;soundBtn=document.createElement('button');soundBtn.id='sakSiteSoundBtn';soundBtn.type='button';soundBtn.dataset.sound='off';soundBtn.setAttribute('aria-pressed','false');soundBtn.addEventListener('click',async e=>{e.preventDefault();e.stopPropagation();if(isLocked())return;const currentlyOn=!video.paused&&!video.muted;if(currentlyOn){siteSoundUserMuted=true;video.muted=true;try{await video.play()}catch(_){}}else{siteSoundUserMuted=false;await startSiteBackgroundSound(true)}updateSiteBackgroundButton()});document.body.appendChild(soundBtn);requestAnimationFrame(placeSiteSoundAboveClock);return soundBtn}
-function ensureSiteBackground(){if(!document.body)return;installSiteBackgroundStyle();if(isLocked()||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData)return;removeOldSeaSoundControl();let video=document.getElementById('sakSiteGeminiBackground');if(!video){video=document.createElement('video');video.id='sakSiteGeminiBackground';video.src=SITE_BG_SRC;video.autoplay=true;video.loop=true;video.playsInline=true;video.preload='metadata';video.muted=true;video.defaultMuted=true;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');video.setAttribute('aria-hidden','true');document.body.prepend(video);video.addEventListener('play',updateSiteBackgroundButton);video.addEventListener('pause',updateSiteBackgroundButton);video.addEventListener('volumechange',updateSiteBackgroundButton)}if(video.dataset.sakFallbackHandlers!=='1'){video.dataset.sakFallbackHandlers='1';video.addEventListener('loadeddata',()=>{video.dataset.ready='true';video.removeAttribute('data-failed')});video.addEventListener('playing',()=>{video.dataset.ready='true';video.removeAttribute('data-failed')});video.addEventListener('error',()=>{video.dataset.failed='true';video.dataset.ready='false';video.pause()})}ensureSiteSoundButton(video);let btn=document.getElementById('sakSiteBackgroundBtn');if(!btn){btn=document.createElement('button');btn.id='sakSiteBackgroundBtn';btn.type='button';btn.textContent='🎬';btn.setAttribute('aria-label','خلفية الصفحة');btn.title='خلفية الصفحة';btn.addEventListener('click',async e=>{e.preventDefault();e.stopPropagation();if(video.paused||video.muted){siteSoundUserMuted=false;await startSiteBackgroundSound(true)}else{siteSoundUserMuted=true;video.muted=true;try{await video.play()}catch(_){}updateSiteBackgroundButton()}});document.body.appendChild(btn)}video.muted=true;video.loop=true;video.playsInline=true;video.play().catch(()=>{});updateSiteBackgroundButton();requestAnimationFrame(placeSiteSoundAboveClock)}
-function syncSiteBackgroundLock(){let video=document.getElementById('sakSiteGeminiBackground');if(isLocked()){if(video)video.pause();return}loadVisitorCounterModule();ensureCastleRatingLauncher();loadPaymentClock();watchFacebookEmbeds();if(!video){ensureSiteBackground();video=document.getElementById('sakSiteGeminiBackground');if(!video)return}video.muted=true;video.loop=true;video.playsInline=true;video.play().catch(()=>{});updateSiteBackgroundButton();ensureCastleTourLauncher();ensureCastleStoriesLauncher();ensureTitanicShipLauncher();hideFacebookLaunchers();rebuildIconAppearance();installRadioPopupLauncher();removeOldSeaSoundControl();requestAnimationFrame(placeSiteSoundAboveClock);updateSiteBackgroundButton()}
 function validCandidate(el){return !!el&&!el.closest(EXCLUDED)&&!el.closest('dialog')}
 function firstCandidate(selectors){for(const selector of selectors||[]){const found=[...document.querySelectorAll(selector)].find(validCandidate);if(found)return found}return null}
 function findUtilityItem(info){const item=typeof info.finder==='function'?info.finder():firstCandidate(info.selectors);return validCandidate(item)?item:null}
