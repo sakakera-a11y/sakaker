@@ -89,10 +89,9 @@ function install(){
   new MutationObserver(records=>{
    for(const record of records)for(const node of record.addedNodes){
     if(node.nodeType!==1)continue;
-    if(RETIRED.includes(node.id)){try{node.pause?.();}catch(_){}node.removeAttribute?.('src');node.remove?.();}
-    else removeOldMainVideos(node);
+    if(RETIRED.includes(node.id)){try{node.pause?.();}catch(_){}node.querySelectorAll?.('source').forEach(source=>source.remove());node.removeAttribute?.('src');node.remove?.();}
+    else if(RETIRED.some(id=>node.querySelector?.('#'+id)))removeOldMainVideos(node);
    }
-   if(!isLogin())sync();
   }).observe(document.documentElement,{childList:true,subtree:true});
   new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
   new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
