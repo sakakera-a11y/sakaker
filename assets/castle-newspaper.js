@@ -1,11 +1,11 @@
 (()=>{'use strict';
-const SAK_NEWSPAPER_BUILD='20261224-paper-action';
+const SAK_NEWSPAPER_BUILD='20261224-pair';
 if(window.__sakCastleNewspaperBuild===SAK_NEWSPAPER_BUILD)return;
 window.__sakCastleNewspaperLoaded=true;window.__sakCastleNewspaperBuild=SAK_NEWSPAPER_BUILD;
 const $=id=>document.getElementById(id);
 let language=(()=>{try{const saved=localStorage.getItem('sakCastleNewspaperLang');if(saved==='en'||saved==='ar')return saved;}catch(_){}const page=String(document.documentElement.lang||'').toLowerCase();return page.startsWith('en')?'en':'ar';})();
 const enText={
-'صحيفة القلعة':'Castle Newspaper','الكلمات':'Words','الفروقات':'Differences','هل تعلم؟':'Did you know?','الألغاز':'Riddles','اختبر معلوماتك':'Test Your Knowledge','ابدأ الألغاز':'Start riddles','ابدأ الاختبار':'Start quiz','أخبار القلعة':'Castle News','الأخبار':'News','الكلمات المتقاطعة':'Weekly Crossword','الاختلافات الأسبوعية':'Weekly Differences','هل تعلم؟':'Did you know?','إغلاق':'Close','عاجل':'Ajel','BBC News · World':'BBC News · World','تعذر الاتصال بمصادر الأخبار الآن. حاول التحديث بعد قليل.':'Could not connect to news sources. Please try again shortly.','جارٍ فتح الصحيفة…':'Opening the newspaper…','مصدر الخبر':'News source',
+'صحيفة القلعة':'Castle Newspaper','الكلمات':'Words','الفروقات':'Differences','هل تعلم؟':'Did you know?','تحدي الكلمتين':'Two-Word Challenge','الألغاز':'Riddles','اختبر معلوماتك':'Test Your Knowledge','ابدأ الألغاز':'Start riddles','ابدأ الاختبار':'Start quiz','أخبار القلعة':'Castle News','الأخبار':'News','الكلمات المتقاطعة':'Weekly Crossword','الاختلافات الأسبوعية':'Weekly Differences','هل تعلم؟':'Did you know?','إغلاق':'Close','عاجل':'Ajel','BBC News · World':'BBC News · World','تعذر الاتصال بمصادر الأخبار الآن. حاول التحديث بعد قليل.':'Could not connect to news sources. Please try again shortly.','جارٍ فتح الصحيفة…':'Opening the newspaper…','مصدر الخبر':'News source',
 'أخبار الموقع':'Site News','الكل':'All','السعودية':'Saudi Arabia','العالم':'World','الاقتصاد':'Business','الرياضة':'Sports','التقنية':'Technology','الثقافة والفنون':'Arts & Culture','العلوم':'Science','الترفيه':'Entertainment',
 'جارٍ التحديث…':'Updating…','تحديث الأخبار':'Refresh News','آخر تحديث: ':'Last updated: ','مصادر الصحيفة':'Newspaper sources',
 'جارٍ جلب الأخبار من المصادر…':'Loading headlines from sources…','لا توجد أخبار متاحة حالياً؛ حاول التحديث لاحقاً.':'No headlines are available right now. Please try again later.',
@@ -232,12 +232,23 @@ function styles(){
 '#sakCastleNewspaperDialog .cn-tabs button,#sakCastleNewspaperDialog .cn-refresh,#sakCastleNewspaperDialog .cn-close,#sakCastleNewspaperDialog .cn-action{background:linear-gradient(120deg,#ffd0d0,#d2f0d2)!important;border:1px solid #bd8585!important;color:#111!important;-webkit-text-fill-color:#111!important}',
 '#sakCastleNewspaperDialog .cn-tabs button[aria-pressed=true]{background:linear-gradient(120deg,#f4aaaa,#a9dcae)!important;color:#111!important}',
 '#sakCastleNewspaperDialog input{background:#fff!important;color:#111!important;border-color:#bd8585!important}',
+`#sakCastleNewspaperDialog #cnMainTabs{flex-wrap:wrap;justify-content:center}
+#sakCastleNewspaperDialog #cnMainTabs button{white-space:normal;max-width:100%}
+#sakCastleNewspaperDialog .cn-pair{max-width:520px;margin:auto;text-align:center;color:#142c39}
+#sakCastleNewspaperDialog .cn-pair button{color:#143443;background:#fffefa;border:1px solid #628982;border-radius:14px;padding:9px;margin:3px;font:inherit;cursor:pointer}
+#sakCastleNewspaperDialog .cn-pair>button{display:block;width:100%;margin:6px auto}
+#sakCastleNewspaperDialog .cn-pair button[aria-pressed=true],#sakCastleNewspaperDialog .cn-pair div button:first-child{background:#125957;color:white}
+#sakCastleNewspaperDialog .cn-pair-grid{display:grid;gap:5px;margin:18px auto 0}
+#sakCastleNewspaperDialog .cn-pair-grid input{box-sizing:border-box;min-width:0;width:100%;height:auto;aspect-ratio:1;padding:0;text-align:center;border:2px solid #568987!important;border-radius:10px;font:bold 24px sans-serif;text-transform:uppercase}
+#sakCastleNewspaperDialog .cn-pair-grid input:first-child{background:#ffda65!important;border-color:#995900!important}
+#sakCastleNewspaperDialog .cn-pair-grid input:focus{outline:3px solid #155ab4;outline-offset:1px}
+#sakCastleNewspaperDialog .cn-pair [role=status]{min-height:1.5em;margin:6px}`,
 ].join('');
 }
 function dialog(){
  let d=$('sakCastleNewspaperDialog');if(d)return d;
  d=document.createElement('dialog');d.id='sakCastleNewspaperDialog';d.dir='rtl';
- d.innerHTML='<div class="cn-head"><h2>📰 صحيفة القلعة</h2><div style="display:flex;gap:8px;align-items:center"><button id="cnLangToggle" class="cn-close" type="button">English</button><button class="cn-close" type="button" aria-label="إغلاق">×</button></div></div><div class="cn-body"><div class="cn-tabs" id="cnMainTabs"><button data-tab="crossword" aria-pressed="true">الكلمات</button><button data-tab="differences" aria-pressed="false">الفروقات</button><button data-tab="knowledge" aria-pressed="false">هل تعلم؟</button><button data-tab="riddles" aria-pressed="false">الألغاز</button><button data-tab="quiz" aria-pressed="false">اختبر معلوماتك</button></div><section id="cnPanel"></section></div>';
+ d.innerHTML='<div class="cn-head"><h2>📰 صحيفة القلعة</h2><div style="display:flex;gap:8px;align-items:center"><button id="cnLangToggle" class="cn-close" type="button">English</button><button class="cn-close" type="button" aria-label="إغلاق">×</button></div></div><div class="cn-body"><div class="cn-tabs" id="cnMainTabs"><button data-tab="crossword" aria-pressed="true">الكلمات</button><button data-tab="differences" aria-pressed="false">الفروقات</button><button data-tab="knowledge" aria-pressed="false">هل تعلم؟</button><button data-tab="riddles" aria-pressed="false">الألغاز</button><button data-tab="pair" aria-pressed="false">تحدي الكلمتين</button><button data-tab="quiz" aria-pressed="false">اختبر معلوماتك</button></div><section id="cnPanel"></section></div>';
  document.body.appendChild(d);d.querySelector('.cn-close[aria-label="إغلاق"]').addEventListener('click',()=>d.close());d.querySelector('#cnLangToggle').addEventListener('click',()=>setLanguage(language==='ar'?'en':'ar'));d.addEventListener('click',e=>{if(e.target===d)d.close();});
  d.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));applyLanguage(d);setLanguage(language);return d;
 }
@@ -268,7 +279,7 @@ function open(){styles();const d=dialog();applyNewspaperPalette(d);if(!d.open){t
    or legacy launcher mount timing. Use the same tab controls as the user. */
 window.sakakerOpenCastleNewspaper=function(tab='crossword'){
  if(document.body.classList.contains('locked'))return false;
- if(!['crossword','differences','knowledge','riddles','quiz'].includes(tab))return false;
+ if(!['crossword','differences','knowledge','riddles','pair','quiz'].includes(tab))return false;
  open();
  if(tab!=='crossword'){
   const target=$('sakCastleNewspaperDialog')?.querySelector('[data-tab="'+tab+'"]');
@@ -1427,7 +1438,124 @@ function renderWeeklyActivity(p,type){
  p.replaceChildren(box);
 }
 function renderNewspaperRiddles(p){renderWeeklyActivity(p,'riddles');}
-function showTab(tab){tabButton(tab);const p=$('cnPanel');p.replaceChildren();if(tab==='news'){category='all';renderNews();}else if(tab==='crossword'){p.setAttribute('data-crossword-host','');}else if(tab==='differences')differences(p);else if(tab==='knowledge')knowledge(p);else if(tab==='riddles'){renderNewspaperRiddles(p);}else if(tab==='quiz'){renderWeeklyActivity(p,'quiz');}applyLanguage(p);window.dispatchEvent(new CustomEvent('sak:castle-tab-change',{detail:{tab}}));}
+const englishPairs=[
+ ['sky','Where clouds float','ship','A large vessel at sea'],
+ ['book','A story with pages','bee','An insect that makes honey'],
+ ['moon','Earth’s natural satellite','map','A drawing that shows places'],
+ ['rain','Water falling from clouds','rose','A flower with thorns'],
+ ['tree','A plant with a trunk','train','It runs on rails'],
+ ['fish','An animal with gills','fork','A utensil with prongs'],
+ ['star','A point of light in the night sky','snow','Frozen flakes falling from clouds'],
+ ['door','An entrance with hinges','duck','A bird that quacks'],
+ ['apple','A fruit used in cider','ant','A small insect that lives in a colony'],
+ ['cat','A pet that purrs','clock','It tells time'],
+ ['lamp','A light on a desk','leaf','A green part of a plant'],
+ ['pen','It writes in ink','pear','A fruit with a narrow top and round base'],
+ ['wind','Moving air','wolf','A wild canine that howls'],
+ ['kite','It flies on a string','key','It opens a lock'],
+ ['hat','You wear it on your head','horse','An animal you can ride in a saddle'],
+ ['nest','A bird’s home','nose','You smell with it'],
+ ['ice','Frozen water','ink','Liquid in a pen'],
+ ['egg','It has a yolk','eye','You see with it'],
+ ['boat','A small watercraft','bird','An animal with feathers'],
+ ['sun','The star nearest Earth','sock','You wear it inside a shoe'],
+ ['road','A path for cars','ring','Jewelry for a finger'],
+ ['drum','You strike it to make a beat','dog','A pet that barks'],
+ ['goat','A farm animal that bleats','grape','A fruit that grows in bunches'],
+ ['hand','It has a palm and fingers','honey','Sweet food made by bees'],
+ ['tent','A shelter for camping','tiger','A striped big cat'],
+ ['bear','A large mammal that may hibernate','bread','A loaf from a bakery'],
+ ['cloud','A mass of droplets in the sky','chair','A seat with a back'],
+ ['fox','A wild canine with a bushy tail','frog','An amphibian that croaks'],
+ ['lion','A big cat with a mane','lake','A body of water surrounded by land'],
+ ['plane','A winged vehicle','piano','An instrument with black and white keys']
+];
+const pairLetters=s=>Array.from(s.normalize('NFC').toLowerCase().replace(/[^a-zء-غف-يٱ]/gu,''));
+const pairKey=s=>pairLetters(s).join('').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي');
+async function renderPair(panel){
+ const en=language==='en', date=day(), section=document.createElement('section');
+ section.className='cn-pair';
+ section.textContent=en?'Loading…':'جارٍ التحميل…';
+ panel.append(section);
+ const offset=Math.floor((Date.parse(date)-Date.parse('2026-12-24'))/86400000);
+ const cycle=n=>((offset%n)+n)%n;
+ let data;
+ if(en)data=englishPairs[cycle(englishPairs.length)];
+ else try{
+  const response=await fetch('/assets/castle-newspaper-30-days.json?v=20261213-content30-v1',{cache:'no-cache'});
+  if(!response.ok)throw Error();
+  const {days}=await response.json();
+  const entry=days.find(d=>d.date===date)||days[(cycle(days.length)+11)%days.length];
+  const {across:a,down:b}=entry.words;
+  data=[a.answer,a.clue,b.answer,b.clue];
+ }catch{
+  section.textContent='تعذر تحميل التحدي. ';
+  const retry=document.createElement('button');retry.textContent='إعادة المحاولة';
+  retry.onclick=()=>showTab('pair');section.append(retry);return;
+ }
+ if(!section.isConnected)return;
+ const [a,ac,b,bc]=data, words=[pairLetters(a),pairLetters(b)];
+ const labels=en?['Across','Down']:['أفقي','عمودي'];
+ section.replaceChildren();
+ function add(tag,text,parent=section){
+  const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;
+ }
+ add('h3',en?'Two-Word Challenge':'تحدي الكلمتين');
+ add('p',en?'Both words start in the gold square. Choose a clue to switch direction.':'تبدأ الكلمتان من المربع الذهبي. اختر التلميح لتغيير الاتجاه.');
+ const clues=[ac,bc].map((text,i)=>add('button', (i?'↓ ':en?'→ ':'← ')+labels[i]+' · '+text));
+ const grid=add('div','');grid.className='cn-pair-grid';grid.dir=en?'ltr':'rtl';
+ grid.style.gridTemplateColumns='repeat('+words[0].length+',minmax(0,1fr))';
+ grid.style.maxWidth=(words[0].length*54)+'px';
+ let direction=0;
+ const rows=[[],[]];
+ const status=add('p','');status.setAttribute('role','status');
+ const actions=add('div','');
+ const check=add('button',en?'Check answers':'تحقق من الكلمتين',actions);
+ const reset=add('button',en?'Clear':'مسح الإجابات',actions);
+ function select(i){
+  direction=i;
+  clues.forEach((c,k)=>c.setAttribute('aria-pressed',String(k===i)));
+ }
+ words.forEach((letters,i)=>{
+  letters.forEach((_,j)=>{
+   if(i===1&&!j){rows[i].push(rows[0][0]);return;}
+   const box=add('input','',grid);rows[i].push(box);
+   box.autocomplete='off';box.spellcheck=false;box.maxLength=1;
+   box.style.gridArea=(i?j+1:1)+' / '+(i?1:j+1);
+   box.setAttribute('aria-label',j?labels[i]+' '+(j+1):(en?'Shared first letter':'الحرف الأول المشترك'));
+   box.onfocus=()=>{if(j)select(i);box.select()};
+   box.onclick=()=>box.select();
+   box.oninput=e=>{
+    if(e.isComposing)return;
+    const letter=pairLetters(box.value)[0];
+    box.value=letter||'';status.textContent='';
+    if(letter)(rows[direction][j+1]||(direction===0?rows[1][1]:null))?.focus();
+   };
+   box.onkeydown=e=>{
+    const delta={ArrowUp:[1,-1],ArrowDown:[1,1],ArrowRight:[0,en?1:-1],ArrowLeft:[0,en?-1:1]}[e.key];
+    if(delta&&(!j||delta[0]===i)){
+     e.preventDefault();select(delta[0]);rows[direction][j+delta[1]]?.focus();
+    }else if(e.key==='Backspace'&&!box.value&&j){
+     e.preventDefault();rows[i][j-1].focus();
+    }else if(e.key==='Enter')check.click();
+   };
+  });
+  clues[i].onclick=()=>{select(i);(rows[i].find(x=>!x.value)||rows[i][0]).focus()};
+ });
+ select(0);
+ check.onclick=()=>{
+  const missing=rows.flat().find(x=>!x.value);
+  if(missing){status.textContent=en?'Fill every square.':'أكمل جميع الخانات.';missing.focus();return;}
+  const ok=rows.every((row,i)=>pairKey(row.map(x=>x.value).join(''))===pairKey(words[i].join('')));
+  status.textContent=ok?(en?'Well done! Both words are correct.':'أحسنت! الكلمتان صحيحتان.'):(en?'Check both clues and try again.':'راجع التلميحين وحاول مرة أخرى.');
+  if(ok){check.disabled=true;rows.flat().forEach(x=>x.readOnly=true);}
+ };
+ reset.onclick=()=>{
+  rows.flat().forEach(x=>{x.value='';x.readOnly=false});
+  check.disabled=false;status.textContent='';select(0);rows[0][0].focus();
+ };
+}
+function showTab(tab){tabButton(tab);const p=$('cnPanel');p.replaceChildren();p.removeAttribute('data-crossword-host');if(tab==='pair')renderPair(p);else if(tab==='news'){category='all';renderNews();}else if(tab==='crossword'){p.setAttribute('data-crossword-host','');}else if(tab==='differences')differences(p);else if(tab==='knowledge')knowledge(p);else if(tab==='riddles'){renderNewspaperRiddles(p);}else if(tab==='quiz'){renderWeeklyActivity(p,'quiz');}applyLanguage(p);window.dispatchEvent(new CustomEvent('sak:castle-tab-change',{detail:{tab}}));}
 function scene(alt){
  const variant=Number(day().replace(/-/g,''))%3,sky=['#a9dbe5','#d8c9ed','#f4d6b8'][variant],grass=['#74aa71','#829ac0','#85ae8c'][variant],wall=['#d9c49b','#d7c5dc','#e5d1a5'][variant];
  const sun=alt?'':'<circle cx="260" cy="35" r="16" fill="#ffe48b"/>',cloud=alt?'':'<path d="M35 47 Q28 31 45 28 Q54 10 70 27 Q88 24 91 43Z" fill="#fff"/>',flag=alt?'':'<path d="M160 20 L160 4 L180 10 L160 15Z" fill="#e24b65"/>',door=alt?'#4b8a8d':'#6d3d29';
