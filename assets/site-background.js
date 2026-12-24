@@ -9,6 +9,9 @@ function removeVideo(){
  const old=video;video=null;
  old.pause();old.removeAttribute('src');old.load();old.remove();
 }
+function showPoster(){
+ if(video)video.dataset.ready='false';
+}
 function sync(){
  if(document.body.classList.contains('locked')){removeVideo();failed=false;return;}
  if(motion.matches||navigator.connection?.saveData){removeVideo();return;}
@@ -22,24 +25,31 @@ function sync(){
   else{
    const next=document.createElement('video');video=next;next.id=ID;
    next.muted=true;next.defaultMuted=true;next.loop=true;next.autoplay=true;next.playsInline=true;
-   next.preload='metadata';next.setAttribute('muted','');next.setAttribute('playsinline','');
-   next.setAttribute('webkit-playsinline','');next.setAttribute('aria-hidden','true');
-   next.setAttribute('tabindex','-1');next.disablePictureInPicture=true;
+   next.poster=POSTER;next.preload='metadata';
+   next.setAttribute('muted','');next.setAttribute('playsinline','');
+   next.setAttribute('webkit-playsinline','');next.setAttribute('poster',POSTER);
+   next.setAttribute('aria-hidden','true');next.setAttribute('tabindex','-1');
+   next.disablePictureInPicture=true;
    document.body.prepend(next);next.src=SRC;
   }
  }
  if(video&&!video.dataset.sakGeminiLifecycle){
   video.dataset.sakGeminiLifecycle='1';
   video.addEventListener('playing',()=>{if(video)video.dataset.ready='true';});
+  video.addEventListener('waiting',showPoster);
+  video.addEventListener('stalled',showPoster);
   video.addEventListener('error',()=>{if(video){failed=true;removeVideo();}});
  }
- if(video.paused){const current=video;current.play().catch(()=>{/* Keep the still artwork if autoplay is unavailable. */});}
+ if(video&&video.paused){
+  const current=video;
+  current.play().catch(()=>{showPoster();});
+ }
 }
 function install(){
  if(document.getElementById(STYLE)){sync();return;}
  const style=document.createElement('style');style.id=STYLE;
  style.textContent=`html{background:#02090b!important}
- /* Keep the existing still artwork as a fallback. No login styles change. */
+ /* The castle artwork remains visible until the video is actually playing. */
  html body:not(.locked){
   position:relative!important;isolation:isolate!important;
   background-color:#02090b!important;
@@ -55,11 +65,11 @@ function install(){
   width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;
   margin:0!important;padding:0!important;border:0!important;object-fit:cover!important;object-position:center!important;
   opacity:0!important;z-index:-2!important;pointer-events:none!important;transform:none!important;
+  transition:opacity .65s ease!important;
  }
  html body:not(.locked) > #${ID}[data-ready="true"]{opacity:1!important}
- html body.locked > #${ID}{display:none!important}
+ html body.locked > #${ID]{display:none!important}
  @media(prefers-reduced-motion:reduce){html body > #${ID}{display:none!important}}`;
- /* Append after legacy overrides; the negative z-index is inside the isolated body. */
  document.body.appendChild(style);
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
  document.addEventListener('visibilitychange',sync);
