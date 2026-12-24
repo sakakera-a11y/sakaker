@@ -1,4 +1,4 @@
-const CACHE = 'sakaker-static-v32-20261224-home-video-visible';
+const CACHE = 'sakaker-static-v33-20261224-home-video-selected';
 const CORE = [...new Set([
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png', '/ic_launcher_round.png',
@@ -42,7 +42,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || url.origin !== self.location.origin ||
       request.headers.has('Range') || request.headers.has('Authorization')) return;
   const isCore = CORE.includes(url.pathname) && !url.search;
-  const isStatic = ['style', 'script', 'image', 'font', 'manifest'].includes(request.destination);
+  const isStatic = ['style', 'script', 'image', 'font', 'manifest', 'video'].includes(request.destination);
   if (request.mode === 'navigate') {
     if (!isCore) return;
     event.respondWith((async () => {
