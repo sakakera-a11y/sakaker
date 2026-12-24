@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const POSTER='/قلعة%20زمردية%20تحت%20ضوء%20القمر.png';
-const RETIRED=['sakakerMainVideoBackground','sakakerSiteBirdsVideo'];
+const RETIRED=['sakakerMainVideoBackground','sakakerSiteBirdsVideo','sakSiteGeminiBackground'];
 const STYLE_ID='sakSiteStaticBackgroundOnly';
 function removeOldMainVideos(root=document){
  RETIRED.forEach(id=>root.querySelectorAll?.('#'+id).forEach(video=>{
