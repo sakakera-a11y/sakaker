@@ -120,6 +120,9 @@ assert(html.includes("retired=['sakakerMainVideoBackground','sakakerSiteBirdsVid
 const siteBackground=fs.readFileSync('assets/site-background.js','utf8');
 assert(siteBackground.includes("document.body.appendChild(style)"));
 assert(siteBackground.includes("/gemini_generated_video_5b142333.mp4"));
+new vm.Script(siteBackground);
+new vm.Script(fs.readFileSync('assets/final-three-icons.js','utf8'));
+assert(siteBackground.includes('z-index:-1!important'));
 assert(siteBackground.includes("prefers-reduced-motion:reduce"));
 assert(!siteBackground.includes('#loginOverlay{'),'The login overlay must not be restyled by the site background loader');
 assert(html.includes('window.sakLoadPayPalSDK=function()')&&html.includes('await (window.sakLoadPayPalSDK?.()||window.sakPayPalReady)'));
