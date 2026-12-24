@@ -36071,36 +36071,8 @@ html body:not(.locked) #sakLoginBackgroundVideo{
   pointer-events:none !important;
 }
 
-/* =========================================================
-   الموقع بعد الدخول: فيديو Dreamina الرئيسي فقط
-========================================================= */
-html body:not(.locked){
-  position:relative !important;
-  isolation:isolate !important;
-  min-height:100vh !important;
-}
-
-html body:not(.locked) #sakakerMainVideoBackground{
-  display:block !important;
-  visibility:visible !important;
-  position:fixed !important;
-  inset:0 !important;
-  width:100vw !important;
-  height:100dvh !important;
-  max-width:none !important;
-  max-height:none !important;
-  object-fit:cover !important;
-  object-position:center center !important;
-  z-index:-1 !important;
-  pointer-events:none !important;
-  background:#02090b !important;
-  filter:none !important;
-  transform:none !important;
-}
-
-html body:not(.locked) #sakakerMainVideoBackground.sak-bg-playing{
-  opacity:1 !important;
-}
+/* الموقع بعد الدخول: صورة القلعة الثابتة فقط؛ لا فيديو خلفية قديم. */
+html body:not(.locked){position:relative!important;isolation:isolate!important;min-height:100vh!important;}
 
 /* الدائرتان تبقيان ظاهرتين عند فتح المشغل */
 html body.sak-fixed-video-open .video-top-container-fixed,
@@ -36223,23 +36195,7 @@ html body:not(.locked) #sakakerBusinessAd{
 <script id="sakaker-feature-repair-update">
 (() => {
   'use strict';
-  /* رابط GitHub الخام، لا رابط صفحة المعاينة. */
-  const videoUrl = 'https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/%D8%B6%D8%B9_%D8%A7%D9%84%D8%A7%D9%85%D9%88%D8%A7%D8%AC_%D8%AA%D8%AA%D9%84%D8%A7%D8%B7%D9%85_%D9%88%D9%83%D8%B0%D9%84%D9%83_%D8%A7%D9%84%D8%B3%D9%81%D9%8A%D9%86.mp4';
-  function setVideoSource(video){
-    if(!video || video.dataset.sakakerNewBackground === '1') return;
-    video.dataset.sakakerNewBackground = '1';
-    video.muted = true; video.loop = true; video.autoplay = true; video.playsInline = true;
-    const source = video.querySelector('source');
-    if(source) source.src = videoUrl;
-    else video.src = videoUrl;
-    try { video.load(); video.play().catch(() => {}); } catch (_) {}
-  }
-  function refreshBackgrounds(){
-    setVideoSource(document.getElementById('sakLoginBackgroundVideo'));
-    setVideoSource(document.getElementById('sakakerMainVideoBackground'));
-  }
-  refreshBackgrounds();
-  new MutationObserver(refreshBackgrounds).observe(document.documentElement,{childList:true,subtree:true});
+  /* Login background is handled by the dedicated login-video controller. */
 
   /* لا لعب شبكي في Pong: تبقى فقط أزرار اللاعب والكمبيوتر المحلية. */
   document.getElementById('sakPongLobby')?.remove();
