@@ -120,10 +120,11 @@ assert(html.includes("retired=['sakakerMainVideoBackground','sakakerSiteBirdsVid
 const siteBackground=fs.readFileSync('assets/site-background.js','utf8');
 assert(siteBackground.includes("document.body.appendChild(style)"));
 assert(siteBackground.includes("قلعة%20زمردية%20تحت%20ضوء%20القمر.png"));
-assert(siteBackground.includes("sakSiteGeminiBackground"));\nassert(siteBackground.includes("const RETIRED=['sakakerMainVideoBackground','sakakerSiteBirdsVideo','sakSiteGeminiBackground']"));
+assert(siteBackground.includes("sakSiteGeminiBackground"));
+assert(siteBackground.includes("const RETIRED=['sakakerMainVideoBackground','sakakerSiteBirdsVideo','sakSiteGeminiBackground']"));
 const finalIcons=fs.readFileSync('assets/final-three-icons.js','utf8');
-assert(finalIcons.includes("sakSiteGeminiBackground"));
-assert(finalIcons.includes("/gemini_generated_video_5b142333.mp4"));
+assert(!finalIcons.includes("sakSiteGeminiBackground"));
+assert(!finalIcons.includes("/gemini_generated_video_5b142333.mp4"));
 assert(!finalIcons.includes("sakSiteBackgroundVideo"));
 new vm.Script(siteBackground);
 new vm.Script(finalIcons);
