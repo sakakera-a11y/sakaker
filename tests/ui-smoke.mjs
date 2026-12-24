@@ -168,7 +168,7 @@ try {
       const paperButton=page.locator('#sakCastleNewspaperLauncher');
       if(await paperButton.isVisible())addFailure(row,'newspaper visible on login');
       row.loginLayoutShift=await page.evaluate(()=>window.__sakLoginLayoutShifts.reduce((sum,value)=>sum+value,0));
-      row.loginStartup=row.loginStartup&&row.loginLayoutShift<=0.15&&!lockedRequests.some(url=>url.includes('gemini_video_birds_login.mp4')||url.includes('paypal.com/sdk/js'));
+      row.loginStartup=row.loginStartup&&row.loginLayoutShift<=0.15&&!lockedRequests.some(url=>url.includes('gemini_video_birds_login.mp4')||url.includes('gemini_generated_video_5b142333.mp4')||url.includes('paypal.com/sdk/js'));
       await page.evaluate(() => {
         document.body.classList.remove("locked");
         const login = document.getElementById("loginOverlay");
@@ -177,6 +177,14 @@ try {
           login.setAttribute("aria-hidden", "true");
         }
       });
+      await page.waitForFunction(() => !!document.getElementById('sakSiteGeminiBackground'), null, { timeout: 10000 });
+      row.siteBackground = await page.evaluate(() => {
+        const v=document.getElementById('sakSiteGeminiBackground'), r=v.getBoundingClientRect(), style=getComputedStyle(v);
+        return !!v && v.getAttribute('src')==='/gemini_generated_video_5b142333.mp4' && v.muted && v.loop && v.playsInline &&
+          style.objectFit==='cover' && style.pointerEvents==='none' && r.width>=innerWidth-1 && r.height>=innerHeight-1 &&
+          !document.querySelector('#sakakerMainVideoBackground,#sakakerSiteBirdsVideo');
+      });
+      if(!row.siteBackground)addFailure(row,'signed-in video background configuration or sizing failed');
       await page.waitForFunction(() => !!window.SakakerLauncherRegistry, null, { timeout: 10000 });
       await page.evaluate(() => window.SakakerLauncherRegistry.refresh());
       await page.waitForTimeout(800);
