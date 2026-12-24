@@ -10,14 +10,29 @@ let vertices=0,meshCount=0;for(const model of models){assert.equal(model.p.userD
 assert.ok(models.every(m=>m.head.getObjectByName('Illustrated anime face')));const coach=SakFootballPlayers.create(3,{coach:true});assert.equal(coach.p.userData.role,'coach');assert.equal(coach.p.userData.portraitPath,'/file_0000000007f08210880b8da48b007e8a.png');assert.equal(coach.head.getObjectByName('Illustrated anime face').userData.portraitPath,coach.p.userData.portraitPath);assert.equal(coach.arms.length,2);assert.equal(coach.legs.length,2);const womanCoach=SakFootballPlayers.create(14,{coach:true});assert.equal(womanCoach.gender,'woman');assert.equal(womanCoach.p.userData.role,'coach');assert.equal(womanCoach.p.userData.portraitPath,'/assets/football/emerald-coach.webp?v=1');assert.equal(womanCoach.arms.length,2);assert.equal(womanCoach.legs.length,2);assert.equal(womanCoach.head.getObjectByName('Illustrated anime face').userData.portraitPath,womanCoach.p.userData.portraitPath);for(let k=0;k<22;k++){const keeper=models[Math.floor(k/11)*11].p.scale.y;assert.ok(models[k].p.scale.y/keeper>.85&&models[k].p.scale.y/keeper<1.15);}assert.ok(vertices>100000&&vertices<1500000);assert.ok(meshCount<380);console.log('22 articulated original models; men/women rigs and finite geometry passed:',vertices,'vertices,',meshCount,'meshes');
 
 
-// Visual rig contracts: shared cel material, 44 ankle joints, original portrait IDs.
+// Visual rig contracts: team-specific materials, 44 ankle joints, original portrait IDs.
 const motion=require('../assets/football/motion.js');
 for(const model of models){
  assert.equal(model.p.userData.artStyle,'cinematic-anime');
  assert.ok(model.legs.every(leg=>leg.length===3&&leg[2].parent===leg[1]));
  assert.equal(model.body.position.y,.94);
- let celMeshes=0;model.p.traverse(node=>{if(node.material?.isMeshToonMaterial){celMeshes++;assert.ok(node.material.gradientMap.isDataTexture);}});
- assert.ok(celMeshes>=9);
+ let shadedMeshes=0;
+ model.p.traverse(node=>{
+  if(!node.isMesh||node.material?.isMeshBasicMaterial)return;
+  const mat=node.material;
+  assert.equal(mat.vertexColors,true);
+  if(model.gender==='woman'){
+   assert.ok(mat.isMeshStandardMaterial);
+   assert.equal(mat.name,'Natural realistic player skin');
+   assert.equal(mat.roughness,.82);
+   assert.equal(mat.metalness,0);
+  }else{
+   assert.ok(mat.isMeshToonMaterial);
+   assert.ok(mat.gradientMap.isDataTexture);
+  }
+  shadedMeshes++;
+ });
+ assert.ok(shadedMeshes>=9);
 }
 function frameAt(hz){const state=motion.createState(9),q={id:9,angle:0,vx:0,vz:7,action:'',actionTime:0};
  for(let i=0;i<hz*3;i++)motion.update(state,q,1/hz,1/hz);
@@ -55,11 +70,20 @@ const rightFeint=motion.actionPose('feintRight',.36,baseline),leftFeint=motion.a
 console.log('Portrait expression switching, blink staggering, mirrored feints and render-only team celebration passed.');
 const rightDive=motion.actionPose('diveRight',1.65*.75,baseline),leftDive=motion.actionPose('diveLeft',1.65*.75,baseline,true);
 assert.ok(rightDive.lift>.45&&rightDive.roll<-.9&&leftDive.roll>.9);
+const sharedSkin=new Set();
 for(const model of models.filter(m=>m.gender==='woman')){
  assert.equal(model.p.userData.artVariant,'illustrated-cel');
- let cel=0;model.p.traverse(node=>{if(node.isMesh&&node.material.customProgramCacheKey()==='emerald-ink-cel-v1')cel++;});assert.ok(cel>5);
+ let skinMeshes=0;
+ model.p.traverse(node=>{
+  if(node.isMesh&&node.material.isMeshStandardMaterial){
+   sharedSkin.add(node.material);
+   skinMeshes++;
+  }
+ });
+ assert.ok(skinMeshes>5);
 }
-console.log('Mirrored diving animation and shared original ink-cel materials for all 11 women passed.');
+assert.equal(sharedSkin.size,1);
+console.log('Mirrored diving animation and shared skin material for all 11 women passed.');
 const neutral=Object.fromEntries(motion.channels.map(ch=>[ch,0]));
 for(const [model,action,mirror,fraction] of [[models[0],'diveRight',false,.5],[models[11],'diveLeft',true,.5],[models[4],'slide',false,.5],[models[15],'slide',true,.5]]){
  const clip=motion.CLIPS[action],k=motion.actionPose(action,clip.duration*(1-fraction),neutral,mirror);
