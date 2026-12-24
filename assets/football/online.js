@@ -41,6 +41,53 @@ class Link{
  }
  close(){clearTimeout(this.disconnectTimer);++this.micGeneration;this.mic?.getTracks().forEach(t=>t.stop());this.mic=null;if(this.channel){this.channel.onclose=null;this.channel.onerror=null;this.channel.close();}if(this.pc){this.pc.onconnectionstatechange=null;this.pc.ontrack=null;this.pc.close();}this.channel=null;this.pc=null;this.role='';this.onAudio(null);}
 }
+// Use only after signalling succeeded but the direct data channel did not open.
+class GameRelay {
+ constructor(session,side,onMessage,onStatus,request=roomRequest){
+  this.session=session;this.role=side;this.onMessage=onMessage;this.onStatus=onStatus;
+  this.request=request;this.seq=0;this.received=0;this.pending=null;this.active=false;this.lastState=null;
+  this.controller=new AbortController();this.lastSeen=Date.now();
+ }
+ send(data){
+  if(this.controller.signal.aborted)return;
+  if(data.type==='input'){
+   const input={...data.input};
+   for(const key of ['shoot','pass','switch','lob','skill'])if(this.pending?.input?.[key])input[key]=true;
+   this.pending={type:'input',input};
+  }else this.pending=this.lastState=data;
+ }
+ async pump(){
+  const signal=this.controller.signal;
+  if(signal.aborted)return;
+  const start=Date.now(),data=this.pending||this.lastState||{type:'ready'};
+  this.pending=null;
+  try{
+   const {packet}=await this.request('exchange',{id:this.session.id,access:this.session.access,side:this.role,packet:{...data,seq:++this.seq}},signal);
+   if(signal.aborted)return;
+   if(packet&&packet.seq>this.received){
+    this.lastSeen=Date.now();this.received=packet.seq;
+    if(!this.active){this.active=true;this.onStatus('connected');}
+    if(packet.type!=='ready')this.onMessage(packet);
+    if(packet.state?.done)this.finished=true;
+   }
+  }catch{
+   if(signal.aborted)return;
+   if(!this.pending)this.pending=data;
+  }
+  if(this.lastState?.state?.done||this.finished){
+   if(!this.finishAt)this.finishAt=Date.now()+5000;
+   if(Date.now()>=this.finishAt){this.close();return;}
+  }
+  if(Date.now()-this.lastSeen>16000){this.close();this.onStatus('failed');return;}
+  if(!signal.aborted)this.timer=setTimeout(()=>this.pump(),Math.max(105,200-(Date.now()-start)));
+ }
+ close(){
+  if(this.controller.signal.aborted)return;
+  clearTimeout(this.timer);this.controller.abort();
+  this.request('leaveRelay',{id:this.session.id,access:this.session.access}).catch(()=>{});
+ }
+}
+root.SakFootballRelay=GameRelay;
 async function roomRequest(action,fields={},signal){
  const controller=new AbortController(),abort=()=>controller.abort();if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});
  const timeout=setTimeout(abort,12000);
@@ -48,7 +95,7 @@ async function roomRequest(action,fields={},signal){
  if(!r.ok)throw Error('Room service '+r.status);return await r.json();}finally{clearTimeout(timeout);signal?.removeEventListener('abort',abort);}
 }
 function invitationUrl(id,href=location.href){if(!ROOM.test(id))throw Error('Invalid room');const u=new URL(href);u.hash='room='+id;return u.toString();}
-function roomId(value){const raw=String(value||'').trim();if(ROOM.test(raw))return raw;try{const u=new URL(raw,location.href);const id=new URLSearchParams(u.hash.slice(1)).get('room');if(ROOM.test(id))return id;}catch{}return null;}
+function roomId(value){const raw=String(value||'').trim();if(ROOM.test(raw))return raw;try{const u=new URL(raw,root.location?.href);const id=new URLSearchParams(u.hash.slice(1)).get('room');if(ROOM.test(id))return id;}catch{}return null;}
 root.SakFootballLink=Link;root.SakFootballRooms={request:roomRequest,invitationUrl,roomId};
 if(typeof module!=='undefined')module.exports={Link,roomId,invitationUrl};
 })(globalThis);
