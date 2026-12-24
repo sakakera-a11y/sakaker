@@ -46484,3 +46484,23 @@ if(document.documentElement){
 </script>
 
 <script src="/assets/site-background.js" defer></script>
+
+<!-- Final homepage background: retire legacy main-page videos; preserve login and media players. -->
+<style id="sakaker-final-static-home-background-style">
+html{background:#02090b!important}
+html body:not(.locked){background-color:#02090b!important;background-image:url("/%D9%82%D9%84%D8%B9%D8%A9%20%D8%B2%D9%85%D8%B1%D8%AF%D9%8A%D8%A9%20%D8%AA%D8%AD%D8%AA%20%D8%B6%D9%88%D8%A1%20%D8%A7%D9%84%D9%82%D9%85%D8%B1.png")!important;background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
+html body:not(.locked) #sakakerMainVideoBackground,html body:not(.locked) #sakakerSiteBirdsVideo,html body:not(.locked) #sakSiteGeminiBackground{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+</style>
+<script id="sakaker-final-static-home-background">
+(()=>{'use strict';
+const ids=['sakakerMainVideoBackground','sakakerSiteBirdsVideo','sakSiteGeminiBackground'];
+const poster='url("/%D9%82%D9%84%D8%B9%D8%A9%20%D8%B2%D9%85%D8%B1%D8%AF%D9%8A%D8%A9%20%D8%AA%D8%AD%D8%AA%20%D8%B6%D9%88%D8%A1%20%D8%A7%D9%84%D9%82%D9%85%D8%B1.png")';
+function retire(root=document){for(const id of ids)root.querySelectorAll?.('#'+id).forEach(v=>{try{v.pause()}catch(_){};v.querySelectorAll?.('source').forEach(s=>s.remove());v.removeAttribute('src');v.remove()})}
+function apply(){if(!document.body||document.body.classList.contains('locked'))return;const b=document.body;for(const [k,v] of [['background-color','#02090b'],['background-image',poster],['background-position','center center'],['background-size','cover'],['background-repeat','no-repeat'],['background-attachment','fixed']])if(b.style.getPropertyValue(k)!==v||b.style.getPropertyPriority(k)!=='important')b.style.setProperty(k,v,'important')}
+function sync(){if(document.body.classList.contains('locked'))return;retire();apply()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync,{once:true});else sync();
+new MutationObserver(records=>{if(document.body?.classList.contains('locked'))return;for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1){if(ids.includes(n.id)){try{n.pause?.()}catch(_){};n.removeAttribute?.('src');n.remove()}else retire(n)}apply()}).observe(document.documentElement,{childList:true,subtree:true});
+new MutationObserver(()=>{if(!document.body.classList.contains('locked'))apply()}).observe(document.body,{attributes:true,attributeFilter:['style','class']});
+window.addEventListener('pageshow',sync);
+})();
+</script>
