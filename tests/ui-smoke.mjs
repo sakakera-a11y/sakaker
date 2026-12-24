@@ -177,16 +177,14 @@ try {
           login.setAttribute("aria-hidden", "true");
         }
       });
-      await page.waitForFunction(() => !!document.getElementById('sakSiteGeminiBackground'), null, { timeout: 10000 });
+      await page.waitForFunction(() => getComputedStyle(document.body).backgroundImage.includes('قلعة'), null, { timeout: 10000 });
       row.siteBackground = await page.evaluate(() => {
-        const v=document.getElementById('sakSiteGeminiBackground'), r=v.getBoundingClientRect(), style=getComputedStyle(v);
-        return !!v && v.getAttribute('src')==='/gemini_generated_video_5b142333.mp4' && v.muted && v.loop && v.playsInline &&
-          style.objectFit==='cover' && style.pointerEvents==='none' && r.width>=innerWidth-1 && r.height>=innerHeight-1 &&
-          document.querySelectorAll('video#sakSiteGeminiBackground').length===1 &&
-          !document.getElementById('sakSiteBackgroundVideo') &&
-          !document.querySelector('#sakakerMainVideoBackground,#sakakerSiteBirdsVideo');
+        const style=getComputedStyle(document.body);
+        return style.backgroundImage.includes('قلعة') &&
+          style.backgroundSize==='cover' &&
+          !document.querySelector('#sakSiteGeminiBackground,#sakakerMainVideoBackground,#sakakerSiteBirdsVideo');
       });
-      if(!row.siteBackground)addFailure(row,'signed-in video background configuration or sizing failed');
+      if(!row.siteBackground)addFailure(row,'signed-in static castle background or retired video cleanup failed');
       await page.waitForFunction(() => !!window.SakakerLauncherRegistry, null, { timeout: 10000 });
       await page.evaluate(() => window.SakakerLauncherRegistry.refresh());
       await page.waitForTimeout(800);
