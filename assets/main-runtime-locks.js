@@ -11,15 +11,18 @@ function installStableLoginVideo(){
   const legacyLogin=document.getElementById('sakLoginBackgroundVideo');
   if(!legacyLogin)return;
 
-  /* Remove the known old duplicate of the main-site background, while keeping
-     sakSiteBackgroundVideo which is the current main background. */
-  const legacyMain=document.getElementById('sakakerMainVideoBackground');
-  if(legacyMain){
-    try{legacyMain.pause();}catch(_){}
-    legacyMain.querySelectorAll('source').forEach(n=>n.remove());
-    legacyMain.removeAttribute('src');
-    legacyMain.remove();
-  }
+  /* The homepage now uses the static emerald-castle image only.
+     Remove every legacy homepage background video, but never touch login
+     background video or videos inside media players. */
+  const retiredMainIds=['sakakerMainVideoBackground','sakakerSiteBirdsVideo','sakSiteGeminiBackground','sakSiteBackgroundVideo'];
+  retiredMainIds.forEach(id=>{
+    const oldVideo=document.getElementById(id);
+    if(!oldVideo)return;
+    try{oldVideo.pause();}catch(_){}
+    oldVideo.querySelectorAll('source').forEach(source=>source.remove());
+    oldVideo.removeAttribute('src');
+    oldVideo.remove();
+  });
 
   let style=document.getElementById('sakStableLoginVideoStyle');
   if(!style){
