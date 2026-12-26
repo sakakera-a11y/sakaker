@@ -33,6 +33,14 @@ try {
       if (body === undefined) return route.continue();
       await route.fulfill({ status: 200, contentType: "application/javascript", headers: {"access-control-allow-origin":"*"}, body });
     });
+    // The UI smoke suite serves static files with python http.server, which
+    // cannot execute the Pages Function. Stub the visitor counter in-browser
+    // so its background POST does not receive http.server's 501 response.
+    await page.route("**/api/visitor-counter", route => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ today: 1, online: 1 })
+    }));
     page.on("pageerror", error => report.pageErrors.push({ viewport: `${width}x${height}`, message: error.message, stack: error.stack?.slice(0, 1800) }));
     page.on("console", message => {
       if (message.type() === "error") report.consoleErrors.push({ viewport: `${width}x${height}`, message: message.text().slice(0, 500) });
