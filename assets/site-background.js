@@ -1,6 +1,6 @@
 (()=>{'use strict';
-const POSTER='/%D9%82%D9%84%D8%B9%D8%A9%20%D8%B2%D9%85%D8%B1%D8%AF%D9%8A%D8%A9%20%D8%AA%D8%AD%D8%AA%20%D8%B6%D9%88%D8%A1%20%D8%A7%D9%84%D9%82%D9%85%D8%B1.png';
-const VIDEO='/3c36bf17-f44a-4221-ad37-695c82e178ba.mp4?v=20261224-home-video-v2';
+const POSTER='/assets/login-nature/emerald-gateway-wide-v1.webp';
+const VIDEO='/Firefly%20.mp4?v=20261227-background-swap-v1';
 const RETIRED=['sakakerMainVideoBackground','sakakerSiteBirdsVideo','sakSiteGeminiBackground'];
 const VIDEO_ID='sakakerHomepageVideoBackground';
 const STYLE_ID='sakSiteVideoBackgroundStyle';
@@ -70,11 +70,15 @@ function ensureVideo(){
   document.body.prepend(video);
  }
  if(video.readyState>=3)video.classList.add('sak-video-ready');
+ if(video.dataset.sakVideoLoaded==='1'&&video.paused&&!document.hidden){
+  const result=video.play?.();
+  if(result?.catch)result.catch(()=>{});
+ }
  scheduleVideoLoad(video);
 }
 function sync(){
  if(!document.body)return;
- if(isLogin()){
+ if(isLogin()||document.hidden){
   const v=document.getElementById(VIDEO_ID);
   if(v){try{v.pause();}catch(_){}v.classList.remove('sak-video-ready');}
   return;
@@ -99,5 +103,5 @@ function install(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 window.addEventListener('pageshow',install);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
+document.addEventListener('visibilitychange',sync);
 })();
