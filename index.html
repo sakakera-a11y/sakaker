@@ -4954,6 +4954,7 @@ html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
 <div id="sakLoginNatureBackground" aria-hidden="true">
   <video id="sakLoginFireflyVideo" muted loop playsinline webkit-playsinline preload="none"
     poster="/assets/login-castle/home-video-poster-v1.webp">
+    <source data-src="/assets/login-castle/login-background-v1.webm" type="video/webm">
     <source data-src="/3c36bf17-f44a-4221-ad37-695c82e178ba.mp4?v=20261224-home-video-v2" type="video/mp4">
   </video>
   <div class="sak-nature-shade"></div>
@@ -4963,8 +4964,9 @@ html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
 (()=>{
  'use strict';
  const video=document.getElementById('sakLoginFireflyVideo');
- const source=video?.querySelector('source');
- if(!source)return;
+ const sources=Array.from(video?.querySelectorAll('source[data-src]')||[]);
+ if(!sources.length)return;
+ video.muted=true;video.defaultMuted=true;
  const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)')||{matches:false};
  const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
  let scheduled=false;
@@ -4972,13 +4974,13 @@ html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
  const active=()=>document.body.classList.contains('locked')&&!document.hidden&&!motion.matches&&!constrained();
  const start=()=>{
    if(!active())return;
-   if(!source.hasAttribute('src')){source.src=source.dataset.src;video.load();}
+   if(!sources[0].hasAttribute('src')){for(const source of sources)source.src=source.dataset.src;video.load();}
    if(video.readyState>=2)video.classList.add('sak-login-video-ready');
    if(video.paused){const p=video.play();if(p?.catch)p.catch(()=>{});}
  };
  const sync=()=>{
    if(!active()){video.pause();video.classList.remove('sak-login-video-ready');return;}
-   if(source.hasAttribute('src')){start();return;}
+   if(sources[0].hasAttribute('src')){start();return;}
    if(scheduled||document.readyState==='loading')return;
    scheduled=true;
    const run=()=>{scheduled=false;start();};
@@ -45366,7 +45368,7 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
-<script id="sak-site-background-loader" src="/assets/site-background.js?v=20261227-background-performance-v1" defer></script>
+<script id="sak-site-background-loader" src="/assets/site-background.js?v=20261227-background-performance-v2" defer></script>
 </body>
 </html>
 

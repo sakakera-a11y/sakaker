@@ -1,6 +1,7 @@
 (()=>{'use strict';
 const POSTER='/assets/login-nature/emerald-gateway-wide-v1.webp';
 const VIDEO='/Firefly%20.mp4?v=20261227-background-swap-v1';
+const WEBM='/assets/login-castle/home-background-v1.webm';
 const RETIRED=['sakakerMainVideoBackground','sakakerSiteBirdsVideo','sakSiteGeminiBackground'];
 const VIDEO_ID='sakakerHomepageVideoBackground';
 const STYLE_ID='sakSiteVideoBackgroundStyle';
@@ -50,7 +51,9 @@ function scheduleVideoLoad(video){
   video.dataset.sakLoadScheduled='0';
   if(!video.isConnected||!active())return;
   video.dataset.sakVideoLoaded='1';
-  video.src=VIDEO;
+  for(const [src,type] of [[WEBM,'video/webm'],[VIDEO,'video/mp4']]){
+   const source=document.createElement('source');source.src=src;source.type=type;video.appendChild(source);
+  }
   video.load();
   const result=video.play?.();
   if(result?.then)result.then(()=>{if(active())video.classList.add('sak-video-ready');}).catch(()=>{});

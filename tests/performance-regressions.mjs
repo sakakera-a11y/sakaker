@@ -23,6 +23,9 @@ const loginVideoStyle=html.match(/<style id="sak-login-firefly-video-background"
 const loginVideoSource='<source data-src="/3c36bf17-f44a-4221-ad37-695c82e178ba.mp4?v=20261224-home-video-v2" type="video/mp4">';
 const wide='/assets/login-nature/emerald-gateway-wide-v1.webp';
 assert(html.includes(loginVideoSource));
+assert(html.includes('<source data-src="/assets/login-castle/login-background-v1.webm" type="video/webm">'));
+assert(fs.statSync('assets/login-castle/login-background-v1.webm').size<fs.statSync('3c36bf17-f44a-4221-ad37-695c82e178ba.mp4').size);
+assert(fs.statSync('assets/login-castle/home-background-v1.webm').size<fs.statSync('Firefly .mp4').size);
 assert(html.includes('<link rel="preload" as="image" href="/assets/login-castle/home-video-poster-v1.webp" fetchpriority="high">'));
 assert(!html.includes('emerald-gateway-portrait-v1.webp" media="(orientation: portrait)"'));
 const firefly=fs.readFileSync('./Firefly .mp4');
@@ -40,7 +43,7 @@ assert(motionScript.includes("document.addEventListener('visibilitychange',sync)
 {
  const callbacks={},events={},idle=[];let locked=true,sourceSet=false,loads=0,plays=0,pauses=0;
  const source={dataset:{src:'/login.mp4'},hasAttribute:()=>sourceSet,set src(v){assert.equal(v,'/login.mp4');sourceSet=true;}};
- const video={paused:true,readyState:0,querySelector:()=>source,load(){loads++},play(){plays++;this.paused=false;return Promise.resolve()},pause(){pauses++;this.paused=true},classList:{add(){},remove(){}},addEventListener:(e,f)=>events[e]=f};
+ const video={paused:true,readyState:0,querySelectorAll:()=>[source],load(){loads++},play(){plays++;this.paused=false;return Promise.resolve()},pause(){pauses++;this.paused=true},classList:{add(){},remove(){}},addEventListener:(e,f)=>events[e]=f};
  const motion={matches:false,addEventListener:(e,f)=>callbacks.motion=f};
  const connection={saveData:false,effectiveType:'4g',addEventListener:(e,f)=>callbacks.connection=f};
  const document={body:{classList:{contains:()=>locked}},hidden:false,readyState:'loading',getElementById:()=>video,addEventListener:(e,f)=>callbacks[e]=f};
@@ -129,6 +132,7 @@ const siteBackground=fs.readFileSync('assets/site-background.js','utf8');
 assert(siteBackground.includes("document.head.appendChild(style)"));
 assert(siteBackground.includes("const POSTER='"+wide+"'"));
 assert(siteBackground.includes("const VIDEO='/Firefly%20.mp4?"));
+assert(siteBackground.includes("const WEBM='/assets/login-castle/home-background-v1.webm'"));
 assert.equal(fs.readFileSync('./3c36bf17-f44a-4221-ad37-695c82e178ba.mp4').subarray(4,8).toString(),'ftyp');
 assert(siteBackground.includes("sakSiteGeminiBackground"));
 assert(siteBackground.includes("const RETIRED=['sakakerMainVideoBackground','sakakerSiteBirdsVideo','sakSiteGeminiBackground']"));
