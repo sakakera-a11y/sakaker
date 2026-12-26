@@ -157,3 +157,31 @@ assert.equal(recover.a.kick(recover.k,'shot',{}),false);
 for(let i=0;i<80;i++)recover.a.step(FIXED_DT);
 assert.notEqual(recover.k.action,'diveRight');assert.ok(recover.a.ball.inHands);
 console.log('Both teams slide, deflect only low reachable balls, persist/recover, avoid duplicate touches and protect keeper possession.');
+
+// Pro tactics, statistics and authoritative-state-safe local replay.
+{
+ const {ReplayBuffer}=require('../assets/football/core.js');
+ const a=new Match({mode:'local',minutes:3,tactics:['attack','defense']});
+ const plan=a.tacticalPlan(0,true);assert.equal(plan.tactic,'attack');
+ assert.equal(a.tacticalPlan(1,true).tactic,'defense');
+ const safe=new Match({tactics:['__proto__','unknown']});assert.deepEqual(safe.settings.tactics,['balanced','balanced']);
+ safe.time=250;safe.score=[2,0];assert.equal(safe.tactic(1,false),'attack');
+ safe.score=[0,2];assert.equal(safe.tactic(1,false),'defense');
+ const p=a.players[9],q=a.players[8];a.ball.owner=p.id;
+ assert.ok(a.kick(p,'pass',{x:1,z:1}));assert.deepEqual(a.ball.delivery,{kind:'pass',team:0,from:9});
+ a.receiveDelivery(q);assert.equal(a.stats.completed[0],1);a.receiveDelivery(q);assert.equal(a.stats.completed[0],1);
+ const keeper=a.players[11];Object.assign(a.ball,{x:0,z:48,y:.6,delivery:{kind:'shot',team:0,from:9}});Object.assign(keeper,{x:0,z:48});
+ assert.ok(a.catchBall(keeper));assert.equal(a.stats.saves[1],1);
+ assert.deepEqual(Match.restore(a.serialize()).serialize(),a.serialize());
+ const older=a.serialize();delete older.settings.tactics;delete older.ball.delivery;delete older.stats.completed;delete older.stats.saves;
+ assert.deepEqual(Match.restore(older).settings.tactics,['balanced','balanced']);
+ assert.deepEqual(Match.restore(older).stats.completed,[0,0]);
+ assert.equal(a.shotOnTarget({x:0,z:50,y:.22,vx:0,vz:30,vy:0}),true);
+ assert.equal(a.shotOnTarget({x:6,z:50,y:.22,vx:0,vz:30,vy:0}),false);
+ const ring=new ReplayBuffer();
+ for(let i=0;i<=80;i++){a.time=i*.1;a.ball.x=i*.1;ring.capture(a);}
+ assert.ok(ring.frames.length<=40);const clip=ring.clip();assert.ok(clip&&clip.length>2);
+ const before=JSON.stringify(a.serialize()),sample=ReplayBuffer.sample(clip,.15);assert.ok(sample.ball.x>clip[0].ball.x);assert.equal(JSON.stringify(a.serialize()),before);
+ ring.clear();assert.equal(ring.clip(),null);
+ console.log('Tactical profiles, adaptive AI, completed passes, keeper saves, shot tracking, legacy saves and bounded interpolated replay passed.');
+}

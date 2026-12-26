@@ -43,3 +43,24 @@ body.roster-preview #matchHud{display:none!important}
 #broadcastPrivacy{background:#233846;border:1px solid #6e899a;padding:8px;border-radius:8px}
 @media(pointer:coarse){#broadcastBrand{bottom:154px;right:8px}}
 @media(max-width:580px){#broadcastDialog{padding:12px}.broadcast-heading h2{font-size:17px}header .brand strong{display:none}header .topactions{gap:3px}#broadcastOpen{white-space:nowrap}#broadcastBrand span{font-size:10px}#broadcastBrand{padding:5px;right:6px}}
+
+/* Match centre: compact, readable on controller/keyboard and on narrow touch screens. */
+.tactic-settings{border-block:1px solid #45637370;padding:9px 0}
+.tactic-label{display:block;color:#9ee6cc;font-size:11px;margin-top:3px}
+#matchReport{border:1px solid #82a7b84f;border-radius:13px;padding:12px;background:linear-gradient(155deg,#102638,#0b1726);font-size:13px}
+#matchReport h2{text-align:center;font-size:17px;margin:0 0 5px}
+#reportScore{font-size:28px;font-weight:850;text-align:center;font-variant-numeric:tabular-nums;color:#f7fbff}
+#reportTeams{display:flex;justify-content:space-between;gap:8px;margin:8px 0}
+#reportTeams .team{width:48%;text-align:center;font-size:12px;padding:6px 5px}
+.report-row{display:grid;grid-template-columns:minmax(49px,1fr) minmax(120px,2.5fr) minmax(49px,1fr);align-items:center;text-align:center;gap:3px;border-top:1px solid #6e99a326;padding:6px 0;font-variant-numeric:tabular-nums}
+.report-row span:first-child{color:#94d4ff;font-weight:750}
+.report-row span:last-child{color:#ffb0cf;font-weight:750}
+.report-row span:nth-child(2){color:#c3d7e4;font-size:12px;line-height:1.3}
+#replayOverlay{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94%,490px);z-index:6;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;background:linear-gradient(130deg,#123b45f2,#091b2bef);border:1px solid #79e5c0;border-inline-start:5px solid #86efce;border-radius:11px;box-shadow:0 10px 35px #0009}
+#replayOverlay strong{display:block;font-size:19px;letter-spacing:.3px}
+#replayOverlay small{display:block;color:#bbdce0;font-size:12px;margin-top:3px}
+#replaySkip{flex:none;background:#1f6256;color:#fff;border-color:#8feacd}
+body.replaying #event,body.replaying .mini{visibility:hidden}
+#playerHUD .player-hud-info{max-width:230px}
+@media(max-width:580px){#matchReport{padding:8px}.report-row{grid-template-columns:minmax(40px,1fr) minmax(110px,2.5fr) minmax(40px,1fr)}#replayOverlay{padding:7px 10px}#replayOverlay strong{font-size:16px}#replayOverlay small{font-size:11px}#replaySkip{font-size:12px;padding:8px}.tactic-label{font-size:10px}}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}}
