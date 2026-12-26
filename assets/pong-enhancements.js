@@ -4,8 +4,8 @@
   if (!arena || document.getElementById('spxInvite')) return;
   const locale = () => document.documentElement.lang.toLowerCase().startsWith('en') ? 'en' : 'ar';
   const copy = {
-    ar: { invite:'🔗 دعوة صديق', joinInvite:'🎮 انضم إلى الغرفة', joinInviteTitle:'انضم إلى الغرفة من رابط الدعوة', inviteTitle:'نسخ رابط دعوة لهذه الغرفة', inviteReady:'انسخ رابط الدعوة وأرسله لصديقك ليدخل إلى هذه الغرفة.', inviteFirst:'أنشئ غرفة أولًا لتفعيل رابط الدعوة.', copied:'تم نسخ رابط الدعوة', shareTitle:'انضم إلى مباراة Pong في SAKAKER', helpTitle:'طريقة اللعب', help:'اسحب المضرب أو حرّك الفأرة فوق الملعب. على لوحة المفاتيح استخدم ↑ ↓ أو W و S. أنشئ غرفة وأرسل رابط الدعوة، أو انضم باستخدام الرمز أو من قائمة الغرف العامة.', copyFallback:'تعذر النسخ تلقائيًا؛ انسخ الرابط من شريط العنوان.', inviteLabel:'دعوة صديق إلى الغرفة' },
-    en: { invite:'🔗 Invite a friend', joinInvite:'🎮 Join invited room', joinInviteTitle:'Join the room from this invitation', inviteTitle:'Copy an invitation link to this room', inviteReady:'Copy the invite link and send it to a friend to join this room.', inviteFirst:'Create a room first to enable its invitation link.', copied:'Invitation link copied', shareTitle:'Join a Pong match on SAKAKER', helpTitle:'How to play', help:'Drag your paddle or move the mouse over the court. On a keyboard, use ↑ ↓ or W and S. Create a room and share its invite link, or join with a code or from the public rooms list.', copyFallback:'Automatic copying failed; copy the link from the address bar.', inviteLabel:'Invite a friend to this room' }
+    ar: { invite:'🔗 دعوة صديق', joinInvite:'🎮 انضم إلى الغرفة', joinInviteTitle:'انضم إلى الغرفة من رابط الدعوة', inviteTitle:'نسخ رابط دعوة لهذه الغرفة', inviteReady:'انسخ رابط الدعوة وأرسله لصديقك ليدخل إلى هذه الغرفة.', inviteFirst:'أنشئ غرفة أولًا لتفعيل رابط الدعوة.', copied:'تم نسخ رابط الدعوة', shareTitle:'انضم إلى مباراة Pong في SAKAKER', helpTitle:'طريقة اللعب', help:'للعب عبر الإنترنت: سجّل الدخول وأنشئ غرفة ثم أرسل رابط الدعوة؛ أو انضم بالرمز. المضيف يلعب يسارًا والضيف يمينًا.', copyFallback:'تعذر النسخ تلقائيًا؛ انسخ الرابط من شريط العنوان.', inviteLabel:'دعوة صديق إلى الغرفة' },
+    en: { invite:'🔗 Invite a friend', joinInvite:'🎮 Join invited room', joinInviteTitle:'Join the room from this invitation', inviteTitle:'Copy an invitation link to this room', inviteReady:'Copy the invite link and send it to a friend to join this room.', inviteFirst:'Create a room first to enable its invitation link.', copied:'Invitation link copied', shareTitle:'Join a Pong match on SAKAKER', helpTitle:'How to play', help:'For online play, sign in, create a room and share its invitation; or join with a code. The host plays left; the guest plays right.', copyFallback:'Automatic copying failed; copy the link from the address bar.', inviteLabel:'Invite a friend to this room' }
   };
   const t = key => copy[locale()][key];
   const codeInput = document.getElementById('sakPongCode');
@@ -80,7 +80,11 @@
   }
   function inviteUrl() {
     const url = new URL(location.href);
+    const edition = url.searchParams.get('edition');
+    const language = document.documentElement.lang === 'en' ? 'en' : 'ar';
     url.search = '';
+    if (edition === 'classic' || edition === 'arena') url.searchParams.set('edition', edition);
+    url.searchParams.set('lang', language);
     url.hash = '';
     url.searchParams.set('pongRoom', codeInput.value.trim().toUpperCase());
     return url.toString();

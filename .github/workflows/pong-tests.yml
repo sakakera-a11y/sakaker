@@ -1,0 +1,41 @@
+name: Sakaker Pong professional editions
+on:
+  pull_request:
+    paths:
+      - 'pong.html'
+      - 'assets/pong-*.js'
+      - 'assets/pong-pro.css'
+      - 'assets/entertainment-station.js'
+      - 'assets/main-dock-requested-icons.js'
+      - 'tests/pong-*'
+      - '.github/workflows/pong-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'pong.html'
+      - 'assets/pong-*.js'
+      - 'assets/pong-pro.css'
+      - 'assets/entertainment-station.js'
+      - 'assets/main-dock-requested-icons.js'
+      - 'tests/pong-*'
+      - '.github/workflows/pong-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  physics-and-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/pong-core.cjs
+      - run: |
+          npm install --no-save playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 9001 --bind 127.0.0.1 >/tmp/pong-http.log 2>&1 &
+          for i in {1..25}; do curl -fsS http://127.0.0.1:9001/pong.html >/dev/null && break; sleep 1; done
+          node tests/pong-browser.cjs
