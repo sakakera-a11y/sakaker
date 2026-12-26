@@ -652,9 +652,9 @@ function openBilliards(){
    }
   if(action==='converter'){openAudioVideo();return}
   if(action==='creative'){clickTarget($('sakCreativeIcon'),'الاستديو الإبداعي لم يكتمل تحميله بعد. أعد المحاولة بعد لحظة.','Creative Studio is still loading. Try again in a moment.');return}
-  if(action==='pong2'){location.assign('/pong.html');return}
+  if(action==='pong2'){location.assign('/pong.html?edition=arena&lang='+(en()?'en':'ar'));return}
    if(action==='solitaire'){try{sessionStorage.setItem('sakSolitairePlayer',window.firebaseAuth?.currentUser?.uid||'guest')}catch{}location.assign('/solitaire.html?lang='+(en()?'en':'ar'));return}
-  if(action==='pong'){clickTarget($('pongGame-btn'),'لعبة البونج لم تكتمل بعد. أعد المحاولة بعد لحظة.','Pong is still loading. Try again in a moment.');return}
+  if(action==='pong'){location.assign('/pong.html?edition=classic&lang='+(en()?'en':'ar'));return}
    if(action==='billiards'){openBilliards();return}
 }
 
@@ -697,5 +697,6 @@ function waitForLogin(){
   authGate.observe(document.body,{attributes:true,attributeFilter:['class']});
 }
 
+window.addEventListener('click',event=>{if(unlocked()&&event.target.closest?.('#pongGame-btn')){event.preventDefault();event.stopImmediatePropagation();const legacy=new URLSearchParams(location.search).get('pongRoom')||'';location.assign('/pong.html?edition=classic&lang='+(en()?'en':'ar')+(/^[A-Fa-f0-9]{12}$/.test(legacy)?'&pongRoom='+legacy.toUpperCase():''));}},true);
 waitForLogin();
 })();

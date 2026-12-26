@@ -255,7 +255,7 @@
   player:{placement:'index',selectors:[],labels:['المشغّل والمحوّل','المشغل والمحول','player & converter','player and converter'],run:()=>callFirst(['openSakMusicPlayer'])},
   chess:{placement:'top',selectors:['#sakEmeraldChessIcon'],labels:['الشطرنج','chess'],run:()=>{void openChessDirect();return true}},
   football:{placement:'station',selectors:[],labels:['كرة القدم','football'],run:()=>{try{sessionStorage.setItem('sakFootballPlayer',window.firebaseAuth?.currentUser?.uid||'guest')}catch{};return navigate('/football.html?lang='+(isEn()?'en':'ar'))}},
-  pong:{placement:'index',selectors:['#pongGame-btn'],labels:['بونج','pong'],run:()=>clickFirst(['#pongGame-btn'])||navigate('/pong.html')},
+  pong:{placement:'index',selectors:['#pongGame-btn'],labels:['بونج','pong'],run:()=>navigate('/pong.html?edition=classic&lang='+(isEn()?'en':'ar'))},
   chat:{placement:'index',selectors:['#sakChatIcon'],labels:['الدردشة','chat'],run:()=>callFirst(['openSakChat','openChat','toggleChat'])||clickFirst(['#sakChatIcon'],{allowHidden:true})},
   maps:{placement:'index',selectors:['#sakMapLauncher','#sakakerMapIcon'],labels:['الخرائط','maps'],run:()=>callFirst(['openMap'])||clickFirst(['#sakMapLauncher','#sakakerMapIcon'],{allowHidden:true})},
   shopping:{placement:'dock',selectors:['#sakShoppingIcon'],labels:['التسوق','shopping'],run:()=>callFirst(['openSakakerShopping','openShopping'])||clickFirst(['#sakShoppingIcon'],{allowHidden:true})},
