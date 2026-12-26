@@ -15,13 +15,13 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin/>
 <link rel="preconnect" href="https://sakaker-9247f-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin/>
 <link rel="dns-prefetch" href="//cdn.jsdelivr.net"/>
-<link rel="preload" as="image" href="/%D9%82%D9%84%D8%B9%D8%A9%20%D8%B2%D9%85%D8%B1%D8%AF%D9%8A%D8%A9%20%D8%AA%D8%AD%D8%AA%20%D8%B6%D9%88%D8%A1%20%D8%A7%D9%84%D9%82%D9%85%D8%B1.png" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/login-castle/home-video-poster-v1.webp" fetchpriority="high">
 <title>SAKAKER OFFICIAL</title>
 <link rel="icon" type="image/png" href="/sakaker-zamrud-icon-512.png?v=zamrud-20261218"/>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=zamrud-20261218"/>
 <link rel="apple-touch-icon" href="/sakaker-zamrud-icon-192.png?v=zamrud-20261218"/>
 <script>
-if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=sakaker-static-v34-20261227-background-swap',{updateViaCache:'none'}).catch(()=>{}),{once:true});
+if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=sakaker-static-v35-20261227-background-performance',{updateViaCache:'none'}).catch(()=>{}),{once:true});
 </script>
 <style>
 body.locked > *:not(#loginOverlay){
@@ -4923,14 +4923,16 @@ html body.locked #loginOverlay#loginOverlay#loginOverlay #sakGlobalPayment{displ
 <style id="sak-login-firefly-video-background">
 html body.locked #loginOverlay #sakLoginNatureBackground{
   background:#02090b url("/%D9%82%D9%84%D8%B9%D8%A9%20%D8%B2%D9%85%D8%B1%D8%AF%D9%8A%D8%A9%20%D8%AA%D8%AD%D8%AA%20%D8%B6%D9%88%D8%A1%20%D8%A7%D9%84%D9%82%D9%85%D8%B1.png") center center/cover no-repeat!important;
+  background-image:image-set(url("/assets/login-castle/home-video-poster-v1.webp") type("image/webp"),url("/%D9%82%D9%84%D8%B9%D8%A9%20%D8%B2%D9%85%D8%B1%D8%AF%D9%8A%D8%A9%20%D8%AA%D8%AD%D8%AA%20%D8%B6%D9%88%D8%A1%20%D8%A7%D9%84%D9%82%D9%85%D8%B1.png") type("image/png"))!important;
 }
 html body.locked #loginOverlay #sakLoginFireflyVideo{
   position:absolute!important;inset:0!important;display:block!important;
   width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;
   max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center center!important;
   margin:0!important;padding:0!important;border:0!important;z-index:0!important;
-  pointer-events:none!important;background:#02090b!important;
+  pointer-events:none!important;background:#02090b!important;opacity:0!important;
 }
+html body.locked #loginOverlay #sakLoginFireflyVideo.sak-login-video-ready{opacity:1!important}
 html body.locked #loginOverlay #sakLoginNatureBackground .sak-nature-shade{
   position:absolute!important;inset:0!important;z-index:2!important;pointer-events:none!important;
 }
@@ -4950,9 +4952,10 @@ html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
 
 <div id="loginOverlay">
 <div id="sakLoginNatureBackground" aria-hidden="true">
-  <video id="sakLoginFireflyVideo" autoplay muted loop playsinline webkit-playsinline preload="auto"
-    poster="/%D9%82%D9%84%D8%B9%D8%A9%20%D8%B2%D9%85%D8%B1%D8%AF%D9%8A%D8%A9%20%D8%AA%D8%AD%D8%AA%20%D8%B6%D9%88%D8%A1%20%D8%A7%D9%84%D9%82%D9%85%D8%B1.png">
-    <source src="/3c36bf17-f44a-4221-ad37-695c82e178ba.mp4?v=20261224-home-video-v2" type="video/mp4">
+  <video id="sakLoginFireflyVideo" muted loop playsinline webkit-playsinline preload="none"
+    poster="/assets/login-castle/home-video-poster-v1.webp">
+    <source data-src="/assets/login-castle/login-background-v1.webm" type="video/webm">
+    <source data-src="/3c36bf17-f44a-4221-ad37-695c82e178ba.mp4?v=20261224-home-video-v2" type="video/mp4">
   </video>
   <div class="sak-nature-shade"></div>
   <span class="sak-nature-signature" dir="ltr">sakaker.co</span>
@@ -4961,15 +4964,37 @@ html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
 (()=>{
  'use strict';
  const video=document.getElementById('sakLoginFireflyVideo');
- if(!video)return;
- const sync=()=>{
-   const active=document.body.classList.contains('locked')&&!document.hidden;
-   if(active){const p=video.play();if(p&&p.catch)p.catch(()=>{});}
-   else video.pause();
+ const sources=Array.from(video?.querySelectorAll('source[data-src]')||[]);
+ if(!sources.length)return;
+ video.muted=true;video.defaultMuted=true;
+ const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)')||{matches:false};
+ const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+ let scheduled=false;
+ const constrained=()=>!!(connection&&(connection.saveData||/^(slow-2g|2g)$/.test(connection.effectiveType||'')));
+ const active=()=>document.body.classList.contains('locked')&&!document.hidden&&!motion.matches&&!constrained();
+ const start=()=>{
+   if(!active())return;
+   if(!sources[0].hasAttribute('src')){for(const source of sources)source.src=source.dataset.src;video.load();}
+   if(video.readyState>=2)video.classList.add('sak-login-video-ready');
+   if(video.paused){const p=video.play();if(p?.catch)p.catch(()=>{});}
  };
+ const sync=()=>{
+   if(!active()){video.pause();video.classList.remove('sak-login-video-ready');return;}
+   if(sources[0].hasAttribute('src')){start();return;}
+   if(scheduled||document.readyState==='loading')return;
+   scheduled=true;
+   const run=()=>{scheduled=false;start();};
+   if('requestIdleCallback' in window)window.requestIdleCallback(run,{timeout:1200});
+   else window.setTimeout(run,500);
+ };
+ document.addEventListener('DOMContentLoaded',sync,{once:true});
  document.addEventListener('visibilitychange',sync);
+ window.addEventListener('pageshow',sync);
+ if(motion.addEventListener)motion.addEventListener('change',sync);else motion.addListener?.(sync);
+ connection?.addEventListener?.('change',sync);
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
- video.addEventListener('canplay',()=>video.classList.add('sak-login-video-ready'));
+ video.addEventListener('canplay',()=>{if(active())video.classList.add('sak-login-video-ready');});
+ video.addEventListener('error',()=>video.classList.remove('sak-login-video-ready'));
  sync();
 })();
 </script>
@@ -45343,7 +45368,7 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
-<script id="sak-site-background-loader" src="/assets/site-background.js?v=20261227-background-swap-v1" defer></script>
+<script id="sak-site-background-loader" src="/assets/site-background.js?v=20261227-background-performance-v2" defer></script>
 </body>
 </html>
 

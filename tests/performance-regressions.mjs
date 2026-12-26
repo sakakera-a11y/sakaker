@@ -20,10 +20,13 @@ assert(sw.includes("[...new Set(["));
 assert(sw.includes("if (cached)"));
 assert(sw.includes("const fresh = fetch(request, {cache: 'no-cache'})"));
 const loginVideoStyle=html.match(/<style id="sak-login-firefly-video-background">([\s\S]*?)<\/style>/)[1];
-const loginVideoSource='<source src="/3c36bf17-f44a-4221-ad37-695c82e178ba.mp4?v=20261224-home-video-v2" type="video/mp4">';
+const loginVideoSource='<source data-src="/3c36bf17-f44a-4221-ad37-695c82e178ba.mp4?v=20261224-home-video-v2" type="video/mp4">';
 const wide='/assets/login-nature/emerald-gateway-wide-v1.webp';
 assert(html.includes(loginVideoSource));
-assert(html.includes('<link rel="preload" as="image" href="/%D9%82%D9%84%D8%B9%D8%A9%20%D8%B2%D9%85%D8%B1%D8%AF%D9%8A%D8%A9%20%D8%AA%D8%AD%D8%AA%20%D8%B6%D9%88%D8%A1%20%D8%A7%D9%84%D9%82%D9%85%D8%B1.png" fetchpriority="high">'));
+assert(html.includes('<source data-src="/assets/login-castle/login-background-v1.webm" type="video/webm">'));
+assert(fs.statSync('assets/login-castle/login-background-v1.webm').size<fs.statSync('3c36bf17-f44a-4221-ad37-695c82e178ba.mp4').size);
+assert(fs.statSync('assets/login-castle/home-background-v1.webm').size<fs.statSync('Firefly .mp4').size);
+assert(html.includes('<link rel="preload" as="image" href="/assets/login-castle/home-video-poster-v1.webp" fetchpriority="high">'));
 assert(!html.includes('emerald-gateway-portrait-v1.webp" media="(orientation: portrait)"'));
 const firefly=fs.readFileSync('./Firefly .mp4');
 assert.equal(firefly.subarray(4,8).toString(),'ftyp','Firefly background must be a valid MP4 asset');
@@ -31,8 +34,32 @@ assert(loginVideoStyle.includes('object-fit:cover')&&loginVideoStyle.includes('p
 assert(loginVideoStyle.includes('prefers-reduced-motion:reduce')&&loginVideoStyle.includes('display:none!important'));
 assert(html.includes("if(document.getElementById('sakLoginFireflyVideo')) return;"));
 const motionScript=script('sak-login-firefly-video-control');
-assert(!/setInterval|setTimeout|requestAnimationFrame/.test(motionScript));
+assert(!/setInterval|requestAnimationFrame/.test(motionScript));
+assert(motionScript.includes('requestIdleCallback')&&motionScript.includes('source.dataset.src')&&motionScript.includes('connection.saveData'));
+assert(html.includes('webkit-playsinline preload="none"'));
+assert(fs.statSync('assets/login-castle/home-video-poster-v1.webp').size<650000);
 assert(motionScript.includes("document.addEventListener('visibilitychange',sync)"));
+// Drive the login controller through paint, visibility, reduced motion and data saving.
+{
+ const callbacks={},events={},idle=[];let locked=true,sourceSet=false,loads=0,plays=0,pauses=0;
+ const source={dataset:{src:'/login.mp4'},hasAttribute:()=>sourceSet,set src(v){assert.equal(v,'/login.mp4');sourceSet=true;}};
+ const video={paused:true,readyState:0,querySelectorAll:()=>[source],load(){loads++},play(){plays++;this.paused=false;return Promise.resolve()},pause(){pauses++;this.paused=true},classList:{add(){},remove(){}},addEventListener:(e,f)=>events[e]=f};
+ const motion={matches:false,addEventListener:(e,f)=>callbacks.motion=f};
+ const connection={saveData:false,effectiveType:'4g',addEventListener:(e,f)=>callbacks.connection=f};
+ const document={body:{classList:{contains:()=>locked}},hidden:false,readyState:'loading',getElementById:()=>video,addEventListener:(e,f)=>callbacks[e]=f};
+ const window={matchMedia:()=>motion,requestIdleCallback:f=>idle.push(f),addEventListener:(e,f)=>callbacks[e]=f};
+ class MutationObserver{constructor(f){callbacks.lock=f}observe(){}}
+ vm.runInNewContext(motionScript,{document,window,navigator:{connection},MutationObserver});
+ assert.equal(loads,0);assert.equal(idle.length,0);
+ document.readyState='complete';connection.saveData=true;callbacks.DOMContentLoaded();assert.equal(idle.length,0);
+ connection.saveData=false;callbacks.connection();assert.equal(idle.length,1);idle.shift()();
+ assert.equal(loads,1);assert.equal(plays,1);assert.equal(video.paused,false);
+ motion.matches=true;callbacks.motion();assert.equal(video.paused,true);
+ motion.matches=false;callbacks.motion();assert.equal(plays,2);
+ document.hidden=true;callbacks.visibilitychange();assert.equal(video.paused,true);
+ document.hidden=false;callbacks.visibilitychange();assert.equal(plays,3);
+ locked=false;callbacks.lock();assert.equal(video.paused,true);assert.equal(loads,1);assert(pauses>=3);
+}
 assert.equal((html.match(/data-sak-facebook-src="https:\/\/www\.facebook\.com\/plugins\//g)||[]).length,3);
 assert(!/<iframe[^>]+\ssrc="https:\/\/www\.facebook\.com\/plugins\//.test(html));
 assert(html.includes('frame.src=frame.dataset.sakFacebookSrc'));
@@ -105,6 +132,7 @@ const siteBackground=fs.readFileSync('assets/site-background.js','utf8');
 assert(siteBackground.includes("document.head.appendChild(style)"));
 assert(siteBackground.includes("const POSTER='"+wide+"'"));
 assert(siteBackground.includes("const VIDEO='/Firefly%20.mp4?"));
+assert(siteBackground.includes("const WEBM='/assets/login-castle/home-background-v1.webm'"));
 assert.equal(fs.readFileSync('./3c36bf17-f44a-4221-ad37-695c82e178ba.mp4').subarray(4,8).toString(),'ftyp');
 assert(siteBackground.includes("sakSiteGeminiBackground"));
 assert(siteBackground.includes("const RETIRED=['sakakerMainVideoBackground','sakakerSiteBirdsVideo','sakSiteGeminiBackground']"));

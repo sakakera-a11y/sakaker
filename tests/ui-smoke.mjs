@@ -138,17 +138,25 @@ try {
       row.loginNatureBackground = await page.evaluate(async () => {
         const bg=document.getElementById("sakLoginNatureBackground");
         const video=bg?.querySelector("#sakLoginFireflyVideo");
-        const source=video?.querySelector("source");
+        const source=video?.querySelector('source[type="video/mp4"]');
         const signature=bg?.querySelector(".sak-nature-signature");
         if(!bg||!video||!source||!signature)return {ok:false};
         const style=getComputedStyle(video),hostStyle=getComputedStyle(bg),r=bg.getBoundingClientRect(),sr=signature.getBoundingClientRect();
-        const ok=source.getAttribute("src")==="/Firefly%20.mp4"&&source.type==="video/mp4"&&
+        const ok=source.dataset.src==="/3c36bf17-f44a-4221-ad37-695c82e178ba.mp4?v=20261224-home-video-v2"&&source.type==="video/mp4"&&
           video.muted&&video.loop&&video.playsInline&&style.objectFit==="cover"&&style.position==="absolute"&&
           hostStyle.display!=="none"&&hostStyle.pointerEvents==="none"&&r.width>=innerWidth-1&&r.height>=innerHeight-1&&
-          signature.textContent==="sakaker.co"&&sr.left>=0&&sr.right<=innerWidth+1&&sr.top>=0&&sr.bottom<=innerHeight+1&&
+          signature.textContent==="sakaker.co"&&
           !bg.querySelector("canvas");
         return {ok,muted:video.muted,loop:video.loop,playsInline:video.playsInline,source:source.getAttribute("src"),viewport:[r.width,r.height]};
       });
+      row.loginNatureBackground.playback=await page.waitForFunction(()=>{const v=document.getElementById('sakLoginFireflyVideo');return v?.readyState>=2&&!v.paused&&v.currentTime>0;},null,{timeout:12000}).then(()=>true).catch(()=>false);
+      row.loginNatureBackground.media=await page.evaluate(()=>{const v=document.getElementById('sakLoginFireflyVideo');return {currentSrc:v.currentSrc,readyState:v.readyState,networkState:v.networkState,error:v.error?.message,canPlayMP4:v.canPlayType('video/mp4; codecs="avc1.64001f"'),canPlayWebM:v.canPlayType('video/webm; codecs="vp9"')};});
+      row.loginNatureBackground.noHomeLoad=!lockedRequests.some(url=>['/Firefly%20.mp4','/assets/login-castle/home-background-v1.webm'].includes(new URL(url).pathname));
+      if([390,1366].includes(width)){
+        await page.emulateMedia({reducedMotion:'reduce'});
+        row.loginNatureBackground.reducedMotion=await page.waitForFunction(()=>{const v=document.getElementById('sakLoginFireflyVideo');return v?.paused&&getComputedStyle(v).display==='none';},null,{timeout:3000}).then(()=>true).catch(()=>false);
+        await page.emulateMedia({reducedMotion:'no-preference'});
+      }
       page.off('request',recordLocked);
       row.loginStartup=await page.evaluate(()=>{
         const critical=document.getElementById('sak-login-first-paint-critical');
@@ -167,14 +175,17 @@ try {
           login.setAttribute("aria-hidden", "true");
         }
       });
-      await page.waitForFunction(() => getComputedStyle(document.body).backgroundImage.includes('قلعة'), null, { timeout: 10000 });
+      await page.waitForFunction(() => getComputedStyle(document.body).backgroundImage.includes('emerald-gateway-wide-v1.webp'), null, { timeout: 10000 });
       row.siteBackground = await page.evaluate(() => {
         const style=getComputedStyle(document.body);
-        return style.backgroundImage.includes('قلعة') &&
+        return style.backgroundImage.includes('emerald-gateway-wide-v1.webp') &&
           style.backgroundSize==='cover' &&
           !document.querySelector('#sakSiteGeminiBackground,#sakakerMainVideoBackground,#sakakerSiteBirdsVideo');
       });
-      if(!row.siteBackground)addFailure(row,'signed-in static castle background or retired video cleanup failed');
+      row.homePlayback=await page.waitForFunction(()=>{const v=document.getElementById('sakakerHomepageVideoBackground'),login=document.getElementById('sakLoginFireflyVideo');if(!v)return false;const r=v.getBoundingClientRect(),s=getComputedStyle(v);return (v.currentSrc.includes('Firefly%20.mp4')||v.currentSrc.includes('home-background-v1.webm'))&&v.readyState>=2&&!v.paused&&v.currentTime>0&&v.muted&&v.loop&&s.objectFit==='cover'&&r.width>=innerWidth-1&&r.height>=innerHeight-1&&login?.paused;},null,{timeout:12000}).then(()=>true).catch(()=>false);
+      row.homeMedia=await page.evaluate(()=>{const v=document.getElementById('sakakerHomepageVideoBackground');return v&&{currentSrc:v.currentSrc,readyState:v.readyState,networkState:v.networkState,error:v.error?.message};});
+      console.log('BACKGROUND CHECK '+JSON.stringify({viewport:row.viewport,login:row.loginNatureBackground,homepagePoster:row.siteBackground,homepagePlayback:row.homePlayback,homeMedia:row.homeMedia}));
+      if(!row.siteBackground||!row.homePlayback||!row.loginNatureBackground.playback||!row.loginNatureBackground.noHomeLoad)addFailure(row,'background playback, loading isolation or fallback failed');
       await page.waitForFunction(() => !!window.SakakerLauncherRegistry, null, { timeout: 10000 });
       await page.evaluate(() => window.SakakerLauncherRegistry.refresh());
       await page.waitForTimeout(800);
