@@ -20946,8 +20946,8 @@ html body #sakGlobalStreamDetails{
   let currentStreamUrl = '';
 
   const primaryChannel = {
-    id:'sakaker-primary-tv', name:'Sakaker', nameAr:'قناة سكاكر الأساسية',
-    nameEn:'Sakaker main channel', search:'Sakaker سكاكر', country:'',
+    id:'sakaker-primary-tv', name:'Al Arabiya News', nameAr:'قناة العربية الإخبارية',
+    nameEn:'Al Arabiya News Channel', search:'العربية الإخبارية Al Arabiya News', country:'',
     categories:[], languages:[], score:0, online:false,
     videoId:document.querySelector('#sakSiteVideoPreview .video-circle')?.dataset.video || 'n7eQejkXbnM'
   };
@@ -21714,6 +21714,14 @@ html body #sakGlobalStreamDetails{
     document.body.classList.remove('sak-global-player-open');
   }
 
+  // Hide the live-channels launcher immediately when any channel card is selected.
+  // The player close action restores it through showLiveChannelLauncher().
+  container.addEventListener('click',function(event){
+    if(event.target.closest('.sak-global-channel-card,.live-video')){
+      hideLiveChannelLauncher();
+    }
+  },true);
+
   function closePlayer(){
     ++channelRequest;
     document.getElementById('sakTvSavedFrame')?.remove();
@@ -22325,7 +22333,7 @@ html body #sakGlobalStreamDetails{
       'sak-global-status sak-status-unchecked';
 
     status.textContent = item.id===primaryChannel.id
-      ? (isEn()?'Main channel':'القناة الأساسية')
+      ? (isEn()?'Main news channel':'القناة الإخبارية الرئيسية')
       : (isEn()?'Saved stream':'بث محفوظ');
 
     card.appendChild(icon);
