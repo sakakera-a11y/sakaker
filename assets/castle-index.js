@@ -99,7 +99,7 @@
   }
   function open() {
     if (document.body.classList.contains('locked') || modal.classList.contains('is-open')) return;
-    readFavorites(); mode='all'; category='all'; limit=24; search.value=''; render(); filter();
+    readFavorites(); mode='all'; category='all'; limit=24; search.value=''; render();
     previousOverflow=document.documentElement.style.overflow;
     document.documentElement.style.overflow='hidden';
     modal.classList.add('is-open'); modal.setAttribute('aria-hidden','false');
@@ -555,7 +555,12 @@
     observer.observe(document.body,{childList:true,subtree:true});
   }
   new MutationObserver(()=>{render();updateAcademyLauncher();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});
-  new MutationObserver(()=>{if(document.body.classList.contains('locked')){close(false);favorites.clear();profile='';mode='all';category='all';search.value='';filter();}}).observe(document.body,{attributes:true,attributeFilter:['class']});
+  let wasLocked=document.body.classList.contains('locked');
+  new MutationObserver(()=>{
+    const locked=document.body.classList.contains('locked');
+    if(locked&&!wasLocked){close(false);favorites.clear();profile='';mode='all';category='all';search.value='';filter();}
+    wasLocked=locked;
+  }).observe(document.body,{attributes:true,attributeFilter:['class']});
 })();
 
 
