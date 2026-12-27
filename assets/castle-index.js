@@ -99,7 +99,7 @@
   }
   function open() {
     if (document.body.classList.contains('locked') || modal.classList.contains('is-open')) return;
-    readFavorites(); mode='all'; category='all'; limit=24; search.value=''; render();
+    readFavorites(); mode='all'; category='all'; limit=24; search.value=''; render(true);
     previousOverflow=document.documentElement.style.overflow;
     document.documentElement.style.overflow='hidden';
     modal.classList.add('is-open'); modal.setAttribute('aria-hidden','false');
@@ -300,14 +300,16 @@
     const state={status:'loading',items:[]};
     sourceState.set(kind,state);
     state.promise=Promise.resolve().then(loaders[kind]).then(items=>{state.items=items;state.status='ready';return items;},()=>{state.status='error';return [];})
-      .finally(()=>{if(modal.classList.contains('is-open')&&mode==='all')filter();});
+      .finally(()=>{if(modal.classList.contains('is-open')&&mode==='all'&&norm(search.value).length>=2&&neededSources().includes(kind))filter();});
     return state.promise;
   }
   function scheduleSources(immediate=false){
     clearTimeout(sourceTimer);
-    if(mode!=='all'||norm(search.value).length<2)return;
+    if(mode!=='all'||norm(search.value).length<2||!neededSources().length)return;
     const run=()=>{if(!modal.classList.contains('is-open')||mode!=='all'||norm(search.value).length<2)return;
-      neededSources().forEach(k=>loadSource(k,immediate));filter();};
+      const pending=neededSources().filter(k=>!sourceState.has(k)||(immediate&&sourceState.get(k).status==='error'));
+      if(pending.length){pending.forEach(k=>loadSource(k,immediate));filter();}};
+
     if(immediate)run();else sourceTimer=setTimeout(run,280);
   }
   function score(x,q){
@@ -480,9 +482,9 @@
       }
     }catch(_){if(active())showLaunchError();}
   }
-  function render(){
+  function render(force=false){
     const language=lang(),english=language==='en';
-    if(!modal||!button)return;
+    if(!modal||!button||(!force&&lastLang===language))return;
     setText(button.querySelector('small'),english?'Index':'الفهرس');
     setAttr(button,'title',english?'Castle index — search & favorites':'فهرس القلعة — البحث والمفضلة');
     setAttr(button,'aria-label',english?'Castle index — search & favorites':'فهرس القلعة — البحث والمفضلة');
