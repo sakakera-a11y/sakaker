@@ -1,4 +1,4 @@
-const CACHE = 'sakaker-static-v37-20261227-live-channel-reliability';
+const CACHE = 'sakaker-static-v38-20261227-dw-channel-order';
 const CORE = [...new Set([
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png', '/ic_launcher_round.png',
