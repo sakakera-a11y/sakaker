@@ -5,7 +5,7 @@ const sample=Buffer.from(fs.readFileSync(new URL('./site-media-placement.mjs',im
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const extract=(tag,id)=>html.match(new RegExp('<'+tag+' id="'+id+'">[\\s\\S]*?<\\/'+tag+'>'))[0];
 const previewMarkup=html.slice(html.indexOf('<div id="sakSiteVideoPreview"'),html.indexOf('<div id="videoBoxFixed">'));
-const fixture='<!doctype html><html lang="en"><head>'+extract('style','sakaker-global-live-directory-final')+extract('style','sak-site-only-media-countdowns-video')+extract('style','sak-tv-numeric-tuner-style')+'<style>body{margin:0;background:#eee}#livePopup{display:none}body.locked #sakSiteVideoPreview{display:none!important}</style></head><body class="locked"><button id="liveFlasher">Live</button>'+previewMarkup+'<div id="livePopup"><div id="liveVideosContainer"></div></div>'+extract('script','sakaker-global-live-directory-js')+extract('script','sakaker-site-channel-circle-positioner')+'</body></html>';
+const fixture='<!doctype html><html lang="en"><head><meta charset="utf-8">'+extract('style','sakaker-global-live-directory-final')+extract('style','sak-site-only-media-countdowns-video')+extract('style','sak-tv-numeric-tuner-style')+'<style>body{margin:0;background:#eee}#livePopup{display:none}body.locked #sakSiteVideoPreview{display:none!important}</style></head><body class="locked"><button id="liveFlasher">Live</button>'+previewMarkup+'<div id="livePopup"><div id="liveVideosContainer"></div></div>'+extract('script','sakaker-global-live-directory-js')+extract('script','sakaker-site-channel-circle-positioner')+'</body></html>';
 const browser=await chromium.launch({headless:true});
 try{
  for(const [width,height] of [[320,720],[390,844],[844,390],[1366,768],[1920,1080]]){
@@ -33,7 +33,7 @@ try{
  await page.route('**/api/v1/index.json',r=>r.fulfill({json:{counts:{channels:3}}}));
  await page.route('**/api/v1/channels/*.json',r=>{details++;let id=r.request().url().match(/channels\/(.*)\.json/)[1];return r.fulfill({json:{streams:id==='fail'?[]:[{url:'http://127.0.0.1:9001/'+id+(id==='beta'?'.m3u8':'.webm'),health:{status:'online'}}]}})});
  await page.route('**/*.webm',r=>r.fulfill({contentType:'video/webm',body:sample}));
- await page.route('**/selected-tv-preview-fixture.html',r=>r.fulfill({contentType:'text/html',body:fixture}));
+ await page.route('**/selected-tv-preview-fixture.html',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:fixture}));
  await page.goto('http://127.0.0.1:9001/selected-tv-preview-fixture.html');
  await page.evaluate(()=>document.body.classList.remove('locked'));
  const host=page.locator('#sakSiteVideoPreview'),number=host.locator('input'),video=page.locator('#sakGlobalVideo'),label=host.locator('.sak-tv-preview-label'),overlay=page.locator('#sakGlobalPlayerOverlay');
