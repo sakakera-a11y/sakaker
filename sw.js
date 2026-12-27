@@ -1,4 +1,4 @@
-const CACHE = 'sakaker-static-v39-20261227-selected-tv-preview';
+const CACHE = 'sakaker-static-v40-20261228-new-year-only';
 const CORE = [...new Set([
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png', '/ic_launcher_round.png',

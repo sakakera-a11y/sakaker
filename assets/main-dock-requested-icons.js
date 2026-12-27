@@ -611,7 +611,7 @@
    if(node){node.setAttribute('aria-label',label);node.title=label}
   }
  }
- // Group the live timers under the visitor counter without restarting either clock.
+ // Keep the New Year countdown under the visitor counter without restarting it.
  function ensureNewYearCorner(){
   const card=$('sakNewYearCountdown');
   if(!card)return;
@@ -621,8 +621,6 @@
    document.body.append(host);
   }
   if(card.parentElement!==host)host.append(card);
-  const christmas=$('sakChristmasCountdown');
-  if(christmas&&christmas.parentElement!==host)host.prepend(christmas);
  }
 
  function syncAcademyCountdownCorner(){
@@ -643,7 +641,7 @@
   set(dock,'--sak-logo-clearance',clearance+'px');
   const pair=newYear?.getBoundingClientRect();
   if(!pair?.height){
-   // Before both timers mount, keep the launchers clear of the original clock dock.
+   // Before the countdown mounts, keep the launchers clear of the original clock dock.
    const original=dock?.getBoundingClientRect();
    if(original?.height)set(document.body,'--sak-academy-countdown-bottom',Math.ceil(innerHeight-original.top+6)+'px');
    return;
@@ -853,7 +851,7 @@
   const selector=[
    `#${DOCK_ID}`,'#sakCastleIndexGrid','#sakakerTopCenterActions','#livePopup','#closePopup','#loginLiveChannelsButton',
    ...dockSelectors,...indexOnlySelectors,
-   '#sakBusinessGoldAnchor','#sakakerBusinessIcon','#liveFlasher','#sakSecondStreamCorner','#sakakerAIToolsLauncher','#sakAcademyLauncher','#sakSiteRatingLauncher','#sakakerBottomTimeDock','#sakBottomHolidayCountdowns','#sakNewYearCountdown','#sakChristmasCountdown','#sakNewYearCorner','#loginCopyright','#sakakerVisitorCounter','style[id]','script[id]'
+   '#sakBusinessGoldAnchor','#sakakerBusinessIcon','#liveFlasher','#sakSecondStreamCorner','#sakakerAIToolsLauncher','#sakAcademyLauncher','#sakSiteRatingLauncher','#sakakerBottomTimeDock','#sakBottomHolidayCountdowns','#sakNewYearCountdown','#sakNewYearCorner','#loginCopyright','#sakakerVisitorCounter','style[id]','script[id]'
   ].join(',');
   try{return node.matches(selector)||!!node.querySelector(selector)}catch(_){return false}
  }
