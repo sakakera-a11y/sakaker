@@ -24,8 +24,8 @@ try{
   await page.route('**/api/v1/channels/tuner-test-*.json',route=>route.fulfill({json:{streams:[{url:'http://127.0.0.1:9001/tuner-fixture.webm',health:{status:'online'}}]}}));
   await page.goto('http://127.0.0.1:9001/index.html',{waitUntil:'commit',timeout:20000});
   await page.waitForFunction(()=>document.readyState!=='loading',null,{timeout:20000});
-  await page.waitForFunction(()=>['sakCastleIndexIcon','sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher','sakNewYearCorner'].every(id=>document.getElementById(id)),null,{timeout:20000});
-  const ids=['sakCastleIndexIcon','sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher','sakNewYearCorner'];
+  await page.waitForFunction(()=>['sakCastleIndexIcon','sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher','sakNewYearCorner','sakCastleNewspaperLauncher'].every(id=>document.getElementById(id)),null,{timeout:20000});
+  const ids=['sakCastleIndexIcon','sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher','sakNewYearCorner','sakCastleNewspaperLauncher'];
   // Restore the complete signed-out presentation, as the real auth callback does.
   const signOut=()=>page.evaluate(()=>{const login=document.getElementById('loginOverlay');document.body.classList.add('locked');login.style.setProperty('display','flex','important');login.removeAttribute('aria-hidden');});
   const hidden=()=>page.evaluate(ids=>ids.every(id=>{const e=document.getElementById(id);return e&&!e.closest('#loginOverlay')&&(getComputedStyle(e).display==='none'||!e.getClientRects().length);}),ids);
@@ -58,7 +58,35 @@ try{
     rects:{logo:[l.x,l.y,l.width,l.height],counter:[c.x,c.y,c.width,c.height],year:[n.x,n.y,n.width,n.height],m:[m.x,m.y,m.width,m.height],v:[v.x,v.y,v.width,v.height],h:[h.x,h.y,h.width,h.height],actions:[row.x,row.y,row.width,row.height]}};
   });
   console.log(width,height,JSON.stringify(result));assert(result.studio&&result.media&&result.academy&&result.video&&result.countdowns&&result.rectangle&&result.tunerFits&&result.newYear&&result.logo,'site placements and original rectangular preview');
-  if(geometryOnly){console.log('Relocking',width,height);await signOut();assert(await hidden(),'login after sign-out');console.log('Closing',width,height);await page.close();continue;}
+  if(geometryOnly){
+   const paper=page.locator('#sakCastleNewspaperLauncher'),dock=page.locator('#sakakerAllIconsDock'),reopen=page.locator('#sakakerDockReopenButton');
+   assert(await paper.evaluate(el=>el.parentElement?.id==='sakakerAllIconsDock'&&document.querySelectorAll('#sakCastleNewspaperLauncher').length===1),'paper belongs only to dock');
+   assert(!(await paper.isVisible()),'newspaper is hidden when dock is closed');
+   assert.equal(await page.locator('#sakakerTopCenterActions #sakCastleNewspaperLauncher').count(),0,'no bottom newspaper duplicate');
+   await reopen.click({timeout:5000});
+   await page.locator('#sakakerAllIconsDock.sakaker-main-menu-open').waitFor({state:'visible'});
+   await paper.waitFor({state:'visible'});
+   await paper.scrollIntoViewIfNeeded();
+   assert(await paper.evaluate(el=>{const b=el.getBoundingClientRect(),r=el.parentElement.getBoundingClientRect();const hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return b.width>=40&&b.height>=40&&b.left>=r.left-1&&b.right<=r.right+1&&b.top>=0&&b.bottom<=innerHeight+1&&el.contains(hit);}), 'dock newspaper fits and can receive clicks');
+   await paper.click({timeout:5000});
+   const dialog=page.locator('#sakCastleNewspaperDialog[open]');
+   await dialog.waitFor({state:'visible'});
+   assert.deepEqual(await dialog.locator('[data-tab]').evaluateAll(nodes=>nodes.map(n=>n.dataset.tab)),['crossword','differences','knowledge','riddles','pair','quiz'],'all newspaper activities remain');
+   await dialog.locator('[data-tab="pair"]').click();
+   assert.equal(await dialog.locator('[data-tab="pair"]').getAttribute('aria-pressed'),'true','two-word challenge works');
+   await page.keyboard.press('Escape');
+   await dialog.waitFor({state:'hidden'});
+   if(await dock.evaluate(el=>el.classList.contains('sakaker-main-menu-open')))await page.locator('#sakakerDockCloseButton').click({timeout:5000});
+   await paper.waitFor({state:'hidden'});
+   if(width===1366){
+    await page.locator('#sakCastleIndexIcon').click();
+    await page.locator('#sakCastleIndexGrid [data-sak-launcher-key="newspaper"]').click();
+    await dialog.waitFor({state:'visible'});
+    await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+   }
+   console.log('PASS newspaper in dock',width,height);
+   console.log('Relocking',width,height);await signOut();assert(await hidden(),'login after sign-out');console.log('Closing',width,height);await page.close();continue;
+  }
   await page.locator('#sakCastleIndexIcon').click({timeout:8000});
   const studioLink=page.locator('#sakCastleIndexGrid [data-sak-launcher-key="musicStudio"]');
   await studioLink.click();
