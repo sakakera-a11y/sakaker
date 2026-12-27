@@ -12,7 +12,7 @@ const FALLBACKS={
 };
 function jsonResponse(data){return new Response(JSON.stringify(data),{status:200,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}})}
 function fallbackFor(id){
- const m=channelMeta.get(id);if(!m||m.country!=='DE')return null;
+ const m=channelMeta.get(id);if(!m)return null;
  const value=(m.id+' '+m.name+' '+m.search+' '+m.languages.join(' ')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const compact=value.replace(/[^a-z]/g,'');
  if(!compact.includes('deutschewelle')&&!/^dw/.test(compact))return null;
