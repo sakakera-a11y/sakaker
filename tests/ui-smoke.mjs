@@ -266,7 +266,7 @@ try {
       await page.waitForFunction(() => document.getElementById("sakakerAllIconsDock")?.classList.contains("sakaker-main-menu-open"));
       row.menuOpened = true;
       const checkTools=async open=>{
-        const ids=['sakAcademyLauncher','sakakerAIToolsLauncher','sakakerBusinessIcon'];
+        const ids=['sakAcademyLauncher','sakakerAIToolsLauncher'];
         await page.waitForFunction(({ids,open})=>ids.every(id=>{
           const el=document.getElementById(id);
           return el?.closest('#sakakerAllIconsDock')&&!!el.getClientRects().length===open;
@@ -283,6 +283,8 @@ try {
         },{ids,open});
       };
       row.trioOpen=await checkTools(true);
+      row.businessPosition=await page.locator('#sakakerBusinessIcon').evaluate(el=>el.parentElement?.parentElement?.id==='sakakerTopCenterActions'&&getComputedStyle(el.parentElement,'::before').clipPath.startsWith('polygon(')&&!!el.getClientRects().length&&!!el.querySelector('#sakYachtPaymentImage'));
+      if(!row.businessPosition)addFailure(row,'business should use its original image in a star frame outside the dock');
       if(width===390||width===1366){
         await page.locator('#sakakerAIToolsLauncher').click({timeout:5000});
         await page.locator('#sakakerAIToolsModal.is-open').waitFor({state:'visible',timeout:5000});
@@ -314,24 +316,28 @@ try {
       await page.keyboard.press("Escape");
       await page.waitForTimeout(100);
       row.trioEscape=await checkTools(false);
+      row.menuClosedByEscape = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() === 0;
+      await paperButton.waitFor({state:'hidden',timeout:5000});
+      const paperHiddenWithDock=await paperButton.evaluate(button=>button.parentElement?.id==='sakakerAllIconsDock'&&!button.getClientRects().length);
+      await reopen.click({timeout:5000,force:true});
+      await page.waitForFunction(()=>document.getElementById('sakakerAllIconsDock')?.classList.contains('sakaker-main-menu-open'));
       await paperButton.waitFor({state:'visible',timeout:5000});
-      row.paperPosition=await paperButton.evaluate(button=>{
-        const live=document.getElementById('liveFlasher'),row=live.parentElement;
-        const a=live.getBoundingClientRect(),b=button.getBoundingClientRect(),r=row.getBoundingClientRect();
-        const gap=Math.max(b.left-a.right,a.left-b.right);
-        return live.nextElementSibling===button && !!button.querySelector('svg') &&
-          !button.textContent.trim() && !!button.getAttribute('aria-label') &&
-          gap>=-1 && gap<=12 && Math.abs(a.top+a.height/2-b.top-b.height/2)<2 &&
-          b.width>=40 && b.bottom<=innerHeight+1 && b.top>innerHeight/2 &&
-          Math.abs(r.left+r.width/2-document.documentElement.clientWidth/2)<3;
+      await paperButton.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+      row.paperPosition=paperHiddenWithDock&&await paperButton.evaluate(button=>{
+        const dock=document.getElementById('sakakerAllIconsDock'),b=button.getBoundingClientRect(),r=dock.getBoundingClientRect();
+        const hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
+        return button.parentElement===dock&&document.querySelectorAll('#sakCastleNewspaperLauncher').length===1&&
+          !document.querySelector('#sakakerTopCenterActions #sakCastleNewspaperLauncher')&&
+          !!button.querySelector('svg')&&!!button.getAttribute('aria-label')&&b.width>=40&&b.height>=40&&
+          b.left>=r.left-1&&b.right<=r.right+1&&b.top>=0&&b.bottom<=innerHeight+1&&button.contains(hit);
       });
-      if(!row.paperPosition) addFailure(row,'newspaper misplaced beside live channels');
+      if(!row.paperPosition) addFailure(row,'newspaper must be a visible, unique dock tile only when dock is open');
       await paperButton.click({timeout:5000});
       const paperDialog=page.locator('#sakCastleNewspaperDialog');
       await paperDialog.waitFor({state:'visible',timeout:5000});
       await page.keyboard.press('Escape');
       await paperDialog.waitFor({state:'hidden',timeout:5000});
-      row.menuClosedByEscape = await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count() === 0;
       if (!(await page.locator("#sakakerAllIconsDock.sakaker-main-menu-open").count())) {
         await reopen.click({ timeout: 5000, force: true });
         await page.waitForFunction(() => document.getElementById("sakakerAllIconsDock")?.classList.contains("sakaker-main-menu-open"));

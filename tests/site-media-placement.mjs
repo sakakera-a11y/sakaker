@@ -24,8 +24,8 @@ try{
   await page.route('**/api/v1/channels/tuner-test-*.json',route=>route.fulfill({json:{streams:[{url:'http://127.0.0.1:9001/tuner-fixture.webm',health:{status:'online'}}]}}));
   await page.goto('http://127.0.0.1:9001/index.html',{waitUntil:'commit',timeout:20000});
   await page.waitForFunction(()=>document.readyState!=='loading',null,{timeout:20000});
-  await page.waitForFunction(()=>['sakCastleIndexIcon','sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher','sakNewYearCorner'].every(id=>document.getElementById(id)),null,{timeout:20000});
-  const ids=['sakCastleIndexIcon','sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher','sakNewYearCorner'];
+  await page.waitForFunction(()=>['sakCastleIndexIcon','sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher','sakNewYearCorner','sakCastleNewspaperLauncher','sakBusinessGoldAnchor','sakakerBusinessIcon'].every(id=>document.getElementById(id)),null,{timeout:20000});
+  const ids=['sakCastleIndexIcon','sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher','sakNewYearCorner','sakCastleNewspaperLauncher','sakBusinessGoldAnchor','sakakerBusinessIcon'];
   // Restore the complete signed-out presentation, as the real auth callback does.
   const signOut=()=>page.evaluate(()=>{const login=document.getElementById('loginOverlay');document.body.classList.add('locked');login.style.setProperty('display','flex','important');login.removeAttribute('aria-hidden');});
   const hidden=()=>page.evaluate(ids=>ids.every(id=>{const e=document.getElementById(id);return e&&!e.closest('#loginOverlay')&&(getComputedStyle(e).display==='none'||!e.getClientRects().length);}),ids);
@@ -50,15 +50,51 @@ try{
    return {diagnostic:{clip:style.clipPath,radius:style.borderRadius,frameClip:fs.clipPath,frameRadius:fs.borderRadius,overlap,blockers:blockers.map(r=>[r.x,r.y,r.width,r.height]),circle:[circle.offsetWidth,circle.offsetHeight],frame:[frame.offsetWidth,frame.offsetHeight],inline:circle.getAttribute('style'),frameInline:frame.getAttribute('style')},tunerFits,rectangle:Math.abs(circle.offsetWidth/circle.offsetHeight-16/9)<.035&&style.clipPath==='none'&&style.borderRadius==='12px'&&fs.clipPath==='none'&&fs.borderRadius==='0px'&&Math.abs(frame.offsetWidth-circle.clientWidth)<=2&&Math.abs(frame.offsetHeight-circle.clientHeight)<=2&&!overlap,
     studio:visible('sakCastleIndexIcon')&&!visible('emOpenBtn')&&studio.width>0&&studio.height>0&&!!g('sakCastleIndexGrid')?.querySelector('[data-sak-launcher-key="musicStudio"]'),
     media:visible('sakMediaLibraryButton')&&g('sakMediaLibraryButton').parentElement?.id==='sakakerTopTools'&&m.left>=lang.right&&m.left-lang.right<=12&&Math.abs(m.top+m.height/2-lang.top-lang.height/2)<=2,
-    academy:['sakAcademyLauncher','sakakerAIToolsLauncher','sakakerBusinessIcon'].every(id=>g(id)?.closest('#sakakerAllIconsDock')&&!g(id).getClientRects().length)&&!g('sakSiteRatingLauncher'),
-    video:visible('sakSiteVideoPreview')&&centered(v)&&v.top>=12&&v.top<innerHeight/3&&visible("sakakerTopCenterActions")&&centered(row)&&row.bottom>innerHeight/2&&row.bottom<=innerHeight&&row.top>v.bottom&&v.left>=12&&v.right<=document.documentElement.clientWidth-12&&v.bottom<=document.documentElement.clientHeight-12,
+    academy:['sakAcademyLauncher','sakakerAIToolsLauncher'].every(id=>g(id)?.closest('#sakakerAllIconsDock')&&!g(id).getClientRects().length)&&!g('sakSiteRatingLauncher'),
+    video:visible('sakSiteVideoPreview')&&centered(v)&&v.top>=12&&v.top<innerHeight/3&&visible('sakBusinessGoldAnchor')&&visible('sakakerBusinessIcon')&&centered(row)&&row.bottom>innerHeight/2&&row.bottom<=innerHeight&&row.top>v.bottom&&v.left>=12&&v.right<=document.documentElement.clientWidth-12&&v.bottom<=document.documentElement.clientHeight-12,
     countdowns:visible('sakChristmasCountdown')&&visible('sakNewYearCountdown')&&Math.abs(h.top-year.top)<=1&&year.left-h.right>=4&&year.left-h.right<=9&&h.left>=n.left-1&&year.right<=n.right+1,
     newYear:visible('sakNewYearCorner')&&visible('sakakerVisitorCounter')&&Math.abs(n.right-c.right)<=1&&n.top-c.bottom>=5&&n.top-c.bottom<=8&&!!g('sakNewYearCountdown')?.closest('#sakNewYearCorner'),
     logo:visible('loginCopyright')&&l.left<=3&&l.bottom>=innerHeight-12&&(l.right<=h.left||l.top-h.bottom>=4)&&l.right<=innerWidth/2,
     rects:{logo:[l.x,l.y,l.width,l.height],counter:[c.x,c.y,c.width,c.height],year:[n.x,n.y,n.width,n.height],m:[m.x,m.y,m.width,m.height],v:[v.x,v.y,v.width,v.height],h:[h.x,h.y,h.width,h.height],actions:[row.x,row.y,row.width,row.height]}};
   });
   console.log(width,height,JSON.stringify(result));assert(result.studio&&result.media&&result.academy&&result.video&&result.countdowns&&result.rectangle&&result.tunerFits&&result.newYear&&result.logo,'site placements and original rectangular preview');
-  if(geometryOnly){console.log('Relocking',width,height);await signOut();assert(await hidden(),'login after sign-out');console.log('Closing',width,height);await page.close();continue;}
+  if(geometryOnly){
+   const business=page.locator('#sakakerBusinessIcon');
+   assert(await business.evaluate(el=>{const a=el.parentElement,r=el.getBoundingClientRect(),image=el.querySelector('#sakYachtPaymentImage'),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return a?.parentElement?.id==='sakakerTopCenterActions'&&document.querySelectorAll('#sakakerBusinessIcon').length===1&&r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&el.contains(hit)&&getComputedStyle(a,'::before').clipPath.startsWith('polygon(')&&image?.getAttribute('src')==='/file_00000000e530821086e1b6135c3db20e.png'&&image.getBoundingClientRect().width>20}), 'business star at former newspaper position with original image');
+   // The existing Business control opens the dedicated site directly, not its retired popup.
+   await page.evaluate(()=>{const original=window.open;window.__sakBusinessTestRestore=()=>{window.open=original;delete window.__sakBusinessTestRestore};window.open=(url,target,features)=>{window.__sakBusinessTestOpen={url,target,features};return null;};});
+   await business.click({timeout:5000});
+   assert.deepEqual(await page.evaluate(()=>{const result=window.__sakBusinessTestOpen;window.__sakBusinessTestRestore();delete window.__sakBusinessTestOpen;return result;}),{url:'https://business.sakaker.co/',target:'_blank',features:'noopener,noreferrer'},'business direct link preserved');
+   const paper=page.locator('#sakCastleNewspaperLauncher'),dock=page.locator('#sakakerAllIconsDock'),reopen=page.locator('#sakakerDockReopenButton');
+   assert(await paper.evaluate(el=>el.parentElement?.id==='sakakerAllIconsDock'&&document.querySelectorAll('#sakCastleNewspaperLauncher').length===1),'paper belongs only to dock');
+   assert(!(await paper.isVisible()),'newspaper is hidden when dock is closed');
+   assert.equal(await page.locator('#sakakerTopCenterActions #sakCastleNewspaperLauncher').count(),0,'no bottom newspaper duplicate');
+   await reopen.click({timeout:5000});
+   await page.locator('#sakakerAllIconsDock.sakaker-main-menu-open').waitFor({state:'visible'});
+   await paper.waitFor({state:'visible'});
+   await paper.scrollIntoViewIfNeeded();
+   await page.waitForTimeout(400);
+   assert(await paper.evaluate(el=>{const b=el.getBoundingClientRect(),r=el.parentElement.getBoundingClientRect();const hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return b.width>=40&&b.height>=40&&b.left>=r.left-1&&b.right<=r.right+1&&b.top>=0&&b.bottom<=innerHeight+1&&el.contains(hit);}), 'dock newspaper fits and can receive clicks');
+   await paper.click({timeout:5000});
+   const dialog=page.locator('#sakCastleNewspaperDialog[open]');
+   await dialog.waitFor({state:'visible'});
+   assert.deepEqual(await dialog.locator('[data-tab]').evaluateAll(nodes=>nodes.map(n=>n.dataset.tab)),['crossword','differences','knowledge','riddles','pair','quiz'],'all newspaper activities remain');
+   await dialog.locator('[data-tab="pair"]').click();
+   assert.equal(await dialog.locator('[data-tab="pair"]').getAttribute('aria-pressed'),'true','two-word challenge works');
+   await page.keyboard.press('Escape');
+   await dialog.waitFor({state:'hidden'});
+   if(await dock.evaluate(el=>el.classList.contains('sakaker-main-menu-open')))await page.locator('#sakakerDockCloseButton').click({timeout:5000});
+   await paper.waitFor({state:'hidden'});
+   assert(await business.isVisible(),'business stays outside the closed dock');
+   if(width===1366){
+    await page.locator('#sakCastleIndexIcon').click();
+    await page.locator('#sakCastleIndexGrid [data-sak-launcher-key="newspaper"]').click();
+    await dialog.waitFor({state:'visible'});
+    await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+   }
+   console.log('PASS newspaper in dock',width,height);
+   console.log('Relocking',width,height);await signOut();assert(await hidden(),'login after sign-out');console.log('Closing',width,height);await page.close();continue;
+  }
   await page.locator('#sakCastleIndexIcon').click({timeout:8000});
   const studioLink=page.locator('#sakCastleIndexGrid [data-sak-launcher-key="musicStudio"]');
   await studioLink.click();
@@ -149,6 +185,7 @@ try{
   assert.equal(await number.inputValue(),'1');
   await tuner.locator('.sak-tv-list').click();
   await count.waitFor({state:'visible'});
+  assert(!(await page.locator('#sakBusinessGoldAnchor').isVisible()),'business must not cover channel list controls');
   assert.match(await count.innerText(),/126.*1–126/,'total remains visible in channel list after Start');
   const cards=page.locator('#sakGlobalLiveResults .sak-global-channel-card');
   const ordered=()=>cards.evaluateAll(nodes=>nodes.map(node=>[node.dataset.channelNumber,node.dataset.channelId]));
@@ -167,6 +204,7 @@ try{
   assert.match(await count.innerText(),/126.*1–126/,'total does not change with search filters');
   assert.equal(tvIndexRequests,1,'opening list and displaying count do not refetch directory');
   await page.locator('#closePopup').click();
+  await page.locator('#sakBusinessGoldAnchor').waitFor({state:'visible'});
   await page.locator('#livePopup').waitFor({state:'hidden'});
   await page.locator('#sakSiteVideoPreview .video-circle').click({timeout:8000});
   assert(await page.locator('#sakCrystalDialog[open]').isVisible(),'video opens');

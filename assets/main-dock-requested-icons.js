@@ -243,7 +243,7 @@
   wisdom:{placement:'index',selectors:[],labels:['حكم وأمثال','wisdom & proverbs','wisdom and proverbs'],run:()=>callFirst(['openWisdomLibrary'])},
   live:{placement:'top',selectors:['#liveFlasher'],labels:['البث والإذاعة','live tv & radio','live tv and radio'],run:()=>openLivePopup()},
   radio:{placement:'floating',selectors:['#sakSecondStreamCorner'],labels:[],run:()=>clickFirst(['#sakSecondStreamCircleSecure','#sakSecondStreamCircle'],{allowHidden:true})||callFirst(['openUmmKulthumRadio'])},
-  newspaper:{placement:'index',selectors:['#sakCastleNewspaperLauncher'],labels:[],run:()=>openNewspaperTab()},
+  newspaper:{placement:'dock',selectors:['#sakCastleNewspaperLauncher'],labels:['صحيفة القلعة','castle newspaper'],run:()=>openNewspaperTab()},
   crossword:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('crossword')},
   differences:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('differences')},
   knowledge:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('knowledge')},
@@ -260,7 +260,7 @@
   maps:{placement:'index',selectors:['#sakMapLauncher','#sakakerMapIcon'],labels:['الخرائط','maps'],run:()=>callFirst(['openMap'])||clickFirst(['#sakMapLauncher','#sakakerMapIcon'],{allowHidden:true})},
   shopping:{placement:'dock',selectors:['#sakShoppingIcon'],labels:['التسوق','shopping'],run:()=>callFirst(['openSakakerShopping','openShopping'])||clickFirst(['#sakShoppingIcon'],{allowHidden:true})},
   creative:{placement:'index',selectors:['#sakCreativeIcon'],labels:['الاستديو الإبداعي','الاستوديو الإبداعي','creative studio'],run:()=>navigate('/draw.html')},
-  business:{placement:'dock',selectors:['#sakBusinessGoldAnchor'],labels:['الأعمال','business'],run:()=>navigate('https://business.sakaker.co/')},
+  business:{placement:'top',selectors:['#sakBusinessGoldAnchor'],labels:['الأعمال','business'],run:()=>navigate('https://business.sakaker.co/')},
   facebook:{placement:'index',selectors:['#facebookVideoIcon'],labels:['فيسبوك','facebook'],run:()=>navigate('https://www.facebook.com/AbwAlqmrZmrd/',{newTab:true})},
   ship:{placement:'index',selectors:['#shipIcon_new','#sakTitanicShipLauncher'],labels:['السفينة','ship'],run:openShipDirect},
   siteNews:{placement:'index',selectors:['#sakNewsLaunch'],labels:[],run:()=>clickFirst(['#sakNewsLaunch'],{allowHidden:true})},
@@ -416,6 +416,43 @@
     }
    }
 
+
+   /* The former newspaper position: a gold star behind the original yacht image.
+      Only the frame changes; the image element and popup remain untouched. */
+   html body:not(.locked) #sakakerTopCenterActions#sakakerTopCenterActions > #sakBusinessGoldAnchor{
+    position:relative!important;inset:auto!important;transform:none!important;translate:none!important;
+    width:clamp(54px,8vw,64px)!important;height:clamp(54px,8vw,64px)!important;
+    flex:0 0 auto!important;margin:0!important;padding:0!important;display:grid!important;place-items:center;
+    isolation:isolate;pointer-events:none!important;filter:drop-shadow(0 2px 4px #001826aa);
+   }
+   /* Full-screen media panels must receive every tap, even on landscape phones. */
+   html body:is(.sakaker-live-popup-open,.sak-global-player-open,.sakaker-fb-popup-open,.sakaker-live-video-open,.sakaker-pong-open) #sakakerTopCenterActions#sakakerTopCenterActions > #sakBusinessGoldAnchor,
+   html body:has(#livePopup[aria-hidden="false"]) #sakakerTopCenterActions#sakakerTopCenterActions > #sakBusinessGoldAnchor{
+    display:none!important;visibility:hidden!important;pointer-events:none!important;
+   }
+   html body #sakakerTopCenterActions#sakakerTopCenterActions > #sakBusinessGoldAnchor::before,
+   html body #sakakerTopCenterActions#sakakerTopCenterActions > #sakBusinessGoldAnchor::after{
+    content:''!important;position:absolute!important;display:block!important;pointer-events:none!important;
+    clip-path:polygon(50% 0%,63% 32%,98% 35%,72% 58%,80% 95%,50% 76%,20% 95%,28% 58%,2% 35%,37% 32%)!important;inset:0!important;z-index:0!important;
+    background:linear-gradient(145deg,#fff7c8,#e8b83f 48%,#fff0a1 75%,#8e5a13)!important;
+   }
+   html body #sakakerTopCenterActions#sakakerTopCenterActions > #sakBusinessGoldAnchor::after{
+    inset:3px!important;background:linear-gradient(145deg,#153c42,#061a29)!important;
+   }
+   html body #sakakerTopCenterActions#sakakerTopCenterActions #sakBusinessGoldAnchor #sakakerBusinessIcon{
+    position:relative!important;inset:auto!important;z-index:1!important;display:grid!important;place-items:center;
+    width:100%!important;height:100%!important;margin:0!important;padding:0!important;border:0!important;
+    border-radius:0!important;clip-path:none!important;background:transparent!important;box-shadow:none!important;
+    cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation;
+   }
+   html body #sakakerTopCenterActions#sakakerTopCenterActions #sakBusinessGoldAnchor #sakakerBusinessIcon::after{display:none!important;content:none!important}
+   html body #sakakerTopCenterActions#sakakerTopCenterActions #sakBusinessGoldAnchor #sakYachtPaymentImage{
+    width:64%!important;height:64%!important;object-fit:cover!important;border-radius:50%!important;
+    margin:0!important;padding:0!important;
+   }
+   html body #sakakerTopCenterActions#sakakerTopCenterActions #sakBusinessGoldAnchor #sakakerBusinessIcon:focus-visible{
+    outline:2px solid #fff1a0!important;outline-offset:2px;
+   }
    html body #${DOCK_ID}>:empty,html body #${DOCK_ID}>[hidden],html body #${DOCK_ID}>[aria-hidden="true"]{display:none!important}
    html body #${DOCK_ID} .icon-card,html body #${DOCK_ID} .sakaker-utility-slot{margin-inline:0!important}
    html body #sakChatIcon#sakChatIcon,
@@ -544,8 +581,8 @@
    dock.querySelectorAll('.sakaker-utility-slot:empty').forEach(slot=>slot.remove());
    dock.dataset.sakDockSlotsReady='1';
   }
-  // Keep keyboard order identical to the first three visible tiles.
-  const leading=[$('sakAcademyLauncher'),$('sakakerAIToolsLauncher'),$('sakBusinessGoldAnchor')];
+  // Keep keyboard order identical to the first two visible tiles.
+  const leading=[$('sakAcademyLauncher'),$('sakakerAIToolsLauncher')];
   let cursor=dock.firstElementChild;
   for(const node of leading){
    if(!node||node.parentElement!==dock)continue;
@@ -623,13 +660,19 @@
   syncAcademyCountdownCorner();
  }
  function ensureExternalPlacement(){
-  const live=$('liveFlasher');
+  const live=$('liveFlasher'),top=$('sakakerTopCenterActions');
   if(live&&!insideExcludedLayer(live)){
-   const top=$('sakakerTopCenterActions');
    if(top&&live.parentElement!==top)top.insertBefore(live,top.firstChild);
    else if(!top&&live.parentElement!==document.body)document.body.appendChild(live);
   }
-
+  const business=$('sakBusinessGoldAnchor'),button=$('sakakerBusinessIcon');
+  if(top&&business&&button&&!insideExcludedLayer(business)){
+   if(button.parentElement!==business)business.appendChild(button);
+   if(business.parentElement!==top)top.appendChild(business);
+   const label=isEn()?'Sakaker Business':'سكاكر بزنس';
+   if(button.getAttribute('aria-label')!==label)button.setAttribute('aria-label',label);
+   if(button.title!==label)button.title=label;
+  }
  }
  function patchCastleIndex(){
   const grid=$('sakCastleIndexGrid');
@@ -810,7 +853,7 @@
   const selector=[
    `#${DOCK_ID}`,'#sakCastleIndexGrid','#sakakerTopCenterActions','#livePopup','#closePopup','#loginLiveChannelsButton',
    ...dockSelectors,...indexOnlySelectors,
-   '#liveFlasher','#sakSecondStreamCorner','#sakakerAIToolsLauncher','#sakAcademyLauncher','#sakSiteRatingLauncher','#sakakerBottomTimeDock','#sakBottomHolidayCountdowns','#sakNewYearCountdown','#sakChristmasCountdown','#sakNewYearCorner','#loginCopyright','#sakakerVisitorCounter','style[id]','script[id]'
+   '#sakBusinessGoldAnchor','#sakakerBusinessIcon','#liveFlasher','#sakSecondStreamCorner','#sakakerAIToolsLauncher','#sakAcademyLauncher','#sakSiteRatingLauncher','#sakakerBottomTimeDock','#sakBottomHolidayCountdowns','#sakNewYearCountdown','#sakChristmasCountdown','#sakNewYearCorner','#loginCopyright','#sakakerVisitorCounter','style[id]','script[id]'
   ].join(',');
   try{return node.matches(selector)||!!node.querySelector(selector)}catch(_){return false}
  }
