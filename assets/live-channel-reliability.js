@@ -26,7 +26,7 @@ function fallbackFor(id){
 }
 function withFallback(data,fallback){
  return Object.assign({},data,{website:data.website||'https://www.dw.com/',streams:[{
-  url:fallback.url,label:fallback.label+' · HLS fallback',quality:'1080p',rank:0,
+  url:fallback.url,label:fallback.label+' · official HLS',quality:'1080p',rank:0,
   health:{status:'unknown',score:0,uptime:0}
  }]});
 }
@@ -58,7 +58,7 @@ window.fetch=async function(input,init){
   const data=await response.clone().json();
   const streams=Array.isArray(data.streams)?data.streams:[];
   const hasHealthy=streams.some(s=>String(s?.health?.status||'').toLowerCase()==='online');
-  const finalData=fallback&&!hasHealthy?withFallback(data,fallback):data;
+  const finalData=fallback?withFallback(data,fallback):data;
   detailCache.set(id,{time:Date.now(),data:finalData});
   return jsonResponse(finalData);
  }catch(error){
