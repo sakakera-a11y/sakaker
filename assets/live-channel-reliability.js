@@ -1,4 +1,5 @@
 (()=>{'use strict';
+// DW live fallback endpoints refreshed 2026-12-27; launcher manifest stays aligned with SW cache.
 const API='https://dearbulut.github.io/iptv/api/v1/';
 const originalFetch=window.fetch.bind(window);
 const channelMeta=new Map();
