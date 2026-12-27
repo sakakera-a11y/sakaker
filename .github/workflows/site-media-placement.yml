@@ -5,6 +5,7 @@ on:
       - 'index.html'
       - 'assets/castle-index.*'
       - 'tests/site-media-placement.mjs'
+      - 'tests/selected-tv-preview.mjs'
       - '.github/workflows/site-media-placement.yml'
   push:
     branches: [main]
@@ -12,6 +13,7 @@ on:
       - 'index.html'
       - 'assets/castle-index.*'
       - 'tests/site-media-placement.mjs'
+      - 'tests/selected-tv-preview.mjs'
       - '.github/workflows/site-media-placement.yml'
 permissions:
   contents: read
@@ -28,5 +30,6 @@ jobs:
       - run: |
           python3 -m http.server 9001 --bind 127.0.0.1 >/tmp/site-media-server.log 2>&1 &
           for attempt in {1..30}; do curl -fsS http://127.0.0.1:9001/index.html >/dev/null && break; sleep 1; done
+          node tests/selected-tv-preview.mjs
           node tests/site-media-placement.mjs --geometry-only
           timeout 75s node tests/site-media-placement.mjs
