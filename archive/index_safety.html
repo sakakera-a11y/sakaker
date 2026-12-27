@@ -21739,6 +21739,7 @@ html body #sakGlobalStreamDetails{
     if(overlay){
       overlay.style.display = 'none';
     }
+    document.body.classList.remove('sak-global-player-open');
   }
 
   /* =======================================================
@@ -22541,6 +22542,7 @@ html body #sakGlobalStreamDetails{
     link.href=currentStreamUrl;link.style.display='inline-flex';
     document.getElementById('sakGlobalWebsite').style.display='none';
     document.getElementById('sakGlobalPlayerOverlay').style.display='flex';
+    document.body.classList.add('sak-global-player-open');
   }
 
   async function openGlobalChannel(ch,card){
@@ -22617,6 +22619,7 @@ html body #sakGlobalStreamDetails{
 
     overlay.style.display =
       'flex';
+    document.body.classList.add('sak-global-player-open');
 
     try{
       const response =
