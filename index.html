@@ -20957,6 +20957,10 @@ html body #sakGlobalStreamDetails{
   let channelRequest = 0;
   let tuneRequest = 0;
   let selectedNumber = 1;
+  let selectedChannel = primaryChannel;
+  let miniPlayer = false;
+  let previewSuspended = false;
+  let restoreMuted = false;
   let tunerStatus = '';
   let directoryReady = false;
 
@@ -21003,10 +21007,12 @@ html body #sakGlobalStreamDetails{
     card.setAttribute('aria-label',(isEn()?'Channel ':'القناة ')+n+' · '+(isEn()?ch.nameEn||ch.name:ch.nameAr||ch.name));
   }
   function selectNumber(ch){
+    selectedChannel=ch;
     selectedNumber=channelNumbers.get(ch.id)||1;
     tunerStatus='';
     document.querySelectorAll('.sak-tv-tuner input').forEach(el=>{el.value=String(selectedNumber)});
     updateTuners();
+    syncPreviewLabel();
   }
   function updateTuners(){
     const count=document.getElementById('sakGlobalTvCount');
@@ -21080,7 +21086,7 @@ html body #sakGlobalStreamDetails{
   }
   function startChannels(){
     ++tuneRequest;
-    closePlayer();
+    closePlayer(false);
     selectNumber(primaryChannel);
     resetDirectory();
     document.getElementById('sakSiteVideoPreview')?.classList.remove('sak-preview-collapsed','sak-cycle-hidden');
@@ -21583,6 +21589,7 @@ html body #sakGlobalStreamDetails{
     video.controls = true;
     video.playsInline = true;
     video.autoplay = true;
+    video.addEventListener('play',()=>{if(miniPlayer&&previewSuspended)video.pause()});
 
     const message =
       document.createElement('div');
@@ -21667,7 +21674,7 @@ html body #sakGlobalStreamDetails{
 
     close.addEventListener(
       'click',
-      closePlayer
+      ()=>closePlayer()
     );
 
     overlay.addEventListener(
@@ -21703,26 +21710,111 @@ html body #sakGlobalStreamDetails{
     );
   }
 
+  function previewHost(){return document.getElementById('sakSiteVideoPreview')}
+  function previewCircle(){return previewHost()?.querySelector('.video-circle')}
+  function syncPreviewLabel(){
+    const host=previewHost(),circle=previewCircle();
+    if(!host||!circle)return;
+    host.dataset.sakTvPreviewId=selectedChannel.videoId||'';
+    host.dataset.sakTvSelected=String(selectedNumber);
+    const name=numberLabel(selectedChannel)+(isEn()?selectedChannel.nameEn||selectedChannel.name:selectedChannel.nameAr||selectedChannel.name);
+    let label=circle.querySelector('.sak-tv-preview-label');
+    if(!label){label=document.createElement('span');label.className='sak-tv-preview-label';label.dir='auto';circle.append(label)}
+    if(label.textContent!==name)label.textContent=name;
+    label.title=name;
+    circle.setAttribute('aria-label',(isEn()?'Open selected channel: ':'فتح القناة المختارة: ')+name);
+    circle.setAttribute('aria-controls',selectedChannel.id===primaryChannel.id?'sakCrystalDialog':'sakGlobalPlayerOverlay');
+    document.dispatchEvent(new Event('sak-tv-preview-change'));
+  }
+  function previewVisible(){
+    const popup=document.getElementById('livePopup');
+    return !document.hidden&&!document.body.classList.contains('locked')&&
+      !previewHost()?.classList.contains('sak-preview-collapsed')&&
+      (!popup||getComputedStyle(popup).display==='none');
+  }
+  function syncMiniPlayback(){
+    if(!miniPlayer)return;
+    const video=document.getElementById('sakGlobalVideo');
+    if(!video)return;
+    const suspended=!previewVisible();
+    if(suspended===previewSuspended)return;
+    previewSuspended=suspended;
+    if(suspended){video.pause();currentHls?.stopLoad?.()}
+    else{currentHls?.startLoad?.();if(currentStreamUrl)video.play().catch(()=>{})}
+  }
+  function restorePlayerVideo(){
+    const wrap=document.getElementById('sakGlobalVideoWrap'),actions=document.getElementById('sakGlobalPlayerActions');
+    const video=document.getElementById('sakGlobalVideo');
+    if(!miniPlayer)return;
+    const wasSuspended=previewSuspended;
+    miniPlayer=false;previewSuspended=false;
+    if(wrap&&actions)actions.before(wrap);
+    previewHost()?.classList.remove('sak-tv-mini-active');
+    if(video){video.controls=true;video.muted=restoreMuted;}
+    return wasSuspended;
+  }
+  function minimizePlayer(){
+    const circle=previewCircle(),wrap=document.getElementById('sakGlobalVideoWrap'),video=document.getElementById('sakGlobalVideo');
+    if(!circle||!wrap||!video||selectedChannel.videoId||document.body.classList.contains('locked'))return false;
+    if(miniPlayer)return true;
+    miniPlayer=true;previewSuspended=false;
+    restoreMuted=video.muted;
+    video.muted=true;video.controls=false;
+    circle.appendChild(wrap);
+    previewHost()?.classList.add('sak-tv-mini-active');
+    syncMiniPlayback();
+    if(!previewSuspended&&currentStreamUrl)video.play().catch(()=>{});
+    return true;
+  }
+  function reopenSelectedPreview(event){
+    if(document.body.classList.contains('locked')||selectedChannel.id===primaryChannel.id||
+       !(event.target instanceof Element)||!event.target.closest('#sakSiteVideoPreview .video-circle')||
+       (event.type==='keydown'&&!['Enter',' '].includes(event.key)))return;
+    event.preventDefault();event.stopImmediatePropagation();
+    if(miniPlayer){
+      const suspended=restorePlayerVideo();
+      const overlay=document.getElementById('sakGlobalPlayerOverlay');
+      overlay.style.display='flex';hideLiveChannelLauncher();
+      if(suspended)currentHls?.startLoad?.();
+      if(currentStreamUrl)document.getElementById('sakGlobalVideo').play().catch(()=>{});
+    }else if(selectedChannel.videoId)openSavedChannel(selectedChannel);
+    else openGlobalChannel(selectedChannel,null);
+  }
+  // Install before legacy fixed/Crystal video handlers so the selected stream opens.
+  window.addEventListener('click',reopenSelectedPreview,true);
+  window.addEventListener('keydown',reopenSelectedPreview,true);
+
   function hideLiveChannelLauncher(){
     const launcher=document.getElementById('liveFlasher');
     if(launcher) launcher.style.setProperty('display','none','important');
     document.body.classList.add('sak-global-player-open');
+    previewHost()?.classList.add('sak-tv-player-open');
+    document.dispatchEvent(new Event('sak-tv-preview-change'));
   }
   function showLiveChannelLauncher(){
     const launcher=document.getElementById('liveFlasher');
     if(launcher) launcher.style.removeProperty('display');
     document.body.classList.remove('sak-global-player-open');
+    previewHost()?.classList.remove('sak-tv-player-open');
+    document.dispatchEvent(new Event('sak-tv-preview-change'));
   }
 
   // Hide the live-channels launcher immediately when any channel card is selected.
   // The player close action restores it through showLiveChannelLauncher().
   container.addEventListener('click',function(event){
-    if(event.target.closest('.sak-global-channel-card,.live-video')){
+    if(!event.target.closest('.sak-channel-favorite')&&event.target.closest('.sak-global-channel-card,.live-video')){
       hideLiveChannelLauncher();
     }
   },true);
 
-  function closePlayer(){
+  function closePlayer(keepPreview=true){
+    const openOverlay=document.getElementById('sakGlobalPlayerOverlay');
+    if(keepPreview&&minimizePlayer()){
+      if(openOverlay)openOverlay.style.display='none';
+      showLiveChannelLauncher();
+      return;
+    }
+    restorePlayerVideo();
     ++channelRequest;
     document.getElementById('sakTvSavedFrame')?.remove();
     document.getElementById('sakGlobalVideoWrap')?.classList.remove('sak-tv-saved');
@@ -22544,7 +22636,7 @@ html body #sakGlobalStreamDetails{
   ======================================================= */
   function openSavedChannel(ch){
     ++tuneRequest;
-    buildPlayer();closePlayer();selectNumber(ch);
+    buildPlayer();closePlayer(false);selectNumber(ch);
     const wrap=document.getElementById('sakGlobalVideoWrap');
     const frame=document.createElement('iframe');
     frame.id='sakTvSavedFrame';
@@ -22567,7 +22659,7 @@ html body #sakGlobalStreamDetails{
   async function openGlobalChannel(ch,card){
     ++tuneRequest;
     buildPlayer();
-    closePlayer();
+    closePlayer(false);
     selectNumber(ch);
     const ticket=channelRequest;
     const active=()=>ticket===channelRequest&&!document.body.classList.contains('locked');
@@ -22983,7 +23075,7 @@ html body #sakGlobalStreamDetails{
         message.style.setProperty('display','none','important');
 
         try{
-          await video.play();
+          if(!previewSuspended)await video.play();
         }catch(e){}
 
         return;
@@ -23007,6 +23099,7 @@ html body #sakGlobalStreamDetails{
 
           currentHls.loadSource(url);
           currentHls.attachMedia(video);
+          if(previewSuspended)currentHls.stopLoad?.();
 
           currentHls.on(
             Hls.Events.MANIFEST_PARSED,
@@ -23014,9 +23107,7 @@ html body #sakGlobalStreamDetails{
               if(!active())return;
               message.style.setProperty('display','none','important');
 
-              video
-                .play()
-                .catch(function(){});
+              if(!previewSuspended)video.play().catch(function(){});
             }
           );
 
@@ -23079,7 +23170,7 @@ html body #sakGlobalStreamDetails{
     );
 
     try{
-      await video.play();
+      if(!previewSuspended)await video.play();
       if(!active())return;
 
       message.style.setProperty('display','none','important');
@@ -23250,6 +23341,7 @@ html body #sakGlobalStreamDetails{
     }
 
     updateTuners();
+    syncPreviewLabel();
     if(allRows.length)buildSelects();
     render();
   }
@@ -23262,7 +23354,15 @@ html body #sakGlobalStreamDetails{
   buildTuner(document.getElementById('sakSiteVideoPreview'),true);
   applyLanguage();
   let wasLocked=document.body.classList.contains('locked');
-  new MutationObserver(()=>{const locked=document.body.classList.contains('locked');if(locked&&!wasLocked){++tuneRequest;closePlayer();selectNumber(primaryChannel)}wasLocked=locked}).observe(document.body,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(()=>{const locked=document.body.classList.contains('locked');if(locked&&!wasLocked){++tuneRequest;closePlayer(false);selectNumber(primaryChannel)}wasLocked=locked;syncMiniPlayback()}).observe(document.body,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('visibilitychange',syncMiniPlayback);
+  const previewPopup=document.getElementById('livePopup');
+  if(previewPopup)new MutationObserver(syncMiniPlayback).observe(previewPopup,{attributes:true,attributeFilter:['style','class','aria-hidden']});
+  const previewOverlay=document.getElementById('sakGlobalPlayerOverlay');
+  if(previewOverlay)new MutationObserver(()=>{
+    // Some legacy launcher paths dismiss the overlay without calling closePlayer.
+    if(previewHost()?.classList.contains('sak-tv-player-open')&&getComputedStyle(previewOverlay).display==='none')closePlayer();
+  }).observe(previewOverlay,{attributes:true,attributeFilter:['style','class']});
 
   liveIcon.addEventListener(
     'click',
@@ -36571,7 +36671,7 @@ html body:not(.locked) #sakakerBusinessAd{
 
   function startYouTubePreview(){
     const frame = document.querySelector('.video-top-container-fixed .miniVideo');
-    if(!frame || frame.dataset.previewReady === '1') return;
+    if(!frame || frame.closest('#sakSiteVideoPreview') || frame.dataset.previewReady === '1') return;
     frame.dataset.previewReady = '1';
     frame.src = youtubePreview;
     frame.setAttribute('allow','autoplay; encrypted-media; picture-in-picture');
@@ -37461,7 +37561,7 @@ html body #sakSecondStreamCircle::after{z-index:12!important;}
 <script id="sak-eye-video-preview-js">
 (()=>{'use strict';
  const preview=document.querySelector('.video-top-container-fixed .miniVideo');
- if(preview&&(!preview.getAttribute('src')||preview.getAttribute('src')==='about:blank')){
+ if(preview&&!preview.closest('#sakSiteVideoPreview')&&(!preview.getAttribute('src')||preview.getAttribute('src')==='about:blank')){
    preview.src='https://www.youtube-nocookie.com/embed/n7eQejkXbnM?autoplay=1&mute=1&loop=1&playlist=n7eQejkXbnM&controls=0&playsinline=1&rel=0';
    preview.setAttribute('allow','autoplay; encrypted-media; picture-in-picture');
  }
@@ -37922,7 +38022,7 @@ html body .video-top-container-fixed .video-circle .miniVideo{display:block!impo
 <script id="sak-left-preview-ready">
 (()=>{
  const preview=document.querySelector('.video-top-container-fixed .miniVideo');
- if(!preview)return;
+ if(!preview||preview.closest('#sakSiteVideoPreview'))return;
  const id=document.querySelector('.video-top-container-fixed .video-circle')?.dataset.video||'n7eQejkXbnM';
  const src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&mute=1&loop=1&playlist='+encodeURIComponent(id)+'&controls=0&playsinline=1&rel=0';
  preview.loading='eager';preview.removeAttribute('data-src');
@@ -41927,8 +42027,15 @@ html body.locked #videoBoxFixed{
  const circle=host.querySelector('.video-circle'),frame=host.querySelector('iframe.miniVideo');
  host.classList.remove('sak-login-channel-inline','sak-preview-collapsed');host.querySelectorAll('.sak-preview-toggle').forEach(b=>b.remove());
  if(circle){circle.tabIndex=0;circle.setAttribute('role','button');circle.setAttribute('aria-controls','sakCrystalDialog');}
- const id=circle?.dataset.video||'n7eQejkXbnM';
- const src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&mute=1&loop=1&playlist='+encodeURIComponent(id)+'&controls=0&playsinline=1&rel=0&modestbranding=1';
+ const defaultId=circle?.dataset.video||'n7eQejkXbnM';
+ function selectedSource(){
+  const popup=document.getElementById('livePopup');
+  if(document.hidden||document.body.classList.contains('locked')||
+     host.classList.contains('sak-tv-player-open')||host.classList.contains('sak-preview-collapsed')||
+     (popup&&getComputedStyle(popup).display!=='none'))return 'about:blank';
+  const id=host.dataset.sakTvPreviewId??defaultId;
+  return id?'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&mute=1&loop=1&playlist='+encodeURIComponent(id)+'&controls=0&playsinline=1&rel=0&modestbranding=1':'about:blank';
+ }
  let queued=false,observed=null;
  const resize=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;
  function setVar(k,v){if(host.style.getPropertyValue(k)!==v)host.style.setProperty(k,v);}
@@ -41983,13 +42090,16 @@ html body.locked #videoBoxFixed{
    if(Math.abs(dx)>.5){setVar('--sak-site-video-x',(x+dx)+'px');setStyle('left',(x+dx)+'px');}
    if(Math.abs(dy)>.5){setVar('--sak-site-video-y',(y+dy)+'px');setStyle('top',(y+dy)+'px');}
   }
+  const src=selectedSource();
   if(frame&&frame.getAttribute('src')!==src)frame.setAttribute('src',src);
  }
  function schedule(){if(queued)return;queued=true;requestAnimationFrame(place);}
- function language(){if(circle)circle.setAttribute('aria-label',document.documentElement.lang==='en'?'Open video':'فتح الفيديو');}
+ function language(){if(circle&&!host.dataset.sakTvSelected)circle.setAttribute('aria-label',document.documentElement.lang==='en'?'Open video':'فتح الفيديو');}
  language();new MutationObserver(language).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  new MutationObserver(records=>{if(records.some(r=>r.type==='childList'||r.target===document.body||r.target.id==='sakakerDockReopenButton'||r.target.id==='logoutButton'))schedule();}).observe(document.body,{attributes:true,attributeFilter:['class','style','hidden'],childList:true,subtree:true});
  if(frame)new MutationObserver(()=>{if(document.body.classList.contains('locked')&&frame.getAttribute('src')!=='about:blank')frame.setAttribute('src','about:blank');}).observe(frame,{attributes:true,attributeFilter:['src']});
+ document.addEventListener('sak-tv-preview-change',schedule);document.addEventListener('visibilitychange',schedule);
+ const popup=document.getElementById('livePopup');if(popup)new MutationObserver(schedule).observe(popup,{attributes:true,attributeFilter:['style','class','aria-hidden']});
  window.visualViewport?.addEventListener('resize',schedule);window.visualViewport?.addEventListener('scroll',schedule);addEventListener('resize',schedule);addEventListener('load',schedule);addEventListener('pageshow',schedule);schedule();
 })();
 </script>
@@ -46783,6 +46893,12 @@ html body .sak-tv-tuner-home .sak-tv-status:not([hidden]){position:absolute;top:
 html body .sak-global-channel-card .sak-tv-channel-number{position:absolute;top:4px;left:4px;z-index:2;min-width:20px;padding:3px 5px;border-radius:5px;color:#fff;background:#064b48;border:1px solid #9ee7d5;font:700 11px/1.1 system-ui,sans-serif;pointer-events:none}
 html body #sakGlobalVideoWrap.sak-tv-saved #sakGlobalVideo,html body #sakGlobalVideoWrap.sak-tv-saved #sakGlobalPlayerMessage{display:none!important}
 html body #sakTvSavedFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#07171b}
+html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview.sak-tv-player-open{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html body #sakSiteVideoPreview .sak-tv-preview-label{position:absolute;inset:0 0 auto;z-index:12;display:block;box-sizing:border-box;padding:4px 6px;background:#031216c9;color:#fff;text-align:center;font:600 11px/1.3 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+html body #sakSiteVideoPreview#sakSiteVideoPreview#sakSiteVideoPreview.sak-tv-mini-active .video-circle iframe.miniVideo{display:none!important}
+html body #sakSiteVideoPreview #sakGlobalVideoWrap#sakGlobalVideoWrap{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#06151b;z-index:5;pointer-events:none!important}
+html body #sakSiteVideoPreview #sakGlobalVideo{object-fit:contain!important;pointer-events:none!important}
+html body #sakSiteVideoPreview #sakGlobalPlayerMessage{padding:22px 5px 3px!important;font-size:clamp(9px,1.6vw,11px)!important;line-height:1.25!important;overflow:hidden;background:#06151be0;pointer-events:none!important}
 </style>
 
 
