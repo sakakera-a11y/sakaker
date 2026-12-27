@@ -20987,6 +20987,14 @@ html body #sakGlobalStreamDetails{
     updateTuners();
   }
   function updateTuners(){
+    const count=document.getElementById('sakGlobalTvCount');
+    if(count){
+      const total=numberedRows.length;
+      const label=directoryReady
+        ? (isEn()?'Total channels: ':'إجمالي القنوات: ')+total+' · '+(isEn()?'Numbers: ':'الأرقام: ')+'1–'+total
+        : (isEn()?'Total channels: —':'إجمالي القنوات: —');
+      if(count.textContent!==label)count.textContent=label;
+    }
     document.querySelectorAll('.sak-tv-tuner').forEach(form=>{
       const input=form.querySelector('input'), open=form.querySelector('.sak-tv-open'), reset=form.querySelector('.sak-tv-start'), status=form.querySelector('.sak-tv-status');
       input.setAttribute('aria-label',isEn()?'TV channel number':'رقم القناة التلفزيونية');
@@ -21001,7 +21009,7 @@ html body #sakGlobalStreamDetails{
         invalid:isEn()?'Enter a number from 1 to '+numberedRows.length+'.':'أدخل رقمًا من 1 إلى '+numberedRows.length+'.',
         error:isEn()?'Could not load channels. Try again.':'تعذر تحميل القنوات، حاول مجددًا.'
       };
-      status.textContent=labels[tunerStatus]||(form.classList.contains('sak-tv-tuner-home')?'':directoryReady?(isEn()?'Channels 1–':'القنوات 1–')+numberedRows.length:(isEn()?'Channel 1: main channel':'القناة 1: القناة الأساسية'));
+      status.textContent=labels[tunerStatus]||(form.classList.contains('sak-tv-tuner-home')?'':directoryReady?'':(isEn()?'Channel 1: main channel':'القناة 1: القناة الأساسية'));
       status.hidden=!status.textContent;
       input.setAttribute('aria-invalid',String(tunerStatus==='invalid'));
     });
@@ -21368,7 +21376,13 @@ html body #sakGlobalStreamDetails{
     notice.id =
       'sakGlobalLiveNotice';
 
+    const tvCount=document.createElement('div');
+    tvCount.id='sakGlobalTvCount';
+    tvCount.dir='auto';
+    tvCount.setAttribute('role','status');
+    tvCount.setAttribute('aria-live','polite');
     header.appendChild(title);
+    header.appendChild(tvCount);
     buildTuner(header);
     header.appendChild(searchRow);
     header.appendChild(filters);
@@ -46713,6 +46727,7 @@ if(document.documentElement){
 html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview:has(>.sak-tv-tuner){aspect-ratio:auto!important;overflow:visible!important}
 html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview:has(>.sak-tv-tuner)>.video-circle{height:calc(100% - 36px)!important}
 html body.locked .sak-tv-tuner-home{display:none!important}
+html body #sakGlobalTvCount{display:block;max-width:100%;box-sizing:border-box;padding:5px 7px;margin:0 0 4px;border:1px solid #aee7d066;border-radius:7px;color:#fff;background:#052027;text-align:center;font:700 13px/1.4 system-ui,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 html body .sak-tv-tuner{display:flex;align-items:center;flex-wrap:wrap;gap:5px;box-sizing:border-box;max-width:100%;margin:5px 0;color:#fff;font:600 13px/1.2 system-ui,sans-serif}
 html body .sak-tv-tuner-home{position:absolute;inset:auto 0 0;height:36px;margin:0;gap:3px;flex-wrap:nowrap;padding:2px 3px;border:1px solid #aee7d066;border-radius:0 0 10px 10px;background:#052027}
 html body .sak-tv-tuner input,html body .sak-tv-tuner button{box-sizing:border-box;min-width:0;height:30px;min-height:30px;margin:0;padding:0 6px;border:1px solid #aee7d080;border-radius:6px;font:700 13px/1 system-ui,sans-serif;color:white;background:#193e43;pointer-events:auto;touch-action:manipulation}

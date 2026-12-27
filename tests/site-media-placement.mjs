@@ -91,6 +91,9 @@ try{
   assert((await page.locator('#sakGlobalPlayerTitle').innerText()).includes('Tuner test 124'));
   await page.waitForFunction(()=>document.getElementById('sakGlobalVideo')?.readyState>=2&&getComputedStyle(document.getElementById('sakGlobalPlayerMessage')).display==='none');
   assert.equal(tvIndexRequests,1,'one lazy directory fetch');
+  const count=page.locator('#sakGlobalTvCount');
+  assert.match(await count.textContent(),/126.*1–126/,'count includes primary channel and actual last number');
+
   await page.locator('#sakTvPlayerStart').click();
   assert.equal(await number.inputValue(),'1');
   await number.fill('127');await number.press('Enter');
@@ -98,6 +101,15 @@ try{
   assert(!await page.locator('#sakGlobalPlayerOverlay').isVisible());
   await tuner.locator('.sak-tv-start').click();
   assert.equal(await number.inputValue(),'1');
+  await tuner.locator('.sak-tv-list').click();
+  await count.waitFor({state:'visible'});
+  assert.match(await count.innerText(),/126.*1–126/,'total remains visible in channel list after Start');
+  await page.locator('#sakGlobalLiveSearch').fill('Tuner test 124');
+  await page.locator('#sakGlobalLiveSearchBtn').click();
+  assert.match(await count.innerText(),/126.*1–126/,'total does not change with search filters');
+  assert.equal(tvIndexRequests,1,'opening list and displaying count do not refetch directory');
+  await page.locator('#closePopup').click();
+  await page.locator('#livePopup').waitFor({state:'hidden'});
   await page.locator('#sakSiteVideoPreview .video-circle').click({timeout:8000});
   assert(await page.locator('#sakCrystalDialog[open]').isVisible(),'video opens');
   await page.locator('#sakCrystalDialog .crystal-close').click({timeout:8000});
