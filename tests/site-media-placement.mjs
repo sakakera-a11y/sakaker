@@ -107,11 +107,41 @@ try{
   assert((await page.locator('#sakGlobalPlayerTitle').innerText()).includes('Tuner test 0'),'offline channel remains at last number');
   await page.waitForFunction(()=>document.getElementById('sakGlobalVideo')?.readyState>=2&&getComputedStyle(document.getElementById('sakGlobalPlayerMessage')).display==='none');
   assert.equal(tvIndexRequests,1,'one lazy directory fetch');
+  // Closing the expanded player must keep the same selected channel in the homepage preview.
+  const preview=page.locator('#sakSiteVideoPreview'), miniVideo=preview.locator('#sakGlobalVideo');
+  const activeSource=await page.locator('#sakGlobalVideo').evaluate(v=>v.currentSrc);
+  await page.locator('#sakGlobalPlayerClose').click();
+  await miniVideo.waitFor({state:'visible'});
+  assert.equal(await number.inputValue(),'126');
+  assert.match(await preview.locator('.sak-tv-preview-label').innerText(),/#126.*Tuner test 0/);
+  assert(await miniVideo.evaluate(v=>v.muted&&!v.controls&&v.currentSrc.includes('tuner-fixture.webm')));
+  assert.equal(await miniVideo.evaluate(v=>v.currentSrc),activeSource);
+  assert.equal(await page.locator('#sakGlobalVideo').count(),1,'reuse the same media element');
+  await page.waitForFunction(()=>document.querySelector('#sakSiteVideoPreview iframe.miniVideo')?.getAttribute('src')==='about:blank');
+  await preview.locator('.video-circle').click();
+  await page.locator('#sakGlobalPlayerOverlay').waitFor({state:'visible'});
+  assert.match(await page.locator('#sakGlobalPlayerTitle').innerText(),/#126.*Tuner test 0/);
+  assert.equal(await page.locator('#sakGlobalVideo').evaluate(v=>v.currentSrc),activeSource);
+  await page.locator('#sakGlobalPlayerClose').click();
+  // Directly tune another channel from the rectangular preview without resetting the list.
+  await number.fill('5');await number.press('Enter');
+  await page.waitForFunction(()=>document.getElementById('sakGlobalPlayerTitle')?.textContent.startsWith('#5'));
+  await page.waitForFunction(()=>document.getElementById('sakGlobalVideo')?.readyState>=2);
+  await page.locator('#sakGlobalPlayerClose').click();
+  await miniVideo.waitFor({state:'visible'});
+  assert.match(await preview.locator('.sak-tv-preview-label').innerText(),/#5.*Tuner test 5/);
+  assert.equal(await number.inputValue(),'5');
+  await preview.locator('.video-circle').click();
+  await page.locator('#sakGlobalPlayerOverlay').waitFor({state:'visible'});
+  assert.match(await page.locator('#sakGlobalPlayerTitle').innerText(),/#5.*Tuner test 5/);
+
   const count=page.locator('#sakGlobalTvCount');
   assert.match(await count.textContent(),/126.*1–126/,'count includes primary channel and actual last number');
 
   await page.locator('#sakTvPlayerStart').click();
   assert.equal(await number.inputValue(),'1');
+  assert.equal(await preview.locator('#sakGlobalVideo').count(),0);
+  await page.waitForFunction(()=>document.querySelector('#sakSiteVideoPreview iframe.miniVideo')?.getAttribute('src')?.includes('n7eQejkXbnM'));
   await number.fill('127');await number.press('Enter');
   await page.waitForFunction(()=>document.querySelector('#sakSiteVideoPreview .sak-tv-tuner input')?.getAttribute('aria-invalid')==='true');
   assert(!await page.locator('#sakGlobalPlayerOverlay').isVisible());
