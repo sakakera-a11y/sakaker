@@ -41819,7 +41819,7 @@ html body.locked #videoBoxFixed{
   const vw=Math.min(innerWidth,root.clientWidth||innerWidth),vh=Math.min(innerHeight,root.clientHeight||innerHeight);
   const minX=Math.max(0,view?.offsetLeft||0)+margin,minY=Math.max(0,view?.offsetTop||0)+margin;
   const maxX=Math.max(minX+1,Math.min(vw,(view?.offsetLeft||0)+(view?.width||vw))-margin);
-  const maxY=Math.max(minY+1,Math.min(vh,(view?.offsetTop||0)+(view?.height||vh))-margin);
+  let maxY=Math.max(minY+1,Math.min(vh,(view?.offsetTop||0)+(view?.height||vh))-margin);
   let width=Math.max(1,Math.floor(Math.min(maxX-minX,vw<=700?Math.min(220,Math.max(124,Math.round(vw*.46))):300,Math.max(124,Math.floor(vh*.42*16/9)))));
   const tunerHeight=host.querySelector('.sak-tv-tuner')?36:0;
   let height=Math.max(1,Math.round(width*9/16))+tunerHeight;
@@ -41827,6 +41827,7 @@ html body.locked #videoBoxFixed{
   let x=clamp(center-width/2,minX,maxX-width),y=Math.max(minY,parseFloat(getComputedStyle(host).scrollMarginTop)||0);
   if(actions){
    const row=actions.getBoundingClientRect();
+   if(row.width&&row.height&&row.top>vh/2&&x<row.right&&x+width>row.left)maxY=Math.min(maxY,row.top-8);
    let gap=10;
    for(const id of ['sakEmeraldChessIcon','sakakerVisitorCounter','sakNewYearCorner','sakakerBottomTimeDock']){
     const box=document.getElementById(id)?.getBoundingClientRect();
