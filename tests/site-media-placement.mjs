@@ -59,14 +59,12 @@ try{
   });
   console.log(width,height,JSON.stringify(result));assert(result.studio&&result.media&&result.academy&&result.video&&result.countdowns&&result.rectangle&&result.tunerFits&&result.newYear&&result.logo,'site placements and original rectangular preview');
   if(geometryOnly){
-   const business=page.locator('#sakakerBusinessIcon'),businessAnchor=page.locator('#sakBusinessGoldAnchor');
+   const business=page.locator('#sakakerBusinessIcon');
    assert(await business.evaluate(el=>{const a=el.parentElement,r=el.getBoundingClientRect(),image=el.querySelector('#sakYachtPaymentImage'),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return a?.parentElement?.id==='sakakerTopCenterActions'&&document.querySelectorAll('#sakakerBusinessIcon').length===1&&r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&el.contains(hit)&&getComputedStyle(a,'::before').clipPath.startsWith('polygon(')&&image?.getAttribute('src')==='/file_00000000e530821086e1b6135c3db20e.png'&&image.getBoundingClientRect().width>20}), 'business star at former newspaper position with original image');
+   // The existing Business control opens the dedicated site directly, not its retired popup.
+   await page.evaluate(()=>{const original=window.open;window.__sakBusinessTestRestore=()=>{window.open=original;delete window.__sakBusinessTestRestore};window.open=(url,target,features)=>{window.__sakBusinessTestOpen={url,target,features};return null;};});
    await business.click({timeout:5000});
-   const businessPopup=page.locator('#sakakerBusinessPopup');
-   await businessPopup.waitFor({state:'visible'});
-   assert.equal(await businessPopup.locator('a.sbVisit').getAttribute('href'),'https://business.sakaker.co/','business destination preserved');
-   await page.keyboard.press('Escape');
-   await businessPopup.waitFor({state:'hidden'});
+   assert.deepEqual(await page.evaluate(()=>{const result=window.__sakBusinessTestOpen;window.__sakBusinessTestRestore();delete window.__sakBusinessTestOpen;return result;}),{url:'https://business.sakaker.co/',target:'_blank',features:'noopener,noreferrer'},'business direct link preserved');
    const paper=page.locator('#sakCastleNewspaperLauncher'),dock=page.locator('#sakakerAllIconsDock'),reopen=page.locator('#sakakerDockReopenButton');
    assert(await paper.evaluate(el=>el.parentElement?.id==='sakakerAllIconsDock'&&document.querySelectorAll('#sakCastleNewspaperLauncher').length===1),'paper belongs only to dock');
    assert(!(await paper.isVisible()),'newspaper is hidden when dock is closed');
