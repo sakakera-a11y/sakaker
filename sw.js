@@ -1,9 +1,9 @@
-const CACHE = 'sakaker-static-v36-20261227-login-performance';
+const CACHE = 'sakaker-static-v37-20261227-live-channel-reliability';
 const CORE = [...new Set([
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png', '/ic_launcher_round.png',
   '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png',
-  '/assets/live-media-refresh.css', '/assets/live-media-refresh.js',
+  '/assets/live-media-refresh.css', '/assets/live-media-refresh.js', '/assets/live-channel-reliability.js',
   '/assets/responsive-compatibility.css',
   '/assets/login-castle/home-video-poster-v1.webp'
 ])];
