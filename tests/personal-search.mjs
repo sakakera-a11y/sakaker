@@ -49,6 +49,8 @@ for(const [width,height] of [[320,720],[390,844],[844,390],[1366,768],[1920,1080
  await page.locator('#sakIndexCategory').selectOption('tools');
  await search.fill('كره القدم');
  await result('tools:football').waitFor({state:'visible'});
+ const stable=await page.evaluate(async()=>{const first=document.querySelector('[data-sak-result-id="tools:football"]');document.documentElement.setAttribute('lang','ar');document.documentElement.setAttribute('dir','rtl');await new Promise(r=>setTimeout(r,350));return first===document.querySelector('[data-sak-result-id="tools:football"]');});
+ assert(stable,'unchanged language and tools-only search do not redraw the result');
  await favorite('tools:football').click();
  assert.equal(await favorite('tools:football').getAttribute('aria-pressed'),'true');
  assert.deepEqual([remote,video,mediaCalls,news],[0,0,0,0],'tools-only search never loads remote content');
