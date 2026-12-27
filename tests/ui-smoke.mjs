@@ -266,7 +266,7 @@ try {
       await page.waitForFunction(() => document.getElementById("sakakerAllIconsDock")?.classList.contains("sakaker-main-menu-open"));
       row.menuOpened = true;
       const checkTools=async open=>{
-        const ids=['sakAcademyLauncher','sakakerAIToolsLauncher','sakakerBusinessIcon'];
+        const ids=['sakAcademyLauncher','sakakerAIToolsLauncher'];
         await page.waitForFunction(({ids,open})=>ids.every(id=>{
           const el=document.getElementById(id);
           return el?.closest('#sakakerAllIconsDock')&&!!el.getClientRects().length===open;
@@ -283,6 +283,8 @@ try {
         },{ids,open});
       };
       row.trioOpen=await checkTools(true);
+      row.businessPosition=await page.locator('#sakakerBusinessIcon').evaluate(el=>el.parentElement?.parentElement?.id==='sakakerTopCenterActions'&&getComputedStyle(el.parentElement,'::before').clipPath.startsWith('polygon(')&&!!el.getClientRects().length&&!!el.querySelector('#sakYachtPaymentImage'));
+      if(!row.businessPosition)addFailure(row,'business should use its original image in a star frame outside the dock');
       if(width===390||width===1366){
         await page.locator('#sakakerAIToolsLauncher').click({timeout:5000});
         await page.locator('#sakakerAIToolsModal.is-open').waitFor({state:'visible',timeout:5000});
@@ -321,6 +323,7 @@ try {
       await page.waitForFunction(()=>document.getElementById('sakakerAllIconsDock')?.classList.contains('sakaker-main-menu-open'));
       await paperButton.waitFor({state:'visible',timeout:5000});
       await paperButton.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
       row.paperPosition=paperHiddenWithDock&&await paperButton.evaluate(button=>{
         const dock=document.getElementById('sakakerAllIconsDock'),b=button.getBoundingClientRect(),r=dock.getBoundingClientRect();
         const hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
