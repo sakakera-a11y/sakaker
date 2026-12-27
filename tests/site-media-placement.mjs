@@ -185,6 +185,7 @@ try{
   assert.equal(await number.inputValue(),'1');
   await tuner.locator('.sak-tv-list').click();
   await count.waitFor({state:'visible'});
+  assert(!(await page.locator('#sakBusinessGoldAnchor').isVisible()),'business must not cover channel list controls');
   assert.match(await count.innerText(),/126.*1–126/,'total remains visible in channel list after Start');
   const cards=page.locator('#sakGlobalLiveResults .sak-global-channel-card');
   const ordered=()=>cards.evaluateAll(nodes=>nodes.map(node=>[node.dataset.channelNumber,node.dataset.channelId]));
@@ -203,6 +204,7 @@ try{
   assert.match(await count.innerText(),/126.*1–126/,'total does not change with search filters');
   assert.equal(tvIndexRequests,1,'opening list and displaying count do not refetch directory');
   await page.locator('#closePopup').click();
+  await page.locator('#sakBusinessGoldAnchor').waitFor({state:'visible'});
   await page.locator('#livePopup').waitFor({state:'hidden'});
   await page.locator('#sakSiteVideoPreview .video-circle').click({timeout:8000});
   assert(await page.locator('#sakCrystalDialog[open]').isVisible(),'video opens');
