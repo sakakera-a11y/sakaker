@@ -22440,7 +22440,7 @@ html body #sakGlobalStreamDetails{
     wrap.classList.add('sak-tv-saved');wrap.appendChild(frame);
     document.getElementById('sakGlobalPlayerTitle').textContent=numberLabel(ch)+(isEn()?ch.nameEn:ch.nameAr);
     document.getElementById('sakGlobalPlayerInfo').textContent='YouTube';
-    document.getElementById('sakGlobalPlayerMessage').style.display='none';
+    document.getElementById('sakGlobalPlayerMessage').style.setProperty('display','none','important');
     document.getElementById('sakGlobalStreamDetails').textContent='';
     const link=document.getElementById('sakGlobalOpenStream');
     currentStreamUrl='https://www.youtube.com/watch?v='+encodeURIComponent(ch.videoId);
@@ -22506,8 +22506,7 @@ html body #sakGlobalStreamDetails{
       ) +
       ch.score;
 
-    message.style.display =
-      'flex';
+    message.style.setProperty('display','flex','important');
 
     message.textContent =
       isEn()
@@ -22721,8 +22720,7 @@ html body #sakGlobalStreamDetails{
         stream.referrer ||
         stream.user_agent
       ){
-        message.style.display =
-          'flex';
+        message.style.setProperty('display','flex','important');
 
         message.textContent =
           isEn()
@@ -22740,8 +22738,7 @@ html body #sakGlobalStreamDetails{
 
     }catch(e){
       if(!active())return;
-      message.style.display =
-        'flex';
+      message.style.setProperty('display','flex','important');
 
       message.textContent =
         isEn()
@@ -22814,8 +22811,7 @@ html body #sakGlobalStreamDetails{
       );
 
     if(!video || !url){
-      message.style.display =
-        'flex';
+      message.style.setProperty('display','flex','important');
 
       message.textContent =
         isEn()
@@ -22847,8 +22843,7 @@ html body #sakGlobalStreamDetails{
       lower.includes('youtube.com/watch') ||
       lower.includes('youtu.be/')
     ){
-      message.style.display =
-        'flex';
+      message.style.setProperty('display','flex','important');
 
       message.textContent =
         isEn()
@@ -22869,8 +22864,7 @@ html body #sakGlobalStreamDetails{
       ){
         video.src = url;
 
-        message.style.display =
-          'none';
+        message.style.setProperty('display','none','important');
 
         try{
           await video.play();
@@ -22902,8 +22896,7 @@ html body #sakGlobalStreamDetails{
             Hls.Events.MANIFEST_PARSED,
             function(){
               if(!active())return;
-              message.style.display =
-                'none';
+              message.style.setProperty('display','none','important');
 
               video
                 .play()
@@ -22918,8 +22911,7 @@ html body #sakGlobalStreamDetails{
                 active() && data &&
                 data.fatal
               ){
-                message.style.display =
-                  'flex';
+                message.style.setProperty('display','flex','important');
 
                 message.textContent =
                   isEn()
@@ -22934,8 +22926,7 @@ html body #sakGlobalStreamDetails{
       }catch(e){}
       if(!active())return;
 
-      message.style.display =
-        'flex';
+      message.style.setProperty('display','flex','important');
 
       message.textContent =
         isEn()
@@ -22953,8 +22944,7 @@ html body #sakGlobalStreamDetails{
     const fail =
       function(){
         if(!active())return;
-        message.style.display =
-          'flex';
+        message.style.setProperty('display','flex','important');
 
         message.textContent =
           isEn()
@@ -22976,15 +22966,13 @@ html body #sakGlobalStreamDetails{
       await video.play();
       if(!active())return;
 
-      message.style.display =
-        'none';
+      message.style.setProperty('display','none','important');
     }catch(e){
       /*
         قد يكون الحظر فقط بسبب autoplay؛
         نبقي المشغل مرئياً ليضغط المستخدم تشغيل.
       */
-      if(active())message.style.display =
-        'none';
+      if(active())message.style.setProperty('display','none','important');
     }
   }
 

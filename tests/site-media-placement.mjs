@@ -10,7 +10,9 @@ try{
   let tvIndexRequests=0;
   await page.route('**/api/v1/search.json',route=>{tvIndexRequests++;return route.fulfill({json:{fields:['id','name','country','categories','languages','online','score'],channels:Array.from({length:125},(_,i)=>['tuner-test-'+i,'Tuner test '+i,'SA','news','ara',1,90])}})});
   await page.route('**/api/v1/index.json',route=>route.fulfill({json:{counts:{channels:125}}}));
-  await page.route('**/api/v1/channels/tuner-test-*.json',route=>route.fulfill({json:{streams:[]}}));
+  // Small synthetic, silent WebM exercises successful playback without any external stream.
+  await page.route('**/tuner-fixture.webm',route=>route.fulfill({contentType:'video/webm',body:Buffer.from('GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAALDEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEjTbuMU6uEHFO7a1OsggKt7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuNy4xMDNXQYxMYXZmNjEuNy4xMDNEiYhAn0AAAAAAABZUrmvIrgEAAAAAAAA/14EBc8WI9kTWL0ykc2acgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4QL68IA4JCwgUC6gSSagQJVsIRVuYEBElTDZ/tzc59jwIBnyJlFo4dFTkNPREVSRIeMTGF2ZjYxLjcuMTAzc3PWY8CLY8WI9kTWL0ykc2ZnyKFFo4dFTkNPREVSRIeUTGF2YzYxLjE5LjEwMSBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAyLjAwMDAwMDAwMAAfQ7Z1QQTngQCjqIEAAICwAgCdASpAACQAAEcIhYWIhYSIAgIABo5PzMeb8VgA/v+rUICjloEAyADRAQABEBAAGAAYWC/0AAiMAACjloEBkADRAQABEBAAGAAYWC/0AAiMAACjloECWADRAQABEBAAGAAYWC/0AAiMAACjloEDIADRAQABEBAAGAAYWC/0AAiMAACjloED6ADRAQABEBAAGAAYWC/0AAiMAACjloEEsADRAQABEBAAGAAYWC/0AAiMAACjlYEFeACxAQABEBAUYABhYL/QACIwAKOWgQZAANEBAAEQEAAYABhYL/QACIwAAKOWgQcIANEBAAEQEAAYABhYL/QACIwAABxTu2uRu4+zgQC3iveBAfGCAaPwgQM=','base64')}));
+  await page.route('**/api/v1/channels/tuner-test-*.json',route=>route.fulfill({json:{streams:[{url:'http://127.0.0.1:9001/tuner-fixture.webm',health:{status:'online'}}]}}));
   await page.goto('http://127.0.0.1:9001/index.html',{waitUntil:'commit',timeout:20000});
   await page.waitForFunction(()=>document.readyState!=='loading',null,{timeout:20000});
   await page.waitForFunction(()=>['sakCastleIndexIcon','sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher','sakNewYearCorner'].every(id=>document.getElementById(id)),null,{timeout:20000});
@@ -87,6 +89,7 @@ try{
   await tuner.locator('.sak-tv-open').click();
   await page.waitForFunction(()=>document.getElementById('sakGlobalPlayerTitle')?.textContent.startsWith('#126'));
   assert((await page.locator('#sakGlobalPlayerTitle').innerText()).includes('Tuner test 124'));
+  await page.waitForFunction(()=>document.getElementById('sakGlobalVideo')?.readyState>=2&&getComputedStyle(document.getElementById('sakGlobalPlayerMessage')).display==='none');
   assert.equal(tvIndexRequests,1,'one lazy directory fetch');
   await page.locator('#sakTvPlayerStart').click();
   assert.equal(await number.inputValue(),'1');
