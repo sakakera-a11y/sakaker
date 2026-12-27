@@ -39,7 +39,7 @@ try{
    const g=id=>document.getElementById(id),r=id=>g(id).getBoundingClientRect();
    const visible=id=>{const e=g(id),b=r(id),s=getComputedStyle(e);return s.display!=='none'&&s.visibility==='visible'&&b.width>0&&b.height>0&&b.left>=-1&&b.right<=innerWidth+1&&b.top>=-1&&b.bottom<=innerHeight+1;};
    const studio=r('sakCastleIndexIcon');
-   const m=r('sakMediaLibraryButton'),lang=r('siteLangToggle'),a=r('sakAcademyLauncher'),v=r('sakSiteVideoPreview'),ai=r('sakakerAIToolsLauncher'),b=r('sakakerBusinessIcon'),h=r('sakChristmasCountdown'),year=r('sakNewYearCountdown');
+   const m=r('sakMediaLibraryButton'),lang=r('siteLangToggle'),a=r('sakAcademyLauncher'),v=r('sakSiteVideoPreview'),ai=r('sakakerAIToolsLauncher'),b=r('sakakerBusinessIcon'),year=r('sakNewYearCountdown');
    const c=r('sakakerVisitorCounter'),n=r('sakNewYearCorner'),l=r('loginCopyright');
    const row=r('sakakerTopCenterActions'),centered=box=>Math.abs(box.left+box.width/2-document.documentElement.clientWidth/2)<=1;
    const circle=g('sakSiteVideoPreview').querySelector('.video-circle'),frame=circle.querySelector('iframe'),style=getComputedStyle(circle),fs=getComputedStyle(frame);
@@ -52,10 +52,10 @@ try{
     media:visible('sakMediaLibraryButton')&&g('sakMediaLibraryButton').parentElement?.id==='sakakerTopTools'&&m.left>=lang.right&&m.left-lang.right<=12&&Math.abs(m.top+m.height/2-lang.top-lang.height/2)<=2,
     academy:['sakAcademyLauncher','sakakerAIToolsLauncher'].every(id=>g(id)?.closest('#sakakerAllIconsDock')&&!g(id).getClientRects().length)&&!g('sakSiteRatingLauncher'),
     video:visible('sakSiteVideoPreview')&&centered(v)&&v.top>=12&&v.top<innerHeight/3&&visible('sakBusinessGoldAnchor')&&visible('sakakerBusinessIcon')&&centered(row)&&row.bottom>innerHeight/2&&row.bottom<=innerHeight&&row.top>v.bottom&&v.left>=12&&v.right<=document.documentElement.clientWidth-12&&v.bottom<=document.documentElement.clientHeight-12,
-    countdowns:visible('sakChristmasCountdown')&&visible('sakNewYearCountdown')&&Math.abs(h.top-year.top)<=1&&year.left-h.right>=4&&year.left-h.right<=9&&h.left>=n.left-1&&year.right<=n.right+1,
+    countdowns:!g('sakChristmasCountdown')&&visible('sakNewYearCountdown')&&g('sakNewYearCorner').querySelectorAll('.sak-festival').length===1&&Math.abs(year.left-n.left)<=1&&Math.abs(year.right-n.right)<=1,
     newYear:visible('sakNewYearCorner')&&visible('sakakerVisitorCounter')&&Math.abs(n.right-c.right)<=1&&n.top-c.bottom>=5&&n.top-c.bottom<=8&&!!g('sakNewYearCountdown')?.closest('#sakNewYearCorner'),
-    logo:visible('loginCopyright')&&l.left<=3&&l.bottom>=innerHeight-12&&(l.right<=h.left||l.top-h.bottom>=4)&&l.right<=innerWidth/2,
-    rects:{logo:[l.x,l.y,l.width,l.height],counter:[c.x,c.y,c.width,c.height],year:[n.x,n.y,n.width,n.height],m:[m.x,m.y,m.width,m.height],v:[v.x,v.y,v.width,v.height],h:[h.x,h.y,h.width,h.height],actions:[row.x,row.y,row.width,row.height]}};
+    logo:visible('loginCopyright')&&l.left<=3&&l.bottom>=innerHeight-12&&(l.right<=year.left||l.top-year.bottom>=4)&&l.right<=innerWidth/2,
+    rects:{logo:[l.x,l.y,l.width,l.height],counter:[c.x,c.y,c.width,c.height],year:[n.x,n.y,n.width,n.height],m:[m.x,m.y,m.width,m.height],v:[v.x,v.y,v.width,v.height],countdown:[year.x,year.y,year.width,year.height],actions:[row.x,row.y,row.width,row.height]}};
   });
   console.log(width,height,JSON.stringify(result));assert(result.studio&&result.media&&result.academy&&result.video&&result.countdowns&&result.rectangle&&result.tunerFits&&result.newYear&&result.logo,'site placements and original rectangular preview');
   if(geometryOnly){

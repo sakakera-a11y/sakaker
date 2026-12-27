@@ -1,0 +1,32 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const html=fs.readFileSync('index.html','utf8');
+const script=html.match(/<script id="sak-celestial-countdown-js">([\s\S]*?)<\/script>/)?.[1];
+assert(script,'countdown script is present');
+assert(!/sakChristmasCountdown|Merry Christmas|الكريسماس/.test(script),'Christmas countdown must not be created');
+const browser=await chromium.launch({headless:true});
+try {
+  const page=await browser.newPage({timezoneId:'Asia/Riyadh'});
+  await page.clock.install({time:new Date('2026-12-28T12:00:00+03:00')});
+  await page.setContent('<html lang="ar"><body><div id="sakakerWatermarkClock"><time>Clock</time></div></body></html>');
+  await page.addScriptTag({content:script});
+  const card=page.locator('#sakNewYearCountdown');
+  assert.equal(await page.locator('.sak-festival').count(),1);
+  assert.match(await card.locator('.sak-festival-title').textContent(),/رأس السنة 2027/);
+  const previous=await card.locator('b').last().textContent();
+  await page.clock.runFor(2100);
+  assert.notEqual(await card.locator('b').last().textContent(),previous);
+  await page.evaluate(()=>document.documentElement.lang='en');
+  await card.getByText('New Year 2027',{exact:false}).waitFor();
+  assert.equal(await card.locator('small').allTextContents().then(v=>v.join(',')),'Days,Hours,Min,Sec');
+  await page.evaluate(()=>document.body.classList.add('locked'));
+  await page.clock.runFor(2100);
+  await page.evaluate(()=>document.body.classList.remove('locked'));
+  assert.equal(await page.locator('.sak-festival').count(),1);
+  assert.equal(await page.locator('#sakChristmasCountdown').count(),0);
+  await page.clock.setSystemTime(new Date('2027-01-01T00:00:00+03:00'));
+  await page.clock.runFor(1100);
+  assert.equal(await card.locator('.sak-year-display').textContent(),'2027');
+  console.log('PASS: one New Year countdown, no Christmas, bilingual live ticks and midnight greeting');
+} finally {await browser.close();}
