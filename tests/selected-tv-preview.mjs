@@ -1,0 +1,71 @@
+import {chromium} from 'playwright';
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const sample=Buffer.from(fs.readFileSync(new URL('./site-media-placement.mjs',import.meta.url),'utf8').match(/Buffer\.from\('([A-Za-z0-9+/=]+)','base64'\)/)[1],'base64');
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const extract=(tag,id)=>html.match(new RegExp('<'+tag+' id="'+id+'">[\\s\\S]*?<\\/'+tag+'>'))[0];
+const previewMarkup=html.slice(html.indexOf('<div id="sakSiteVideoPreview"'),html.indexOf('<div id="videoBoxFixed">'));
+const fixture='<!doctype html><html lang="en"><head>'+extract('style','sakaker-global-live-directory-final')+extract('style','sak-site-only-media-countdowns-video')+extract('style','sak-tv-numeric-tuner-style')+'<style>body{margin:0;background:#eee}#livePopup{display:none}body.locked #sakSiteVideoPreview{display:none!important}</style></head><body class="locked"><button id="liveFlasher">Live</button>'+previewMarkup+'<div id="livePopup"><div id="liveVideosContainer"></div></div>'+extract('script','sakaker-global-live-directory-js')+extract('script','sakaker-site-channel-circle-positioner')+'</body></html>';
+const browser=await chromium.launch({headless:true});
+try{
+ for(const [width,height] of [[320,720],[390,844],[844,390],[1366,768],[1920,1080]]){
+ const page=await browser.newPage({viewport:{width,height},serviceWorkers:'block'});page.setDefaultTimeout(7000);
+ page.on('pageerror',err=>console.log('page error',err.message));
+ // A minimal HLS double exercises the production HLS lifecycle without requesting a live broadcast.
+ await page.addInitScript(()=>{
+  window.fixtureHls={created:0,destroyed:0,stopped:0,started:0};
+  window.Hls=class {
+   static isSupported(){return true}
+   static Events={MANIFEST_PARSED:'parsed',ERROR:'error'};
+   constructor(){window.fixtureHls.created++;this.callbacks={}}
+   loadSource(url){this.url=url}
+   attachMedia(video){video.src=this.url.replace('.m3u8','.webm');setTimeout(()=>this.callbacks.parsed?.(),0)}
+   on(name,fn){this.callbacks[name]=fn}
+   stopLoad(){window.fixtureHls.stopped++}
+   startLoad(){window.fixtureHls.started++}
+   destroy(){window.fixtureHls.destroyed++}
+  };
+ });
+
+ let dir=0,details=0;
+ await page.route(/^https?:\/\/(?!127\.0\.0\.1:9001\/)/,r=>r.abort());
+ await page.route('**/api/v1/search.json',r=>{dir++;return r.fulfill({json:{fields:['id','name','country','categories','languages','online','score'],channels:[['alpha','First channel','SA','news','ara',1,100],['beta','Second channel','US','news','eng',1,90],['fail','Unavailable channel','US','news','eng',0,0]]}})});
+ await page.route('**/api/v1/index.json',r=>r.fulfill({json:{counts:{channels:3}}}));
+ await page.route('**/api/v1/channels/*.json',r=>{details++;let id=r.request().url().match(/channels\/(.*)\.json/)[1];return r.fulfill({json:{streams:id==='fail'?[]:[{url:'http://127.0.0.1:9001/'+id+(id==='beta'?'.m3u8':'.webm'),health:{status:'online'}}]}})});
+ await page.route('**/*.webm',r=>r.fulfill({contentType:'video/webm',body:sample}));
+ await page.route('**/selected-tv-preview-fixture.html',r=>r.fulfill({contentType:'text/html',body:fixture}));
+ await page.goto('http://127.0.0.1:9001/selected-tv-preview-fixture.html');
+ await page.evaluate(()=>document.body.classList.remove('locked'));
+ const host=page.locator('#sakSiteVideoPreview'),number=host.locator('input'),video=page.locator('#sakGlobalVideo'),label=host.locator('.sak-tv-preview-label'),overlay=page.locator('#sakGlobalPlayerOverlay');
+ const play=async n=>{await number.fill(String(n));await number.press('Enter');await overlay.waitFor({state:'visible'});await page.waitForFunction(()=>document.querySelector('#sakGlobalVideo').readyState>=2);};
+ await page.waitForFunction(()=>document.querySelector('#sakSiteVideoPreview iframe').src.includes('n7eQejkXbnM'));
+ assert.equal(dir,0);assert.match(await label.textContent(),/#1/);
+ await play(2);assert.equal(dir,1);assert.equal(details,1);
+ await page.locator('#sakGlobalPlayerClose').click();await host.locator('#sakGlobalVideo').waitFor({state:'visible'});
+ assert.equal(await number.inputValue(),'2');assert.match(await label.textContent(),/#2.*First channel/);
+ assert(await video.evaluate(v=>v.muted&&!v.controls&&v.currentSrc.includes('alpha.webm')));
+ await page.waitForFunction(()=>document.querySelector('#sakSiteVideoPreview iframe').getAttribute('src')==='about:blank');
+ await host.locator('.video-circle').click();await overlay.waitFor({state:'visible'});assert.equal(details,1);assert(await video.evaluate(v=>v.controls&&v.currentSrc.includes('alpha.webm')));
+ await page.locator('#sakGlobalPlayerClose').click();
+ await play(3);await page.locator('#sakGlobalPlayerClose').click();
+ assert.match(await label.textContent(),/#3.*Second channel/);assert.equal(await number.inputValue(),'3');assert(await video.evaluate(v=>v.muted&&v.currentSrc.includes('beta.webm')));
+ // The selected channel survives language changes and temporary list visibility.
+ await page.evaluate(()=>{document.documentElement.lang='ar';document.getElementById('livePopup').style.display='block'});
+ await page.waitForFunction(()=>document.querySelector('#sakGlobalVideo').paused);
+ await page.evaluate(()=>document.getElementById('livePopup').style.display='none');
+ assert.match(await label.textContent(),/#3.*Second channel/);
+ assert.equal(await number.inputValue(),'3');
+ assert.deepEqual(await page.evaluate(()=>[fixtureHls.created,fixtureHls.destroyed]),[1,0]);
+ await page.waitForFunction(()=>fixtureHls.stopped>0&&fixtureHls.started>0);
+ // An unavailable channel must show its own name and message, not the previous video.
+ await number.fill('4');await number.press('Enter');await overlay.waitFor({state:'visible'});await page.waitForFunction(()=>document.getElementById('sakGlobalPlayerMessage').textContent.includes('لا يوجد رابط'));
+ await page.locator('#sakGlobalPlayerClose').click();assert.match(await label.textContent(),/#4.*Unavailable channel/);assert(!await video.evaluate(v=>v.currentSrc.includes('beta.webm')));
+ assert.equal(await page.evaluate(()=>fixtureHls.destroyed),1);
+ await host.locator('.sak-tv-start').click();assert.equal(await number.inputValue(),'1');assert.equal(await host.locator('#sakGlobalVideo').count(),0);
+ await page.waitForFunction(()=>document.querySelector('#sakSiteVideoPreview iframe').getAttribute('src').includes('n7eQejkXbnM'));
+ await play(2);await page.locator('#sakGlobalPlayerClose').click();
+ await page.evaluate(()=>document.body.classList.add('locked'));await page.waitForFunction(()=>document.querySelector('#sakGlobalVideo').getAttribute('src')===null&&document.querySelector('#sakSiteVideoPreview iframe').getAttribute('src')==='about:blank');
+ assert.equal(await number.inputValue(),'1');await page.close();
+ console.log('PASS',width,height,'single source, close, reopen, change channel, unavailable, Start, logout');
+ }
+}finally{await browser.close()}
