@@ -21703,6 +21703,17 @@ html body #sakGlobalStreamDetails{
     );
   }
 
+  function hideLiveChannelLauncher(){
+    const launcher=document.getElementById('liveFlasher');
+    if(launcher) launcher.style.setProperty('display','none','important');
+    document.body.classList.add('sak-global-player-open');
+  }
+  function showLiveChannelLauncher(){
+    const launcher=document.getElementById('liveFlasher');
+    if(launcher) launcher.style.removeProperty('display');
+    document.body.classList.remove('sak-global-player-open');
+  }
+
   function closePlayer(){
     ++channelRequest;
     document.getElementById('sakTvSavedFrame')?.remove();
@@ -21739,7 +21750,7 @@ html body #sakGlobalStreamDetails{
     if(overlay){
       overlay.style.display = 'none';
     }
-    document.body.classList.remove('sak-global-player-open');
+    showLiveChannelLauncher();
   }
 
   /* =======================================================
@@ -22542,7 +22553,7 @@ html body #sakGlobalStreamDetails{
     link.href=currentStreamUrl;link.style.display='inline-flex';
     document.getElementById('sakGlobalWebsite').style.display='none';
     document.getElementById('sakGlobalPlayerOverlay').style.display='flex';
-    document.body.classList.add('sak-global-player-open');
+    hideLiveChannelLauncher();
   }
 
   async function openGlobalChannel(ch,card){
@@ -22619,7 +22630,7 @@ html body #sakGlobalStreamDetails{
 
     overlay.style.display =
       'flex';
-    document.body.classList.add('sak-global-player-open');
+    hideLiveChannelLauncher();
 
     try{
       const response =
