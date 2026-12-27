@@ -425,6 +425,11 @@
     flex:0 0 auto!important;margin:0!important;padding:0!important;display:grid!important;place-items:center;
     isolation:isolate;pointer-events:none!important;filter:drop-shadow(0 2px 4px #001826aa);
    }
+   /* Full-screen media panels must receive every tap, even on landscape phones. */
+   html body:is(.sakaker-live-popup-open,.sak-global-player-open,.sakaker-fb-popup-open,.sakaker-live-video-open,.sakaker-pong-open) #sakakerTopCenterActions#sakakerTopCenterActions > #sakBusinessGoldAnchor,
+   html body:has(#livePopup[aria-hidden="false"]) #sakakerTopCenterActions#sakakerTopCenterActions > #sakBusinessGoldAnchor{
+    display:none!important;visibility:hidden!important;pointer-events:none!important;
+   }
    html body #sakakerTopCenterActions#sakakerTopCenterActions > #sakBusinessGoldAnchor::before,
    html body #sakakerTopCenterActions#sakakerTopCenterActions > #sakBusinessGoldAnchor::after{
     content:''!important;position:absolute!important;display:block!important;pointer-events:none!important;
