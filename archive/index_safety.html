@@ -20303,6 +20303,14 @@ html body #sakGlobalLiveHeader{
     0 0 13px rgba(255,255,255,.07),
     0 0 24px rgba(184,139,232,.10) !important;}
 
+/* Keep the channel list and More button reachable on short landscape screens. */
+@media (max-height:520px){
+  html body #sakGlobalLiveHeader{
+    position:relative !important;
+    top:auto !important;
+  }
+}
+
 html body #sakGlobalLiveTitle{
   color:#fff !important;
 
@@ -20951,13 +20959,26 @@ html body #sakGlobalStreamDetails{
   let tunerStatus = '';
   let directoryReady = false;
 
+  // Use the same health tiers as the visible channel status. Compute once per row,
+  // only when the existing lazy directory loads; search and filters never renumber.
+  function channelHealthTier(ch){
+    if(ch.online)return ch.score>0&&ch.score<65?1:0;
+    return ch.score>0?3:2;
+  }
   function rebuildNumbering(){
-    const seen = new Set();
-    numberedRows = [...legacyStreams, ...allRows].filter(ch=>{
-      if(!ch.id || seen.has(ch.id)) return false;
+    const seen = new Set([primaryChannel.id]);
+    const dw=[], tiers=[[],[],[],[]];
+    for(const ch of [...legacyStreams,...allRows]){
+      if(!ch.id||seen.has(ch.id))continue;
       seen.add(ch.id);
-      return true;
-    });
+      const tier=channelHealthTier(ch);
+      if(isDW(ch))dw.push({ch,tier});else tiers[tier].push(ch);
+    }
+    const byScore=(a,b)=>(Number.isFinite(b.score)?b.score:0)-(Number.isFinite(a.score)?a.score:0);
+    dw.sort((a,b)=>a.tier-b.tier||byScore(a.ch,b.ch));
+    tiers[0].sort(byScore);
+    tiers[1].sort(byScore);
+    numberedRows=[primaryChannel,...dw.map(row=>row.ch),...tiers.flat()];
     channelNumbers = new Map(numberedRows.map((ch,i)=>[ch.id,i+1]));
     updateTuners();
   }
@@ -21074,7 +21095,7 @@ html body #sakGlobalStreamDetails{
     if(!Number.isSafeInteger(n)||n<1){
       tunerStatus='invalid';updateTuners();return;
     }
-    if(n>numberedRows.length&&!directoryReady){
+    if(n>1&&!directoryReady){
       tunerStatus='loading';updateTuners();
       try{await loadGlobalData()}catch(e){
         if(ticket===tuneRequest){tunerStatus='error';updateTuners()}return;
@@ -21203,11 +21224,11 @@ html body #sakGlobalStreamDetails{
   }
 
   function isDW(ch){
+    if(ch.country !== 'DE')return false;
     const name = ch.name.trim();
     const s = normalize(ch.name + ' ' + ch.search);
 
     return (
-      ch.country === 'DE' &&
       (
         /^DW(?:\s|$|[-(])/i.test(name) ||
         s.includes('deutschewelle') ||
@@ -21915,8 +21936,9 @@ html body #sakGlobalStreamDetails{
      الحالات
   ======================================================= */
   function statusInfo(ch){
-    if(ch.online){
-      if(ch.score > 0 && ch.score < 65){
+    const tier=channelHealthTier(ch);
+    if(tier===0||tier===1){
+      if(tier===1){
         return {
           key:'intermittent',
           cls:'sak-status-intermittent',
@@ -21933,7 +21955,7 @@ html body #sakGlobalStreamDetails{
       };
     }
 
-    if(ch.score > 0){
+    if(tier===3){
       return {
         key:'offline',
         cls:'sak-status-offline',
@@ -23179,8 +23201,8 @@ html body #sakGlobalStreamDetails{
     if(notice){
       notice.textContent =
         isEn()
-          ? 'Channels are shown globally and are not hidden by your region. 🟡 A geo-restricted stream may still work where you are; 🔴 means it failed the last health scan, not that it will never return.'
-          : 'القنوات تظهر عالميًا ولا يتم إخفاؤها حسب منطقتك. 🟡 البث المقيد جغرافيًا قد يعمل لديك، و🔴 يعني أنه فشل في آخر فحص فقط وليس أنه لن يعود للعمل.';
+          ? 'Order: main channel, DW, online by score, intermittent, unchecked, then offline. Numbers follow the latest loaded index and may change when it updates. 🟡 A geo-restricted stream may still work where you are; 🔴 means it failed the last health scan, not that it will never return.'
+          : 'الترتيب: القناة الأساسية، ثم DW، ثم القنوات العاملة حسب التقييم، والمتقطعة، وغير المفحوصة، وأخيرًا المتوقفة. تتغير الأرقام عند تحديث الفهرس. 🟡 البث المقيد جغرافيًا قد يعمل لديك، و🔴 يعني أنه فشل في آخر فحص فقط وليس أنه لن يعود للعمل.';
     }
 
     if(more){
