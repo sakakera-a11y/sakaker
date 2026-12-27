@@ -39,6 +39,8 @@ for(const [width,height] of [[320,720],[390,844],[844,390],[1366,768],[1920,1080
  const favorite=id=>grid.locator('[data-sak-favorite-id="'+id+'"]');
  await icon.waitFor({state:'attached'});
  assert.equal(await icon.isVisible(),false,'hidden before authentication');
+ const intact=await page.evaluate(async()=>{const grid=document.getElementById('sakCastleIndexGrid'),first=grid.firstElementChild;document.body.classList.add('test-background-state');await new Promise(r=>setTimeout(r,0));document.body.classList.remove('test-background-state');await new Promise(r=>setTimeout(r,0));return grid.firstElementChild===first;});
+ assert(intact,'unrelated login class changes do not rebuild the catalogue');
  await page.evaluate(()=>document.body.classList.remove('locked'));
  await icon.click();
  assert.deepEqual([remote,video,mediaCalls,news],[0,0,0,0],'no catalogue request on startup or opening index');
