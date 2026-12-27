@@ -21589,6 +21589,8 @@ html body #sakGlobalStreamDetails{
     video.controls = true;
     video.playsInline = true;
     video.autoplay = true;
+    video.style.setProperty('visibility','hidden','important');
+    video.addEventListener('loadeddata',()=>{if(currentStreamUrl&&video.readyState>=2)video.style.removeProperty('visibility')});
     video.addEventListener('play',()=>{if(miniPlayer&&previewSuspended)video.pause()});
 
     const message =
@@ -21841,6 +21843,7 @@ html body #sakGlobalStreamDetails{
         video.pause();
       }catch(e){}
 
+      video.style.setProperty('visibility','hidden','important');
       video.removeAttribute('src');
       video.load();
     }
