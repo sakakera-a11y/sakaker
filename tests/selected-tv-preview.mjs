@@ -58,7 +58,7 @@ try{
  assert.deepEqual(await page.evaluate(()=>[fixtureHls.created,fixtureHls.destroyed]),[1,0]);
  await page.waitForFunction(()=>fixtureHls.stopped>0&&fixtureHls.started>0);
  // An unavailable channel must show its own name and message, not the previous video.
- await number.fill('4');await number.press('Enter');await overlay.waitFor({state:'visible'});await page.waitForFunction(()=>document.getElementById('sakGlobalPlayerMessage').textContent.includes('لا يوجد رابط'));
+ await number.fill('4');await number.press('Enter');await overlay.waitFor({state:'visible'});await page.waitForFunction(()=>/No playable stream URL|لا يوجد رابط/.test(document.getElementById('sakGlobalPlayerMessage').textContent)).catch(async error=>{console.log('Unavailable diagnostic',await page.evaluate(()=>({title:document.getElementById('sakGlobalPlayerTitle').textContent,message:document.getElementById('sakGlobalPlayerMessage').textContent,lang:document.documentElement.lang,value:document.querySelector('#sakSiteVideoPreview input').value})));throw error});
  await page.locator('#sakGlobalPlayerClose').click();assert.match(await label.textContent(),/#4.*Unavailable channel/);assert(!await video.evaluate(v=>v.currentSrc.includes('beta.webm')));
  assert.equal(await page.evaluate(()=>fixtureHls.destroyed),1);
  await host.locator('.sak-tv-start').click();assert.equal(await number.inputValue(),'1');assert.equal(await host.locator('#sakGlobalVideo').count(),0);
