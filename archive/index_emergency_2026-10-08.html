@@ -21,7 +21,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=zamrud-20261218"/>
 <link rel="apple-touch-icon" href="/sakaker-zamrud-icon-192.png?v=zamrud-20261218"/>
 <script>
-if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=sakaker-static-v37-20261227-live-channel-reliability',{updateViaCache:'none'}).catch(()=>{}),{once:true});
+if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=sakaker-static-v38-20261227-dw-channel-order',{updateViaCache:'none'}).catch(()=>{}),{once:true});
 </script>
 <style>
 body.locked > *:not(#loginOverlay){
@@ -4985,7 +4985,7 @@ html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
   html body.locked #loginOverlay #sakLoginFireflyVideo{display:none!important}
 }
 </style>
-<script src="/assets/live-channel-reliability.js?v=20261227" defer></script>
+<script src="/assets/live-channel-reliability.js?v=20261227-dw-order-v38" defer></script>
 </head>
 <body class="locked">
 <style id="sak-site-only-entry-guard">html body.locked #sakMediaLibraryButton#sakMediaLibraryButton,html body.locked #sakSiteVideoPreview#sakSiteVideoPreview,html body.locked #sakakerBottomTimeDock#sakakerBottomTimeDock,html body.locked #sakBottomHolidayCountdowns#sakBottomHolidayCountdowns{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
@@ -21224,21 +21224,14 @@ html body #sakGlobalStreamDetails{
     };
   }
 
+  // Keep every Deutsche Welle feed together immediately after Sakaker channel #1.
+  // Do not rely on country metadata: some DW feeds are catalogued under other regions.
   function isDW(ch){
-    if(ch.country !== 'DE')return false;
-    const name = ch.name.trim();
-    const s = normalize(ch.name + ' ' + ch.search);
-
-    return (
-      (
-        /^DW(?:\s|$|[-(])/i.test(name) ||
-        s.includes('deutschewelle') ||
-        s.includes('dwnews') ||
-        s.includes('dwarabia') ||
-        s.includes('dwespanol') ||
-        s.includes('dwenglish')
-      )
-    );
+    const name = String(ch.name || '').trim();
+    const s = normalize([ch.id,ch.name,ch.search].join(' '));
+    return /^dw(?:$|[\s\-(:])/i.test(name) ||
+      s.includes('deutschewelle') ||
+      /dw(?:news|arabia|arabic|english|espanol|spanish|francais|french|deutsch|german|turkce|turkish|persian|farsi|portugues|portuguese|russian|russisch)/.test(s);
   }
 
   function countryName(code){
