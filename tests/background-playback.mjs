@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {chromium} from 'playwright';
+
+const html=fs.readFileSync('index.html','utf8');
+const style=html.match(/<style id="sak-login-firefly-video-background">[\s\S]*?<\/style>/)?.[0];
+const markup=html.match(/<video id="sakLoginFireflyVideo"[\s\S]*?<\/video>/)?.[0];
+const control=html.match(/<script id="sak-login-firefly-video-control">[\s\S]*?<\/script>/)?.[0];
+assert(style&&markup&&control,'actual login markup, style and controller required');
+const fixture='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;}#loginOverlay,#sakLoginNatureBackground{position:fixed;inset:0;}#loginOverlay{z-index:10;}body:not(.locked) #loginOverlay{display:none;}</style>'+style+'</head><body class="locked"><div id="loginOverlay"><div id="sakLoginNatureBackground">'+markup+'</div></div>'+control+'<script src="/assets/site-background.js"></script></body></html>';
+const sizes=[[320,720],[360,800],[390,844],[430,932],[844,390],[768,1024],[1024,768],[1366,768],[1920,1080],[2560,1440]];
+const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined});
+const origin='http://127.0.0.1:9001';
+const loginId='sakLoginFireflyVideo',homeId='sakakerHomepageVideoBackground';
+const reports=[];
+async function inspect(page,id){
+ return page.evaluate(id=>{
+  const v=document.getElementById(id);if(!v)return null;
+  const r=v.getBoundingClientRect(),s=getComputedStyle(v);
+  return {src:v.currentSrc,time:v.currentTime,ready:v.readyState,network:v.networkState,paused:v.paused,muted:v.muted,loop:v.loop,inline:v.playsInline,display:s.display,opacity:s.opacity,fit:s.objectFit,cover:r.width>=innerWidth-1&&r.height>=innerHeight-1,mp4:v.canPlayType('video/mp4; codecs="avc1.64001f"'),webm:v.canPlayType('video/webm; codecs="vp9"'),error:v.error?.message||null};
+ },id);
+}
+async function waitPlay(page,id){
+ try{await page.waitForFunction(id=>{const v=document.getElementById(id);return v&&!v.paused&&v.readyState>=2&&v.currentTime>0&&getComputedStyle(v).opacity==='1';},id,{timeout:15000})}catch{}
+ return inspect(page,id);
+}
+try{
+ for(const [width,height] of sizes){
+  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
+  const requests=[],responses=[];page.on('request',r=>requests.push(r.url()));page.on('response',r=>{if(/\.(mp4|webm)(\?|$)/.test(r.url()))responses.push({path:new URL(r.url()).pathname,status:r.status()})});
+  await page.route(origin+'/background-fixture',r=>r.fulfill({status:200,contentType:'text/html',body:fixture}));
+  const row={viewport:width+'x'+height};
+  try{
+   await page.goto(origin+'/background-fixture',{waitUntil:'domcontentloaded',timeout:20000});
+   row.login=await waitPlay(page,loginId);
+   row.noHomeLoad=!requests.some(u=>/Firefly%20\.mp4|home-background-v1\.webm/.test(u));
+   await page.evaluate(()=>document.body.classList.remove('locked'));
+   row.home=await waitPlay(page,homeId);
+   row.loginPaused=await page.evaluate(id=>document.getElementById(id).paused,loginId);
+   if(width===390||width===1366){
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.waitForTimeout(200);
+    row.reducedMotion=await page.evaluate(id=>{const v=document.getElementById(id);return !!v&&v.paused&&getComputedStyle(v).display==='none'},homeId);
+    await page.emulateMedia({reducedMotion:'no-preference'});
+   }
+   row.responses=responses;
+   const valid=v=>v&&v.ready>=2&&!v.paused&&v.time>0&&v.muted&&v.loop&&v.inline&&v.cover&&v.fit==='cover'&&v.opacity==='1';
+   row.pass=!!(valid(row.login)&&valid(row.home)&&/login-background-v1\.webm|3c36bf17/.test(row.login.src)&&/home-background-v1\.webm|Firefly%20\.mp4/.test(row.home.src)&&row.noHomeLoad&&row.loginPaused&&row.reducedMotion!==false);
+  }catch(e){row.error=String(e);row.pass=false}
+  console.log('VIDEO BACKGROUND '+JSON.stringify(row));reports.push(row);await page.close();
+ }
+ // Reduced motion on first load must keep both video downloads completely absent.
+ const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+ const requests=[];page.on('request',r=>requests.push(r.url()));
+ await page.route(origin+'/background-fixture',r=>r.fulfill({status:200,contentType:'text/html',body:fixture}));
+ await page.goto(origin+'/background-fixture',{waitUntil:'domcontentloaded'});await page.waitForTimeout(1500);
+ await page.evaluate(()=>document.body.classList.remove('locked'));await page.waitForTimeout(1500);
+ const reducedInitial=!requests.some(u=>/\.(mp4|webm)(\?|$)/.test(u));
+ console.log('BACKGROUND REDUCED INITIAL '+reducedInitial);await page.close();
+ assert(reducedInitial,'reduced-motion preference must not fetch video');
+ assert(reports.every(r=>r.pass),'one or more video background playback checks failed');
+ console.log('PASS: both video backgrounds play, fill all ten viewport sizes, and respect visibility and reduced motion.');
+}finally{await browser.close()}

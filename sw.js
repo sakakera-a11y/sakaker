@@ -1,11 +1,11 @@
-const CACHE = 'sakaker-static-v34-20261227-background-swap';
+const CACHE = 'sakaker-static-v36-20261227-login-performance';
 const CORE = [...new Set([
   '/', '/index.html', '/live.html', '/manifest.json',
   '/favicon.svg', '/ic_launcher.png', '/ic_launcher_round.png',
   '/sakaker-zamrud-icon-192.png', '/sakaker-zamrud-icon-512.png',
   '/assets/live-media-refresh.css', '/assets/live-media-refresh.js',
   '/assets/responsive-compatibility.css',
-  '/قلعة زمردية تحت ضوء القمر.png'
+  '/assets/login-castle/home-video-poster-v1.webp'
 ])];
 
 self.addEventListener('install', event => {

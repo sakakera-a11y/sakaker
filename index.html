@@ -15,13 +15,13 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin/>
 <link rel="preconnect" href="https://sakaker-9247f-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin/>
 <link rel="dns-prefetch" href="//cdn.jsdelivr.net"/>
-<link rel="preload" as="image" href="/%D9%82%D9%84%D8%B9%D8%A9%20%D8%B2%D9%85%D8%B1%D8%AF%D9%8A%D8%A9%20%D8%AA%D8%AD%D8%AA%20%D8%B6%D9%88%D8%A1%20%D8%A7%D9%84%D9%82%D9%85%D8%B1.png" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/login-castle/home-video-poster-v1.webp" fetchpriority="high">
 <title>SAKAKER OFFICIAL</title>
 <link rel="icon" type="image/png" href="/sakaker-zamrud-icon-512.png?v=zamrud-20261218"/>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=zamrud-20261218"/>
 <link rel="apple-touch-icon" href="/sakaker-zamrud-icon-192.png?v=zamrud-20261218"/>
 <script>
-if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=sakaker-static-v34-20261227-background-swap',{updateViaCache:'none'}).catch(()=>{}),{once:true});
+if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=sakaker-static-v36-20261227-login-performance',{updateViaCache:'none'}).catch(()=>{}),{once:true});
 </script>
 <style>
 body.locked > *:not(#loginOverlay){
@@ -4920,17 +4920,58 @@ html body.locked #loginOverlay#loginOverlay#loginOverlay #sakGlobalPayment{displ
 @media(max-width:360px){html body.locked #loginOverlay#loginOverlay#loginOverlay > #loginBox#loginBox{padding:10px!important}}
 
 </style>
+<style id="sak-login-gold-message-at-brand-position-20261225">
+/* Replace the old corner site-name with the existing piano hint; presentation only. */
+html body.locked #loginOverlay#loginOverlay#loginOverlay #sakLoginNatureBackground .sak-nature-signature{
+  display:none!important;
+}
+html body.locked #loginOverlay#loginOverlay#loginOverlay > #sakLoginPianoFooter{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  position:fixed!important;top:max(14px,env(safe-area-inset-top))!important;
+  left:max(16px,env(safe-area-inset-left))!important;right:auto!important;bottom:auto!important;
+  transform:none!important;translate:none!important;
+  width:auto!important;max-width:min(300px,calc(100vw - 32px))!important;
+  margin:0!important;padding:2px 4px!important;box-sizing:border-box!important;
+  z-index:2147483646!important;pointer-events:none!important;text-align:left!important;
+  font:700 clamp(10px,0.82vw,13px)/1.45 "Noto Kufi Arabic",Tahoma,Arial,sans-serif!important;
+  color:#ffdc73!important;-webkit-text-fill-color:#ffdc73!important;
+  text-shadow:0 1px 3px rgba(0,12,15,.95),0 0 5px rgba(255,211,108,.82),0 0 10px rgba(255,185,78,.55)!important;
+  animation:none!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+@media(max-width:600px){
+  html body.locked #loginOverlay#loginOverlay#loginOverlay > #sakLoginPianoFooter{
+    top:max(12px,env(safe-area-inset-top))!important;
+    left:max(10px,env(safe-area-inset-left))!important;
+    max-width:min(230px,calc(100vw - 24px))!important;
+    font-size:10px!important;
+  }
+}
+@media(max-height:620px){
+  html body.locked #loginOverlay#loginOverlay#loginOverlay > #sakLoginPianoFooter{
+    position:fixed!important;top:max(12px,env(safe-area-inset-top))!important;
+    left:max(10px,env(safe-area-inset-left))!important;right:auto!important;bottom:auto!important;
+    margin:0!important;transform:none!important;order:initial!important;
+  }
+}
+@media(forced-colors:active){
+  html body.locked #loginOverlay#loginOverlay#loginOverlay > #sakLoginPianoFooter{
+    color:CanvasText!important;-webkit-text-fill-color:CanvasText!important;text-shadow:none!important;
+  }
+}
+</style>
 <style id="sak-login-firefly-video-background">
 html body.locked #loginOverlay #sakLoginNatureBackground{
   background:#02090b url("/%D9%82%D9%84%D8%B9%D8%A9%20%D8%B2%D9%85%D8%B1%D8%AF%D9%8A%D8%A9%20%D8%AA%D8%AD%D8%AA%20%D8%B6%D9%88%D8%A1%20%D8%A7%D9%84%D9%82%D9%85%D8%B1.png") center center/cover no-repeat!important;
+  background-image:image-set(url("/assets/login-castle/home-video-poster-v1.webp") type("image/webp"),url("/%D9%82%D9%84%D8%B9%D8%A9%20%D8%B2%D9%85%D8%B1%D8%AF%D9%8A%D8%A9%20%D8%AA%D8%AD%D8%AA%20%D8%B6%D9%88%D8%A1%20%D8%A7%D9%84%D9%82%D9%85%D8%B1.png") type("image/png"))!important;
 }
 html body.locked #loginOverlay #sakLoginFireflyVideo{
   position:absolute!important;inset:0!important;display:block!important;
   width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;
   max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center center!important;
   margin:0!important;padding:0!important;border:0!important;z-index:0!important;
-  pointer-events:none!important;background:#02090b!important;
+  pointer-events:none!important;background:#02090b!important;opacity:0!important;
 }
+html body.locked #loginOverlay #sakLoginFireflyVideo.sak-login-video-ready{opacity:1!important}
 html body.locked #loginOverlay #sakLoginNatureBackground .sak-nature-shade{
   position:absolute!important;inset:0!important;z-index:2!important;pointer-events:none!important;
 }
@@ -4950,9 +4991,10 @@ html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
 
 <div id="loginOverlay">
 <div id="sakLoginNatureBackground" aria-hidden="true">
-  <video id="sakLoginFireflyVideo" autoplay muted loop playsinline webkit-playsinline preload="auto"
-    poster="/%D9%82%D9%84%D8%B9%D8%A9%20%D8%B2%D9%85%D8%B1%D8%AF%D9%8A%D8%A9%20%D8%AA%D8%AD%D8%AA%20%D8%B6%D9%88%D8%A1%20%D8%A7%D9%84%D9%82%D9%85%D8%B1.png">
-    <source src="/3c36bf17-f44a-4221-ad37-695c82e178ba.mp4?v=20261224-home-video-v2" type="video/mp4">
+  <video id="sakLoginFireflyVideo" muted loop playsinline webkit-playsinline preload="none"
+    poster="/assets/login-castle/home-video-poster-v1.webp">
+    <source data-src="/assets/login-castle/login-background-v1.webm" type="video/webm">
+    <source data-src="/3c36bf17-f44a-4221-ad37-695c82e178ba.mp4?v=20261224-home-video-v2" type="video/mp4">
   </video>
   <div class="sak-nature-shade"></div>
   <span class="sak-nature-signature" dir="ltr">sakaker.co</span>
@@ -4961,15 +5003,37 @@ html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
 (()=>{
  'use strict';
  const video=document.getElementById('sakLoginFireflyVideo');
- if(!video)return;
- const sync=()=>{
-   const active=document.body.classList.contains('locked')&&!document.hidden;
-   if(active){const p=video.play();if(p&&p.catch)p.catch(()=>{});}
-   else video.pause();
+ const sources=Array.from(video?.querySelectorAll('source[data-src]')||[]);
+ if(!sources.length)return;
+ video.muted=true;video.defaultMuted=true;
+ const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)')||{matches:false};
+ const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+ let scheduled=false;
+ const constrained=()=>!!(connection&&(connection.saveData||/^(slow-2g|2g)$/.test(connection.effectiveType||'')));
+ const active=()=>document.body.classList.contains('locked')&&!document.hidden&&!motion.matches&&!constrained();
+ const start=()=>{
+   if(!active())return;
+   if(!sources[0].hasAttribute('src')){for(const source of sources)source.src=source.dataset.src;video.load();}
+   if(video.readyState>=2)video.classList.add('sak-login-video-ready');
+   if(video.paused){const p=video.play();if(p?.catch)p.catch(()=>{});}
  };
+ const sync=()=>{
+   if(!active()){video.pause();video.classList.remove('sak-login-video-ready');return;}
+   if(sources[0].hasAttribute('src')){start();return;}
+   if(scheduled||document.readyState==='loading')return;
+   scheduled=true;
+   const run=()=>{scheduled=false;start();};
+   if('requestIdleCallback' in window)window.requestIdleCallback(run,{timeout:1200});
+   else window.setTimeout(run,500);
+ };
+ document.addEventListener('DOMContentLoaded',sync,{once:true});
  document.addEventListener('visibilitychange',sync);
+ window.addEventListener('pageshow',sync);
+ if(motion.addEventListener)motion.addEventListener('change',sync);else motion.addListener?.(sync);
+ connection?.addEventListener?.('change',sync);
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
- video.addEventListener('canplay',()=>video.classList.add('sak-login-video-ready'));
+ video.addEventListener('canplay',()=>{if(active())video.classList.add('sak-login-video-ready');});
+ video.addEventListener('error',()=>video.classList.remove('sak-login-video-ready'));
  sync();
 })();
 </script>
@@ -20923,6 +20987,14 @@ html body #sakGlobalStreamDetails{
     updateTuners();
   }
   function updateTuners(){
+    const count=document.getElementById('sakGlobalTvCount');
+    if(count){
+      const total=numberedRows.length;
+      const label=directoryReady
+        ? (isEn()?'Total channels: ':'إجمالي القنوات: ')+total+' · '+(isEn()?'Numbers: ':'الأرقام: ')+'1–'+total
+        : (isEn()?'Total channels: —':'إجمالي القنوات: —');
+      if(count.textContent!==label)count.textContent=label;
+    }
     document.querySelectorAll('.sak-tv-tuner').forEach(form=>{
       const input=form.querySelector('input'), open=form.querySelector('.sak-tv-open'), reset=form.querySelector('.sak-tv-start'), status=form.querySelector('.sak-tv-status');
       input.setAttribute('aria-label',isEn()?'TV channel number':'رقم القناة التلفزيونية');
@@ -20937,7 +21009,7 @@ html body #sakGlobalStreamDetails{
         invalid:isEn()?'Enter a number from 1 to '+numberedRows.length+'.':'أدخل رقمًا من 1 إلى '+numberedRows.length+'.',
         error:isEn()?'Could not load channels. Try again.':'تعذر تحميل القنوات، حاول مجددًا.'
       };
-      status.textContent=labels[tunerStatus]||(form.classList.contains('sak-tv-tuner-home')?'':directoryReady?(isEn()?'Channels 1–':'القنوات 1–')+numberedRows.length:(isEn()?'Channel 1: main channel':'القناة 1: القناة الأساسية'));
+      status.textContent=labels[tunerStatus]||(form.classList.contains('sak-tv-tuner-home')?'':directoryReady?'':(isEn()?'Channel 1: main channel':'القناة 1: القناة الأساسية'));
       status.hidden=!status.textContent;
       input.setAttribute('aria-invalid',String(tunerStatus==='invalid'));
     });
@@ -21304,7 +21376,13 @@ html body #sakGlobalStreamDetails{
     notice.id =
       'sakGlobalLiveNotice';
 
+    const tvCount=document.createElement('div');
+    tvCount.id='sakGlobalTvCount';
+    tvCount.dir='auto';
+    tvCount.setAttribute('role','status');
+    tvCount.setAttribute('aria-live','polite');
     header.appendChild(title);
+    header.appendChild(tvCount);
     buildTuner(header);
     header.appendChild(searchRow);
     header.appendChild(filters);
@@ -39171,7 +39249,28 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
 
 })();
 </script>
-<script id="sak-shopping-restored-loader" src="/assets/shopping/launcher.js?v=20261221-login-idle" defer></script>
+<script id="sak-shopping-when-unlocked">
+(()=>{
+  'use strict';
+  let loading=false;
+  const observer=new MutationObserver(mount);
+  function mount(){
+    if(document.readyState==='loading'||document.body.classList.contains('locked')||loading||document.getElementById('sak-shopping-restored-loader'))return;
+    loading=true;
+    const script=document.createElement('script');
+    script.id='sak-shopping-restored-loader';
+    script.src='/assets/shopping/launcher.js?v=20261227-home-only';
+    script.async=true;
+    script.onload=()=>{observer.disconnect();};
+    script.onerror=()=>{loading=false;script.remove();};
+    document.head.appendChild(script);
+  }
+  observer.observe(document.body,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('DOMContentLoaded',mount,{once:true});
+  window.addEventListener('pageshow',mount);
+  mount();
+})();
+</script>
 <!-- تم إلغاء إنشاء أيقونة مشغل الصوت والفيديو المستقلة؛ الوصول متاح من فهرس القلعة -->
 
 <style id="sak-restored-launchers-layout">
@@ -45507,7 +45606,7 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
-<script id="sak-site-background-loader" src="/assets/site-background.js?v=20261227-background-swap-v1" defer></script>
+<script id="sak-site-background-loader" src="/assets/site-background.js?v=20261227-background-performance-v2" defer></script>
 </body>
 </html>
 
@@ -46622,50 +46721,13 @@ if(document.documentElement){
 </script>
 
 
-<style id="sak-login-gold-message-at-brand-position-20261225">
-/* Replace the old corner site-name with the existing piano hint; presentation only. */
-html body.locked #loginOverlay #sakLoginNatureBackground .sak-nature-signature{
-  display:none!important;
-}
-html body.locked #loginOverlay#loginOverlay > #sakLoginPianoFooter{
-  display:block!important;visibility:visible!important;opacity:1!important;
-  position:fixed!important;top:max(14px,env(safe-area-inset-top))!important;
-  left:max(16px,env(safe-area-inset-left))!important;right:auto!important;bottom:auto!important;
-  transform:none!important;translate:none!important;
-  width:auto!important;max-width:min(300px,calc(100vw - 32px))!important;
-  margin:0!important;padding:2px 4px!important;box-sizing:border-box!important;
-  z-index:2147483646!important;pointer-events:none!important;text-align:left!important;
-  font:700 clamp(10px,0.82vw,13px)/1.45 "Noto Kufi Arabic",Tahoma,Arial,sans-serif!important;
-  color:#ffdc73!important;-webkit-text-fill-color:#ffdc73!important;
-  text-shadow:0 1px 3px rgba(0,12,15,.95),0 0 5px rgba(255,211,108,.82),0 0 10px rgba(255,185,78,.55)!important;
-  animation:none!important;white-space:normal!important;overflow-wrap:anywhere!important;
-}
-@media(max-width:600px){
-  html body.locked #loginOverlay#loginOverlay > #sakLoginPianoFooter{
-    top:max(12px,env(safe-area-inset-top))!important;
-    left:max(10px,env(safe-area-inset-left))!important;
-    max-width:min(230px,calc(100vw - 24px))!important;
-    font-size:10px!important;
-  }
-}
-@media(max-height:620px){
-  html body.locked #loginOverlay#loginOverlay > #sakLoginPianoFooter{
-    position:fixed!important;top:max(12px,env(safe-area-inset-top))!important;
-    left:max(10px,env(safe-area-inset-left))!important;right:auto!important;bottom:auto!important;
-    margin:0!important;transform:none!important;order:initial!important;
-  }
-}
-@media(forced-colors:active){
-  html body.locked #loginOverlay#loginOverlay > #sakLoginPianoFooter{
-    color:CanvasText!important;-webkit-text-fill-color:CanvasText!important;text-shadow:none!important;
-  }
-}
-</style>
+
 
 <style id="sak-tv-numeric-tuner-style">
 html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview:has(>.sak-tv-tuner){aspect-ratio:auto!important;overflow:visible!important}
 html body:not(.locked) #sakSiteVideoPreview#sakSiteVideoPreview:has(>.sak-tv-tuner)>.video-circle{height:calc(100% - 36px)!important}
 html body.locked .sak-tv-tuner-home{display:none!important}
+html body #sakGlobalTvCount{display:block;max-width:100%;box-sizing:border-box;padding:5px 7px;margin:0 0 4px;border:1px solid #aee7d066;border-radius:7px;color:#fff;background:#052027;text-align:center;font:700 13px/1.4 system-ui,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 html body .sak-tv-tuner{display:flex;align-items:center;flex-wrap:wrap;gap:5px;box-sizing:border-box;max-width:100%;margin:5px 0;color:#fff;font:600 13px/1.2 system-ui,sans-serif}
 html body .sak-tv-tuner-home{position:absolute;inset:auto 0 0;height:36px;margin:0;gap:3px;flex-wrap:nowrap;padding:2px 3px;border:1px solid #aee7d066;border-radius:0 0 10px 10px;background:#052027}
 html body .sak-tv-tuner input,html body .sak-tv-tuner button{box-sizing:border-box;min-width:0;height:30px;min-height:30px;margin:0;padding:0 6px;border:1px solid #aee7d080;border-radius:6px;font:700 13px/1 system-ui,sans-serif;color:white;background:#193e43;pointer-events:auto;touch-action:manipulation}

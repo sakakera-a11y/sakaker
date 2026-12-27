@@ -116,49 +116,44 @@ try {
         const el=document.getElementById("sakLoginPianoFooter");
         if(!el)return {ok:false};
         const style=getComputedStyle(el),r=el.getBoundingClientRect();
-        const animation=el.getAnimations().find(a=>a.animationName==="sakPianoFooterColors");
-        if(!animation)return {ok:false};
-        animation.pause();
-        const colors=[1000,31000,61000,91000,121000,151000].map(ms=>{animation.currentTime=ms;return getComputedStyle(el).color});
-        animation.currentTime=0;animation.play();
-        const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
-        const blockers=["loginBox","sakMediaLibraryButton","sakBottomHolidayCountdowns"].map(id=>document.getElementById(id)).filter(e=>e&&getComputedStyle(e).display!=="none").map(e=>({id:e.id,rect:e.getBoundingClientRect()}));
-        const collisions=blockers.filter(b=>overlaps(r,b.rect)).map(b=>b.id);
-        const flow=innerHeight<=620;
-        const centered=Math.abs((r.left+r.right)/2-innerWidth/2)<=3;
-        const goldenPalette=["rgb(255, 220, 115)","rgb(255, 233, 161)","rgb(255, 200, 90)","rgb(255, 223, 133)","rgb(255, 208, 78)"];
-        const timing=goldenPalette.every((color,i)=>color===colors[i])&&colors.slice(0,5).every((c,i)=>i===0||c!==colors[i-1])&&new Set(colors.slice(0,5)).size===5&&colors[0]===colors[5];
-        const ok=style.display!=="none"&&style.visibility==="visible"&&r.width>0&&r.height>0&&centered&&r.left>=0&&r.right<=innerWidth+1&&
-          (flow?style.position==="relative"&&r.top>=document.getElementById("loginBox").getBoundingClientRect().bottom:style.position==="fixed"&&r.bottom<=innerHeight&&r.top>=innerHeight-170)&&
-          (flow?!collisions.includes("loginBox"):collisions.length===0)&&timing;
-        return {ok,colors,centered,collisions,flow,rect:[r.left,r.top,r.width,r.height]};
+        const signature=document.querySelector("#sakLoginNatureBackground .sak-nature-signature");
+        const ok=style.display!=="none"&&style.visibility==="visible"&&r.width>0&&r.height>0&&style.position==="fixed"&&r.top<=24&&r.left<=28&&r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight&&style.color==="rgb(255, 220, 115)"&&style.animationName==="none"&&signature&&getComputedStyle(signature).display==="none";
+        return {ok,rect:[r.left,r.top,r.width,r.height],color:style.color};
       });
       row.pianoFooter.translated=hintMatches(initialTitleState)&&hintMatches(translatedTitleState);
       // Login uses the repository's Firefly MP4 as a muted, responsive background.
       row.loginNatureBackground = await page.evaluate(async () => {
         const bg=document.getElementById("sakLoginNatureBackground");
         const video=bg?.querySelector("#sakLoginFireflyVideo");
-        const source=video?.querySelector("source");
+        const source=video?.querySelector('source[type="video/mp4"]');
         const signature=bg?.querySelector(".sak-nature-signature");
         if(!bg||!video||!source||!signature)return {ok:false};
         const style=getComputedStyle(video),hostStyle=getComputedStyle(bg),r=bg.getBoundingClientRect(),sr=signature.getBoundingClientRect();
-        const ok=source.getAttribute("src")==="/Firefly%20.mp4"&&source.type==="video/mp4"&&
+        const ok=source.dataset.src==="/3c36bf17-f44a-4221-ad37-695c82e178ba.mp4?v=20261224-home-video-v2"&&source.type==="video/mp4"&&
           video.muted&&video.loop&&video.playsInline&&style.objectFit==="cover"&&style.position==="absolute"&&
           hostStyle.display!=="none"&&hostStyle.pointerEvents==="none"&&r.width>=innerWidth-1&&r.height>=innerHeight-1&&
-          signature.textContent==="sakaker.co"&&sr.left>=0&&sr.right<=innerWidth+1&&sr.top>=0&&sr.bottom<=innerHeight+1&&
+          signature.textContent==="sakaker.co"&&
           !bg.querySelector("canvas");
         return {ok,muted:video.muted,loop:video.loop,playsInline:video.playsInline,source:source.getAttribute("src"),viewport:[r.width,r.height]};
       });
+      row.loginNatureBackground.playback=await page.waitForFunction(()=>{const v=document.getElementById('sakLoginFireflyVideo');return v?.readyState>=2&&!v.paused&&v.currentTime>0;},null,{timeout:12000}).then(()=>true).catch(()=>false);
+      row.loginNatureBackground.media=await page.evaluate(()=>{const v=document.getElementById('sakLoginFireflyVideo');return {currentSrc:v.currentSrc,readyState:v.readyState,networkState:v.networkState,error:v.error?.message,canPlayMP4:v.canPlayType('video/mp4; codecs="avc1.64001f"'),canPlayWebM:v.canPlayType('video/webm; codecs="vp9"')};});
+      row.loginNatureBackground.noHomeLoad=!lockedRequests.some(url=>['/Firefly%20.mp4','/assets/login-castle/home-background-v1.webm'].includes(new URL(url).pathname));
+      if([390,1366].includes(width)){
+        await page.emulateMedia({reducedMotion:'reduce'});
+        row.loginNatureBackground.reducedMotion=await page.waitForFunction(()=>{const v=document.getElementById('sakLoginFireflyVideo');return v?.paused&&getComputedStyle(v).display==='none';},null,{timeout:3000}).then(()=>true).catch(()=>false);
+        await page.emulateMedia({reducedMotion:'no-preference'});
+      }
       page.off('request',recordLocked);
       row.loginStartup=await page.evaluate(()=>{
         const critical=document.getElementById('sak-login-first-paint-critical');
         const box=document.getElementById('loginBox').getBoundingClientRect(),clock=document.getElementById('sakakerWatermarkClock').getBoundingClientRect();
-        return !!critical&&critical.parentElement===document.head&&!document.getElementById('sakakerSiteBirdsVideo')&&!document.getElementById('sakPayPalSDK')&&box.top>=clock.bottom&&box.left>=0&&box.right<=innerWidth+1;
+        return !!critical&&critical.parentElement===document.head&&!document.getElementById('sakakerSiteBirdsVideo')&&!document.getElementById('sakPayPalSDK')&&!document.getElementById('sak-shopping-restored-loader')&&box.top>=clock.bottom&&box.left>=0&&box.right<=innerWidth+1;
       });
       const paperButton=page.locator('#sakCastleNewspaperLauncher');
       if(await paperButton.isVisible())addFailure(row,'newspaper visible on login');
       row.loginLayoutShift=await page.evaluate(()=>window.__sakLoginLayoutShifts.reduce((sum,value)=>sum+value,0));
-      row.loginStartup=row.loginStartup&&row.loginLayoutShift<=0.15&&!lockedRequests.some(url=>url.includes('gemini_video_birds_login.mp4')||url.includes('gemini_generated_video_5b142333.mp4')||url.includes('paypal.com/sdk/js'));
+      row.loginStartup=row.loginStartup&&row.loginLayoutShift<=0.15&&!lockedRequests.some(url=>url.includes('gemini_video_birds_login.mp4')||url.includes('gemini_generated_video_5b142333.mp4')||url.includes('paypal.com/sdk/js')||url.includes('/assets/shopping/launcher.js'));
       await page.evaluate(() => {
         document.body.classList.remove("locked");
         const login = document.getElementById("loginOverlay");
@@ -167,14 +162,17 @@ try {
           login.setAttribute("aria-hidden", "true");
         }
       });
-      await page.waitForFunction(() => getComputedStyle(document.body).backgroundImage.includes('قلعة'), null, { timeout: 10000 });
+      await page.waitForFunction(() => getComputedStyle(document.body).backgroundImage.includes('emerald-gateway-wide-v1.webp'), null, { timeout: 10000 });
       row.siteBackground = await page.evaluate(() => {
         const style=getComputedStyle(document.body);
-        return style.backgroundImage.includes('قلعة') &&
+        return style.backgroundImage.includes('emerald-gateway-wide-v1.webp') &&
           style.backgroundSize==='cover' &&
           !document.querySelector('#sakSiteGeminiBackground,#sakakerMainVideoBackground,#sakakerSiteBirdsVideo');
       });
-      if(!row.siteBackground)addFailure(row,'signed-in static castle background or retired video cleanup failed');
+      row.homePlayback=await page.waitForFunction(()=>{const v=document.getElementById('sakakerHomepageVideoBackground'),login=document.getElementById('sakLoginFireflyVideo');if(!v)return false;const r=v.getBoundingClientRect(),s=getComputedStyle(v);return (v.currentSrc.includes('Firefly%20.mp4')||v.currentSrc.includes('home-background-v1.webm'))&&v.readyState>=2&&!v.paused&&v.currentTime>0&&v.muted&&v.loop&&s.objectFit==='cover'&&r.width>=innerWidth-1&&r.height>=innerHeight-1&&login?.paused;},null,{timeout:12000}).then(()=>true).catch(()=>false);
+      row.homeMedia=await page.evaluate(()=>{const v=document.getElementById('sakakerHomepageVideoBackground');return v&&{currentSrc:v.currentSrc,readyState:v.readyState,networkState:v.networkState,error:v.error?.message};});
+      console.log('BACKGROUND CHECK '+JSON.stringify({viewport:row.viewport,login:row.loginNatureBackground,homepagePoster:row.siteBackground,homepagePlayback:row.homePlayback,homeMedia:row.homeMedia}));
+      if(!row.siteBackground||!row.homePlayback||!row.loginNatureBackground.playback||!row.loginNatureBackground.noHomeLoad)addFailure(row,'background playback, loading isolation or fallback failed');
       await page.waitForFunction(() => !!window.SakakerLauncherRegistry, null, { timeout: 10000 });
       await page.evaluate(() => window.SakakerLauncherRegistry.refresh());
       await page.waitForTimeout(800);
@@ -386,6 +384,7 @@ try {
       });
 
       const shoppingButton = page.locator("#sakShoppingIcon");
+      await shoppingButton.waitFor({state:'attached',timeout:10000}).catch(()=>{});
       row.shoppingLauncherFound = await shoppingButton.count() > 0;
       if (row.shoppingLauncherFound) {
         await shoppingButton.scrollIntoViewIfNeeded();
@@ -607,7 +606,7 @@ try {
       row.radioLauncherAbsent = await page.evaluate(() => !window.__sakRadioLauncherSeen && !document.querySelector("#sakSecondStreamCorner,#sakSecondStreamCircle,#sakSecondStreamCircleSecure"));
       if (!row.radioLauncherAbsent) addFailure(row, "retired radio launcher was inserted");
       if (width <= 430) await page.screenshot({ path: `artifacts/sakaker-${width}x${height}.png`, fullPage: true });
-      if (!row.pianoFooter?.ok||!row.pianoFooter.translated) addFailure(row,"piano footer language, colour cadence or placement failed");
+      if (!row.pianoFooter?.ok||!row.pianoFooter.translated) addFailure(row,"piano footer language, gold colour or corner placement failed");
       if (!row.loginCorner) addFailure(row,"Login language and sound must stay together at top right in both locales");
       if (!row.loginTitleRemoved) addFailure(row,"login lock/title remains visible or controls are missing");
       if(!row.loginStartup) addFailure(row,"hidden video or checkout SDK loaded before login, or login startup geometry/CLS failed");
