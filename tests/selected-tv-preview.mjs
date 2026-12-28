@@ -35,10 +35,17 @@ try{
 
  let dir=0,details=0;
  await page.route(/^https?:\/\/(?!127\.0\.0\.1:9001\/)/,r=>r.abort());
- await page.route('**/api/v1/search.json',r=>{dir++;return r.fulfill({json:{fields:['id','name','country','categories','languages','online','score'],channels:[['alpha','First channel','SA','news','ara',1,100],['beta','Second channel','US','sports','eng',1,90],['fail','Unavailable channel','US','news','eng',0,0]]}})});
+ await page.route('**/api/v1/search.json',r=>{dir++;return r.fulfill({json:{fields:['id','name','country','categories','languages','online','score'],channels:[['alpha','First channel','SA','news','ara',1,100],['beta','Second channel','US','sports','eng',1,90],['fail','Unavailable channel','US','news','eng',0,0],['24.sk',':24','SK','news','slk',0,1]]}})});
  await page.route('**/api/v1/index.json',r=>r.fulfill({json:{counts:{channels:3}}}));
- await page.route('**/api/v1/channels/*.json',r=>{details++;let id=r.request().url().match(/channels\/(.*)\.json/)[1];return r.fulfill({json:{streams:id==='fail'?[]:[{url:'http://127.0.0.1:9001/'+id+(id==='beta'?'.m3u8':'.webm'),health:{status:'online'}}]}})});
+ await page.route('**/api/v1/channels/*.json',r=>{details++;let id=r.request().url().match(/channels\/(.*)\.json/)[1];return r.fulfill({json:{streams:id==='24.sk'?[{url:'http://example.org/stvr.m3u8',browser_playable:false}]:id==='fail'?[]:[
+   ...(id==='alpha'?[
+    {url:'http://invalid.example/blocked.m3u8',browser_playable:false,rank:100,health:{status:'online'}},
+    {url:'http://127.0.0.1:9001/broken.webm',rank:90,health:{status:'online'}}
+   ]:[]),
+   {url:'http://127.0.0.1:9001/'+id+(id==='beta'?'.m3u8':'.webm'),health:{status:'online'}}]}})});
  await page.route('**/*.webm',r=>r.fulfill({contentType:'video/webm',body:sample}));
+ let attempts=0;
+ await page.route('**/broken.webm',r=>{attempts++;return r.fulfill({status:404,body:''})});
  await page.route('**/selected-tv-preview-fixture.html',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:fixture}));
  await page.goto('http://127.0.0.1:9001/selected-tv-preview-fixture.html');
  await page.evaluate(()=>document.body.classList.remove('locked'));
@@ -46,7 +53,7 @@ try{
  const play=async n=>{await number.fill(String(n));await number.press('Enter');await overlay.waitFor({state:'visible'});await page.waitForFunction(()=>document.querySelector('#sakGlobalVideo').readyState>=2);};
  await page.waitForFunction(()=>document.querySelector('#sakSiteVideoPreview iframe').src.includes('n7eQejkXbnM'));
  assert.equal(dir,0);assert.match(await label.textContent(),/#1/);
- await play(2);assert.equal(dir,1);assert.equal(details,1);
+ await play(2);assert.equal(attempts,1);assert.equal(dir,1);assert.equal(details,1);
  await page.locator('#sakGlobalPlayerClose').click();await host.locator('#sakGlobalVideo').waitFor({state:'visible'});
  assert.equal(await number.inputValue(),'2');assert.match(await label.textContent(),/#2.*First channel/);
  assert(await video.evaluate(v=>v.muted&&!v.controls&&v.currentSrc.includes('alpha.webm')));
@@ -68,6 +75,10 @@ try{
  assert.equal(await number.inputValue(),'3');
  assert.deepEqual(await page.evaluate(()=>[fixtureHls.created,fixtureHls.destroyed]),[1,0]);
  await page.waitForFunction(()=>fixtureHls.stopped>0&&fixtureHls.started>0);
+ await number.fill('5');await number.press('Enter');
+ await page.locator('#sakGlobalWebsite').waitFor({state:'visible'});
+ assert.equal(await page.locator('#sakGlobalWebsite').getAttribute('href'),'https://www.stvr.sk/televizia/live-24');
+ await page.locator('#sakGlobalPlayerClose').click();
  // An unavailable channel must show its own name and message, not the previous video.
  await number.fill('4');await number.press('Enter');await overlay.waitFor({state:'visible'});await page.waitForFunction(()=>/No playable stream URL|لا يوجد رابط/.test(document.getElementById('sakGlobalPlayerMessage').textContent)).catch(async error=>{console.log('Unavailable diagnostic',await page.evaluate(()=>({title:document.getElementById('sakGlobalPlayerTitle').textContent,message:document.getElementById('sakGlobalPlayerMessage').textContent,lang:document.documentElement.lang,value:document.querySelector('#sakSiteVideoPreview input').value})));throw error});
  await page.locator('#sakGlobalPlayerClose').click();assert.match(await label.textContent(),/#4.*Unavailable channel/);await page.waitForFunction(()=>{const v=document.getElementById('sakGlobalVideo');return !v.hasAttribute('src')&&v.paused&&getComputedStyle(v).visibility==='hidden'});
