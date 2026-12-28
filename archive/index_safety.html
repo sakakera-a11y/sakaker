@@ -20963,6 +20963,129 @@ html body #sakGlobalStreamDetails{
   let restoreMuted = false;
   let tunerStatus = '';
   let directoryReady = false;
+  const lastKey='sakaker-tv-last-channel-v1';
+  let lastId='', inspectedChannel=null, controlsTimer=0;
+  try{lastId=localStorage.getItem(lastKey)||''}catch(e){}
+  const tr=(en,ar)=>isEn()?en:ar;
+  const el=id=>document.getElementById(id);
+  const visible=node=>!!node&&getComputedStyle(node).display!=='none';
+  function rememberChannel(ch){
+    lastId=ch.id;
+    try{localStorage.setItem(lastKey,lastId)}catch(e){}
+    updateSmartTV();
+  }
+  function openChannel(ch){
+    if(!ch||document.body.classList.contains('locked'))return;
+    if(ch.videoId)openSavedChannel(ch);
+    else openGlobalChannel(ch,null);
+  }
+  async function resumeLast(){
+    if(!lastId||document.body.classList.contains('locked'))return;
+    const ticket=++tuneRequest,id=lastId;
+    try{if(!directoryReady&&!numberedRows.some(ch=>ch.id===id))await loadGlobalData()}
+    catch(e){if(ticket===tuneRequest){tunerStatus='error';updateTuners()}return}
+    if(ticket!==tuneRequest||document.body.classList.contains('locked'))return;
+    const ch=numberedRows.find(row=>row.id===id);
+    if(ch)openChannel(ch);
+    else{const status=el('sakTvResumeStatus');if(status)status.textContent=tr('Last channel is no longer in the directory.','القناة الأخيرة غير موجودة في الفهرس الحالي.')}
+  }
+  function stepChannel(delta){
+    const n=selectedNumber+delta;
+    if(n<1||directoryReady&&n>numberedRows.length)return;
+    return tuneNumber(n);
+  }
+  function smartButton(id,en,ar,action){
+    const b=document.createElement('button');b.type='button';b.id=id;
+    b.className='sak-tv-smart-btn';b.dataset.en=en;b.dataset.ar=ar;
+    b.addEventListener('click',action);return b;
+  }
+  function inspectChannel(ch){
+    inspectedChannel=ch;
+    updateSmartTV();
+    el('sakTvInspectPlay')?.focus({preventScroll:true});
+    el('sakTvInspect')?.scrollIntoView({block:'nearest',behavior:'instant'});
+  }
+  function updateSmartTV(){
+    const panel=el('sakTvInspect');
+    if(panel){
+      const ch=inspectedChannel||selectedChannel;
+      el('sakTvInspectName').textContent=numberLabel(ch)+(isEn()?ch.nameEn||ch.name:ch.nameAr||ch.name);
+      el('sakTvInspectMeta').textContent=[ch.country?countryName(ch.country):'',ch.quality||'',ch.videoId?'YouTube':(isEn()?statusInfo(ch).en:statusInfo(ch).ar)].filter(Boolean).join(' · ');
+      const logo=el('sakTvInspectLogo'),fallback=el('sakTvInspectFallback');
+      const src=/^https:\/\//i.test(ch.logo||'')?ch.logo:'';
+      if(logo.dataset.source!==src){
+        logo.dataset.source=src;logo.hidden=!src;fallback.hidden=!!src;
+        if(src)logo.src=src;else logo.removeAttribute('src');
+      }
+      el('sakTvResume').disabled=!lastId;
+    }
+    document.querySelectorAll('.sak-tv-smart-btn').forEach(b=>{
+      const label=isEn()?b.dataset.en:b.dataset.ar;
+      if(label&&b.textContent!==label)b.textContent=label;
+    });
+    const p=el('sakTvPrevious'),n=el('sakTvNext');
+    if(p)p.disabled=selectedNumber<=1;
+    if(n)n.disabled=directoryReady&&selectedNumber>=numberedRows.length;
+    const close=el('sakGlobalPlayerClose');if(close)close.setAttribute('aria-label',tr('Close player','إغلاق المشغل'));
+    const toggle=el('sakTvControls');
+    if(toggle){
+      const hidden=el('sakGlobalPlayerBox').classList.contains('sak-tv-controls-hidden');
+      toggle.textContent=hidden?tr('Show controls','إظهار التحكم'):tr('Hide controls','إخفاء التحكم');
+      toggle.setAttribute('aria-expanded',String(!hidden));
+    }
+    const fav=el('sakTvPlayerFavorite');
+    if(fav){
+      const active=!!favorites[selectedChannel.id];
+      fav.textContent=active?tr('★ Saved','★ محفوظة'):tr('☆ Favorite','☆ المفضلة');
+      fav.setAttribute('aria-pressed',String(active));
+    }
+  }
+  function showControls(schedule=true){
+    const box=el('sakGlobalPlayerBox');if(!box)return;
+    box.classList.remove('sak-tv-controls-hidden');
+    clearTimeout(controlsTimer);
+    updateSmartTV();
+    if(schedule&&visible(el('sakGlobalPlayerOverlay'))&&!el('sakGlobalVideo').paused){
+      controlsTimer=setTimeout(()=>{
+        if(visible(el('sakGlobalPlayerOverlay'))&&!box.querySelector('#sakGlobalPlayerActions:focus-within')&&!box.querySelector('#sakTvRemote:focus-within'))hideControls();
+      },5000);
+    }
+  }
+  function hideControls(){
+    clearTimeout(controlsTimer);
+    el('sakGlobalPlayerBox')?.classList.add('sak-tv-controls-hidden');
+    updateSmartTV();
+  }
+  async function fullscreenTV(){
+    const box=el('sakGlobalPlayerBox');
+    try{
+      if(document.fullscreenElement){await document.exitFullscreen();return}
+      if(box.classList.contains('sak-tv-expanded')){box.classList.remove('sak-tv-expanded');return}
+      if(box.requestFullscreen){await box.requestFullscreen();return}
+    }catch(e){}
+    box.classList.toggle('sak-tv-expanded');
+  }
+  function closeFullscreenTV(){
+    const box=el('sakGlobalPlayerBox');
+    if(document.fullscreenElement===box)document.exitFullscreen().catch(()=>{});
+    box?.classList.remove('sak-tv-expanded','sak-tv-controls-hidden');
+    clearTimeout(controlsTimer);
+  }
+  function smartKeys(event){
+    const overlay=el('sakGlobalPlayerOverlay'),box=el('sakGlobalPlayerBox');
+    if(!visible(overlay)||document.body.classList.contains('locked')||event.altKey||event.ctrlKey||event.metaKey)return;
+    if(event.target instanceof Element&&event.target.closest('input,select,textarea,[contenteditable],iframe'))return;
+    const k=event.key;
+    if(k==='Escape'&&(document.fullscreenElement===box||box.classList.contains('sak-tv-expanded'))){
+      event.preventDefault();event.stopImmediatePropagation();closeFullscreenTV();return;
+    }
+    const delta=['ChannelUp','PageUp'].includes(k)?1:['ChannelDown','PageDown'].includes(k)?-1:0;
+    if(delta||k==='f'||k==='F'){
+      event.preventDefault();event.stopImmediatePropagation();
+      showControls();if(delta)stepChannel(delta);else fullscreenTV();
+    }
+  }
+  window.addEventListener('keydown',smartKeys,true);
 
   // Use the same health tiers as the visible channel status. Compute once per row,
   // only when the existing lazy directory loads; search and filters never renumber.
@@ -20985,7 +21108,9 @@ html body #sakGlobalStreamDetails{
     tiers[1].sort(byScore);
     numberedRows=[primaryChannel,...dw.map(row=>row.ch),...tiers.flat()];
     channelNumbers = new Map(numberedRows.map((ch,i)=>[ch.id,i+1]));
+    if(selectedChannel)selectedNumber=channelNumbers.get(selectedChannel.id)||1;
     updateTuners();
+    updateSmartTV();
   }
 
   function digits(value){
@@ -21008,11 +21133,13 @@ html body #sakGlobalStreamDetails{
   }
   function selectNumber(ch){
     selectedChannel=ch;
+    inspectedChannel=null;
     selectedNumber=channelNumbers.get(ch.id)||1;
     tunerStatus='';
     document.querySelectorAll('.sak-tv-tuner input').forEach(el=>{el.value=String(selectedNumber)});
     updateTuners();
     syncPreviewLabel();
+    updateSmartTV();
   }
   function updateTuners(){
     const count=document.getElementById('sakGlobalTvCount');
@@ -21074,7 +21201,7 @@ html body #sakGlobalStreamDetails{
     updateTuners();
   }
   function resetDirectory(){
-    ['sakGlobalLiveSearch','sakGlobalCountry','sakGlobalLanguage'].forEach(id=>{
+    ['sakGlobalLiveSearch','sakGlobalCountry','sakGlobalLanguage','sakTvCategory'].forEach(id=>{
       const el=document.getElementById(id);if(el)el.value='';
     });
     currentFilter='all';visibleLimit=60;
@@ -21146,6 +21273,7 @@ html body #sakGlobalStreamDetails{
         return;
       }
       label();
+      updateSmartTV();
       if(currentFilter === 'favorites'){
         currentMatches = filterRows();
         renderResultsOnly();
@@ -21383,6 +21511,9 @@ html body #sakGlobalStreamDetails{
 
     selectRow.appendChild(country);
     selectRow.appendChild(language);
+    const category=document.createElement('select');category.id='sakTvCategory';
+    selectRow.appendChild(category);
+    category.addEventListener('change',()=>{visibleLimit=60;render()});
     selectRow.appendChild(reset);
 
     const meta =
@@ -21408,6 +21539,13 @@ html body #sakGlobalStreamDetails{
     header.appendChild(searchRow);
     header.appendChild(filters);
     header.appendChild(selectRow);
+    const inspect=document.createElement('section');inspect.id='sakTvInspect';
+    inspect.innerHTML='<span id="sakTvInspectFallback" aria-hidden="true">📺</span><img id="sakTvInspectLogo" alt="" hidden loading="lazy"><div class="sak-tv-inspect-text"><strong id="sakTvInspectName" dir="auto"></strong><span id="sakTvInspectMeta" dir="auto"></span></div>';
+    const inspectLogo=inspect.querySelector('img');
+    inspectLogo.addEventListener('error',()=>{inspectLogo.hidden=true;inspect.querySelector('#sakTvInspectFallback').hidden=false});
+    inspect.append(smartButton('sakTvInspectPlay','▶ Watch','▶ مشاهدة',()=>openChannel(inspectedChannel||selectedChannel)),smartButton('sakTvResume','↶ Last channel','↶ آخر قناة',resumeLast));
+    const resumeStatus=document.createElement('span');resumeStatus.id='sakTvResumeStatus';resumeStatus.setAttribute('role','status');inspect.append(resumeStatus);
+    header.appendChild(inspect);
     header.appendChild(meta);
     header.appendChild(notice);
 
@@ -21482,6 +21620,8 @@ html body #sakGlobalStreamDetails{
         );
       });
 
+    let searchTimer;
+    input.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{visibleLimit=60;render()},180)});
     country.addEventListener(
       'change',
       function(){
@@ -21505,6 +21645,7 @@ html body #sakGlobalStreamDetails{
 
         country.value = '';
         language.value = '';
+        category.value = '';
 
         currentFilter = 'all';
 
@@ -21664,16 +21805,28 @@ html body #sakGlobalStreamDetails{
     details.id =
       'sakGlobalStreamDetails';
 
+    const remote=document.createElement('div');remote.id='sakTvRemote';
+    remote.append(smartButton('sakTvPrevious','◀ Previous','◀ السابقة',()=>stepChannel(-1)),smartButton('sakTvNext','Next ▶','التالية ▶',()=>stepChannel(1)),smartButton('sakTvFullscreen','⛶ Full screen','⛶ ملء الشاشة',fullscreenTV),smartButton('sakTvPlayerFavorite','☆ Favorite','☆ المفضلة',()=>{favoriteButton(selectedChannel).click();if(currentFilter!=='favorites')renderResultsOnly()}));
+    const controls=smartButton('sakTvControls','Hide controls','إخفاء التحكم',()=>{if(box.classList.contains('sak-tv-controls-hidden'))showControls(false);else hideControls()});
+    controls.setAttribute('aria-controls','sakTvRemote sakGlobalPlayerActions');
+    close.setAttribute('aria-label',tr('Close player','إغلاق المشغل'));
     box.appendChild(close);
+    box.appendChild(controls);
     box.appendChild(title);
     box.appendChild(info);
     box.appendChild(videoWrap);
+    box.appendChild(remote);
     box.appendChild(actions);
     box.appendChild(details);
 
     overlay.appendChild(box);
     document.body.appendChild(overlay);
-
+    video.addEventListener('playing',()=>showControls());
+    video.addEventListener('pause',()=>{if(visible(overlay))showControls(false)});
+    box.addEventListener('pointermove',()=>{if(box.classList.contains('sak-tv-controls-hidden'))showControls()});
+    box.addEventListener('focusin',event=>{if(event.target!==controls)showControls(false)});
+    box.addEventListener('focusout',()=>{if(!box.classList.contains('sak-tv-controls-hidden'))showControls()});
+    updateSmartTV();
     close.addEventListener(
       'click',
       ()=>closePlayer()
@@ -21750,7 +21903,7 @@ html body #sakGlobalStreamDetails{
     if(!miniPlayer)return;
     const wasSuspended=previewSuspended;
     miniPlayer=false;previewSuspended=false;
-    if(wrap&&actions)actions.before(wrap);
+    if(wrap&&actions)(el('sakTvRemote')||actions).before(wrap);
     previewHost()?.classList.remove('sak-tv-mini-active');
     if(video){video.controls=true;video.muted=restoreMuted;}
     return wasSuspended;
@@ -21804,13 +21957,14 @@ html body #sakGlobalStreamDetails{
   // Hide the live-channels launcher immediately when any channel card is selected.
   // The player close action restores it through showLiveChannelLauncher().
   container.addEventListener('click',function(event){
-    if(!event.target.closest('.sak-channel-favorite')&&event.target.closest('.sak-global-channel-card,.live-video')){
+    if(!event.target.closest('.sak-channel-favorite,.sak-tv-preview-card')&&event.target.closest('.sak-global-channel-card,.live-video')){
       hideLiveChannelLauncher();
     }
   },true);
 
   function closePlayer(keepPreview=true){
     const openOverlay=document.getElementById('sakGlobalPlayerOverlay');
+    closeFullscreenTV();
     if(keepPreview&&minimizePlayer()){
       if(openOverlay)openOverlay.style.display='none';
       showLiveChannelLauncher();
@@ -21970,6 +22124,15 @@ html body #sakGlobalStreamDetails{
 
     if(!country || !language) return;
 
+    const category=el('sakTvCategory'),categoryValue=category?.value||'';
+    if(category){
+      const categories=[...new Set(allRows.flatMap(ch=>ch.categories))].sort();
+      category.replaceChildren(new Option(tr('All categories','كل التصنيفات'),''));
+      const labels={news:'أخبار',sports:'رياضة',movies:'أفلام',music:'موسيقى',kids:'أطفال',documentary:'وثائقي',entertainment:'ترفيه',education:'تعليم',religious:'ديني',general:'عام',culture:'ثقافة'};
+      for(const code of categories)category.add(new Option(isEn()?code:labels[code]||code,code));
+      category.value=categories.includes(categoryValue)?categoryValue:'';
+      category.setAttribute('aria-label',tr('Channel category','تصنيف القنوات'));
+    }
     const countryValue =
       country.value;
 
@@ -22151,10 +22314,6 @@ html body #sakGlobalStreamDetails{
      البحث والتصفية
   ======================================================= */
   function filterRows(){
-    if(currentFilter === 'saved'){
-      return [];
-    }
-
     const input =
       document.getElementById(
         'sakGlobalLiveSearch'
@@ -22170,10 +22329,11 @@ html body #sakGlobalStreamDetails{
         'sakGlobalLanguage'
       );
 
-    const needle =
-      normalize(
-        input ? input.value : ''
-      );
+    const query=input?input.value.trim():'';
+    const numeric=digits(query).replace(/^#/,'');
+    const numberQuery=/^[0-9]+$/.test(numeric)?Number(numeric):null;
+    const needle=normalize(query);
+    const categoryCode=el('sakTvCategory')?.value||'';
 
     const countryCode =
       country ? country.value : '';
@@ -22183,8 +22343,9 @@ html body #sakGlobalStreamDetails{
 
     const candidates = currentFilter === 'favorites'
       ? numberedRows.filter(row=>favorites[row.id])
-      : numberedRows;
+      : currentFilter==='saved'?legacyStreams:numberedRows;
     return candidates.filter(function(ch){
+      if(categoryCode&&!ch.categories.includes(categoryCode))return false;
       if(currentFilter === 'sports' && !ch.categories.some(function(category){return /sport/i.test(category);})) return false;
       if(
         countryCode &&
@@ -22202,7 +22363,8 @@ html body #sakGlobalStreamDetails{
         return false;
       }
 
-      if(needle){
+      if(numberQuery!==null){if(channelNumbers.get(ch.id)!==numberQuery)return false;}
+      else if(needle){
         const haystack =
           normalize(
             ch.name + ' ' +
@@ -22378,6 +22540,7 @@ html body #sakGlobalStreamDetails{
     wrapper.className = 'sak-channel-with-favorite';
     wrapper.appendChild(card);
     wrapper.appendChild(favoriteButton(ch));
+    const inspect=smartButton('','◉ Preview','◉ معاينة',()=>inspectChannel(ch));inspect.removeAttribute('id');inspect.classList.add('sak-tv-preview-card');inspect.textContent=tr('◉ Preview','◉ معاينة');wrapper.append(inspect);
     return wrapper;
   }
 
@@ -22447,6 +22610,7 @@ html body #sakGlobalStreamDetails{
     wrapper.className = 'sak-channel-with-favorite';
     wrapper.appendChild(card);
     wrapper.appendChild(favoriteButton(Object.assign({name:item.nameAr, search:item.nameEn, country:'', categories:[], languages:[]}, item)));
+    const inspect=smartButton('','◉ Preview','◉ معاينة',()=>inspectChannel(item));inspect.removeAttribute('id');inspect.classList.add('sak-tv-preview-card');inspect.textContent=tr('◉ Preview','◉ معاينة');wrapper.append(inspect);
     return wrapper;
   }
 
@@ -22486,7 +22650,7 @@ html body #sakGlobalStreamDetails{
 
     if(currentFilter === 'saved'){
       const list =
-        legacyStreams.slice(
+        currentMatches.slice(
           0,
           visibleLimit
         );
@@ -22513,13 +22677,13 @@ html body #sakGlobalStreamDetails{
       }
 
       more.style.display =
-        legacyStreams.length >
+        currentMatches.length >
         visibleLimit
           ? 'block'
           : 'none';
 
       updateMeta(
-        legacyStreams.length
+        currentMatches.length
       );
 
       return;
@@ -22639,7 +22803,7 @@ html body #sakGlobalStreamDetails{
   ======================================================= */
   function openSavedChannel(ch){
     ++tuneRequest;
-    buildPlayer();closePlayer(false);selectNumber(ch);
+    buildPlayer();closePlayer(false);selectNumber(ch);rememberChannel(ch);
     const wrap=document.getElementById('sakGlobalVideoWrap');
     const frame=document.createElement('iframe');
     frame.id='sakTvSavedFrame';
@@ -22663,7 +22827,7 @@ html body #sakGlobalStreamDetails{
     ++tuneRequest;
     buildPlayer();
     closePlayer(false);
-    selectNumber(ch);
+    selectNumber(ch);rememberChannel(ch);
     const ticket=channelRequest;
     const active=()=>ticket===channelRequest&&!document.body.classList.contains('locked');
 
@@ -23255,8 +23419,8 @@ html body #sakGlobalStreamDetails{
     if(input){
       input.placeholder =
         isEn()
-          ? 'Type a channel name exactly or partially…'
-          : 'اكتب اسم القناة كاملًا أو جزءًا منه…';
+          ? 'Search by channel name or number…'
+          : 'ابحث باسم القناة أو رقمها…';
     }
 
     if(searchBtn){
@@ -23346,6 +23510,7 @@ html body #sakGlobalStreamDetails{
     updateTuners();
     syncPreviewLabel();
     if(allRows.length)buildSelects();
+    updateSmartTV();
     render();
   }
 
@@ -46903,6 +47068,29 @@ html body #sakSiteVideoPreview#sakSiteVideoPreview#sakSiteVideoPreview.sak-tv-mi
 html body #sakSiteVideoPreview #sakGlobalVideoWrap#sakGlobalVideoWrap{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#06151b;z-index:5;pointer-events:none!important}
 html body:not(.locked) #sakSiteVideoPreview.sak-tv-mini-active #sakGlobalVideo#sakGlobalVideo{display:block!important;visibility:visible!important;opacity:1!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;pointer-events:none!important}
 html body #sakSiteVideoPreview #sakGlobalPlayerMessage{padding:22px 5px 3px!important;font-size:clamp(9px,1.6vw,11px)!important;line-height:1.25!important;overflow:hidden;background:#06151be0;pointer-events:none!important}
+
+/* Smart TV controls: scoped to the directory and its player. */
+html body #liveFlasher#liveFlasher{animation:none!important;box-shadow:0 0 8px #36d9ba70,inset 0 0 8px #c8fff140!important;border-color:#9ff5de!important}
+html body #liveFlasher#liveFlasher:focus-visible{outline:2px solid #f9e0a0;outline-offset:3px}
+html body #sakTvInspect{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0;padding:9px;border:1px solid #4ea28c;border-radius:12px;background:#092a30;color:#fff;text-align:start}
+html body #sakTvInspectLogo,html body #sakTvInspectFallback{width:42px;height:34px;object-fit:contain;font-size:22px;text-align:center}
+html body #sakTvInspect [hidden]{display:none!important}
+html body .sak-tv-inspect-text{flex:1 1 100px;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere;font-size:12px}
+html body #sakTvInspectMeta{font-size:10px;color:#c5e4df}
+html body #sakTvResumeStatus:empty{display:none}
+html body .sak-tv-smart-btn{min-height:34px;max-width:100%;padding:5px 9px;border:1px solid #aee7d080;border-radius:8px;background:#193f43;color:#fff;font:600 12px/1.3 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+html body .sak-tv-smart-btn:disabled{opacity:.45;cursor:default}
+html body .sak-tv-smart-btn:focus-visible{outline:2px solid #ffdb85;outline-offset:2px}
+html body .sak-tv-preview-card{width:100%;min-height:30px;margin-top:3px;font-size:11px;padding:3px}
+html body #sakGlobalLiveSelectRow#sakGlobalLiveSelectRow{grid-template-columns:repeat(3,minmax(0,1fr)) auto!important}
+html body #sakTvCategory{min-width:0;color:#fff;background:#173c43;border:1px solid #aee7d080;border-radius:8px;min-height:32px;font-size:12px}
+html body #sakGlobalPlayerBox #sakTvRemote{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
+html body #sakTvControls{display:block;margin:0 40px 6px auto;position:relative;z-index:6}
+html body #sakGlobalPlayerBox.sak-tv-controls-hidden :is(#sakTvRemote,#sakGlobalPlayerActions,#sakGlobalStreamDetails){display:none!important}
+html body #sakGlobalPlayerBox:is(:fullscreen,.sak-tv-expanded){position:fixed!important;inset:0!important;width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;background:#06171b!important;display:flex!important;flex-direction:column}
+html body #sakGlobalPlayerBox:is(:fullscreen,.sak-tv-expanded) #sakGlobalVideoWrap{flex:1;min-height:0;aspect-ratio:auto!important}
+html body #sakGlobalPlayerBox #sakGlobalVideo{object-fit:contain}
+@media(max-width:650px){html body #sakGlobalLiveSelectRow#sakGlobalLiveSelectRow{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body #sakGlobalResetBtn#sakGlobalResetBtn{grid-column:auto!important}}
 </style>
 
 
@@ -46978,4 +47166,23 @@ html body #sakakerAllIconsDock#sakakerAllIconsDock.sakaker-main-menu-open #liveF
 
 
 <!-- SAKAKER LIVE CHANNEL VIEWPORT ANCHOR v3: remove transformed-parent containing block -->
+<style id="sakaker-live-channel-viewport-anchor-v3">
+/* A transformed ancestor turns position:fixed into parent-relative positioning.
+   Center the existing quick-action row with auto margins instead; keep its
+   bottom position, other controls, and the launcher's intended 42vh anchor. */
+html body:not(.locked) #sakakerTopCenterActions#sakakerTopCenterActions{
+  left:0!important;right:0!important;margin-inline:auto!important;
+  transform:none!important;translate:none!important;
+  contain:none!important;perspective:none!important;will-change:auto!important;
+  filter:none!important;backdrop-filter:none!important;
+}
+html body:not(.locked) #sakakerTopCenterActions#sakakerTopCenterActions > #liveFlasher#liveFlasher{
+  position:fixed!important;left:50%!important;right:auto!important;
+  top:42dvh!important;bottom:auto!important;transform:translate(-50%,-50%)!important;
+  translate:none!important;margin:0!important;
+}
+html body:not(.locked):not(.sak-global-player-open):not(.sakaker-live-popup-open) #sakakerTopCenterActions#sakakerTopCenterActions > #liveFlasher#liveFlasher.sak-cycle-hidden{
+  visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+}
+</style>
 
