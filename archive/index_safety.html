@@ -21090,24 +21090,43 @@ html body #sakGlobalStreamDetails{
 
   // Use the same health tiers as the visible channel status. Compute once per row,
   // only when the existing lazy directory loads; search and filters never renumber.
+  // Video frames and advancing playback verified 2026-12-28. Only prioritize
+  // a matching URL still offered by the directory, never probe on page load.
+  const testedSources = new Map([
+    ['AlEkhbariya.sa','https://cdn-globecast.akamaized.net/live/eds/al_ekhbariya/hls_roku/index.m3u8'],
+    ['AlSaudiya.sa','https://cdn-globecast.akamaized.net/live/eds/saudi_tv/hls_roku/index.m3u8'],
+    ['AlHadath.sa','https://live.alarabiya.net/alarabiapublish/alhadath.smil/playlist.m3u8'],
+    ['AlJazeera.qa','https://live-hls-apps-aja-v3-fa.getaj.net/AJA/index.m3u8'],
+    ['AlJazeeraMubasher.qa','https://live-hls-web-ajm.getaj.net/AJM/index.m3u8'],
+    ['AlArabiyaBusiness.ae','https://live.alarabiya.net/alarabiapublish/aswaaq.smil/playlist.m3u8'],
+    ['AlArabyTV.qa','https://live.kwikmotion.com/alaraby1live/alaraby_abr/playlist.m3u8'],
+    ['AlQuranAlKareemTV.sa','https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8'],
+    ['AlSunnahAlNabawiyahTV.sa','https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8'],
+    ['France24.fr','https://live.france24.com/hls/live/2037222/F24_AR_HI_HLS/master_5000.m3u8'],
+    ['SkyNewsArabia.ae','https://stream.skynewsarabia.com/hls/sna.m3u8']
+  ]);
+  let cancelAttempt = null;
   function channelHealthTier(ch){
+    if(ch.browser === false) return ch.online ? 2 : 4;
     if(ch.online)return ch.score>0&&ch.score<65?1:0;
     return ch.score>0?3:2;
   }
   function rebuildNumbering(){
     const seen = new Set([primaryChannel.id]);
-    const dw=[], tiers=[[],[],[],[]];
+    const dw=[], tested=new Map(), tiers=[[],[],[],[],[]];
     for(const ch of [...legacyStreams,...allRows]){
       if(!ch.id||seen.has(ch.id))continue;
       seen.add(ch.id);
       const tier=channelHealthTier(ch);
-      if(isDW(ch))dw.push({ch,tier});else tiers[tier].push(ch);
+      if(isDW(ch))dw.push({ch,tier});
+      else if(ch.online && ch.browser && testedSources.has(ch.id))tested.set(ch.id,ch);
+      else tiers[tier].push(ch);
     }
     const byScore=(a,b)=>(Number.isFinite(b.score)?b.score:0)-(Number.isFinite(a.score)?a.score:0);
     dw.sort((a,b)=>a.tier-b.tier||byScore(a.ch,b.ch));
     tiers[0].sort(byScore);
     tiers[1].sort(byScore);
-    numberedRows=[primaryChannel,...dw.map(row=>row.ch),...tiers.flat()];
+    numberedRows=[primaryChannel,...dw.map(row=>row.ch),...Array.from(testedSources.keys(),id=>tested.get(id)).filter(Boolean),...tiers.flat()];
     channelNumbers = new Map(numberedRows.map((ch,i)=>[ch.id,i+1]));
     if(selectedChannel)selectedNumber=channelNumbers.get(selectedChannel.id)||1;
     updateTuners();
@@ -21354,6 +21373,7 @@ html body #sakGlobalStreamDetails{
       logo:String(rowValue(row,'logo') || ''),
       score:Number(rowValue(row,'score') || 0),
       online:Boolean(Number(rowValue(row,'online') || 0)),
+      browser:rowValue(row,'browser') == null ? null : Boolean(Number(rowValue(row,'browser'))),
       streams:Number(rowValue(row,'streams') || 0),
       quality:String(rowValue(row,'quality') || '')
     };
@@ -21973,6 +21993,7 @@ html body #sakGlobalStreamDetails{
     }
     restorePlayerVideo();
     ++channelRequest;
+    cancelAttempt?.();
     pendingDetails?.abort();
     pendingDetails = null;
     document.getElementById('sakTvSavedFrame')?.remove();
@@ -22936,6 +22957,15 @@ html body #sakGlobalStreamDetails{
           ? detail.streams
           : [];
 
+      const usable = s=>s && !s.referrer && !s.user_agent && !s.browser_blocker &&
+        s.browser_playable!==false && (/^https:\/\//i.test(s.url) || /^http:\/\/(localhost|127\.0\.0\.1):/.test(s.url) && location.protocol==='http:');
+      if(ch.id==='24.sk' && !streams.some(usable)){
+        websiteBtn.href='https://www.stvr.sk/televizia/live-24';
+        websiteBtn.textContent=isEn()?'Watch on STVR':'شاهد البث على STVR';
+        websiteBtn.style.display='inline-flex';
+        message.textContent=isEn()?'Use the official STVR player below.':'للمشاهدة افتح مشغّل STVR الرسمي من الزر أدناه.';
+        return;
+      }
       if(!streams.length){
         message.textContent =
           isEn()
@@ -22950,7 +22980,7 @@ html body #sakGlobalStreamDetails{
       const conserve = connection?.saveData || /2g/.test(connection?.effectiveType || '');
       const resolution = s=>Number(String(s.quality || '').match(/(\d{3,4})p/i)?.[1] || 0);
       const sorted =
-        streams.filter(s=>s && String(s.url || '').trim()).sort(
+        streams.filter(s=>s && /^https?:\/\//i.test(s.url)).sort(
           function(a,b){
             const rank = function(s){
               const st =
@@ -22970,7 +23000,9 @@ html body #sakGlobalStreamDetails{
             };
 
             return (
+              Number(usable(b)) - Number(usable(a)) ||
               rank(b) - rank(a) ||
+              Number(b.url===testedSources.get(ch.id)) - Number(a.url===testedSources.get(ch.id)) ||
               Number(b.rank || 0) -
               Number(a.rank || 0) ||
               (resolution(a) && resolution(b) ? (conserve ? 1 : -1) * (resolution(a) - resolution(b)) : 0)
@@ -23108,29 +23140,52 @@ html body #sakGlobalStreamDetails{
             : 'الدليل لا يخفي القنوات بناءً على موقعك الجغرافي.'
         );
 
-      /*
-        بعض الروابط تحتاج Referrer أو User-Agent مخصص.
-        المتصفح لا يستطيع ضبط هذه الرؤوس لـ <video>.
-      */
-      if(
-        stream.referrer ||
-        stream.user_agent
-      ){
-        message.style.setProperty('display','flex','important');
-
-        message.textContent =
-          isEn()
-            ? 'This stream requires custom request headers. It may be healthy, but browsers usually cannot play it directly. Use the stream link in an external player such as VLC.'
-            : 'هذا البث يتطلب رؤوس طلب مخصصة. قد يكون البث سليمًا، لكن المتصفح غالبًا لا يستطيع تشغيله مباشرة. استخدم رابط البث في مشغل خارجي مثل VLC.';
-
+      if(!usable(stream)){
+        message.textContent=isEn()?'External playback required. Use the official website or stream link.':
+          'هذا البث يحتاج إلى مشغّل خارجي. استخدم الموقع الرسمي أو رابط البث.';
         return;
       }
 
-      await playStream(
-        currentStreamUrl,
-        message,
-        active
-      );
+      // Serial retries, bounded to this channel and cancelled on retune/logout.
+      const choices=[...new Set(sorted.filter(usable).map(s=>s.url))].slice(0,3);
+      let attempt=0;
+      function startSource(){
+        if(!active())return;
+        const url=choices[attempt++];
+        currentStreamUrl=url;
+        openBtn.href=url;
+        let live=true;
+        const valid=()=>live && active();
+        function cleanup(){
+          live=false;
+          clearTimeout(timer);
+          video.removeEventListener('error',failed);
+          video.removeEventListener('loadeddata',ready);
+          cancelAttempt=null;
+        }
+        function ready(){clearTimeout(timer)}
+        function failed(){
+          if(!valid())return;
+          cleanup();
+          if(attempt<choices.length){
+            info.textContent=countryName(ch.country);
+            details.textContent=(isEn()?'Alternate source ':'مصدر بديل ')+attempt;
+            startSource();
+          }else{
+            message.style.setProperty('display','flex','important');
+            message.textContent=isEn()?'Playback failed. Try the official website or stream link.':
+              'تعذّر التشغيل. جرّب الموقع الرسمي أو رابط البث.';
+          }
+        }
+        const timer=setTimeout(()=>{
+          if(valid() && !previewSuspended && !document.hidden && video.readyState<2 && attempt<choices.length)failed();
+        },15000);
+        cancelAttempt=cleanup;
+        video.addEventListener('error',failed);
+        video.addEventListener('loadeddata',ready);
+        playStream(url,message,valid,failed).catch(failed);
+      }
+      startSource();
 
     }catch(e){
       if(!active())return;
@@ -23198,7 +23253,7 @@ html body #sakGlobalStreamDetails{
     );
   }
 
-  async function playStream(url,message,active=()=>true){
+  async function playStream(url,message,active,failed){
     if(!active())return;
     const video =
       document.getElementById(
@@ -23310,12 +23365,7 @@ html body #sakGlobalStreamDetails{
                   player.recoverMediaError();
                   return;
                 }
-                message.style.setProperty('display','flex','important');
-
-                message.textContent =
-                  isEn()
-                    ? 'The stream is indexed, but it could not be played in this browser. It may be geo-restricted, temporarily down, or block browser playback. Try “Open stream” or an external player.'
-                    : 'البث موجود في الفهرس، لكن تعذر تشغيله داخل هذا المتصفح. قد يكون مقيدًا جغرافيًا أو متوقفًا مؤقتًا أو يمنع التشغيل عبر المتصفح. جرّب «فتح رابط البث» أو مشغلًا خارجيًا.';
+                failed();
               }
             }
           );
@@ -23328,41 +23378,10 @@ html body #sakGlobalStreamDetails{
       }catch(e){}
       if(!active())return;
 
-      message.style.setProperty('display','flex','important');
-
-      message.textContent =
-        isEn()
-          ? 'HLS playback is not supported here. Use “Open stream” or an external player.'
-          : 'تشغيل HLS غير مدعوم هنا. استخدم «فتح رابط البث» أو مشغلًا خارجيًا.';
-
+      failed();
       return;
     }
-
-    /*
-      نحاول تشغيل الروابط المباشرة الأخرى كفيديو عادي.
-    */
     video.src = url;
-
-    const fail =
-      function(){
-        if(!active())return;
-        message.style.setProperty('display','flex','important');
-
-        message.textContent =
-          isEn()
-            ? 'The stream could not be played in this browser. It may still work in another region or an external player.'
-            : 'تعذر تشغيل البث داخل هذا المتصفح. قد يعمل في منطقة أخرى أو عبر مشغل خارجي.';
-
-        video.removeEventListener(
-          'error',
-          fail
-        );
-      };
-
-    video.addEventListener(
-      'error',
-      fail
-    );
 
     try{
       if(!previewSuspended)await video.play();
