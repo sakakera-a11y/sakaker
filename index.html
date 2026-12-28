@@ -47166,4 +47166,23 @@ html body #sakakerAllIconsDock#sakakerAllIconsDock.sakaker-main-menu-open #liveF
 
 
 <!-- SAKAKER LIVE CHANNEL VIEWPORT ANCHOR v3: remove transformed-parent containing block -->
+<style id="sakaker-live-channel-viewport-anchor-v3">
+/* A transformed ancestor turns position:fixed into parent-relative positioning.
+   Center the existing quick-action row with auto margins instead; keep its
+   bottom position, other controls, and the launcher's intended 42vh anchor. */
+html body:not(.locked) #sakakerTopCenterActions#sakakerTopCenterActions{
+  left:0!important;right:0!important;margin-inline:auto!important;
+  transform:none!important;translate:none!important;
+  contain:none!important;perspective:none!important;will-change:auto!important;
+  filter:none!important;backdrop-filter:none!important;
+}
+html body:not(.locked) #sakakerTopCenterActions#sakakerTopCenterActions > #liveFlasher#liveFlasher{
+  position:fixed!important;left:50%!important;right:auto!important;
+  top:42dvh!important;bottom:auto!important;transform:translate(-50%,-50%)!important;
+  translate:none!important;margin:0!important;
+}
+html body:not(.locked):not(.sak-global-player-open):not(.sakaker-live-popup-open) #sakakerTopCenterActions#sakakerTopCenterActions > #liveFlasher#liveFlasher.sak-cycle-hidden{
+  visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+}
+</style>
 
