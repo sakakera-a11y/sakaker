@@ -13,14 +13,20 @@ try{
  page.on('pageerror',err=>console.log('page error',err.message));
  // A minimal HLS double exercises the production HLS lifecycle without requesting a live broadcast.
  await page.addInitScript(()=>{
+  // Ensure browsers advertising native HLS still exercise the test double.
+  const canPlay=HTMLMediaElement.prototype.canPlayType;
+  HTMLMediaElement.prototype.canPlayType=function(type){
+   return type==='application/vnd.apple.mpegurl'?'':canPlay.call(this,type);
+  };
   window.fixtureHls={created:0,destroyed:0,stopped:0,started:0};
   window.Hls=class {
    static isSupported(){return true}
    static Events={MANIFEST_PARSED:'parsed',ERROR:'error'};
-   constructor(){window.fixtureHls.created++;this.callbacks={}}
+   constructor(config){window.fixtureHls.config=config;window.fixtureHls.instance=this;window.fixtureHls.created++;this.callbacks={}}
    loadSource(url){this.url=url}
    attachMedia(video){video.src=this.url.replace('.m3u8','.webm');setTimeout(()=>this.callbacks.parsed?.(),0)}
    on(name,fn){this.callbacks[name]=fn}
+   recoverMediaError(){window.fixtureHls.recovered=true}
    stopLoad(){window.fixtureHls.stopped++}
    startLoad(){window.fixtureHls.started++}
    destroy(){window.fixtureHls.destroyed++}
@@ -47,7 +53,12 @@ try{
  await page.waitForFunction(()=>document.querySelector('#sakSiteVideoPreview iframe').getAttribute('src')==='about:blank');
  await host.locator('.video-circle').click();await overlay.waitFor({state:'visible'});assert.equal(details,1);assert(await video.evaluate(v=>v.controls&&v.currentSrc.includes('alpha.webm')));
  await page.locator('#sakGlobalPlayerClose').click();
- await play(3);await page.locator('#sakGlobalPlayerClose').click();
+ await play(3);
+ assert.deepEqual(await page.evaluate(()=>{
+  fixtureHls.instance.callbacks.error(null,{fatal:true,type:'mediaError'});
+  return [fixtureHls.config.startLevel,fixtureHls.config.capLevelOnFPSDrop,fixtureHls.recovered];
+ }),[-1,true,true]);
+ await page.locator('#sakGlobalPlayerClose').click();
  assert.match(await label.textContent(),/#3.*Second channel/);assert.equal(await number.inputValue(),'3');assert(await video.evaluate(v=>v.muted&&v.currentSrc.includes('beta.webm')));
  // The selected channel survives language changes and temporary list visibility.
  await page.evaluate(()=>{document.documentElement.lang='ar';document.getElementById('livePopup').style.display='block'});

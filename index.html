@@ -20955,6 +20955,7 @@ html body #sakGlobalStreamDetails{
   let numberedRows = [primaryChannel];
   let channelNumbers = new Map([[primaryChannel.id,1]]);
   let channelRequest = 0;
+  let pendingDetails = null;
   let tuneRequest = 0;
   let selectedNumber = 1;
   let selectedChannel = primaryChannel;
@@ -21972,6 +21973,8 @@ html body #sakGlobalStreamDetails{
     }
     restorePlayerVideo();
     ++channelRequest;
+    pendingDetails?.abort();
+    pendingDetails = null;
     document.getElementById('sakTvSavedFrame')?.remove();
     document.getElementById('sakGlobalVideoWrap')?.classList.remove('sak-tv-saved');
     const overlay =
@@ -22899,6 +22902,14 @@ html body #sakGlobalStreamDetails{
       'flex';
     hideLiveChannelLauncher();
 
+    // Overlap HLS startup with metadata only after a viewer selects a stream.
+    const video = document.getElementById('sakGlobalVideo');
+    if(!window.Hls && !navigator.connection?.saveData &&
+       !video.canPlayType('application/vnd.apple.mpegurl')){
+      ensureHls().catch(()=>{});
+    }
+    const controller = new AbortController();
+    pendingDetails = controller;
     try{
       const response =
         await fetch(
@@ -22906,7 +22917,7 @@ html body #sakGlobalStreamDetails{
           '/api/v1/channels/' +
           encodeURIComponent(ch.id) +
           '.json',
-          {cache:'no-cache'}
+          {cache:'no-cache',signal:controller.signal}
         );
 
       if(!response.ok){
@@ -22918,6 +22929,7 @@ html body #sakGlobalStreamDetails{
       const detail =
         await response.json();
       if(!active())return;
+      pendingDetails = null;
 
       const streams =
         Array.isArray(detail.streams)
@@ -22933,8 +22945,12 @@ html body #sakGlobalStreamDetails{
         return;
       }
 
+      // Break ties between healthy sources according to connection constraints.
+      const connection = navigator.connection;
+      const conserve = connection?.saveData || /2g/.test(connection?.effectiveType || '');
+      const resolution = s=>Number(String(s.quality || '').match(/(\d{3,4})p/i)?.[1] || 0);
       const sorted =
-        streams.slice().sort(
+        streams.filter(s=>s && String(s.url || '').trim()).sort(
           function(a,b){
             const rank = function(s){
               const st =
@@ -22947,7 +22963,8 @@ html body #sakGlobalStreamDetails{
                 ).toLowerCase();
 
               if(st === 'online') return 4;
-              if(st === 'blocked') return 3;
+              if(st === 'blocked') return 0;
+              if(!st || st === 'unknown') return 3;
               if(st === 'timeout') return 2;
               return 1;
             };
@@ -22955,13 +22972,17 @@ html body #sakGlobalStreamDetails{
             return (
               rank(b) - rank(a) ||
               Number(b.rank || 0) -
-              Number(a.rank || 0)
+              Number(a.rank || 0) ||
+              (resolution(a) && resolution(b) ? (conserve ? 1 : -1) * (resolution(a) - resolution(b)) : 0)
             );
           }
         );
 
-      const stream =
-        sorted[0];
+      const stream = sorted[0];
+      if(!stream){
+        message.textContent = isEn() ? 'No playable stream URL.' : 'لا يوجد رابط بث صالح.';
+        return;
+      }
 
       const healthInfo =
         streamHealthInfo(stream);
@@ -23168,8 +23189,7 @@ html body #sakGlobalStreamDetails{
             resolve(window.Hls);
           };
 
-        script.onerror =
-          reject;
+        script.onerror = error=>{script.remove();reject(error)};
 
         document.head.appendChild(
           script
@@ -23257,16 +23277,15 @@ html body #sakGlobalStreamDetails{
           Hls &&
           Hls.isSupported()
         ){
-          currentHls =
-            new Hls({
-              enableWorker:true,
-              lowLatencyMode:true,
-              backBufferLength:60
-            });
-
-          currentHls.loadSource(url);
-          currentHls.attachMedia(video);
-          if(previewSuspended)currentHls.stopLoad?.();
+          const player = currentHls = new Hls({
+            enableWorker:true,
+            lowLatencyMode:true,
+            startLevel:-1,
+            capLevelOnFPSDrop:true,
+            backBufferLength:12,
+            maxBufferLength:20
+          });
+          let recoveredMedia = false;
 
           currentHls.on(
             Hls.Events.MANIFEST_PARSED,
@@ -23282,9 +23301,15 @@ html body #sakGlobalStreamDetails{
             Hls.Events.ERROR,
             function(event,data){
               if(
-                active() && data &&
+                active() && player === currentHls && data &&
                 data.fatal
               ){
+                if(!recoveredMedia && !previewSuspended &&
+                   data.type === 'mediaError' && player.recoverMediaError){
+                  recoveredMedia = true;
+                  player.recoverMediaError();
+                  return;
+                }
                 message.style.setProperty('display','flex','important');
 
                 message.textContent =
@@ -23295,6 +23320,9 @@ html body #sakGlobalStreamDetails{
             }
           );
 
+          player.loadSource(url);
+          player.attachMedia(video);
+          if(previewSuspended)player.stopLoad?.();
           return;
         }
       }catch(e){}
@@ -39517,7 +39545,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
      button.addEventListener('click',openPanel);
    }
    if(button.parentElement!==document.body)document.body.appendChild(button);
-   Object.entries({position:'fixed',left:'max(8px, env(safe-area-inset-left))',right:'auto',top:'auto',bottom:'var(--sak-academy-countdown-bottom, 90px)',zIndex:'800701',width:'80px',height:'58px',minWidth:'80px',minHeight:'58px',boxSizing:'border-box',alignItems:'center',justifyContent:'center',flexDirection:'column',margin:'0',padding:'4px',background:'linear-gradient(145deg,#0d684f,#07382e)',border:'1px solid #e2bc68',borderRadius:'14px',boxShadow:'0 2px 8px #0008',pointerEvents:'auto'}).forEach(([key,value])=>button.style.setProperty(key.replace(/[A-Z]/g,x=>'-'+x.toLowerCase()),value,'important'));
+   Object.entries({position:'fixed',left:'max(8px, env(safe-area-inset-left))',right:'auto',top:'auto',bottom:'var(--sak-academy-countdown-bottom, 90px)',zIndex:'800701',width:'var(--sak-station-width)',height:'58px',minWidth:'var(--sak-station-width)',minHeight:'58px',boxSizing:'border-box',alignItems:'center',justifyContent:'center',flexDirection:'column',margin:'0',padding:'4px',background:'linear-gradient(145deg,#0d684f,#07382e)',border:'1px solid #e2bc68',borderRadius:'14px',boxShadow:'0 2px 8px #0008',pointerEvents:'auto'}).forEach(([key,value])=>button.style.setProperty(key.replace(/[A-Z]/g,x=>'-'+x.toLowerCase()),value,'important'));
    /* Keep the station clear of the countdowns. */
    const tools=$('sakakerTopTools');
    if(tools&&!$('sakStudioShortcut')){
@@ -47169,7 +47197,8 @@ html body #sakakerAllIconsDock#sakakerAllIconsDock.sakaker-main-menu-open #liveF
 <style id="sakaker-live-channel-viewport-anchor-v3">
 /* A transformed ancestor turns position:fixed into parent-relative positioning.
    Center the existing quick-action row with auto margins instead; keep its
-   bottom position, other controls, and the launcher's intended 42vh anchor. */
+   bottom position and other controls. */
+body{--sak-station-width:clamp(58px,calc(50vw - 102px),80px)}
 html body:not(.locked) #sakakerTopCenterActions#sakakerTopCenterActions{
   left:0!important;right:0!important;margin-inline:auto!important;
   transform:none!important;translate:none!important;
@@ -47177,8 +47206,10 @@ html body:not(.locked) #sakakerTopCenterActions#sakakerTopCenterActions{
   filter:none!important;backdrop-filter:none!important;
 }
 html body:not(.locked) #sakakerTopCenterActions#sakakerTopCenterActions > #liveFlasher#liveFlasher{
-  position:fixed!important;left:50%!important;right:auto!important;
-  top:42dvh!important;bottom:auto!important;transform:translate(-50%,-50%)!important;
+  position:fixed!important;right:auto!important;top:auto!important;
+  left:calc(max(8px, env(safe-area-inset-left)) + var(--sak-station-width) + 6px)!important;
+  bottom:var(--sak-academy-countdown-bottom, 90px)!important;
+  transform:none!important;
   translate:none!important;margin:0!important;
 }
 html body:not(.locked):not(.sak-global-player-open):not(.sakaker-live-popup-open) #sakakerTopCenterActions#sakakerTopCenterActions > #liveFlasher#liveFlasher.sak-cycle-hidden{
