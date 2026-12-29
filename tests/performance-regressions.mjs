@@ -105,12 +105,19 @@ assert(!script('sakCastleMediaColorTimer').includes('setInterval'));
  }
  assert.equal(await (await request('/','document','navigate')).text(),'fresh release');
  assert.equal(stored.length,1);
+ for(const path of ['/?tv=1','/?tv=1&v=336','/index.html?tv=1']){
+  assert.equal(await (await request(path,'document','navigate')).text(),'fresh release');
+ }
+ assert.equal(stored.length,1);
+ assert.equal(await request('/?tv=1&code=test','document','navigate'),undefined);
+ assert.equal(await request('/?tv=1&v=336','document','navigate',new Headers({Authorization:'test'})),undefined);
  assert.equal(await (await request('/assets/main-dock-requested-icons.js','script')).text(),'fresh release');
  assert.equal(await (await request('/assets/live-media-refresh.css?v=1','style')).text(),'fresh release');
  network='private';const before=stored.length;
  assert.equal(await (await request('/','document','navigate')).text(),'private');
  assert.equal(stored.length,before);
  network='offline';assert.equal(await request('/','document','navigate'),cached);
+ assert.equal(await request('/?tv=1','document','navigate'),cached);
  assert.equal(await request('/assets/main-dock-requested-icons.js','script'),cached);
  network='server-error';assert.equal(await request('/index.html','document','navigate'),cached);
  assert.equal(await request('/assets/live-media-refresh.css','style'),cached);

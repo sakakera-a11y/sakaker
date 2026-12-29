@@ -41,7 +41,10 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin ||
       request.headers.has('Range') || request.headers.has('Authorization')) return;
-  const isCore = CORE.includes(url.pathname) && !url.search;
+  // Revalidate TV entry links too. Never cache arbitrary query strings or auth callbacks.
+  const tvEntry = (url.pathname === '/' || url.pathname === '/index.html') &&
+    /^\?tv=1(?:&v=[0-9]{1,12})?$/.test(url.search);
+  const isCore = (CORE.includes(url.pathname) && !url.search) || tvEntry;
   const isStatic = ['style', 'script', 'image', 'font', 'manifest', 'video'].includes(request.destination);
   if (request.mode === 'navigate') {
     if (!isCore) return;
@@ -56,7 +59,8 @@ self.addEventListener('fetch', event => {
       try {
         const response = await fetch(request, {cache: 'no-cache'});
         if (response.status >= 500 && cached) return cached;
-        return store(event, response);
+        // Use the existing offline index fallback, without a cache entry per revision.
+        return tvEntry ? response : store(event, response);
       } catch (_) {
         return cached || Response.error();
       }
