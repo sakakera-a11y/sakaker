@@ -5000,9 +5000,18 @@ html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
   <div class="sak-nature-shade"></div>
   <span class="sak-nature-signature" dir="ltr">sakaker.co</span>
 </div>
+<script id="sak-tv-display">
+(function () {
+  var tv = /nadco|nadko|smart[-_ ]?tv|tizen|web0s|webos|hbbtv|googletv|android[ _-]?tv|bravia|\bAFT[a-z0-9]+\b|\bTV\b/i.test(navigator.userAgent);
+  if (tv || /[?&]tv=1(?:&|$)/.test(location.search)) {
+    document.documentElement.setAttribute('data-sak-tv','1');
+  }
+})();
+</script>
 <script id="sak-login-firefly-video-control">
 (()=>{
  'use strict';
+ if(document.documentElement?.hasAttribute?.('data-sak-tv'))return;
  const video=document.getElementById('sakLoginFireflyVideo');
  const sources=Array.from(video?.querySelectorAll('source[data-src]')||[]);
  if(!sources.length)return;
@@ -45967,7 +45976,22 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
-<script id="sak-site-background-loader" src="/assets/site-background.js?v=20261227-background-performance-v2" defer></script>
+<style id="sak-tv-home">
+html[data-sak-tv],html[data-sak-tv] body:not(.locked){
+  background-color:#062b3d!important;
+}
+html[data-sak-tv] body:not(.locked){
+  min-height:100vh!important;
+  background-image:url("/assets/login-nature/emerald-gateway-wide-v1.webp")!important;
+  background-size:cover!important;
+  background-position:center center!important;
+  background-repeat:no-repeat!important;
+  background-attachment:scroll!important;
+}
+html[data-sak-tv] body.locked #loginOverlay #sakLoginFireflyVideo,
+html[data-sak-tv] body:not(.locked) #sakakerHomepageVideoBackground{display:none!important}
+</style>
+<script id="sak-site-background-loader" src="/assets/site-background.js?v=20261230-tv1" defer></script>
 </body>
 </html>
 
