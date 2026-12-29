@@ -21095,6 +21095,26 @@ html body #sakGlobalStreamDetails{
       showControls();if(delta)stepChannel(delta);else fullscreenTV();
     }
   }
+  if(document.documentElement.hasAttribute('data-sak-tv')){
+    // Register before legacy Enter/Escape shortcuts, load TV logic only after login.
+    let remote;
+    window.addEventListener('keydown',event=>{if(remote)remote(event);},true);
+    const ready=()=>{
+      if(document.body.classList.contains('locked'))return;
+      loginObserver.disconnect();
+      const script=document.createElement('script');
+      script.src='/assets/tv-remote.js?v=20261230-1';
+      script.onload=()=>{remote=script.installRemote({
+        el,digits,showControls,closeFullscreenTV,tuneNumber,stepChannel,isEn,
+        count:()=>directoryReady?numberedRows.length:Infinity,status:()=>tunerStatus,
+        closeTV:playing=>{++tuneRequest;if(playing)closePlayer();else el('closePopup').click();}
+      });};
+      document.head.appendChild(script);
+    };
+    const loginObserver=new MutationObserver(ready);
+    loginObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
+    ready();
+  }
   window.addEventListener('keydown',smartKeys,true);
 
   // Use the same health tiers as the visible channel status. Compute once per row,
@@ -21974,6 +21994,7 @@ html body #sakGlobalStreamDetails{
     const launcher=document.getElementById('liveFlasher');
     if(launcher) launcher.style.setProperty('display','none','important');
     document.body.classList.add('sak-global-player-open');
+    if(document.documentElement.hasAttribute('data-sak-tv'))el('sakGlobalPlayerClose')?.focus({preventScroll:true});
     previewHost()?.classList.add('sak-tv-player-open');
     document.dispatchEvent(new Event('sak-tv-preview-change'));
   }
