@@ -6450,8 +6450,6 @@ import {
     FacebookAuthProvider,
     OAuthProvider,
     signInWithPopup,
-    signInWithRedirect,
-    getRedirectResult,
     onAuthStateChanged,
     setPersistence,
     browserLocalPersistence,
@@ -6785,19 +6783,6 @@ function socialLoginError(providerName, e){
     if(errorEl) errorEl.textContent = message;
 }
 
-function isAndroidTVBrowser(){
-    const ua = navigator.userAgent || "";
-    const android = /Android/i.test(ua);
-    const tvModel = /(Android\s*TV|GoogleTV|AFT[A-Z0-9]*|BRAVIA|SHIELD|MiBOX|MIBOX|SMART-TV|HOMATICS)/i.test(ua);
-    const desktopLikeTV = android && navigator.maxTouchPoints === 0 && Math.max(screen.width || 0, screen.height || 0) >= 1280;
-    return android && (tvModel || desktopLikeTV);
-}
-
-/* Restore the Firebase redirect result when Android TV returns from Google's sign-in page. */
-persistenceReady.then(() => getRedirectResult(auth)).catch(e => {
-    console.warn("Firebase redirect sign-in result:", e && e.code ? e.code : e);
-});
-
 async function runSocialLogin(providerName, provider){
     if(socialLoginBusy) return;
 
@@ -6808,10 +6793,6 @@ async function runSocialLogin(providerName, provider){
 
     try{
         await persistenceReady;
-        if(isAndroidTVBrowser()){
-            await signInWithRedirect(auth, provider);
-            return;
-        }
         await signInWithPopup(auth, provider);
     }catch(e){
         socialLoginError(providerName, e);
