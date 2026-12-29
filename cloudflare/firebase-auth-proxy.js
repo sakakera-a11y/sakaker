@@ -58,7 +58,7 @@ export default {
     // Keep all other cookie attributes (Secure, HttpOnly, SameSite, Path).
     if (typeof headers.getSetCookie === "function") {
       const cookies = headers.getSetCookie().map(cookie =>
-        cookie.replace(/;\\s*Domain=\\.?sakaker-9247f\\.firebaseapp\\.com/ig, "")
+        cookie.replace(/;\s*Domain=\\.?sakaker-9247f\\.firebaseapp\\.com/ig, "")
       );
       headers.delete("Set-Cookie");
       for (const cookie of cookies) headers.append("Set-Cookie", cookie);
@@ -67,7 +67,7 @@ export default {
       if (cookie) {
         headers.set(
           "Set-Cookie",
-          cookie.replace(/;\\s*Domain=\\.?sakaker-9247f\\.firebaseapp\\.com/ig, "")
+          cookie.replace(/;\s*Domain=\\.?sakaker-9247f\\.firebaseapp\\.com/ig, "")
         );
       }
     }
