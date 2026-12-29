@@ -93,7 +93,7 @@
     if (event.key !== 'Tab') return;
     const items = [...modal.querySelectorAll('button:not([hidden]),input:not([hidden]),select:not([hidden])')].filter(el=>el.getClientRects().length);
     if (!items.length) return;
-    const first = items[0], last = items.at(-1);
+    const first = items[0], last = items[items.length-1];
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   }
@@ -106,7 +106,10 @@
     button.setAttribute('aria-expanded','true');
     window.addEventListener('keydown',onKey,true);
     window.addEventListener('click',onIndexClick,true);
-    $('sakCastleIndexClose').focus({preventScroll:true});
+    if(document.documentElement.hasAttribute('data-sak-tv')){
+      search.parentElement.scrollTop=0;
+      search.focus();
+    }else $('sakCastleIndexClose').focus({preventScroll:true});
   }
   function onIndexClick(event) {
     const tile=event.target instanceof Element?event.target.closest('[data-sak-favorite-id],.sak-index-link[data-sak-result-id]'):null;
@@ -346,7 +349,7 @@
     const q=norm(search.value),picked=category==='all'?null:category;
     const focusId=document.activeElement?.dataset?.sakResultId||document.activeElement?.dataset?.sakFavoriteId;
     const focusStar=!!document.activeElement?.dataset?.sakFavoriteId;
-    itemMap.clear();grid.replaceChildren();
+    itemMap.clear();grid.textContent='';
     const groups=[];
     if(mode==='favorites'){
       const rows=[...favorites.values()].filter(x=>(!picked||x.kind===picked)&&score(x,q)>0);
@@ -499,7 +502,7 @@
     setText($('sakIndexSearchGo'),tr('بحث','Search'));
     setText($('sakIndexStorageNote'),tr('المفضلة محفوظة في هذا المتصفح للحساب الحالي، ولا تتزامن بين الأجهزة.','Favorites are saved in this browser for the current account; they do not sync across devices.'));
     if(lastLang!==language){
-      lastLang=language;cat.replaceChildren();
+      lastLang=language;cat.textContent='';
       for(const k of ['all',...Object.keys(names)]){const option=document.createElement('option');option.value=k;option.textContent=categoryName(k);cat.append(option);}
     }
     filter();
