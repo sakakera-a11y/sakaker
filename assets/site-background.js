@@ -1,4 +1,6 @@
 (()=>{'use strict';
+// TV uses the inline poster without starting a second video decoder.
+if(document.documentElement.hasAttribute('data-sak-tv'))return;
 const POSTER='/assets/login-nature/emerald-gateway-wide-v1.webp';
 const VIDEO='/Firefly%20.mp4?v=20261227-background-swap-v1';
 const WEBM='/assets/login-castle/home-background-v1.webm';
