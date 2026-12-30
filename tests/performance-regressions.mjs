@@ -72,11 +72,13 @@ assert(script('sak-celestial-countdown-js').includes('el.firstChild.data=value')
 assert(script('sak-celestial-countdown-js').includes("document.hidden||document.body.classList.contains('locked')"));
 assert(!script('sakCastleMediaColorTimer').includes('setInterval'));
 {
- let fetches=0,handler;const cached={id:'cached'},fresh={id:'fresh',ok:false};
+ let fetches=0,handler;const cached={id:'cached'},fresh=new Response('fresh',{headers:{'Cache-Control':'no-store'}});
  const cache={match:async()=>cached};const self={location:{origin:'https://sakaker.test'},addEventListener:(event,fn)=>{if(event==='fetch')handler=fn}};
  vm.runInNewContext(sw,{self,caches:{open:async()=>cache},fetch:async()=>{fetches++;return fresh},URL,Response,Request});
  async function request(path,destination){let result;handler({request:{url:'https://sakaker.test'+path,method:'GET',destination,mode:'cors',headers:new Headers()},respondWith:p=>result=p,waitUntil(){}});return result;}
  assert.equal(await request(wide,'image'),cached);assert.equal(fetches,0);
+ assert.equal(await request('/assets/login-castle/home-video-poster-v1.webp','image'),cached);
+ assert.equal(fetches,0,'cached versioned poster must not trigger a duplicate download');
  assert.equal(await request('/assets/castle-index.js?v=20261217','script'),fresh);assert.equal(fetches,1);
 }
 
@@ -84,7 +86,8 @@ assert(!script('sakCastleMediaColorTimer').includes('setInterval'));
 {
  const listeners={},deleted=[],stored=[];let fetches=0,network='ok',claims=0;
  const cached=new Response('cached release'),fresh=()=>new Response('fresh release');
- const cache={match:async()=>cached,put:async(req,response)=>stored.push([req.url,await response.text()])};
+ let reads=0;
+ const cache={match:async()=>{reads++;return cached},put:async(req,response)=>stored.push([req.url,await response.text()])};
  const self={location:{origin:'https://sakaker.test'},addEventListener:(name,fn)=>listeners[name]=fn,clients:{claim:async()=>claims++}};
  const caches={open:async name=>{assert.equal(name,cacheKey);return cache},keys:async()=>['sakaker-static-v18-old',cacheKey,'unrelated-user-data'],delete:async name=>deleted.push(name)};
  const fetch=async(request,options)=>{
@@ -113,6 +116,7 @@ assert(!script('sakCastleMediaColorTimer').includes('setInterval'));
  assert.equal(await request('/?tv=1&v=336','document','navigate',new Headers({Authorization:'test'})),undefined);
  assert.equal(await (await request('/assets/main-dock-requested-icons.js','script')).text(),'fresh release');
  assert.equal(await (await request('/assets/live-media-refresh.css?v=1','style')).text(),'fresh release');
+ assert.equal(reads,0,'online navigation and code should not wait on disk reads');
  network='private';const before=stored.length;
  assert.equal(await (await request('/','document','navigate')).text(),'private');
  assert.equal(stored.length,before);
