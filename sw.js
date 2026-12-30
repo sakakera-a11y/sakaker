@@ -11,9 +11,13 @@ const CORE = [...new Set([
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.add(new Request('/index.html', {cache: 'reload'}));
+    await cache.add(new Request('/index.html', {cache: 'no-cache'}));
     await Promise.allSettled(CORE.filter(path => path !== '/index.html' && path !== '/')
-      .map(path => cache.add(new Request(path, {cache: 'reload'}))));
+      .map(path => cache.add(new Request(path, {
+        // Reuse fresh HTTP cache entries for the exact artwork already displayed.
+        cache: path === '/assets/login-castle/home-video-poster-v1.webp' ? 'default' : 'no-cache',
+        priority: 'low'
+      }))));
     await self.skipWaiting();
   })());
 });
@@ -36,6 +40,23 @@ function store(event, response) {
   return response;
 }
 
+// A healthy network response needs no Cache Storage lookup. Keep the
+// last good release for offline visits and temporary server failures.
+async function networkFirst(event, indexFallback, tvEntry) {
+  const request = event.request;
+  let response;
+  try {
+    response = await fetch(request, {cache: 'no-cache'});
+  } catch (_) { /* offline */ }
+  if (response && response.status < 500) return tvEntry ? response : store(event, response);
+  try {
+    const cache = await caches.open(CACHE);
+    const cached = await cache.match(request) || (indexFallback && await cache.match('/index.html'));
+    if (cached) return cached;
+  } catch (_) { /* Cache Storage may be unavailable in private browsing. */ }
+  return response || Response.error();
+}
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
@@ -48,41 +69,23 @@ self.addEventListener('fetch', event => {
   const isStatic = ['style', 'script', 'image', 'font', 'manifest', 'video'].includes(request.destination);
   if (request.mode === 'navigate') {
     if (!isCore) return;
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE);
-      const cached = await cache.match(request)
-        || ((url.pathname === '/' || url.pathname === '/index.html')
-          ? await cache.match('/index.html')
-          : undefined);
-      // Online visits must see the current release; retain offline navigation and
-      // avoid replacing a valid cached page with a transient server error.
-      try {
-        const response = await fetch(request, {cache: 'no-cache'});
-        if (response.status >= 500 && cached) return cached;
-        // Use the existing offline index fallback, without a cache entry per revision.
-        return tvEntry ? response : store(event, response);
-      } catch (_) {
-        return cached || Response.error();
-      }
-    })());
+    event.respondWith(networkFirst(event, url.pathname === '/' || url.pathname === '/index.html', tvEntry));
     return;
   }
   if (!isStatic) return;
+  if (['style', 'script', 'manifest'].includes(request.destination)) {
+    event.respondWith(networkFirst(event, false, false));
+    return;
+  }
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(request);
     // Versioned login artwork is cached on demand for the visitor's orientation; no background network on repeat visits.
     if (cached && request.destination === 'image' && /^\/assets\/login-nature\/[^/]+\.webp$/.test(url.pathname) && !url.search) return cached;
+    // This artwork is versioned in its filename. The next release can change the URL.
+    if (cached && request.destination === 'image' && !url.search &&
+        url.pathname === '/assets/login-castle/home-video-poster-v1.webp') return cached;
     const fresh = fetch(request, {cache: 'no-cache'}).then(response => store(event, response));
-    // Revalidate all code, even when a URL has no version or reuses a version.
-    // This prevents mixing a new HTML release with stale scripts and styles.
-    if (['style', 'script', 'manifest'].includes(request.destination)) {
-      try {
-        const response = await fresh;
-        return response.status >= 500 && cached ? cached : response;
-      }
-      catch (_) { return cached || Response.error(); }
-    }
     if (cached) {
       event.waitUntil(fresh.catch(() => {}));
       return cached;
