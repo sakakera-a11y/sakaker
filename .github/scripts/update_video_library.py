@@ -203,7 +203,9 @@ def release_slot(now):
 
 
 def title_key(title: str) -> str:
-    return " ".join(unicodedata.normalize("NFKC", title).casefold().split())
+    normalized = unicodedata.normalize("NFKC", title).casefold()
+    normalized = normalized.translate(str.maketrans("‘’“”", "''\x22\x22"))
+    return " ".join(normalized.split())
 
 
 def replace_weekly_batch(data, pending, used):
