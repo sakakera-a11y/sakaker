@@ -38058,6 +38058,7 @@ html body #sakSecondStreamCorner #sakSecondStreamCircleSecure::after{
     hls.on(H.Events.MANIFEST_PARSED,play);hls.on(H.Events.ERROR,(_,data)=>{if(data.fatal)failure();});
   }catch(_){failure();}
  }
+ window.sakOpenIndexRadio=()=>open('ummkulthum',document.getElementById('sakCastleIndexIcon'));
  /* Capture at window level, before legacy document listeners intercept clicks. */
  function route(e){if(document.body.classList.contains('locked')||!(e.target instanceof Element))return;if(e.target.closest('.sak-preview-toggle,.sak-preview-collapsed,.sak-tv-tuner'))return;const first=e.target.closest('.video-top-container-fixed'),second=e.target.closest('#sakSecondStreamCorner');if(!first&&!second)return;if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return;e.preventDefault();e.stopImmediatePropagation();const isUmmKulthum=!!e.target.closest('#sakSecondStreamCircleSecure');open(isUmmKulthum?'ummkulthum':second?'radio':'youtube',second?.querySelector('[role=button]')||first?.querySelector('.video-circle'))}
  window.addEventListener('click',route,true);window.addEventListener('keydown',route,true);
@@ -41487,7 +41488,7 @@ html body .sak-index-link span{font-size:22px!important}
 }
 </style>
 <link rel="stylesheet" href="/assets/castle-index.css?v=20261228-new-year-only">
-<script defer src="/assets/castle-index.js?v=20261230-tv-controls"></script>
+<script defer src="/assets/castle-index.js?v=20261230-index46"></script>
 
 
 
@@ -42243,7 +42244,7 @@ html body #emeraldMusicHost #emPanel .emBlack{
 
 
 <style id="sakaker-main-dock-closed-by-default-v8">html body #sakakerAllIconsDock:not(.sakaker-main-menu-open){display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
-<script defer src="/assets/main-dock-requested-icons.js?v=20261228-new-year-only"></script>
+<script defer src="/assets/main-dock-requested-icons.js?v=20261230-index46"></script>
 
 
 
