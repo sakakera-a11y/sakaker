@@ -263,11 +263,11 @@ def main():
         if not pending_path.exists():
             raise RuntimeError("Wednesday preparation is missing")
         pending = json.loads(pending_path.read_text(encoding="utf-8"))
-        # The Dec 24 batch is released by a midnight merge. Do not apply it again at 08:00.
-        if pending.get("release_at") == "2026-12-23T21:00:00Z" and pending.get("categories") == {}:
+        # Do not republish the December midnight releases during the Thursday morning run.
+        if pending.get("release_at") in ("2026-12-23T21:00:00Z", "2026-12-30T21:00:00Z") and pending.get("categories") == {}:
             if history.get("updated_at") != pending["release_at"] or pending["release_at"] not in html:
                 raise RuntimeError("Missing midnight release in library or history")
-            print("December 24 release already present")
+            print("Midnight release already present")
             return
         from datetime import timedelta
         prepared = datetime.fromisoformat(pending["prepared_at"])
