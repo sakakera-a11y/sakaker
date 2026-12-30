@@ -240,6 +240,7 @@ def replace_weekly_batch(data, pending, used):
 
     for key, fresh in replacements.items():
         data[key]["seeds"] = fresh
+        data[key]["target"] = len(fresh)
         print(f"{key}: replacing old entries with {len(fresh)} unique videos")
 
 
