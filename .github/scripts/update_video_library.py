@@ -10,7 +10,7 @@ import sys
 import time
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 import requests
@@ -192,20 +192,25 @@ def fetch_commons_fallback(category: str, used: set[str], needed: int):
     return found
 
 
-# One-off replacement. Ordinary weekly publications continue to prepend.
-REPLACEMENT_TIME = datetime(2026, 12, 24, 5, tzinfo=timezone.utc)
+RIYADH = timezone(timedelta(hours=3))
+
+
+def release_slot(now):
+    local = now.astimezone(RIYADH)
+    if local.weekday() != 3:
+        raise RuntimeError("Publication requires Thursday in Riyadh")
+    return local.replace(hour=0, minute=0, second=0, microsecond=0)
 
 
 def title_key(title: str) -> str:
-    return " ".join(unicodedata.normalize("NFKC", title).casefold().split())
+    normalized = unicodedata.normalize("NFKC", title).casefold()
+    normalized = normalized.translate(str.maketrans("‘’“”", "''\x22\x22"))
+    return " ".join(normalized.split())
 
 
-def replace_december_batch(data, pending, used):
+def replace_weekly_batch(data, pending, used):
     if set(data) != set(TARGETS) | {"religious", "general", "kitchen"}:
         raise RuntimeError("Unexpected category set; preserving library")
-    if any(len(data[key]["seeds"]) != 130 for key in TARGETS):
-        raise RuntimeError("Published library changed; review before replacing")
-
     seen_titles = set()
     for key, category in data.items():
         for item in category["seeds"]:
@@ -213,11 +218,10 @@ def replace_december_batch(data, pending, used):
                 used.add(item["id"])
             seen_titles.update(title_key(item.get(lang, "")) for lang in ("ar", "en"))
 
-    expected = {"music": 68, "doc": 98, "cartoon": 86, "movies": 100, "sports": 100, "education": 99}
     replacements = {}
     for key in TARGETS:
         candidates = pending["categories"].get(key, [])
-        if len(candidates) != 100:
+        if not 1 <= len(candidates) <= 100:
             raise RuntimeError(f"Incomplete replacement batch: {key}")
         fresh = []
         for item in candidates:
@@ -230,12 +234,13 @@ def replace_december_batch(data, pending, used):
             fresh.append(item)
             used.add(vid)
             seen_titles.update(titles)
-        if len(fresh) != expected[key]:
+        if not fresh:
             raise RuntimeError(f"Unexpected unique video count: {key}")
         replacements[key] = fresh
 
     for key, fresh in replacements.items():
         data[key]["seeds"] = fresh
+        data[key]["target"] = len(fresh)
         print(f"{key}: replacing old entries with {len(fresh)} unique videos")
 
 
@@ -263,36 +268,19 @@ def main():
         if not pending_path.exists():
             raise RuntimeError("Wednesday preparation is missing")
         pending = json.loads(pending_path.read_text(encoding="utf-8"))
-        # Do not republish the December midnight releases during the Thursday morning run.
-        if pending.get("release_at") in ("2026-12-23T21:00:00Z", "2026-12-30T21:00:00Z") and pending.get("categories") == {}:
-            if history.get("updated_at") != pending["release_at"] or pending["release_at"] not in html:
-                raise RuntimeError("Missing midnight release in library or history")
-            print("Midnight release already present")
+        slot = release_slot(datetime.now(timezone.utc))
+        checked_at = slot.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+        if history.get("updated_at") == checked_at:
+            if f'data-updated-at="{checked_at}"' not in html:
+                raise RuntimeError("Release date mismatch between page and history")
+            print("This Thursday's library is already published")
             return
-        from datetime import timedelta
         prepared = datetime.fromisoformat(pending["prepared_at"])
-        if not timedelta(0) <= datetime.now(timezone.utc) - prepared <= timedelta(hours=48):
-            raise RuntimeError("Prepared videos are stale")
-        now = datetime.now(timezone.utc)
-        if prepared.astimezone(timezone.utc).date().isoformat() == "2026-12-23":
-            if now < REPLACEMENT_TIME or now.date() != REPLACEMENT_TIME.date():
-                raise RuntimeError("Replacement allowed only on Dec 24 from 08:00 Riyadh")
-            replace_december_batch(data, pending, used)
-        else:
-            existing = {item.get("id") for key in TARGETS for item in data[key]["seeds"]}
-            for key in TARGETS:
-                fresh = []
-                for item in pending["categories"].get(key, [])[:100]:
-                    vid = item.get("id")
-                    if vid and available_video(vid) and vid not in existing and vid not in used:
-                        fresh.append(item)
-                        existing.add(vid)
-                        used.add(vid)
-                data[key]["seeds"] = fresh + data[key]["seeds"]
-                print(f"{key}: publishing {len(fresh)} new videos")
+        if not slot - timedelta(days=1) <= prepared < slot + timedelta(days=1):
+            raise RuntimeError("Expected this Wednesday's batch or Thursday recovery")
+        replace_weekly_batch(data, pending, used)
         rebuilt = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         new_html = html[:match.start(1)] + rebuilt + html[match.end(1):]
-        checked_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
         new_html, count = re.subn(r'(<p\b[^>]*\bid="libraryUpdateDate"[^>]*\bdata-updated-at=")[^"]*(")', lambda m: m.group(1) + checked_at + m.group(2), new_html, count=1)
         if count != 1:
             raise RuntimeError("Missing refresh date")
@@ -303,8 +291,25 @@ def main():
         history.update(used_ids=sorted(used), updated_at=checked_at)
         HTML_PATH.write_text(new_html, encoding="utf-8")
         history_path.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        pending_path.unlink()
+        pending_path.write_text(json.dumps({"release_at": checked_at, "categories": {}}, indent=2) + "\n", encoding="utf-8")
         return
+
+    local = datetime.now(RIYADH)
+    if local.weekday() == 3:
+        stamp = release_slot(local).astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+        if history.get("updated_at") == stamp:
+            print("Already published; keeping the release marker")
+            return
+    if pending_path.exists() and local.weekday() == 2:
+        prior = json.loads(pending_path.read_text(encoding="utf-8"))
+        if prior.get("prepared_at") and datetime.fromisoformat(prior["prepared_at"]).astimezone(RIYADH).date() == local.date():
+            try:
+                replace_weekly_batch(data, prior, used.copy())
+            except RuntimeError:
+                pass
+            else:
+                print("Wednesday batch already validated")
+                return
 
     playlist_ids = []
     for key in TARGETS:
@@ -404,6 +409,7 @@ def main():
 
     if not newly_selected and not any(playlist_cache.values()):
         raise RuntimeError("All video sources unavailable; preserving published library")
+    replace_weekly_batch(data, {"categories": prepared_categories}, set(history.get("used_ids", [])))
     pending_path.write_text(json.dumps({"prepared_at": datetime.now(timezone.utc).isoformat(), "categories": prepared_categories}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 if __name__ == "__main__":
