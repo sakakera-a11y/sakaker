@@ -40005,6 +40005,53 @@ document.addEventListener('keydown',e=>{
   }
 },true);
 
+let storyClock;
+function mountRiyadhStory(article, body, en){
+  const midnight=Date.parse('2027-01-01T00:00:00+03:00');
+  const panel=document.createElement('div');
+  panel.className='sak-time-story';
+  const caption=document.createElement('strong');
+  const timer=document.createElement('div');
+  timer.dir='ltr';
+  timer.setAttribute('role','timer');
+  const units=document.createElement('small');
+  units.dir='ltr';
+  (en?['Days','Hours','Minutes','Seconds']:['أيام','ساعات','دقائق','ثوانٍ']).forEach(label=>{
+    const unit=document.createElement('span');
+    unit.textContent=label;
+    units.appendChild(unit);
+  });
+  panel.append(caption,timer,units);
+  article.appendChild(panel);
+  const next=document.createElement('p');
+  next.className='sak-story-quote';
+  next.setAttribute('aria-live','polite');
+  body.appendChild(next);
+  let phase=-1;
+  function tick(){
+    if(!article.isConnected)return;
+    const left=midnight-Date.now();
+    const stage=left<=0?2:left<=86400000?1:0;
+    if(stage!==phase){
+      phase=stage;
+      body.querySelectorAll('[data-phase]').forEach(node=>node.hidden=Number(node.dataset.phase)>phase);
+      caption.textContent=phase===2?(en?'1 January 2027 · Welcome, Prince of Hope!':'١ يناير ٢٠٢٧ · أهلًا بأمير الأمل!'):
+        (en?'Until the birth of 2027 · Riyadh time':'حتى ميلاد 2027 · بتوقيت الرياض');
+      next.textContent=(en?['The king’s record and letter appear at midnight on December 31, Riyadh time.','The final chapters open at midnight on January 1, Riyadh time.','']:
+        ['يُفتح سجلّ الملك ووصيّته مع بداية 31 ديسمبر بتوقيت الرياض.','تُفتح الفصول الأخيرة مع بداية 1 يناير بتوقيت الرياض.',''])[phase];
+      next.hidden=timer.hidden=units.hidden=phase===2;
+    }
+    if(stage===2)return;
+    const s=Math.ceil(left/1000);
+    [Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].forEach((v,i)=>{
+      const digits=String(v).padStart(2,'0');
+      if(!timer.children[i])timer.appendChild(document.createElement('span'));
+      if(timer.children[i].textContent!==digits)timer.children[i].textContent=digits;
+    });
+    storyClock=setTimeout(tick,left%1000||1000);
+  }
+  return tick;
+}
 const stories=[
   {
     "image": "/assets/stories/queen-2027.webp",
@@ -40666,6 +40713,138 @@ const stories=[
     }
   },
   {
+    "image": "/assets/stories/last-breath-2026.webp",
+    "riyadh2027": true,
+    "ar": {
+      "title": "آخر أنفاس 2026 وميلاد أمير الزمن 2027",
+      "lead": "من حكايات قلعة القمر الزمردي • بقلم أبو القمر زمرد",
+      "alt": "الملكة تمسك بيد ملك الزمن وبجوار الساعة الرملية مهد الأمير وكتاب مفتوح",
+      "paragraphs": [
+        {
+          "heading": "الفصل الأول — الملك الذي يحتضر"
+        },
+        "في مساء الثلاثين من ديسمبر، جلس أبو القمر زمرد إلى البيانو، وعزف النغمات التي سمعتها الملكة قبل ثمانية أيام. وحين بلغ النغمة الأخيرة، رفع إصبعه عن المفتاح من غير أن يلمسه. كان أحدهم يطرق من داخل برج الساعة.",
+        "صعدت الملكة الدرج مسرعة. هناك، خلف ستائر من الحرير الأسود، كان ملك الزمن 2026 يضرب بخاتمه حافة السرير. أمسكت بيده المرتجفة، فسكن الطرق، وسمعت للمرة الأولى كم كان نَفَسه قصيرًا.",
+        {
+          "quote": "«بالأمس حملتِني إلى هذه الشرفة ليراني الناس. أتذكرين كيف خفتُ من صوت الألعاب النارية؟ ها هم ينصبونها من جديد، وهذه المرة لن أراها». "
+        },
+        "مدّت يدها إلى بندول الساعة، فأمسك بمعصمها. «دعيه يا ابنتي. ثمة طفل في آخر هذا الممر ينتظر دقّتها».",
+        {
+          "heading": "الفصل الثاني — غرفة الميلاد"
+        },
+        "تحت اثنتي عشرة نجمة فضية، وقف أبو القمر زمرد عند مهد خالٍ. كان على الوسادة رقم مطرّز بخيط أخضر، 2027. سأله الحارس عن الاسم الذي سيعلنه من فوق السور.",
+        "فتح أبو القمر رسائل أهل القلعة. كتب مريض يرجو أن يعود إلى بيته، وكتبت أمّ تنتظر ولدها، وأرسل طفل مفتاحًا صغيرًا وقال إنه يتمنى أن يجد باب داره حيث تركه.",
+        {
+          "quote": "«سمّوه زمرد الأمل الأول، أمير الأمل. واتركوا المفتاح في كفّه حين يولد». "
+        },
+        {
+          "heading": "الفصل الثالث — ماذا قدّمتُ للعالم؟",
+          "phase": 1
+        },
+        "مع أول دقيقة من يوم 31 ديسمبر، طلب الملك سجلّ أيامه. وضعه الكاتب على السرير، فمال الفراش من ثقله. قال الملك ضاحكًا بصعوبة «عجبًا، كيف مرّ كل هذا بهذه السرعة؟»",
+        "عند صفحة أبريل، ظهرت الأرض هلالًا في سواد الفضاء. دار أربعة روّاد حول القمر في رحلة أرتميس 2، وعادوا سالمين بعد أن بلغوا أبعد مسافة قطعها بشر عن الأرض. تحسّس الملك أطراف الصورة وقال «كم تبدو بيوتنا متقاربة من هناك».",
+        "ومن صفحة يونيو ارتفع هتاف المدرجات. جمع كأس العالم لكرة القدم 48 منتخبًا للمرة الأولى، وتقاسمت كندا والمكسيك والولايات المتحدة استضافته. وبين الأعلام لمح الملك طفلين لا يفهم أحدهما لغة الآخر، يتناوبان ركل كرة واحدة.",
+        "وفي صفحة خضراء قرأ عن صحيفة القلعة ومكتبات سكاكر وأكاديمية اللغات. ومن بين الأوراق سقطت قصاصة كتب عليها تلميذ أول جملة تعلّمها بالإنجليزية. قرأتها الملكة «I can read». أستطيع أن أقرأ.",
+        "تجاوز الكاتب بضع صفحات سوداء، فأعاده الملك إليها. كانت تحمل أسماء من غابوا في الحروب وبيوتًا لم يعد أصحابها إليها. ظلّ يصغي حتى آخر اسم، ثم وضع قصاصة التلميذ في السجل علامةً على الموضع الذي ينبغي أن يبدأ منه ابنه.",
+        {
+          "heading": "الفصل الرابع — الوصيّة الأخيرة",
+          "phase": 1
+        },
+        {
+          "quote": "«يا بنيّ 2027، سيستقبلك الناس بالأمنيات. منهم من يرجو الشفاء، ومنهم من ينتظر لقاءً، ومنهم من يطلب يومًا واحدًا هادئًا. إن عجزت عن تحقيق أمنية أحدهم، فامنحه وقتًا يجد فيه من يسمعه». "
+        },
+        {
+          "quote": "«سيسألونك في آخر عمرك أين ذهبت أيامك. احتفظ ببعض الرسائل كي تعرف الجواب. والدك الراحل، 2026». "
+        },
+        "ختم الرسالة بخاتمه وطلب أن يُفتح الباب بين الغرفتين. أراد أن يسمع أول صرخة لابنه. ولم يجرؤ أحد على إخباره أن بينهما ثانية لا يستطيع ملكان اقتسامها.",
+        {
+          "heading": "الفصل الخامس — الثانية التي لم تتّسع لملكين",
+          "phase": 2
+        },
+        "قبل منتصف الليل بعشر ثوانٍ، بدأ أهل الساحة يعدّون. وعند السابعة أفلت الخاتم من يد الملك. دار على الرخام، ومضى يتهادى في الممر الطويل.",
+        "ثلاث… اثنتان… همس الملك «هل سمعتموه؟» وانحنت الملكة لتجيبه. وحين دقّت الساعة الثانية عشرة بتوقيت الرياض، خرج نَفَسه الأخير وبقيت يدها تضمّ يده.",
+        "في الغرفة الأخرى اصطدم الخاتم بقائمة المهد. فتح المولود عينيه وبكى. فحمل أبو القمر زمرد الأمير إلى الشرفة، وأضاءت الشلالات تحت سماء من الذهب.",
+        {
+          "quote": "«أهلًا بك يا 2027، يا زمرد الأمل الأول. لقد انتظرناك طويلًا». "
+        },
+        {
+          "heading": "الفصل السادس — الصفحة الأولى",
+          "phase": 2
+        },
+        "وُضع أمام الأمير كتاب من 365 صفحة بيضاء. وفي لغة لا تعرفها إلا الملكات، سأل الصغير «أين كُتب مستقبلي؟» فقالت «سيكتبه الناس يا صغيري، وكلّ واحد منهم يملك من قلمك طرفًا».",
+        "فتح كفّه فسقط المفتاح الصغير. حملته الملكة ونادت البنّائين. وقبل أن ينقضي فجر اليوم الأول، كان في آخر الساحة باب جديد ينتظر صاحبه.",
+        "وعاد أبو القمر إلى البيانو. هذه المرة ضغط المفتاح الأخير، فاستيقظ الأمير وابتسم.",
+        {
+          "quote": "«اللهم اجعله عامًا أجمل مما مضى، وأرحم بمن أتعبتهم الأعوام». كل عام وأنتم بخير."
+        }
+      ]
+    },
+    "en": {
+      "title": "The Last Breath of 2026 and the Birth of the Prince of Time, 2027",
+      "lead": "Tales from the Castle of the Emerald Moon • By Abu al-Qamar Zumurrud",
+      "alt": "The queen holds the dying king’s hand beside an hourglass, a cradle and an open book.",
+      "paragraphs": [
+        {
+          "heading": "Chapter One — The Dying King"
+        },
+        "On the evening of December 30, Abu al-Qamar Zumurrud sat at the piano and played the tune the queen had heard eight days earlier. At the last note, he lifted his finger without touching the key. Someone was knocking inside the clock tower.",
+        "The queen hurried upstairs. Behind black silk curtains, the King of Time, 2026, was tapping his ring against the bedframe. She took his trembling hand. The knocking stopped, and for the first time she heard how short his breaths had grown.",
+        {
+          "quote": "“Only yesterday you carried me out onto that balcony for everyone to see. Do you remember how the fireworks frightened me? They’re setting them up again. This time I won’t see them.”"
+        },
+        "She reached for the pendulum. He caught her wrist. “Let it swing, my dear. A child at the end of this corridor is waiting for the clock to strike.”",
+        {
+          "heading": "Chapter Two — The Nursery"
+        },
+        "Beneath twelve silver stars, Abu al-Qamar stood beside an empty cradle. A number was stitched in green thread on the pillow. 2027. The guard asked what name he should proclaim from the ramparts.",
+        "Abu al-Qamar opened the letters from the townspeople. A patient longed to go home. A mother was waiting for her son. A child had sent a tiny key, hoping to find his front door where he had left it.",
+        {
+          "quote": "“Call him Zumurrud the First, Prince of Hope. And when he is born, put the key in his hand.”"
+        },
+        {
+          "heading": "Chapter Three — What Did I Give the World?",
+          "phase": 1
+        },
+        "In the first minute of December 31, the king asked for the record of his days. The mattress sank under its weight. He managed a chuckle. “How did all that go by so quickly?”",
+        "On the April page, a crescent Earth hung in the dark. Four astronauts had flown around the Moon on Artemis II and returned safely after travelling farther from Earth than any human before them. The king traced the edge of the picture. “How close our homes look from there.”",
+        "Cheers rose from the June page. For the first time, 48 teams had competed in the football World Cup, hosted by Canada, Mexico and the United States. Among the flags, the king spotted two children who spoke different languages kicking a ball back and forth.",
+        "On an emerald page he read about the Castle Newspaper, the Sakaker libraries and the language academy. A scrap of paper fell out. On it a pupil had written his first sentence in English. The queen read it aloud. “I can read.”",
+        "The scribe skipped several black pages. The king made him turn back. They held the names of people lost to war and pictures of homes whose owners had never returned. He listened to the last name, then slipped the pupil’s note between the pages to mark where his son should begin.",
+        {
+          "heading": "Chapter Four — The Last Letter",
+          "phase": 1
+        },
+        {
+          "quote": "“My son, 2027, people will greet you with wishes. Some hope to heal, some to see a loved one again, some for a single quiet day. If you cannot grant someone’s wish, give them time to find someone who will listen.”"
+        },
+        {
+          "quote": "“At the end of your life they will ask where your days went. Keep a few letters so you know the answer. Your father, 2026.”"
+        },
+        "He sealed the letter with his ring and asked them to open the door between the rooms. He wanted to hear his son’s first cry. No one dared tell him that a single second stood between them, too small for two kings to share.",
+        {
+          "heading": "Chapter Five — A Second Too Small for Two Kings",
+          "phase": 2
+        },
+        "Ten seconds before midnight, the crowd began to count. At seven, the ring slipped from the king’s hand. It spun on the marble and rolled unsteadily down the long corridor.",
+        "Three… two… “Did you hear him?” the king whispered. The queen bent to answer. As the clock struck midnight in Riyadh, he drew his last breath, his hand still in hers.",
+        "In the next room the ring struck the foot of the cradle. The newborn opened his eyes and cried. Abu al-Qamar carried the prince out onto the balcony. The waterfalls gleamed under a sky of gold.",
+        {
+          "quote": "“Welcome, 2027, Zumurrud the First, Prince of Hope. We have waited so long for you.”"
+        },
+        {
+          "heading": "Chapter Six — The First Page",
+          "phase": 2
+        },
+        "Before the prince lay a book of 365 blank pages. In a language only queens understand, he asked, “Where is my future written?” She smiled. “People will write it, little one. Each holds a share of your pen.”",
+        "He opened his fist and the little key fell out. The queen picked it up and called for the builders. By daybreak a new door stood at the far end of the square, waiting for its owner.",
+        "Abu al-Qamar returned to the piano. This time he played the last note. The prince woke and smiled.",
+        {
+          "quote": "“May this year be kinder to those worn down by the years, and more beautiful than the last.” Happy New Year!"
+        }
+      ]
+    }
+  },
+  {
     "ar": {
       "title": "🐕🦅 السلوقي والصقر — ذكريات بين عام 2003 وعام 2026",
       "lead": "من وادي الذكريات إلى براري اليوم؛ حكاية عن تبدّل الأيام وبقاء روح الصحراء في القلب",
@@ -40890,6 +41069,8 @@ window.showKhwater=function(host){
   mast.innerHTML='<span>✦</span><h2>'+(en?'Stories & Tales Blog':'مدونة القصص والحكايات')+'</h2><p>'+(en?'Journeys, adventures, and tales from the world of Abwalqmrzmrd':'رحلات ومغامرات وحكايات من عالم أبوالقمرزمرد')+'</p>';
   wrap.appendChild(mast);
 
+  clearTimeout(storyClock);
+  let startClock;
   stories.forEach((st,i)=>{
     const c=en?st.en:st.ar;
     const article=document.createElement('article');
@@ -40900,12 +41081,12 @@ window.showKhwater=function(host){
       const figure=document.createElement('figure');
       figure.className='sak-story-cover';
       const img=document.createElement('img');
-      img.src=st.image; img.alt=c.alt || c.title; img.loading='eager'; img.decoding='async';
+      img.loading=st.riyadh2027?'lazy':'eager'; img.src=st.image; img.alt=c.alt || c.title; img.decoding='async';
       const cap=document.createElement('figcaption');
       cap.textContent=en?'From the desert journey':'من رحلة الصحراء';
       figure.appendChild(img);
       if(c.alt){
-        img.width=1200; img.height=800;
+        img.width=1200; img.height=st.riyadh2027?675:800;
         img.className='sak-queen-cover';
       }else figure.appendChild(cap);
       article.appendChild(figure);
@@ -40924,17 +41105,22 @@ window.showKhwater=function(host){
 
     const bodyWrap=document.createElement('div');
     bodyWrap.className='sak-story-body';
+    let phase=0;
     c.paragraphs.forEach(t=>{
       const p=document.createElement(t.heading?'h3':'p');
+      if(t.phase)phase=t.phase;
+      if(phase){p.dataset.phase=phase;p.hidden=true;}
       if(t.quote)p.className='sak-story-quote';
       p.textContent=t.heading || t.quote || t;
       bodyWrap.appendChild(p);
     });
+    if(st.riyadh2027)startClock=mountRiyadhStory(article,bodyWrap,en);
     article.appendChild(bodyWrap);
     wrap.appendChild(article);
   });
 
   body.replaceChildren(wrap);
+  if(startClock)startClock();
 };
 
 window.addKhwaterStory=function(story){
@@ -41325,6 +41511,10 @@ html body .sak-index-link span{font-size:22px!important}
 #sakThoughtsStories .sak-story-cover{margin:0 0 18px!important;position:relative!important;background:#020609!important}
 #sakThoughtsStories .sak-story-cover img{display:block!important;width:100%!important;max-height:520px!important;object-fit:cover!important}
 #sakThoughtsStories .sak-story-cover img.sak-queen-cover{height:auto!important;max-height:none!important}
+#sakThoughtsStories .sak-story-card [hidden]{display:none!important}
+#sakThoughtsStories .sak-time-story{background:linear-gradient(120deg,#062b29,#09141e);border:1px solid #af9251;border-radius:16px;padding:14px 6px;text-align:center;color:#ffe4a0;margin-block:18px}
+#sakThoughtsStories .sak-time-story div{font:bold clamp(16px,5vw,32px)/1.7 monospace;color:#adffe7;white-space:nowrap}
+#sakThoughtsStories .sak-time-story small,#sakThoughtsStories .sak-time-story div{display:grid;grid-template-columns:repeat(4,1fr);max-width:340px;margin:auto}
 #sakThoughtsStories .sak-story-body h3{color:#ffe28a;margin:1.3em 0 .35em;font-size:clamp(18px,3vw,23px);line-height:1.6;text-wrap:balance}
 #sakThoughtsStories .sak-story-body p.sak-story-quote{border-inline-start:3px solid #80dbc7;padding-inline-start:1em;color:#c4f6ea!important}
 #sakThoughtsStories .sak-story-cover figcaption{
