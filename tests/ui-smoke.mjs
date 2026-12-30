@@ -607,6 +607,7 @@ try {
         }
         for(const [key,selector,close] of [
           ["media","#sakMediaLibraryDialog[open]","header button"],
+          ["ship","#sakShipDialog[open]","#closeShip_new"],
           ["siteNews","#folderModal",".close"]
         ]){
           await indexButton.click();

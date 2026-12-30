@@ -51,6 +51,11 @@
   return true;
  }
  function openShipDirect(){
+  const dialog=$('sakShipDialog');
+  if(dialog){
+   if(!dialog.open)$('shipIcon_new')?.click();
+   return dialog.open;
+  }
   const popup=$('shipPopup_new');
   if(!popup)return navigate('https://business.sakaker.co/');
   popup.hidden=false;
