@@ -72,13 +72,15 @@ function syncPlayerLauncher(){
  const open=!!overlay&&getComputedStyle(overlay).display!=='none'&&overlay.getAttribute('aria-hidden')!=='true';
  document.body.classList.toggle('sak-global-player-open',open);
 }
-let observed=null;
+let observed;
+const playerObserver=new MutationObserver(syncPlayerLauncher);
 function watchPlayer(){
  const overlay=document.getElementById('sakGlobalPlayerOverlay');
- if(overlay&&overlay!==observed){
-  observed=overlay;
-  new MutationObserver(syncPlayerLauncher).observe(overlay,{attributes:true,attributeFilter:['style','class','hidden','aria-hidden']});
- }
+ // Clock ticks and unrelated DOM updates do not require a computed style read.
+ if(overlay===observed)return;
+ playerObserver.disconnect();
+ observed=overlay;
+ if(overlay)playerObserver.observe(overlay,{attributes:true,attributeFilter:['style','class','hidden','aria-hidden']});
  syncPlayerLauncher();
 }
 new MutationObserver(watchPlayer).observe(document.documentElement,{childList:true,subtree:true});
