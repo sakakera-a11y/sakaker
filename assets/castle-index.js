@@ -119,23 +119,13 @@
     const item=itemMap.get(tile.dataset.sakResultId);
     if(item)launchResult(item);
   }
-  const newspaperTabs={newspaper:'crossword',crossword:'crossword',differences:'differences',knowledge:'knowledge',riddles:'riddles',quiz:'quiz',twoWords:'pair'};
   function select(key) {
     const registry=window.SakakerLauncherRegistry;
     // Restore the previous scroll state before opening another tool.
     close(false); button.focus({preventScroll:true});
     let opened=false;
     try{
-      if(key==='media'){
-        const media=$('sakMediaLibraryButton');if(media){media.click();opened=true;}
-      }else if(['pong2','solitaire','billiards','checkers','snake'].includes(key)){
-        const station=$('sakEmeraldChessIcon');
-        if(station){station.click();const game=$('sakEntertainmentStation')?.querySelector('[data-action="'+key+'"]');if(game){game.click();opened=true;}}
-      }else if(Object.hasOwn(newspaperTabs,key)&&typeof window.sakakerOpenCastleNewspaper==='function'){
-        opened=window.sakakerOpenCastleNewspaper(newspaperTabs[key])===true;
-      }else{
-        opened=registry?.run(key)===true;
-      }
+      opened=registry?.run(key)===true;
     }catch(error){console.error('[SAKAKER index] Could not launch '+key,error);}
     if(opened)return;
     open(); message.textContent=en()?'This tool could not be opened. Please try again.':'تعذر فتح هذه الأداة. يرجى المحاولة مرة أخرى.';
