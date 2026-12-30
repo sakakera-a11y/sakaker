@@ -533,12 +533,27 @@ try {
         });
       });
 
-      row.castleIndexBindings = await page.evaluate(() => {
+      // Assert named destinations, including separate Pong editions. Additional
+      // entries must meet the same validity checks without a stale fixed count.
+      const inspectCatalogue = () => {
+        const required = [
+          "videoLibrary","textLibrary","ebooks","thoughtsStories","culture","fact","wisdom","castleStories","academy","about",
+          "newspaper","crossword","differences","knowledge","riddles","quiz","twoWords",
+          "live","media","radio","player","age","musicStudio","creative","chess","pong","football","pong2","solitaire",
+          "billiards","checkers","snake","siteNews","audioVideo","forum","chat","visitorPosts","facebook","youtube",
+          "castleTour","maps","ship","business","shopping","ai","manuscripts"
+        ];
         const buttons = [...document.querySelectorAll("#sakCastleIndexGrid .sak-index-link")];
-        const keys=buttons.map(button=>button.dataset.sakLauncherKey);
-        const entries=window.SakakerLauncherRegistry.entries;
-        return { total: buttons.length, bound: keys.filter(key=>!!entries[key]).length, keys, unique:new Set(keys).size===keys.length, groups:document.querySelectorAll("#sakCastleIndexGrid .sak-index-group").length };
-      });
+        const keys = buttons.map(b=>b.dataset.sakLauncherKey);
+        const registry = window.SakakerLauncherRegistry;
+        const invalid = buttons.filter((b,i)=>!registry.has(keys[i]) || !registry.entries[keys[i]] ||
+          b.dataset.sakResultId!=="tools:"+keys[i] || b.disabled || !b.textContent.trim() || !b.getClientRects().length);
+        const missing = required.filter(key=>!keys.includes(key));
+        return {total:keys.length, bound:keys.length-invalid.length, keys, missing,
+          invalid:invalid.map(b=>b.dataset.sakResultId),unique:new Set(keys).size===keys.length,
+          groups:document.querySelectorAll("#sakCastleIndexGrid .sak-index-group").length};
+      };
+      row.castleIndexBindings = await page.evaluate(inspectCatalogue);
       const startLang=await page.evaluate(()=>document.documentElement.lang);
       const currentEnglish=startLang.startsWith("en");
       row.castleIndexIntro=await indexModal.locator("#sakCastleIndexIntro").textContent();
@@ -558,6 +573,10 @@ try {
         const label=el.querySelector('[data-sak-launcher-key="riddles"]').textContent;
         return wasEnglish?el.dir==="rtl"&&text.includes("تسهيلًا")&&label.includes("الألغاز"):el.dir==="ltr"&&text.includes("explore the castle")&&label.includes("Riddles");
       },currentEnglish);
+      const translated = await page.evaluate(inspectCatalogue);
+      row.castleIndexTranslated &&= !translated.invalid.length && !translated.missing.length &&
+        translated.unique && translated.groups===5 && translated.total===row.castleIndexBindings.total &&
+        translated.keys.every(key=>row.castleIndexBindings.keys.includes(key));
       await page.locator("#sakCastleIndexClose").click();
       await indexModal.waitFor({state:"hidden"});
       await languageButton.click();
@@ -566,7 +585,7 @@ try {
       // individual newspaper activities and make sure the index closes first.
       if(width===390||width===1366){
         row.castleIndexDestinations={};
-        for(const [key,tab] of [["riddles","riddles"],["quiz","quiz"],["crossword","crossword"],["differences","differences"],["knowledge","knowledge"]]){
+        for(const [key,tab] of [["riddles","riddles"],["quiz","quiz"],["crossword","crossword"],["differences","differences"],["knowledge","knowledge"],["twoWords","pair"]]){
           await indexButton.click();
           await indexModal.locator('[data-sak-launcher-key="'+key+'"]').click();
           const paper=page.locator("#sakCastleNewspaperDialog");
@@ -585,6 +604,19 @@ try {
           }
           await paper.locator(".cn-head .cn-close").last().click();
           await paper.waitFor({state:"hidden"});
+        }
+        for(const [key,selector,close] of [
+          ["media","#sakMediaLibraryDialog[open]","header button"],
+          ["ship","#sakShipDialog[open]","#closeShip_new"],
+          ["siteNews","#folderModal",".close"]
+        ]){
+          await indexButton.click();
+          await indexModal.locator('[data-sak-launcher-key="'+key+'"]').click();
+          const target=page.locator(selector);
+          await target.waitFor({state:"visible",timeout:5000});
+          row.castleIndexDestinations[key]=!(await indexModal.isVisible());
+          await target.locator(close).first().click();
+          await target.waitFor({state:"hidden"});
         }
         await indexButton.click();
         await indexModal.locator('[data-sak-launcher-key="videoLibrary"]').click();
@@ -637,7 +669,7 @@ try {
       if (row.retiredVisibleInDock.length) addFailure(row, "retired index-only launchers are visible in the dock");
       if (!row.shoppingDialogOpened) addFailure(row, "shopping launcher did not open its dialog");
       if (!row.castleIndexPlacement||!["outsideDock","sameToolbar","below","aligned","insideViewport","hit"].every(k=>row.castleIndexPlacement[k])) addFailure(row,"Castle Index is not reachable directly below language switch");
-      if (!row.castleIndexBindings||row.castleIndexBindings.total!==36||row.castleIndexBindings.bound!==36||!row.castleIndexBindings.unique||row.castleIndexBindings.groups!==5) addFailure(row,"Castle Index catalogue is incomplete or has unregistered actions");
+      if (!row.castleIndexBindings||row.castleIndexBindings.missing.length||row.castleIndexBindings.bound!==row.castleIndexBindings.total||!row.castleIndexBindings.unique||row.castleIndexBindings.groups!==5) addFailure(row,"Castle Index catalogue is incomplete or has unregistered actions");
       if (!row.castleIndexSearch||!row.castleIndexTranslated||!row.indexEscapeFocus) addFailure(row,"Castle Index search, translation or focus failed");
       if(row.castleIndexDestinations&&Object.values(row.castleIndexDestinations).some(v=>!v))addFailure(row,"Castle Index destination failed");
       if (row.duplicateDomIds.length) addFailure(row, "duplicate DOM ids remain");

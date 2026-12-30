@@ -6,12 +6,9 @@
  window.__sakMainDockRequestedIconsV16=true;
 
  const DOCK_ID='sakakerAllIconsDock';
- const REGISTRY_VERSION='16.9';
+ const REGISTRY_VERSION='17.0';
  const $=id=>document.getElementById(id);
  const isEn=()=>String(document.documentElement.lang||'ar').toLowerCase().startsWith('en');
- const normalizeLabel=value=>String(value||'')
-  .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'')
-  .replace(/\s+/g,' ').trim().toLowerCase();
  let livePreviousOverflow=null;
  let aiReturnFocus=null;
  let refreshQueued=false;
@@ -54,6 +51,11 @@
   return true;
  }
  function openShipDirect(){
+  const dialog=$('sakShipDialog');
+  if(dialog){
+   if(!dialog.open)$('shipIcon_new')?.click();
+   return dialog.open;
+  }
   const popup=$('shipPopup_new');
   if(!popup)return navigate('https://business.sakaker.co/');
   popup.hidden=false;
@@ -233,7 +235,41 @@
   target.click();
   return true;
  }
+ function launchStationGame(key){
+  const station=$('sakEmeraldChessIcon');
+  if(!station||document.body.classList.contains('locked'))return false;
+  station.click();
+  const game=document.querySelector('#sakEntertainmentStation[open] [data-action="'+key+'"],#sakEntertainmentStationRuntime[open] [data-action="'+key+'"]');
+  if(!game)return false;
+  game.click();
+  return true;
+ }
+ function openSiteNews(){
+  const body=$('folderBody'),modal=$('folderModal'),title=$('folderTitle');
+  if(!body||!modal||!title||typeof window.sakRenderSiteNews!=='function')return false;
+  modal.classList.remove('sak-kitchen-open');
+  title.textContent=isEn()?'Site news':'أخبار الموقع';
+  window.sakRenderSiteNews(body);
+  modal.style.display='block';
+  body.scrollTop=0;
+  return true;
+ }
+ function openConverter(){
+  const toggle=$('sakImageVideoToggle');
+  if(!toggle)return navigate('/audio-video.html');
+  if(!callFirst(['openSakMusicPlayer']))return false;
+  if(toggle.getAttribute('aria-expanded')!=='true')toggle.click();
+  toggle.scrollIntoView({block:'nearest'});
+  return true;
+ }
  const entries={
+  twoWords:{placement:'index',selectors:[],run:()=>openNewspaperTab('pair')},
+  media:{placement:'top',selectors:[],run:()=>clickFirst(['#sakMediaLibraryButton'],{allowHidden:true})},
+  pong2:{placement:'station',selectors:[],run:()=>navigate('/pong.html?edition=arena&lang='+(isEn()?'en':'ar'))},
+  solitaire:{placement:'station',selectors:[],run:()=>launchStationGame('solitaire')},
+  billiards:{placement:'station',selectors:[],run:()=>launchStationGame('billiards')},
+  checkers:{placement:'station',selectors:[],run:()=>launchStationGame('checkers')},
+  snake:{placement:'station',selectors:[],run:()=>launchStationGame('snake')},
   videoLibrary:{placement:'index',selectors:['#emeraldLibraryButton'],labels:['مكتبة الفيديو','video library'],run:()=>typeof window.sakOpenCastleVideoLibrary==='function'&&window.sakOpenCastleVideoLibrary()},
   about:{placement:'index',selectors:[],labels:[],run:()=>callFirst(['openFolder'],[5])},
   textLibrary:{placement:'index',selectors:[],labels:['المكتبة النصية','text library'],run:()=>callFirst(['openSakakerTextLibrary'])||navigate('/books.html')},
@@ -242,14 +278,14 @@
   fact:{placement:'index',selectors:[],labels:['معلومة اليوم','fact of the day'],run:()=>callFirst(['openTodayFact'])},
   wisdom:{placement:'index',selectors:[],labels:['حكم وأمثال','wisdom & proverbs','wisdom and proverbs'],run:()=>callFirst(['openWisdomLibrary'])},
   live:{placement:'top',selectors:['#liveFlasher'],labels:['البث والإذاعة','live tv & radio','live tv and radio'],run:()=>openLivePopup()},
-  radio:{placement:'floating',selectors:['#sakSecondStreamCorner'],labels:[],run:()=>clickFirst(['#sakSecondStreamCircleSecure','#sakSecondStreamCircle'],{allowHidden:true})||callFirst(['openUmmKulthumRadio'])},
+  radio:{placement:'floating',selectors:['#sakSecondStreamCorner'],labels:[],run:()=>callFirst(['sakOpenIndexRadio'])},
   newspaper:{placement:'dock',selectors:['#sakCastleNewspaperLauncher'],labels:['صحيفة القلعة','castle newspaper'],run:()=>openNewspaperTab()},
   crossword:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('crossword')},
   differences:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('differences')},
   knowledge:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('knowledge')},
-  riddles:{placement:'index',selectors:['#visitorPostsCard'],labels:[],run:()=>clickFirst(['#visitorPostsCard'],{allowHidden:true})||openNewspaperTab('riddles')},
+  riddles:{placement:'index',selectors:['#visitorPostsCard'],labels:[],run:()=>openNewspaperTab('riddles')},
   quiz:{placement:'index',selectors:[],labels:[],run:()=>openNewspaperTab('quiz')},
-  musicStudio:{placement:'floating',selectors:['#emOpenBtn'],labels:[],run:()=>clickFirst(['#emOpenBtn'],{allowHidden:true})},
+  musicStudio:{placement:'floating',selectors:['#emOpenBtn'],labels:[],run:()=>clickFirst(['#sakStudioShortcut','#emOpenBtn'],{allowHidden:true})},
   academy:{placement:'dock',selectors:['#sakAcademyLauncher'],labels:[],run:()=>clickFirst(['#sakAcademyLauncher'],{allowHidden:true})},
   manuscripts:{placement:'index',selectors:[],labels:[],run:()=>navigate('/download-app.html')},
   player:{placement:'index',selectors:[],labels:['المشغّل والمحوّل','المشغل والمحول','player & converter','player and converter'],run:()=>callFirst(['openSakMusicPlayer'])},
@@ -263,24 +299,20 @@
   business:{placement:'top',selectors:['#sakBusinessGoldAnchor'],labels:['الأعمال','business'],run:()=>navigate('https://business.sakaker.co/')},
   facebook:{placement:'index',selectors:['#facebookVideoIcon'],labels:['فيسبوك','facebook'],run:()=>navigate('https://www.facebook.com/AbwAlqmrZmrd/',{newTab:true})},
   ship:{placement:'index',selectors:['#shipIcon_new','#sakTitanicShipLauncher'],labels:['السفينة','ship'],run:openShipDirect},
-  siteNews:{placement:'index',selectors:['#sakNewsLaunch'],labels:[],run:()=>clickFirst(['#sakNewsLaunch'],{allowHidden:true})},
+  siteNews:{placement:'index',selectors:['#sakNewsLaunch'],labels:[],run:openSiteNews},
   visitorPosts:{placement:'index',selectors:['#sakVisitorPostsDockLauncher'],labels:['مشاركات الزوار','visitor posts'],run:()=>callFirst(['sakakerOpenVisitorPostsWindow'])},
   thoughtsStories:{placement:'dock',selectors:['#sakThoughtsStoriesLauncher'],labels:['خواطر وقصص','thoughts & stories','thoughts and stories'],run:()=>callFirst(['openFolder'],[1])},
   castleTour:{placement:'index',selectors:['#sakCastleTourBtn'],labels:[],run:()=>clickFirst(['#sakCastleTourBtn'],{allowHidden:true})||navigate('/castle-tour.html')},
   forum:{placement:'index',selectors:['#sakCastleForumIcon'],labels:[],run:()=>clickFirst(['#sakCastleForumIcon'],{allowHidden:true})||navigate('/castle-forum.html')},
   youtube:{placement:'dock',selectors:['#sakakerOfficialYoutubeCard'],labels:[],run:()=>callFirst(['openSakakerOfficialYoutubeStation'])||clickFirst(['#sakakerOfficialYoutubeCard'],{allowHidden:true})},
   age:{placement:'index',selectors:['#sakAgeCard'],labels:[],run:()=>clickFirst(['#sakAgeCard'],{allowHidden:true})},
-  audioVideo:{placement:'index',selectors:['#sakAudioVideoIcon'],labels:[],run:()=>clickFirst(['#sakAudioVideoIcon'],{allowHidden:true})},
+  audioVideo:{placement:'index',selectors:['#sakAudioVideoIcon'],labels:[],run:openConverter},
   ai:{placement:'dock',selectors:['#sakakerAIToolsLauncher'],labels:[],run:()=>openAITools()},
   castleStories:{placement:'index',selectors:['#sakCastleStoriesBtn'],labels:[],run:()=>navigate('/abwalqmrzmrd-book.html')},
   castleIndex:{placement:'top',selectors:['#sakCastleIndexIcon'],labels:[],run:()=>clickFirst(['#sakCastleIndexIcon'],{allowHidden:true})},
   retiredStories:{placement:'retired',selectors:['#castleStoriesIndexCard','#sakThoughtsStoriesDockIcon'],labels:[],run:()=>callFirst(['openFolder'],[1])}
  };
 
- const labelToKey=new Map();
- for(const [key,entry] of Object.entries(entries)){
-  for(const label of entry.labels||[])labelToKey.set(normalizeLabel(label),key);
- }
  const selectorsByPlacement=placement=>Object.values(entries)
   .filter(entry=>entry.placement===placement)
   .flatMap(entry=>entry.selectors||[]);
@@ -299,6 +331,7 @@
   entries:Object.freeze(Object.fromEntries(Object.entries(entries).map(([key,value])=>[
    key,Object.freeze({placement:value.placement,selectors:[...(value.selectors||[])],labels:[...(value.labels||[])]})
   ]))),
+  has:key=>Object.hasOwn(entries,key)&&typeof entries[key].run==='function',
   run,
   refresh:()=>scheduleRefresh()
  });
@@ -672,28 +705,6 @@
    if(button.title!==label)button.title=label;
   }
  }
- function patchCastleIndex(){
-  const grid=$('sakCastleIndexGrid');
-  if(!grid)return;
-  grid.querySelectorAll('button.sak-index-link,button').forEach(button=>{
-   // The modern catalogue binds stable keys itself, rather than translated labels.
-   if(button.dataset.sakLauncherKey&&entries[button.dataset.sakLauncherKey])return;
-   const label=normalizeLabel(button.textContent);
-   let key=labelToKey.get(label);
-   if(!key){
-    for(const [candidate,mapped] of labelToKey){
-     if(label===candidate||label.includes(candidate)){key=mapped;break}
-    }
-   }
-   if(!key)return;
-   button.dataset.sakLauncherKey=key;
-   button.onclick=event=>{
-    event.preventDefault();
-    event.stopPropagation();
-    run(key);
-   };
-  });
- }
  function normalizeDuplicateIds(){
   const seen=new Map();
   document.querySelectorAll('style[id],script[id]').forEach(node=>{
@@ -838,7 +849,6 @@
   retireSiteRatingLauncher();
   ensureExternalPlacement();
   ensureLiveControls();
-  patchCastleIndex();
   normalizeDuplicateIds();
  }
  function scheduleRefresh(){
@@ -849,7 +859,7 @@
  function relevant(node){
   if(!node||node.nodeType!==1)return false;
   const selector=[
-   `#${DOCK_ID}`,'#sakCastleIndexGrid','#sakakerTopCenterActions','#livePopup','#closePopup','#loginLiveChannelsButton',
+   `#${DOCK_ID}`,'#sakakerTopCenterActions','#livePopup','#closePopup','#loginLiveChannelsButton',
    ...dockSelectors,...indexOnlySelectors,
    '#sakBusinessGoldAnchor','#sakakerBusinessIcon','#liveFlasher','#sakSecondStreamCorner','#sakakerAIToolsLauncher','#sakAcademyLauncher','#sakSiteRatingLauncher','#sakakerBottomTimeDock','#sakBottomHolidayCountdowns','#sakNewYearCountdown','#sakNewYearCorner','#loginCopyright','#sakakerVisitorCounter','style[id]','script[id]'
   ].join(',');
@@ -861,7 +871,6 @@
   const observer=new MutationObserver(records=>{
    if(records.some(record=>
     record.target?.id===DOCK_ID||
-    record.target?.id==='sakCastleIndexGrid'||
     [...record.addedNodes,...record.removedNodes].some(relevant)
    ))scheduleRefresh();
   });
