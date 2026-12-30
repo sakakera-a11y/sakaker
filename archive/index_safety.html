@@ -9,9 +9,9 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <meta name="description" content="بوابة سكاكر الرسمية للمشاهدة والكتب والألعاب والخدمات الإلكترونية."/>
-<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin/>
-<link rel="preconnect" href="https://cdn.freesound.org" crossorigin/>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="dns-prefetch" href="//raw.githubusercontent.com"/>
+<link rel="dns-prefetch" href="//cdn.freesound.org"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin/>
 <link rel="preconnect" href="https://sakaker-9247f-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin/>
 <link rel="dns-prefetch" href="//cdn.jsdelivr.net"/>
@@ -20,11 +20,11 @@
 <link rel="preload" as="style" href="/assets/responsive-compatibility.css?v=20261205-1">
 <link rel="preload" as="style" href="/assets/castle-index.css?v=20261228-new-year-only">
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js">
-<link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/12.16.0/firebase-analytics.js">
+<link rel="modulepreload" fetchpriority="low" crossorigin href="https://www.gstatic.com/firebasejs/12.16.0/firebase-analytics.js">
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js">
-<link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js">
-<link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js">
-<link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/12.16.0/firebase-storage.js">
+<link rel="modulepreload" fetchpriority="low" crossorigin href="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js">
+<link rel="modulepreload" fetchpriority="low" crossorigin href="https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js">
+<link rel="modulepreload" fetchpriority="low" crossorigin href="https://www.gstatic.com/firebasejs/12.16.0/firebase-storage.js">
 <title>SAKAKER OFFICIAL</title>
 <link rel="icon" type="image/png" href="/sakaker-zamrud-icon-512.png?v=zamrud-20261218"/>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=zamrud-20261218"/>
@@ -4996,7 +4996,7 @@ html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
   html body.locked #loginOverlay #sakLoginFireflyVideo{display:none!important}
 }
 </style>
-<script src="/assets/live-channel-reliability.js?v=20261227-dw-order-v38" defer></script>
+<script src="/assets/live-channel-reliability.js?v=20261230-player-watch" defer></script>
 </head>
 <body class="locked">
 <style id="sak-site-only-entry-guard">html body.locked #sakMediaLibraryButton#sakMediaLibraryButton,html body.locked #sakSiteVideoPreview#sakSiteVideoPreview,html body.locked #sakakerBottomTimeDock#sakakerBottomTimeDock,html body.locked #sakBottomHolidayCountdowns#sakBottomHolidayCountdowns{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
@@ -18552,6 +18552,7 @@ html body #sakakerWisdomBox{
   'use strict';
 
   function centerIconsDock(){
+    if(document.body.classList.contains('locked'))return;
     const dock = document.getElementById('sakakerAllIconsDock');
     if(!dock) return;
 
@@ -18580,6 +18581,12 @@ html body #sakakerWisdomBox{
     centerIconsDock();
     relabelDock();
   }
+  let wasLocked=document.body.classList.contains('locked');
+  new MutationObserver(()=>{
+    const locked=document.body.classList.contains('locked');
+    if(wasLocked&&!locked)requestAnimationFrame(layout);
+    wasLocked=locked;
+  }).observe(document.body,{attributes:true,attributeFilter:['class']});
 
   layout();
 
@@ -36870,7 +36877,16 @@ html body:not(.locked) #sakakerBusinessAd{
     });
   }
   showCirclePreviews();
-  new MutationObserver(showCirclePreviews).observe(document.body,{childList:true,subtree:true});
+  new MutationObserver(records=>{
+    for(const record of records){
+      for(const node of record.addedNodes){
+        if(node.nodeType===1 && (node.matches('.video-top-container-fixed,#sakSecondStreamCorner') ||
+            node.querySelector('.video-top-container-fixed,#sakSecondStreamCorner'))){
+          showCirclePreviews();return;
+        }
+      }
+    }
+  }).observe(document.body,{childList:true,subtree:true});
 
   /* تظهر طبقة بحرية فوراً أثناء جلب الفيديو، ثم تختفي خلف الفيديو عند جاهزيته. */
   document.documentElement.style.background = 'linear-gradient(145deg,#062b3d,#0b6e85 52%,#03141e)';
@@ -43329,9 +43345,22 @@ html body.locked #loginOverlay #loginPianoKeyboardHint{
   document.addEventListener('DOMContentLoaded',arrange);
   window.addEventListener('load',arrange);
   window.addEventListener('pageshow',arrange);
-  new MutationObserver(arrange).observe(document.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
-  const late=new MutationObserver(arrange);
-  late.observe(document.documentElement,{childList:true,subtree:true});
+  // Only changes to the login state or the clock's containers affect placement.
+  const layoutObserver=new MutationObserver(records=>{
+    for(const record of records){
+      if(record.type==='attributes'||record.target.id===overlayId||record.target.id==='sakakerBottomTimeDock'){
+        arrange();return;
+      }
+      for(const node of [...record.addedNodes,...record.removedNodes]){
+        if(node.nodeType===1 && (node.matches('#loginOverlay,#loginBox,#sakakerWatermarkClock,#sakBottomHolidayCountdowns,#sakakerBottomTimeDock') ||
+            node.querySelector('#loginOverlay,#loginBox,#sakakerWatermarkClock,#sakBottomHolidayCountdowns,#sakakerBottomTimeDock'))){
+          arrange();return;
+        }
+      }
+    }
+  });
+  layoutObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
+  layoutObserver.observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 
@@ -45464,7 +45493,12 @@ html body:not(.locked) #sakSecondStreamCorner{
  }
  function run(){cleanPaper();cleanBottomFlasher()}
  run();
- const observer=new MutationObserver(run);
+ let cleanupPending=false;
+ const observer=new MutationObserver(()=>{
+   if(cleanupPending)return;
+   cleanupPending=true;
+   requestAnimationFrame(()=>{cleanupPending=false;run()});
+ });
  observer.observe(document.documentElement,{childList:true,subtree:true});
  document.addEventListener('DOMContentLoaded',run,{once:true});
  window.addEventListener('load',run,{once:true});
@@ -45658,7 +45692,9 @@ html body #sakGlobalLiveFilters .sak-global-channel-shortcut{display:none!import
  let queued=false;
  function title(){
   const node=document.getElementById('sakGlobalLiveTitle');
-  if(node)node.textContent=document.documentElement.lang==='en'?'Castle Radio & TV':'راديو وتلفزيون القلعة';
+  const label=document.documentElement.lang==='en'?'Castle Radio & TV':'راديو وتلفزيون القلعة';
+  // Writing the same title would trigger our own subtree observer every frame.
+  if(node && node.textContent!==label)node.textContent=label;
  }
  function purge(){
   queued=false;
