@@ -16,18 +16,30 @@ a:focus{outline:5px solid #ffc857;outline-offset:5px}
 <script>
 (function(){
  var link=document.getElementById('back'), status=document.getElementById('status');
+ var google=false;
+ try{google=sessionStorage.getItem('sak.tv.expected')==='google.com'}catch(e){}
  var english=location.search.indexOf('lang=en')!==-1;
  if(english){
   document.documentElement.lang='en';document.documentElement.dir='ltr';
   status.textContent='Checking sign-in…';link.textContent='Return to site';
  }
+ if(google)link.style.display='none';
  function fail(){
+  link.style.display='inline-block';
   status.textContent=english?'Sign-in could not be confirmed. Return to the site to retry.':'تعذّر تأكيد الدخول. اضغط زر العودة للمحاولة من الموقع.';
+  if(google){
+   status.textContent=english?'Google sign-in was not confirmed. Please choose your Google account again.':'لم يتأكد الدخول بحساب Google. اختر حسابك في Google مرة أخرى.';
+   link.textContent=english?'Retry Google sign-in':'إعادة المحاولة عبر Google';
+   link.onclick=function(e){
+    e.preventDefault();
+    try{sessionStorage.setItem('sak.tv.start','google.com');location.reload()}catch(err){}
+   };
+  }
   link.focus();
  }
  window.addEventListener('keydown',function(e){
   if(/^(OK|Select|Accept)$/.test(e.key)){
-   e.preventDefault();if(!e.repeat)link.click();
+   e.preventDefault();if(!e.repeat&&link.style.display!=='none')link.click();
   }
  });
  var deadline=setTimeout(fail,18000);
@@ -47,6 +59,8 @@ import * as sdk from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.j
 async function run(){
  const providerId=sessionStorage.getItem('sak.tv.start');
  sessionStorage.removeItem('sak.tv.start');
+ const expected=sessionStorage.getItem('sak.tv.expected');
+ if(expected==='google.com' && providerId && providerId!==expected)throw Error('Provider changed');
  const auth=sdk.getAuth(initializeApp({
 
     apiKey:
@@ -85,9 +99,15 @@ async function run(){
   await sdk.signInWithRedirect(auth,provider);
   return;
  }
- await sdk.getRedirectResult(auth);
+ const result=await sdk.getRedirectResult(auth);
  await auth.authStateReady();
  if(!auth.currentUser)throw Error('No confirmed session');
+ if(expected==='google.com'){
+  if(!result || result.operationType!=='signIn' || result.providerId!=='google.com' ||
+     !result.user || result.user.uid!==auth.currentUser.uid)throw Error('Google sign-in unconfirmed');
+  sessionStorage.setItem('sak.tv.google.landing','1');
+ }
+ sessionStorage.removeItem('sak.tv.expected');
  sessionStorage.removeItem('sak.tv.home');
  window.tvComplete();
 }
