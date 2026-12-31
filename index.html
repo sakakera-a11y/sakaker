@@ -46557,6 +46557,79 @@ html body #sakakerAllIconsDock .icon-card{flex:0 0 54px!important}
 })();
 </script>
 
+
+<!-- Sakaker New Year greeting: temporary 48-hour display above Business icon -->
+<style id="sakaker-newyear-2027-style">
+  #sakakerNewYearGreeting{
+    position:fixed;
+    z-index:2147483647;
+    width:min(210px,42vw);
+    height:auto;
+    display:block;
+    border:2px solid #e8c76a;
+    border-radius:14px;
+    box-shadow:0 0 10px rgba(232,199,106,.8),0 0 24px rgba(232,199,106,.35);
+    object-fit:contain;
+    pointer-events:none;
+    opacity:0;
+    transition:opacity .35s ease;
+  }
+  #sakakerNewYearGreeting.is-visible{opacity:1}
+  @media(max-width:480px){
+    #sakakerNewYearGreeting{width:min(168px,40vw);border-width:1.5px;border-radius:11px}
+  }
+</style>
+<script id="sakaker-newyear-2027-script">
+(function(){
+  'use strict';
+  var KEY='sakaker_newyear_2027_started_v1';
+  var DURATION=48*60*60*1000;
+  var started=0;
+  try{
+    started=Number(localStorage.getItem(KEY)||0);
+    if(!started){
+      started=Date.now();
+      localStorage.setItem(KEY,String(started));
+    }
+  }catch(e){ started=Date.now(); }
+  if(Date.now()-started>=DURATION) return;
+
+  function mount(){
+    var icon=document.getElementById('sakakerBusinessIcon');
+    if(!icon) return;
+    var img=document.getElementById('sakakerNewYearGreeting');
+    if(!img){
+      img=document.createElement('img');
+      img.id='sakakerNewYearGreeting';
+      img.src='https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/file_000000002ab8920892221bcad583c03d.png';
+      img.alt='Happy New Year 2027 — Abu Alqamar Zumrad | sakaker';
+      img.decoding='async';
+      document.body.appendChild(img);
+    }
+    function place(){
+      var r=icon.getBoundingClientRect();
+      var w=img.getBoundingClientRect().width||Math.min(210,window.innerWidth*.42);
+      img.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.left+r.width/2-w/2))+'px';
+      img.style.top=Math.max(8,r.top-img.getBoundingClientRect().height-12)+'px';
+      img.classList.add('is-visible');
+    }
+    if(img.complete) place();
+    else img.addEventListener('load',place,{once:true});
+    window.addEventListener('resize',place,{passive:true});
+    window.addEventListener('scroll',place,{passive:true});
+    var remaining=DURATION-(Date.now()-started);
+    window.setTimeout(function(){img.remove();},Math.max(0,remaining));
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mount,{once:true});
+  else mount();
+  var observer=new MutationObserver(function(){
+    if(!document.getElementById('sakakerNewYearGreeting') && Date.now()-started<DURATION) mount();
+  });
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  window.setTimeout(function(){observer.disconnect();},DURATION-(Date.now()-started)+1000);
+})();
+</script>
+
 </body>
 </html>
 
