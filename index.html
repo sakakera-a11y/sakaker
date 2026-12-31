@@ -21383,6 +21383,12 @@ html body #sakGlobalStreamDetails{
     for(const row of pluto)numberedRows.push(row.ch);
     for(const row of dw.slice(1))numberedRows.push(row.ch);
     numberedRows=numberedRows.concat(Array.from(testedSources.keys(),id=>tested.get(id)).filter(Boolean),tiers.flat());
+    // Pin the same feed at #4 even when its health score changes.
+    const clasicasIndex=numberedRows.findIndex(ch=>ch.id==='PlutoTVTelenovelasClasicas.de');
+    if(clasicasIndex>=0 && clasicasIndex!==3 && numberedRows.length>=4){
+      const [clasicas]=numberedRows.splice(clasicasIndex,1);
+      numberedRows.splice(3,0,clasicas);
+    }
     channelNumbers = new Map(numberedRows.map((ch,i)=>[ch.id,i+1]));
     if(selectedChannel)selectedNumber=channelNumbers.get(selectedChannel.id)||1;
     updateTuners();
