@@ -23200,7 +23200,8 @@ html body #sakGlobalStreamDetails{
 
       // Serial retries, bounded to this channel and cancelled on retune/logout.
       const choices=[...new Set(sorted.filter(usable).map(s=>s.url))].slice(0,3);
-      let attempt=0;
+      const tv=document.documentElement.hasAttribute('data-sak-tv');
+      let attempt=0, retries=0;
       function startSource(){
         if(!active())return;
         const url=choices[attempt++];
@@ -23208,34 +23209,97 @@ html body #sakGlobalStreamDetails{
         openBtn.href=url;
         let live=true;
         const valid=()=>live && active();
+        let watch, stalled=0, stable=0, started=false, pendingFailure=false;
+        let lastTime=0, lastFrames=0;
         function cleanup(){
           live=false;
           clearTimeout(timer);
+          clearInterval(watch);
+          video.removeEventListener('playing',playing);
           video.removeEventListener('error',failed);
           video.removeEventListener('loadeddata',ready);
           cancelAttempt=null;
         }
         function ready(){clearTimeout(timer)}
+        function playing(){
+          started=true;
+          stalled=0;
+          lastTime=video.currentTime;
+          lastFrames=frameCount();
+        }
+        function frameCount(){
+          try{return video.getVideoPlaybackQuality?.().totalVideoFrames || video.webkitDecodedFrameCount || 0}
+          catch(_){return 0}
+        }
+        function suspended(){
+          return previewSuspended || document.hidden || navigator.onLine===false;
+        }
+        function checkPicture(){
+          if(!valid()){cleanup();return}
+          if(suspended()){stalled=stable=0;return}
+          if(pendingFailure || video.ended || video.error){failed();return}
+          // A deliberate pause or an autoplay prompt belongs to the viewer.
+          if(video.paused && (started || video.readyState>=2)){stalled=stable=0;return}
+          const frames=frameCount(),time=video.currentTime;
+          const frozen=frames>0 && frames===lastFrames;
+          const progress=time>lastTime+0.05 && !frozen;
+          lastTime=time;lastFrames=frames;
+          if(progress){
+            stalled=0;
+            if(++stable>=8)retries=0;
+            return;
+          }
+          stable=0;
+          if(++stalled===2 && !frozen && !video.paused){
+            // Skip an expired live window before restarting the decoder.
+            try{
+              const ranges=video.seekable;
+              if(ranges.length && time<ranges.start(ranges.length-1)){
+                video.currentTime=Math.max(ranges.start(ranges.length-1),ranges.end(ranges.length-1)-4);
+              }else currentHls?.startLoad?.(-1);
+            }catch(_){}
+          }
+          if(stalled>=4)failed();
+        }
         function failed(){
           if(!valid())return;
+          if(tv && suspended()){pendingFailure=true;return}
           cleanup();
           if(attempt<choices.length){
             info.textContent=countryName(ch.country);
             details.textContent=(isEn()?'Alternate source ':'مصدر بديل ')+attempt;
             startSource();
+          }else if(tv && retries<3){
+            attempt=0;
+            const delay=2000*(2**retries++);
+            message.style.setProperty('display','flex','important');
+            message.textContent=isEn()?'Reconnecting to the channel…':'جارٍ إعادة الاتصال بالقناة…';
+            try{currentHls?.stopLoad?.()}catch(_){}
+            let retry=setTimeout(resume,delay);
+            function resume(){
+              if(!active())return;
+              if(suspended()){retry=setTimeout(resume,4000);return}
+              startSource();
+            }
+            cancelAttempt=()=>{clearTimeout(retry);cancelAttempt=null};
           }else{
             message.style.setProperty('display','flex','important');
+            if(tv){try{currentHls?.stopLoad?.()}catch(_){}}
             message.textContent=isEn()?'Playback failed. Try the official website or stream link.':
               'تعذّر التشغيل. جرّب الموقع الرسمي أو رابط البث.';
           }
         }
-        const timer=setTimeout(()=>{
+        const timer=tv ? null : setTimeout(()=>{
           if(valid() && !previewSuspended && !document.hidden && video.readyState<2 && attempt<choices.length)failed();
         },15000);
         cancelAttempt=cleanup;
         video.addEventListener('error',failed);
         video.addEventListener('loadeddata',ready);
-        playStream(url,message,valid,failed).catch(failed);
+        if(tv){
+          video.addEventListener('playing',playing);
+          watch=setInterval(checkPicture,4000);
+        }
+        playStream(url,message,valid,failed,tv,retries).catch(failed);
       }
       startSource();
 
@@ -23305,7 +23369,7 @@ html body #sakGlobalStreamDetails{
     );
   }
 
-  async function playStream(url,message,active,failed){
+  async function playStream(url,message,active,failed,tv,retries){
     if(!active())return;
     const video =
       document.getElementById(
@@ -23362,7 +23426,7 @@ html body #sakGlobalStreamDetails{
       if(
         video.canPlayType(
           'application/vnd.apple.mpegurl'
-        )
+        ) && !(tv && retries===1 && window.MediaSource)
       ){
         video.src = url;
 
@@ -23386,10 +23450,11 @@ html body #sakGlobalStreamDetails{
         ){
           const player = currentHls = new Hls({
             enableWorker:true,
-            lowLatencyMode:true,
+            lowLatencyMode:!tv,
             startLevel:-1,
+            ...(tv ? {capLevelToPlayerSize:true,maxBufferSize:24000000,liveSyncDurationCount:4} : {}),
             capLevelOnFPSDrop:true,
-            backBufferLength:12,
+            backBufferLength:tv ? 5 : 12,
             maxBufferLength:20
           });
           let recoveredMedia = false;
@@ -46261,9 +46326,14 @@ html[data-sak-tv] body:not(.locked) #sakakerHomepageVideoBackground{display:none
 <style id="sakaker-tv-dock-compatibility-fix-20261231">
 html body:not(.locked) #sakSiteVideoPreview.sak-has-tuner{aspect-ratio:auto!important;height:clamp(150px,24vw,230px)!important;max-height:calc(100dvh - 36px)!important;overflow:visible!important;position:relative!important;box-sizing:border-box!important}
 html body:not(.locked) #sakSiteVideoPreview.sak-has-tuner>.video-circle{height:calc(100% - 38px)!important;max-height:none!important}
-html body:not(.locked) #sakSiteVideoPreview .sak-tv-tuner-home{display:flex!important;visibility:visible!important;opacity:1!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:100%!important;height:38px!important;z-index:30!important;overflow:visible!important;pointer-events:auto!important;flex-wrap:nowrap!important;align-items:center!important}
+html body:not(.locked) #sakSiteVideoPreview .sak-tv-tuner-home{display:flex!important;visibility:visible!important;opacity:1!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:100%!important;height:36px!important;z-index:30!important;overflow:visible!important;pointer-events:auto!important;flex-wrap:nowrap!important;align-items:center!important}
 html body:not(.locked) #sakSiteVideoPreview .sak-tv-tuner-home input{display:block!important;visibility:visible!important;opacity:1!important;flex:1 1 55px!important;width:55px!important;min-width:45px!important;max-width:none!important;height:30px!important;min-height:30px!important;font-size:16px!important;color:#fff!important;background:#071b22!important;pointer-events:auto!important;user-select:text!important;-webkit-user-select:text!important}
 html body:not(.locked) #sakSiteVideoPreview .sak-tv-tuner-home button{display:flex!important;visibility:visible!important;opacity:1!important;min-width:29px!important;height:30px!important;align-items:center!important;justify-content:center!important;pointer-events:auto!important}
+@media(max-width:700px),(max-height:500px){
+ html body:not(.locked) #sakSiteVideoPreview .sak-tv-tuner-home{gap:2px!important;padding-inline:1px!important}
+ html body:not(.locked) #sakSiteVideoPreview .sak-tv-tuner-home input{min-width:32px!important;padding-inline:1px!important}
+ html body:not(.locked) #sakSiteVideoPreview .sak-tv-tuner-home button{min-width:26px!important;padding-inline:2px!important;font-size:11px!important}
+}
 html body .sak-tv-tuner input{font-size:16px!important;min-height:32px!important}
 html body .sak-tv-tuner :is(input,button){touch-action:manipulation!important}
 html body #sakGlobalPlayerOverlay{min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important}
