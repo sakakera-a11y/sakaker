@@ -5024,6 +5024,44 @@ html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
 <script src="/assets/live-channel-reliability.js?v=20261230-player-watch" defer></script>
 </head>
 <body class="locked">
+<script id="sak-tv-recovery">
+(function(){
+ var tv=document.documentElement.hasAttribute('data-sak-tv') ||
+  /nadco|nadko|ben[ _-]?browser|open[ _-]?browser|puffin[ _-]?tv|been[ _-]?browser|browsehere|tv[ _-]?bro|smart[-_ ]?tv|tizen|web0s|webos|hbbtv|googletv|android[ _-]?tv|bravia|\bAFT[a-z0-9]+\b|\bTV\b/i.test(navigator.userAgent) ||
+  /[?&]tv=1(?:&|$)/.test(location.search);
+ if(!tv)return;
+ document.documentElement.setAttribute('data-sak-tv','1');
+ var panel=document.createElement('div');
+ panel.id='sakTvRecovery';
+ panel.style.cssText='position:fixed;top:0;right:0;left:0;z-index:2147483647;background:#062b3d;color:white;text-align:center;padding:15px;font:20px/1.6 Tahoma,Arial';
+ var en=document.documentElement.lang==='en'||/[?&]lang=en/.test(location.search);
+ panel.textContent=en?'Sakaker TV — Loading…':'سكاكر TV — جارٍ التحميل…';
+ document.body.appendChild(panel);
+ var count=0;
+ function visible(id){
+  var el=document.getElementById(id);
+  if(!el||el.disabled||!el.getClientRects().length)return false;
+  var css=getComputedStyle(el);
+  return css.visibility!=='hidden'&&css.opacity!=='0';
+ }
+ function check(){
+  if(visible('googleButton')||visible('logoutButton')||visible('sakakerDockReopenButton')){
+   panel.remove();return;
+  }
+  if(++count===40){
+   panel.textContent=en?'Loading is taking longer than expected. ':'تأخر تحميل الموقع. ';
+   var retry=document.createElement('a');
+   retry.href=location.href;retry.style.cssText='color:#ffdc73;padding:8px';
+   retry.textContent=en?'Reload':'إعادة التحميل';
+   retry.onclick=function(e){e.preventDefault();location.reload()};
+   panel.appendChild(retry);retry.focus();
+  }
+  if(count<120)setTimeout(check,300);
+ }
+ setTimeout(check,300);
+})();
+</script>
+
 <style id="sak-site-only-entry-guard">html body.locked #sakMediaLibraryButton#sakMediaLibraryButton,html body.locked #sakSiteVideoPreview#sakSiteVideoPreview,html body.locked #sakakerBottomTimeDock#sakakerBottomTimeDock,html body.locked #sakBottomHolidayCountdowns#sakBottomHolidayCountdowns{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
 
 <div id="loginOverlay">
@@ -6501,7 +6539,7 @@ import {
     GoogleAuthProvider,
     FacebookAuthProvider,
     OAuthProvider,
-    signInWithPopup, signInWithRedirect, getRedirectResult,
+    signInWithPopup, getRedirectResult,
     onAuthStateChanged,
     setPersistence,
     browserLocalPersistence,
@@ -6836,18 +6874,18 @@ function socialLoginError(providerName, e){
 }
 
 // Keep the Firebase callback in the TV tab even when window.opener is unavailable.
-const tvAuth = document.documentElement.hasAttribute('data-sak-tv') ||
-  /nadco|nadko|ben[ _-]?browser|been[ _-]?browser|browsehere|tv[ _-]?bro|smart[-_ ]?tv|tizen|web0s|webos|hbbtv|googletv|android[ _-]?tv|bravia|\bAFT[a-z0-9]+\b|\bTV\b/i.test(navigator.userAgent) ||
-  /[?&]tv=1(?:&|$)/.test(location.search);
+const tvAuth = document.documentElement.hasAttribute('data-sak-tv');
 const tvReturnKey = 'sak.tv.auth.pending.v1';
 let tvPopupFallback = false;
 async function signInForDevice(provider) {
   if (!tvAuth || tvPopupFallback) return signInWithPopup(auth, provider);
   try {
-    sessionStorage.setItem(tvReturnKey, '1');
-    return await signInWithRedirect(auth, provider);
+    sessionStorage.setItem('sak.tv.home', location.pathname+location.search+location.hash);
+    sessionStorage.setItem('sak.tv.start', provider.providerId);
+    location.assign('/tv-return.html'+(document.documentElement.lang==='en'?'?lang=en':''));
+    return;
   } catch (error) {
-    try { sessionStorage.removeItem(tvReturnKey); } catch {}
+    try { sessionStorage.removeItem('sak.tv.start'); } catch {}
     tvPopupFallback = true;
     throw error;
   }
