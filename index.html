@@ -46582,17 +46582,9 @@ html body #sakakerAllIconsDock .icon-card{flex:0 0 54px!important}
 <script id="sakaker-newyear-2027-script">
 (function(){
   'use strict';
-  var KEY='sakaker_newyear_2027_started_v1';
-  var DURATION=48*60*60*1000;
-  var started=0;
-  try{
-    started=Number(localStorage.getItem(KEY)||0);
-    if(!started){
-      started=Date.now();
-      localStorage.setItem(KEY,String(started));
-    }
-  }catch(e){ started=Date.now(); }
-  if(Date.now()-started>=DURATION) return;
+  var END_AT=Date.parse('2027-01-03T00:50:39+03:00');
+  var remaining=END_AT-Date.now();
+  if(remaining<=0) return;
 
   function mount(){
     var icon=document.getElementById('sakakerBusinessIcon');
@@ -46617,16 +46609,15 @@ html body #sakakerAllIconsDock .icon-card{flex:0 0 54px!important}
     else img.addEventListener('load',place,{once:true});
     window.addEventListener('resize',place,{passive:true});
     window.addEventListener('scroll',place,{passive:true});
-    var remaining=DURATION-(Date.now()-started);
     window.setTimeout(function(){img.remove();},Math.max(0,remaining));
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mount,{once:true});
   else mount();
   var observer=new MutationObserver(function(){
-    if(!document.getElementById('sakakerNewYearGreeting') && Date.now()-started<DURATION) mount();
+    if(!document.getElementById('sakakerNewYearGreeting') && Date.now()<END_AT) mount();
   });
   observer.observe(document.documentElement,{childList:true,subtree:true});
-  window.setTimeout(function(){observer.disconnect();},DURATION-(Date.now()-started)+1000);
+  window.setTimeout(function(){observer.disconnect();},Math.max(0,remaining)+1000);
 })();
 </script>
 
