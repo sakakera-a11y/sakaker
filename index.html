@@ -4969,6 +4969,31 @@ html body.locked #loginOverlay#loginOverlay#loginOverlay > #sakLoginPianoFooter{
     color:CanvasText!important;-webkit-text-fill-color:CanvasText!important;text-shadow:none!important;
   }
 }
+
+#sakPromo27,#sakPromo27 > span[lang=en],html:lang(en) #sakPromo27 > span[lang=ar]{display:none}
+html:lang(en) #sakPromo27 > span[lang=en]{display:inline}
+html body.locked #loginOverlay > #sakPromo27{
+  position:fixed;left:max(16px,env(safe-area-inset-left));top:calc(max(14px,env(safe-area-inset-top)) + 46px);
+  z-index:2147483646;display:block;box-sizing:border-box;width:min(300px,calc(50vw - 196px));padding:6px 10px;
+  border:1px solid #ffdf8859;border-radius:12px;background:linear-gradient(115deg,#07101dda,#14232cda);
+  text-align:center;text-wrap:balance;text-decoration:none;pointer-events:auto;
+  font:700 clamp(13px,1vw,16px)/1.6 "Noto Kufi Arabic",Tahoma,Arial,sans-serif;
+  color:#edf4ff;text-shadow:0 1px 3px #050b14,0 0 7px #c9dcff99;
+}
+#sakPromo27 b,#sakPromo27 u{color:#ffdf83;text-shadow:0 1px 2px #100d00,0 0 7px #ffc14bbf}
+#sakPromo27 b{font:900 1.15em Georgia,serif;letter-spacing:.04em}
+#sakPromo27 u{white-space:nowrap;text-underline-offset:3px}
+html body.locked #loginOverlay > #sakPromo27:is(:focus,:hover){outline:2px solid #ffe298;outline-offset:2px}
+@media(min-width:851px){
+ html body.locked #loginOverlay#loginOverlay#loginOverlay > #sakLoginPianoFooter{max-width:min(300px,calc(50vw - 196px))!important}
+}
+@media(max-width:850px){
+ html body.locked #loginOverlay#loginOverlay#loginOverlay{--promoY:54px;--clockY:calc(var(--promoY) + 54px + env(safe-area-inset-top,0px));padding-top:var(--clockY)!important}
+ html body.locked #loginOverlay#loginOverlay#loginOverlay #sakakerWatermarkClock#sakakerWatermarkClock{top:var(--clockY)!important}
+ html body.locked #loginOverlay#loginOverlay#loginOverlay > #sakLoginPianoFooter{left:10px!important;top:calc(10px + env(safe-area-inset-top,0px))!important;max-width:min(300px,calc(100vw - 158px))!important;font-size:10px!important}
+ html body.locked #loginOverlay > #sakPromo27{left:10px;top:calc(var(--promoY) + env(safe-area-inset-top,0px));width:min(365px,calc(100vw - 20px));font-size:12px;line-height:1.5;padding:4px 6px}
+}
+@media(max-width:365px){html body.locked #loginOverlay#loginOverlay#loginOverlay{--promoY:62px}}
 </style>
 <style id="sak-login-firefly-video-background">
 html body.locked #loginOverlay #sakLoginNatureBackground{
@@ -5145,6 +5170,10 @@ birdBtn.addEventListener('click',async e=>{
 </div>
 
 <p id="sakLoginPianoFooter" data-ar="استمتع الآن بالعزف على البيانو في الخلفية باستخدام لوحة المفاتيح." data-en="Enjoy playing the piano in the background using your keyboard.">استمتع الآن بالعزف على البيانو في الخلفية باستخدام لوحة المفاتيح.</p>
+<a id="sakPromo27" href="https://general.sakaker.co/" target="_blank" rel="noopener noreferrer">
+  <span lang="ar" dir="rtl">بمناسبة السنة الجديدة <b>2027</b> تم تفعيل نطاق دعائي <u>اضغط هنا</u></span>
+  <span lang="en" dir="ltr">To celebrate New Year <b>2027</b>, we’ve launched a promotional site. <u>Click here</u></span>
+</a>
 </div>
 
 <button id="sakMediaLibraryButton" type="button" aria-haspopup="dialog">🎬 أغاني وأفلام القلعة</button>
