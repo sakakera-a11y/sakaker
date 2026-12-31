@@ -5026,11 +5026,68 @@ html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
 <body class="locked">
 <script id="sak-tv-recovery">
 (function(){
- var tv=document.documentElement.hasAttribute('data-sak-tv') ||
-  /nadco|nadko|ben[ _-]?browser|open[ _-]?browser|puffin[ _-]?tv|been[ _-]?browser|browsehere|tv[ _-]?bro|smart[-_ ]?tv|tizen|web0s|webos|hbbtv|googletv|android[ _-]?tv|bravia|\bAFT[a-z0-9]+\b|\bTV\b/i.test(navigator.userAgent) ||
+ var root=document.documentElement, ua=navigator.userAgent||'';
+ var tv=root.hasAttribute('data-sak-tv') ||
+  /nad[ck]o|be+in[ _-]?browser|bee?n[ _-]?browser|open[ _-]?browser|puffin[ _-]?tv|browsehere|tv[ _-]?bro|smart[-_ ]?tv|tizen|web[0o]s|hbbtv|google[ _-]?tv|android[ _-]?tv|bravia|\bAFT[a-z0-9]+\b|\bTV\b|netcast|viera|vidaa|hisense|leanback|crkey|aftmm|silk\/.*firetv/i.test(ua) ||
   /[?&]tv=1(?:&|$)/.test(location.search);
- if(!tv)return;
- document.documentElement.setAttribute('data-sak-tv','1');
+ if(!tv && /Android/i.test(ua) && !/Mobile|Tablet/i.test(ua) && navigator.maxTouchPoints===0){
+  tv=!!(window.matchMedia && matchMedia('(hover: none)').matches);
+ }
+ try{tv=tv||sessionStorage.getItem('sak.tv.remote')==='1'}catch(e){}
+ function activate(){
+  root.setAttribute('data-sak-tv','1');
+  try{sessionStorage.setItem('sak.tv.remote','1')}catch(e){}
+  var style=document.createElement('style');
+  style.textContent='html[data-sak-tv] body :focus{outline:3px solid #ffdf69!important;outline-offset:-3px!important}';
+  document.head.appendChild(style);
+ }
+ function remoteHint(e){
+  if(!/^(OK|Select|ChannelUp|ChannelDown|TVInput|ColorF0Red)$/.test(e.key)&&
+    ![10009,461,427,428].includes(e.keyCode)&&
+    !(/^Arrow/.test(e.key)&&navigator.maxTouchPoints===0&&window.matchMedia&&matchMedia('(pointer:none) and (hover:none)').matches))return;
+  window.removeEventListener('keydown',remoteHint,true);
+  activate();
+  window.dispatchEvent(new Event('sak-tv-ready'));
+  handleRemote(e);
+ }
+ function handleRemote(e){
+  if(e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.isComposing)return;
+  var key=e.key,code=e.keyCode;
+  var back=/^(Back|GoBack|BrowserBack|Escape)$/.test(key)||code===10009||code===461;
+  var ok=/^(Enter|OK|Select|Accept)$/.test(key)||code===13;
+  var dir=/^Arrow(Up|Down|Left|Right)$/.test(key);
+  if(!ok&&!back&&!dir)return;
+  function take(){e.preventDefault();e.stopImmediatePropagation()}
+  function shown(n){
+   if(!n||n.disabled||!n.getClientRects().length||n.closest('[hidden],[inert],[aria-hidden="true"]'))return false;
+   var css=getComputedStyle(n);return css.visibility!=='hidden'&&css.opacity!=='0';
+  }
+  var current=document.activeElement;
+  if(!document.body.classList.contains('locked'))return;
+  var scope=document.getElementById('loginOverlay'),prefer=document.getElementById('googleButton'),close=null;
+  if(!scope)return;
+  if(current&&current.matches('textarea,select,[contenteditable="true"],input')&&!back&&(!dir||key==='ArrowRight'||key==='ArrowLeft'))return;
+  if(back){
+   if(shown(close)){take();if(!e.repeat)close.click()}
+   return;
+  }
+  if(ok&&scope.contains(current)&&current.matches('button,a[href],[role="button"],[onclick]')&&shown(current)){
+   take();if(!e.repeat)current.click();return;
+  }
+  if(!dir&&!ok)return;
+  var list=Array.from(scope.querySelectorAll('button,a[href],input,select,textarea,[role="button"],[tabindex="0"]')).filter(shown);
+  if(!list.length)return;
+  var pos=list.indexOf(current),step=key==='ArrowUp'||key==='ArrowLeft'?-1:1;
+  var next=pos<0?(shown(prefer)?prefer:list[0]):list[(pos+step+list.length)%list.length];
+  if(next){take();next.focus()}
+ }
+ function install(){window.addEventListener('keydown',handleRemote,true)}
+ if(!tv){
+  window.addEventListener('keydown',remoteHint,true);
+  window.addEventListener('sak-tv-ready',install,{once:true});
+  return;
+ }
+ activate();install();
  var panel=document.createElement('div');
  panel.id='sakTvRecovery';
  panel.style.cssText='position:fixed;top:0;right:0;left:0;z-index:2147483647;background:#062b3d;color:white;text-align:center;padding:15px;font:20px/1.6 Tahoma,Arial';
@@ -6874,11 +6931,11 @@ function socialLoginError(providerName, e){
 }
 
 // Keep the Firebase callback in the TV tab even when window.opener is unavailable.
-const tvAuth = document.documentElement.hasAttribute('data-sak-tv');
+const tvAuth = () => document.documentElement.hasAttribute('data-sak-tv');
 const tvReturnKey = 'sak.tv.auth.pending.v1';
 let tvPopupFallback = false;
 async function signInForDevice(provider) {
-  if (!tvAuth || tvPopupFallback) return signInWithPopup(auth, provider);
+  if (!tvAuth() || tvPopupFallback) return signInWithPopup(auth, provider);
   try {
     sessionStorage.setItem('sak.tv.home', location.pathname+location.search+location.hash);
     sessionStorage.setItem('sak.tv.start', provider.providerId);
@@ -21221,7 +21278,7 @@ html body #sakGlobalStreamDetails{
       showControls();if(delta)stepChannel(delta);else fullscreenTV();
     }
   }
-  if(document.documentElement.hasAttribute('data-sak-tv')){
+  function installTvControls(){
     // Register before legacy Enter/Escape shortcuts, load TV logic only after login.
     let remote;
     window.addEventListener('keydown',event=>{if(remote)remote(event);},true);
@@ -21241,6 +21298,8 @@ html body #sakGlobalStreamDetails{
     loginObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
     ready();
   }
+  if(document.documentElement.hasAttribute('data-sak-tv'))installTvControls();
+  else window.addEventListener('sak-tv-ready',installTvControls,{once:true});
   window.addEventListener('keydown',smartKeys,true);
 
   // Use the same health tiers as the visible channel status. Compute once per row,
