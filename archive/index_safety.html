@@ -21356,22 +21356,33 @@ html body #sakGlobalStreamDetails{
     if(ch.online)return ch.score>0&&ch.score<65?1:0;
     return ch.score>0?3:2;
   }
+  // Many Pluto affiliates only carry the provider tag in the directory search field.
+  function isPluto(ch){
+    return /\bpluto\b|plutotv|بلوتو/i.test([ch.id,ch.name,ch.search].join(' '));
+  }
   function rebuildNumbering(){
     const seen = new Set([primaryChannel.id]);
-    const dw=[], tested=new Map(), tiers=[[],[],[],[],[]];
+    const dw=[], pluto=[], tested=new Map(), tiers=[[],[],[],[],[]];
     for(const ch of [...legacyStreams,...allRows]){
       if(!ch.id||seen.has(ch.id))continue;
       seen.add(ch.id);
       const tier=channelHealthTier(ch);
       if(isDW(ch))dw.push({ch,tier});
+      else if(isPluto(ch))pluto.push({ch,tier});
       else if(ch.online && ch.browser && testedSources.has(ch.id))tested.set(ch.id,ch);
       else tiers[tier].push(ch);
     }
     const byScore=(a,b)=>(Number.isFinite(b.score)?b.score:0)-(Number.isFinite(a.score)?a.score:0);
-    dw.sort((a,b)=>a.tier-b.tier||byScore(a.ch,b.ch));
+    const byHealth=(a,b)=>a.tier-b.tier||byScore(a.ch,b.ch);
+    dw.sort(byHealth);
+    pluto.sort(byHealth);
     tiers[0].sort(byScore);
     tiers[1].sort(byScore);
-    numberedRows=[primaryChannel,...dw.map(row=>row.ch),...Array.from(testedSources.keys(),id=>tested.get(id)).filter(Boolean),...tiers.flat()];
+    numberedRows=[primaryChannel];
+    if(dw.length)numberedRows.push(dw[0].ch);
+    for(const row of pluto)numberedRows.push(row.ch);
+    for(const row of dw.slice(1))numberedRows.push(row.ch);
+    numberedRows=numberedRows.concat(Array.from(testedSources.keys(),id=>tested.get(id)).filter(Boolean),tiers.flat());
     channelNumbers = new Map(numberedRows.map((ch,i)=>[ch.id,i+1]));
     if(selectedChannel)selectedNumber=channelNumbers.get(selectedChannel.id)||1;
     updateTuners();
@@ -21625,7 +21636,7 @@ html body #sakGlobalStreamDetails{
     };
   }
 
-  // Keep every Deutsche Welle feed together immediately after Sakaker channel #1.
+  // Keep the top-ranked Deutsche Welle feed at #2, followed by Pluto and remaining DW feeds.
   // Do not rely on country metadata: some DW feeds are catalogued under other regions.
   function isDW(ch){
     const name = String(ch.name || '').trim();
