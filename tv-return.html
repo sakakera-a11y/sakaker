@@ -1,0 +1,90 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Sakaker TV</title>
+<style>
+body{margin:0;background:#052735;color:#fff;text-align:center;font:22px/1.7 Tahoma,Arial,sans-serif}
+main{margin:14vh auto;padding:1em;max-width:34em}
+strong{color:#97f5d5;letter-spacing:3px}
+a{display:inline-block;padding:.4em 1.2em;background:#ccffeb;color:#052735;text-decoration:none;border-radius:12px}
+a:focus{outline:5px solid #ffc857;outline-offset:5px}
+</style></head><body>
+<main><strong>SAKAKER TV</strong>
+<p id="status" role="status">جارٍ التحقق من تسجيل الدخول…</p>
+<a href="/?tv=1" id="back">العودة إلى الموقع</a></main>
+<script>
+(function(){
+ var link=document.getElementById('back'), status=document.getElementById('status');
+ var english=location.search.indexOf('lang=en')!==-1;
+ if(english){
+  document.documentElement.lang='en';document.documentElement.dir='ltr';
+  status.textContent='Checking sign-in…';link.textContent='Return to site';
+ }
+ function fail(){
+  status.textContent=english?'Sign-in could not be confirmed. Return to the site to retry.':'تعذّر تأكيد الدخول. اضغط زر العودة للمحاولة من الموقع.';
+  link.focus();
+ }
+ var deadline=setTimeout(fail,18000);
+ window.tvFailed=function(){clearTimeout(deadline);fail()};
+ window.tvComplete=function(){clearTimeout(deadline);location.replace(link.href)};
+ try{
+  var dest=new URL(sessionStorage.getItem('sak.tv.home')||'/',location.origin);
+  if(dest.origin===location.origin && (dest.pathname==='/'||dest.pathname==='/index.html')){
+   dest.searchParams.set('tv','1');link.href=dest.href;
+  }
+ }catch(e){}
+})();
+</script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js';
+import * as sdk from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js';
+async function run(){
+ const providerId=sessionStorage.getItem('sak.tv.start');
+ sessionStorage.removeItem('sak.tv.start');
+ const auth=sdk.getAuth(initializeApp({
+
+    apiKey:
+        "AIzaSyCZw747d_KJa85KTDSOVI8EeX_J9Grpqrk",
+
+    authDomain:
+        "sakaker-9247f.firebaseapp.com",
+
+    projectId:
+        "sakaker-9247f",
+
+    databaseURL:
+        "https://sakaker-9247f-default-rtdb.asia-southeast1.firebasedatabase.app",
+
+    storageBucket:
+        "sakaker-9247f.firebasestorage.app",
+
+    messagingSenderId:
+        "689588937441",
+
+    appId:
+        "1:689588937441:web:4d17a1d02e72189bbfcda0",
+
+    measurementId:
+        "G-RB0V6GTVER"
+}));
+ if(providerId){
+  const provider=providerId==='google.com'?new sdk.GoogleAuthProvider():
+   providerId==='microsoft.com'?new sdk.OAuthProvider('microsoft.com'):
+   providerId==='facebook.com'?new sdk.FacebookAuthProvider():null;
+  if(!provider)throw Error('Unknown provider');
+  if(providerId==='facebook.com')provider.addScope('email');
+  else provider.setCustomParameters({prompt:'select_account'});
+  
+  await sdk.setPersistence(auth,sdk.browserLocalPersistence);
+  await sdk.signInWithRedirect(auth,provider);
+  return;
+ }
+ await sdk.getRedirectResult(auth);
+ await auth.authStateReady();
+ if(!auth.currentUser)throw Error('No confirmed session');
+ sessionStorage.removeItem('sak.tv.home');
+ window.tvComplete();
+}
+run().catch(window.tvFailed);
+</script></body></html>
