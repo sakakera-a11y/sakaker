@@ -6501,7 +6501,7 @@ import {
     GoogleAuthProvider,
     FacebookAuthProvider,
     OAuthProvider,
-    signInWithPopup,
+    signInWithPopup, signInWithRedirect, getRedirectResult,
     onAuthStateChanged,
     setPersistence,
     browserLocalPersistence,
@@ -6835,6 +6835,43 @@ function socialLoginError(providerName, e){
     if(errorEl) errorEl.textContent = message;
 }
 
+// Keep the Firebase callback in the TV tab even when window.opener is unavailable.
+const tvAuth = document.documentElement.hasAttribute('data-sak-tv') ||
+  /nadco|nadko|ben[ _-]?browser|been[ _-]?browser|browsehere|tv[ _-]?bro|smart[-_ ]?tv|tizen|web0s|webos|hbbtv|googletv|android[ _-]?tv|bravia|\bAFT[a-z0-9]+\b|\bTV\b/i.test(navigator.userAgent) ||
+  /[?&]tv=1(?:&|$)/.test(location.search);
+const tvReturnKey = 'sak.tv.auth.pending.v1';
+let tvPopupFallback = false;
+async function signInForDevice(provider) {
+  if (!tvAuth || tvPopupFallback) return signInWithPopup(auth, provider);
+  try {
+    sessionStorage.setItem(tvReturnKey, '1');
+    return await signInWithRedirect(auth, provider);
+  } catch (error) {
+    try { sessionStorage.removeItem(tvReturnKey); } catch {}
+    tvPopupFallback = true;
+    throw error;
+  }
+}
+async function finishTvLogin() {
+  let pending = false;
+  try {
+    pending = sessionStorage.getItem(tvReturnKey) === '1';
+    if (pending) sessionStorage.removeItem(tvReturnKey);
+  } catch {}
+  if (!pending) return;
+  try {
+    const result = await getRedirectResult(auth);
+    if (result?.user || auth.currentUser) return;
+  } catch (error) {
+    console.warn('TV sign-in return', error.code);
+  }
+  if (auth.currentUser) return;
+  tvPopupFallback = true;
+  const ar = 'لم يكتمل الدخول. تحقق من السماح بملفات تعريف الارتباط أو اضغط مرة أخرى لتجربة نافذة منفصلة.';
+  const en = 'Sign-in did not finish. Check cookie settings or press again to try a separate window.';
+  document.getElementById('loginError').textContent = currentLang === 'en' ? en : ar;
+}
+
 async function runSocialLogin(providerName, provider){
     if(socialLoginBusy) return;
 
@@ -6845,7 +6882,7 @@ async function runSocialLogin(providerName, provider){
 
     try{
         await persistenceReady;
-        await signInWithPopup(auth, provider);
+        await signInForDevice(provider);
     }catch(e){
         socialLoginError(providerName, e);
     }finally{
@@ -6884,6 +6921,7 @@ if(facebookButton){
    👤 مراقبة حالة الدخول
 ========================================================= */
 
+void finishTvLogin();
 onAuthStateChanged(auth, (user) => {
 
     const profile = document.getElementById("userProfile");
