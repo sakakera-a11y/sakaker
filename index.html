@@ -5026,8 +5026,16 @@ html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
 <body class="locked">
 <script id="sak-tv-recovery">
 (function(){
+ var googleReturn=false;
+ try{
+  googleReturn=sessionStorage.getItem('sak.tv.google.landing')==='1';
+  if(googleReturn){
+   sessionStorage.removeItem('sak.tv.google.landing');
+   document.documentElement.setAttribute('data-sak-google-return','1');
+  }
+ }catch(e){}
  var root=document.documentElement, ua=navigator.userAgent||'';
- var tv=root.hasAttribute('data-sak-tv') ||
+ var tv=googleReturn||root.hasAttribute('data-sak-tv') ||
   /nad[ck]o|be+in[ _-]?browser|bee?n[ _-]?browser|open[ _-]?browser|puffin[ _-]?tv|browsehere|tv[ _-]?bro|smart[-_ ]?tv|tizen|web[0o]s|hbbtv|google[ _-]?tv|android[ _-]?tv|bravia|\bAFT[a-z0-9]+\b|\bTV\b|netcast|viera|vidaa|hisense|leanback|crkey|aftmm|silk\/.*firetv/i.test(ua) ||
   /[?&]tv=1(?:&|$)/.test(location.search);
  if(!tv && /Android/i.test(ua) && !/Mobile|Tablet/i.test(ua) && navigator.maxTouchPoints===0){
@@ -5300,6 +5308,9 @@ birdBtn.addEventListener('click',async e=>{
 <div class="fbIconText">فيديو</div>
 </div>
 
+<style>
+html[data-sak-google-return] body #facebookVideoPopup:not([data-user-open]){display:none!important}
+</style>
 <div id="facebookVideoPopup">
 <div class="fbVideoBox">
 
@@ -6938,11 +6949,13 @@ async function signInForDevice(provider) {
   if (!tvAuth() || tvPopupFallback) return signInWithPopup(auth, provider);
   try {
     sessionStorage.setItem('sak.tv.home', location.pathname+location.search+location.hash);
+    sessionStorage.removeItem('sak.tv.google.landing');
+    sessionStorage.setItem('sak.tv.expected',provider.providerId);
     sessionStorage.setItem('sak.tv.start', provider.providerId);
     location.assign('/tv-return.html'+(document.documentElement.lang==='en'?'?lang=en':''));
     return;
   } catch (error) {
-    try { sessionStorage.removeItem('sak.tv.start'); } catch {}
+    try { sessionStorage.removeItem('sak.tv.start'); sessionStorage.removeItem('sak.tv.expected'); } catch {}
     tvPopupFallback = true;
     throw error;
   }
@@ -7022,6 +7035,14 @@ onAuthStateChanged(auth, (user) => {
     const profile = document.getElementById("userProfile");
 
     if(user){
+        if(document.documentElement.hasAttribute('data-sak-google-return')){
+            document.body.classList.remove('sakaker-fb-popup-open');
+            document.getElementById('facebookVideoPopup')?.classList.remove('active');
+            requestAnimationFrame(()=>{
+                const dock=document.getElementById('sakakerDockReopenButton');
+                if(dock && dock.getClientRects().length && document.activeElement===document.body) dock.focus();
+            });
+        }
         /* أولًا نفتح الموقع ثم نخفي صفحة الدخول */
         document.body.classList.remove("locked");
 
@@ -7114,8 +7135,12 @@ console.log(
 
   /* فتح الفيديو */
 
-  function openVideo(){
-
+  function openVideo(event){
+    if(document.documentElement.hasAttribute('data-sak-google-return')){
+      if(document.body.classList.contains('locked') || !event || event.repeat ||
+         (!event.isTrusted && document.activeElement!==icon))return;
+      popup.setAttribute('data-user-open','1');
+    }
     popup.querySelectorAll("iframe[data-sak-facebook-src]").forEach(frame=>{
       frame.src=frame.dataset.sakFacebookSrc;
       frame.removeAttribute("data-sak-facebook-src");
@@ -7131,6 +7156,7 @@ console.log(
   function closeVideo(){
 
     popup.classList.remove("active");
+    popup.removeAttribute('data-user-open');
 
     document.body.style.overflow="";
 
@@ -7189,7 +7215,7 @@ console.log(
 
         e.preventDefault();
 
-        openVideo();
+        openVideo(e);
 
       }
 
@@ -19496,6 +19522,11 @@ html body #videoOverlay #closeVideo{
 
   function syncFacebookState(){
     if(!fbPopup) return;
+    if(document.documentElement.hasAttribute('data-sak-google-return') && !fbPopup.hasAttribute('data-user-open')){
+      fbPopup.classList.remove('active');
+      body.classList.remove('sakaker-fb-popup-open');
+      return;
+    }
 
     const open =
       fbPopup.classList.contains('active');
@@ -39463,7 +39494,7 @@ html body #sakTemporaryFacebookBackground .sak-national-footer{all:initial;displ
   const elapsed=(now-START)%CYCLE,visible=elapsed<VISIBLE;
   return {expired:false,visible,delay:Math.max(1,Math.min(visible?VISIBLE-elapsed:CYCLE-elapsed,END-now))};
  }
- if(Date.now()>=END)return;
+ if(Date.now()>=END||document.documentElement.hasAttribute('data-sak-google-return'))return;
  const layer=document.createElement('div');layer.id='sakTemporaryFacebookBackground';layer.hidden=true;layer.inert=true;layer.setAttribute('aria-hidden','true');
  const card=document.createElement('div');card.className='sak-national-card';layer.append(card);
  function textNode(className){const node=document.createElement('div');node.className=className;card.append(node);return node;}
