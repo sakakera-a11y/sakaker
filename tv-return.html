@@ -12,7 +12,7 @@ a:focus{outline:5px solid #ffc857;outline-offset:5px}
 </style></head><body>
 <main><strong>SAKAKER TV</strong>
 <p id="status" role="status">جارٍ التحقق من تسجيل الدخول…</p>
-<a href="/?tv=1" id="back">العودة إلى الموقع</a></main>
+<a href="/" id="back">العودة إلى الموقع</a></main>
 <script>
 (function(){
  var link=document.getElementById('back'), status=document.getElementById('status');
@@ -25,13 +25,18 @@ a:focus{outline:5px solid #ffc857;outline-offset:5px}
   status.textContent=english?'Sign-in could not be confirmed. Return to the site to retry.':'تعذّر تأكيد الدخول. اضغط زر العودة للمحاولة من الموقع.';
   link.focus();
  }
+ window.addEventListener('keydown',function(e){
+  if(/^(OK|Select|Accept)$/.test(e.key)){
+   e.preventDefault();if(!e.repeat)link.click();
+  }
+ });
  var deadline=setTimeout(fail,18000);
  window.tvFailed=function(){clearTimeout(deadline);fail()};
  window.tvComplete=function(){clearTimeout(deadline);location.replace(link.href)};
  try{
   var dest=new URL(sessionStorage.getItem('sak.tv.home')||'/',location.origin);
   if(dest.origin===location.origin && (dest.pathname==='/'||dest.pathname==='/index.html')){
-   dest.searchParams.set('tv','1');link.href=dest.href;
+   link.href=dest.href;
   }
  }catch(e){}
 })();
