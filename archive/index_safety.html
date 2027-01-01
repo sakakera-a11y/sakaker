@@ -21356,39 +21356,62 @@ html body #sakGlobalStreamDetails{
     if(ch.online)return ch.score>0&&ch.score<65?1:0;
     return ch.score>0?3:2;
   }
-  // Many Pluto affiliates only carry the provider tag in the directory search field.
-  function isPluto(ch){
-    return /\bpluto\b|plutotv|بلوتو/i.test([ch.id,ch.name,ch.search].join(' '));
+  // Reject provider-tagged rows before numbering, search, favorites or resume.
+  const excludedIds=new Set();
+  function excludedSource(value){
+    if(!value)return false;
+    try{
+      const u=new URL(value,location.href);
+      const host=u.hostname.replace(/\.$/,'');
+      return /(^|\.)(pluto\.tv|plutotv\.(net|com|tv))$/i.test(host) ||
+        (/(^|\.)jmp2\.uk$/i.test(host) && /^\/plu-/i.test(decodeURIComponent(u.pathname))) ||
+        /\/plutotv\//i.test(u.pathname);
+    }catch(_){return true}
   }
+  function excludedChannel(ch){
+    return excludedIds.has(ch.id) || /\bpluto\b|plutotv|بلوتو/i.test([ch.id,ch.name,ch.search].join(' ')) ||
+      (ch.website && /pluto|jmp2\.uk/i.test(ch.website) && excludedSource(ch.website)) || (ch.logo && /pluto\.tv|plutotv\.net/i.test(ch.logo) && excludedSource(ch.logo));
+  }
+  function catalogRows(data){
+    const rows=[],raw=[];
+    for(const row of data.channels||[]){
+      const ch=rowObject(row);
+      if(excludedChannel(ch)){excludedIds.add(ch.id);continue}
+      rows.push(ch);
+      raw.push(row);
+    }
+    data.channels=raw.filter(row=>!excludedIds.has(String(rowValue(row,'id'))));
+    if(excludedIds.has(lastId)){
+      lastId='';
+      try{localStorage.removeItem(lastKey)}catch(_){}
+    }
+    let changed=false;
+    for(const id of Object.keys(favorites)){
+      if(excludedIds.has(id)){delete favorites[id];changed=true}
+    }
+    if(changed)try{localStorage.setItem(favoriteKey,JSON.stringify(favorites))}catch(_){}
+    return rows.filter(ch=>!excludedIds.has(ch.id));
+  }
+
   function rebuildNumbering(){
     const seen = new Set([primaryChannel.id]);
-    const dw=[], pluto=[], tested=new Map(), tiers=[[],[],[],[],[]];
+    const dw=[], tested=new Map(), tiers=[[],[],[],[],[]];
     for(const ch of [...legacyStreams,...allRows]){
-      if(!ch.id||seen.has(ch.id))continue;
+      if(!ch.id||seen.has(ch.id)||excludedIds.has(ch.id))continue;
       seen.add(ch.id);
       const tier=channelHealthTier(ch);
       if(isDW(ch))dw.push({ch,tier});
-      else if(isPluto(ch))pluto.push({ch,tier});
       else if(ch.online && ch.browser && testedSources.has(ch.id))tested.set(ch.id,ch);
       else tiers[tier].push(ch);
     }
     const byScore=(a,b)=>(Number.isFinite(b.score)?b.score:0)-(Number.isFinite(a.score)?a.score:0);
     const byHealth=(a,b)=>a.tier-b.tier||byScore(a.ch,b.ch);
     dw.sort(byHealth);
-    pluto.sort(byHealth);
     tiers[0].sort(byScore);
     tiers[1].sort(byScore);
     numberedRows=[primaryChannel];
-    if(dw.length)numberedRows.push(dw[0].ch);
-    for(const row of pluto)numberedRows.push(row.ch);
-    for(const row of dw.slice(1))numberedRows.push(row.ch);
+    for(const row of dw)numberedRows.push(row.ch);
     numberedRows=numberedRows.concat(Array.from(testedSources.keys(),id=>tested.get(id)).filter(Boolean),tiers.flat());
-    // Pin the same feed at #4 even when its health score changes.
-    const clasicasIndex=numberedRows.findIndex(ch=>ch.id==='PlutoTVTelenovelasClasicas.de');
-    if(clasicasIndex>=0 && clasicasIndex!==3 && numberedRows.length>=4){
-      const [clasicas]=numberedRows.splice(clasicasIndex,1);
-      numberedRows.splice(3,0,clasicas);
-    }
     channelNumbers = new Map(numberedRows.map((ch,i)=>[ch.id,i+1]));
     if(selectedChannel)selectedNumber=channelNumbers.get(selectedChannel.id)||1;
     updateTuners();
@@ -21642,7 +21665,7 @@ html body #sakGlobalStreamDetails{
     };
   }
 
-  // Keep the top-ranked Deutsche Welle feed at #2, followed by Pluto and remaining DW feeds.
+  // Keep the top-ranked Deutsche Welle feed at #2, followed by remaining DW feeds.
   // Do not rely on country metadata: some DW feeds are catalogued under other regions.
   function isDW(ch){
     const name = String(ch.name || '').trim();
@@ -22257,7 +22280,6 @@ html body #sakGlobalStreamDetails{
     }
     restorePlayerVideo();
     ++channelRequest;
-    document.getElementById('sakPlutoOptions')?.remove();
     cancelAttempt?.();
     pendingDetails?.abort();
     pendingDetails = null;
@@ -22351,9 +22373,7 @@ html body #sakGlobalStreamDetails{
             fieldIndex[name] = index;
           });
 
-        allRows =
-          (data.channels || [])
-            .map(rowObject);
+        allRows = catalogRows(data);
         directoryReady=true;
         rebuildNumbering();
         render();
@@ -22375,17 +22395,8 @@ html body #sakGlobalStreamDetails{
               meta.dataset.generated =
                 idx.generated_at || '';
 
-              meta.dataset.total =
-                idx.counts &&
-                idx.counts.channels
-                  ? idx.counts.channels
-                  : allRows.length;
-
-              meta.dataset.online =
-                idx.counts &&
-                idx.counts.online_channels
-                  ? idx.counts.online_channels
-                  : '';
+              meta.dataset.total = numberedRows.length;
+              meta.dataset.online = allRows.reduce((n,ch)=>n+Number(ch.online),0);
             }
           }
         }catch(e){}
@@ -23112,38 +23123,8 @@ html body #sakGlobalStreamDetails{
     hideLiveChannelLauncher();
   }
 
-  // Only offer external playback for the directory's public, unsigned Pluto links.
-  function plutoLink(url){
-    return /^https:\/\/jmp2\.uk\/plu-[a-f0-9]{24}\.m3u8$/i.test(url);
-  }
-  function offerPlutoOptions(url){
-    if(document.getElementById('sakPlutoOptions'))return;
-    const group=document.createElement('span');
-    group.id='sakPlutoOptions';
-    group.style.cssText='display:flex;gap:6px;flex-wrap:wrap;justify-content:center';
-    function option(label,href){
-      const link=document.createElement('a');
-      link.className='sak-global-player-btn';
-      link.textContent=label;
-      link.href=href;
-      group.appendChild(link);
-      return link;
-    }
-    const ua=navigator.userAgent;
-    const vlc=isEn()?'Open in VLC':'فتح في VLC';
-    if(/Android/i.test(ua)){
-      option(vlc,'intent://'+url.slice(8)+'#Intent;scheme=https;package=org.videolan.vlc;end');
-    }else if(/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){
-      option(vlc,'vlc-x-callback://x-callback-url/stream?url='+encodeURIComponent(url));
-    }
-    const playlist='#EXTM3U\n#EXTINF:-1,Pluto TV\n'+url+'\n';
-    option(isEn()?'Download M3U for VLC':'تنزيل ملف القناة لـ VLC',
-      'data:audio/x-mpegurl;charset=utf-8,'+encodeURIComponent(playlist)).download='Pluto-TV.m3u';
-    document.getElementById('sakGlobalPlayerActions').prepend(group);
-    showControls(false);
-  }
-
   async function openGlobalChannel(ch,card){
+    if(!ch||excludedChannel(ch))return;
     ++tuneRequest;
     buildPlayer();
     closePlayer(false);
@@ -23251,7 +23232,7 @@ html body #sakGlobalStreamDetails{
 
       const streams =
         Array.isArray(detail.streams)
-          ? detail.streams
+          ? detail.streams.filter(s=>s && !excludedSource(s.url))
           : [];
 
       const usable = s=>s && !s.referrer && !s.user_agent && !s.browser_blocker &&
@@ -23308,17 +23289,6 @@ html body #sakGlobalStreamDetails{
         );
 
       const tv=document.documentElement.hasAttribute('data-sak-tv');
-      const plutoBrowser=!tv && isPluto(ch);
-      if(plutoBrowser && sorted.some(s=>plutoLink(s.url))){
-        // Prefer same-channel direct feeds. Preserve the directory's ordering
-        // within each group and never promote a blocked or unusable stream.
-        const priority=s=>{
-          if(!usable(s))return 3;
-          if(/^(blocked|offline)$/i.test(s.health?.status||''))return 2;
-          return plutoLink(s.url) ? 1 : 0;
-        };
-        sorted.sort((a,b)=>priority(a)-priority(b));
-      }
       const stream = sorted[0];
       if(!stream){
         message.textContent = isEn() ? 'No playable stream URL.' : 'لا يوجد رابط بث صالح.';
@@ -23400,7 +23370,7 @@ html body #sakGlobalStreamDetails{
           ? 'inline-flex'
           : 'none';
 
-      if(detail.website){
+      if(detail.website&&!excludedSource(detail.website)){
         websiteBtn.href =
           detail.website;
 
@@ -23458,19 +23428,10 @@ html body #sakGlobalStreamDetails{
       // Serial retries, bounded to this channel and cancelled on retune/logout.
       const sources=[...new Set(sorted.filter(usable).map(s=>s.url))];
       const choices=sources.slice(0,3);
-      if(plutoBrowser){
-        // Exhaust further direct alternatives once, without parallel requests.
-        for(const source of sources.slice(3)){
-          if(choices.length>=8)break;
-          if(!plutoLink(source))choices.push(source);
-        }
-      }
       let attempt=0, retries=0;
       function startSource(){
         if(!active())return;
         const url=choices[attempt++];
-        const browserPluto=!tv && plutoLink(url);
-        document.getElementById('sakPlutoOptions')?.remove();
         currentStreamUrl=url;
         openBtn.href=url;
         let live=true;
@@ -23487,7 +23448,6 @@ html body #sakGlobalStreamDetails{
         }
         function playing(){
           pendingFailure=false;
-          if(browserPluto)document.getElementById('sakPlutoOptions')?.remove();
           started=true;
           stalled=0;
           lastTime=video.currentTime;
@@ -23531,12 +23491,11 @@ html body #sakGlobalStreamDetails{
           if(!valid())return;
           if(suspended()){pendingFailure=true;return}
           cleanup();
-          if(browserPluto)offerPlutoOptions(url);
-          if(attempt<(retries ? Math.min(3,choices.length) : choices.length)){
+          if(attempt<choices.length){
             info.textContent=countryName(ch.country);
             details.textContent=(isEn()?'Alternate source ':'مصدر بديل ')+attempt;
             startSource();
-          }else if(retries<(tv ? 3 : browserPluto && !started ? 1 : 2)){
+          }else if(retries<(tv ? 3 : 2)){
             attempt=0;
             const delay=2000*(2**retries++);
             message.style.setProperty('display','flex','important');
@@ -23552,11 +23511,6 @@ html body #sakGlobalStreamDetails{
           }else{
             message.style.setProperty('display','flex','important');
             try{currentHls?.stopLoad?.()}catch(_){}
-            if(browserPluto){
-              message.textContent=isEn()?'This browser could not load Pluto TV. Open the channel file with VLC or try Pluto TV directly.':
-                'تعذّر تحميل بلوتو في المتصفح. افتح ملف القناة ببرنامج VLC أو جرّب موقع بلوتو الرسمي.';
-              return;
-            }
             message.textContent=isEn()?'Playback failed. Try the official website or stream link.':
               'تعذّر التشغيل. جرّب الموقع الرسمي أو رابط البث.';
           }
@@ -23696,10 +23650,7 @@ html body #sakGlobalStreamDetails{
       lower.includes('.m3u8') ||
       lower.includes('m3u8?')
     ){
-      // Chromium can advertise native HLS without actually decoding this playlist.
-      // Keep Safari and TV native-first. Try the other engine on the first retry.
-      const preferMse=!tv && plutoLink(url) && /Chrome|Chromium|Edg\//i.test(navigator.userAgent);
-      const useMse=window.MediaSource && (preferMse ? retries!==1 : retries===1);
+      const useMse=window.MediaSource && retries===1;
       if(video.canPlayType('application/vnd.apple.mpegurl') && !useMse){
         video.src = url;
 
