@@ -144,8 +144,9 @@ try{
  const streams={
    clasicas:'https://jmp2.uk/plu-'+id+'.m3u8',
  };
- const originPreview='https://d9660f17.sakaker-pages-test.pages.dev';
+ const previewHost='https://d9660f17.sakaker-pages-test.pages.dev';
  async function runPreview(mode,name,url){
+   const originPreview=name==='local'?origin:name==='site'?'https://sakaker.co':previewHost;
    const mobile=mode==='phone';
    const p=await chrome.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile});
    const responses=[],errors=[];
@@ -162,6 +163,11 @@ try{
    });
    p.on('pageerror',e=>errors.push(e.name));
    try{
+    if(originPreview!==previewHost)await p.route(originPreview+'/api/pluto-classics',async route=>{
+      const r=await p.request.get(previewHost+'/api/pluto-classics');
+      await route.fulfill({response:r});
+    });
+    cdp.on('Network.loadingFailed',e=>{if(e.corsErrorStatus)console.log('INLINE_CORS',name,mode,e.corsErrorStatus.corsError,e.corsErrorStatus.failedParameter?.split('?')[0].slice(0,45))});
     await p.route(originPreview+'/preview-fixture',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html lang="en"><meta name="viewport" content="width=device-width">'+css+'<body>'+icon+'<button id="liveFlasher"></button><div id="liveVideosContainer"></div></body></html>'}));
     await p.goto(originPreview+'/preview-fixture');
     if(name!=='control')await p.addScriptTag({url:'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js'});
@@ -194,7 +200,7 @@ try{
       const img=await preview.screenshot({timeout:3500});
       if([2,5].includes(i)){
         const thumb=await preview.screenshot({type:'jpeg',quality:48,timeout:3500});
-        console.log('INLINE_THUMB',mode,i,thumb.toString('base64'));
+        console.log('INLINE_THUMB',name,i,thumb.toString('base64'));
       }
       const stats=await p.evaluate(async b64=>{
         const im=new Image();im.src='data:image/png;base64,'+b64;await im.decode();
@@ -214,7 +220,7 @@ try{
    }catch(e){console.log('INLINE_EXCEPTION',mode,name,e.name,errors)}
    finally{await p.close()}
  }
- for(const [name,url] of Object.entries(streams))await Promise.all(['phone','desktop'].map(mode=>runPreview(mode,name,url)));
+ await Promise.all(['local','site','clasicas'].map(name=>runPreview('desktop',name,streams.clasicas)));
  await chrome.close();
 }finally{await browser.close()}
 
