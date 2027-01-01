@@ -21411,6 +21411,42 @@ html body #sakGlobalStreamDetails{
     return rows.filter(ch=>!excludedIds.has(ch.id));
   }
 
+  // Snapshot of channels 1677–1697. Follow their IDs across catalogue updates.
+  const featuredChannelIds = [
+    'FicomChannel.id',
+    'FieriTv.al',
+    'FIFAPlus.uk',
+    'FIFAPlusWomen.uk',
+    'FightNetwork.ca',
+    'FightBox.nl',
+    'FilmArts.ar',
+    'FilmCafe.hu',
+    'FilmNow.ro',
+    'FILMBOXPlusComedy.pl',
+    'FILMBOXPlusFestival.pl',
+    'FILMBOXPlusHits.pl',
+    'FILMBOXPlusLoveCrime.pl',
+    'FILMBOXPlusOne.pl',
+    'Filmex.mx',
+    'FilmexClasico.mx',
+    'FilmRiseAnime.us',
+    'FilmRiseClassicTV.us',
+    'FilmRiseForensicFiles.us',
+    'FilmRiseWestern.us',
+    'FilmUADrama.ua'
+  ];
+  function placeFeaturedChannels(rows){
+    if(rows.length<=2)return rows;
+    const positions=new Map(featuredChannelIds.map((id,i)=>[id,i]));
+    const featured=[],rest=[];
+    for(let i=2;i<rows.length;i++){
+      const row=rows[i],position=positions.get(row.id);
+      if(position===undefined)rest.push(row);
+      else featured[position]=row;
+    }
+    return rows.slice(0,2).concat(featured.filter(Boolean),rest);
+  }
+
   function rebuildNumbering(){
     const seen = new Set([primaryChannel.id]);
     const dw=[], tested=new Map(), tiers=[[],[],[],[],[]];
@@ -21430,6 +21466,7 @@ html body #sakGlobalStreamDetails{
     numberedRows=[primaryChannel];
     for(const row of dw)numberedRows.push(row.ch);
     numberedRows=numberedRows.concat(Array.from(testedSources.keys(),id=>tested.get(id)).filter(Boolean),tiers.flat());
+    numberedRows=placeFeaturedChannels(numberedRows);
     channelNumbers = new Map(numberedRows.map((ch,i)=>[ch.id,i+1]));
     if(selectedChannel)selectedNumber=channelNumbers.get(selectedChannel.id)||1;
     updateTuners();
