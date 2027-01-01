@@ -8,17 +8,29 @@ const previewMarkup=html.slice(html.indexOf('<div id="sakSiteVideoPreview"'),htm
 const fixture='<!doctype html><html lang="en"><head><meta charset="utf-8">'+extract('style','sakaker-global-live-directory-final')+extract('style','sak-site-only-media-countdowns-video')+extract('style','sak-tv-numeric-tuner-style')+'<style>body{margin:0;background:#eee}#livePopup{display:none}body.locked #sakSiteVideoPreview{display:none!important}</style></head><body class="locked"><button id="liveFlasher">Live</button>'+previewMarkup+'<div id="livePopup"><div id="liveVideosContainer"></div></div>'+extract('script','sakaker-global-live-directory-js')+extract('script','sakaker-site-channel-circle-positioner')+'</body></html>';
 const browser=await chromium.launch({headless:true});
 try{
- const catalogPage=await browser.newPage({serviceWorkers:'block'});
- try{
-  const response=await fetch('https://dearbulut.github.io/iptv/api/v1/search.json',{signal:AbortSignal.timeout(25000)});
-  assert(response.ok,'Directory HTTP '+response.status);
-  const catalog=await response.json();
-  await catalogPage.route('**/*',r=>r.request().url().endsWith('/index.html')?r.fulfill({contentType:'text/html;charset=utf-8',body:html.replace('channelNumbers = new Map(numberedRows.map','window.snapshotRows=numberedRows;channelNumbers = new Map(numberedRows.map')}):r.request().url().endsWith('/search.json')?r.fulfill({json:catalog}):r.abort());
-  await catalogPage.goto('http://127.0.0.1:9001/index.html');
-  await catalogPage.evaluate(()=>{document.body.classList.remove('locked');document.getElementById('liveFlasher').click()});
-  await catalogPage.waitForFunction(()=>window.snapshotRows?.length>=1697,null,{timeout:9000});
-  console.log('ORDER_CHECK '+JSON.stringify(await catalogPage.evaluate(()=>window.snapshotRows.flatMap((ch,i)=>i===1||i>=1675&&i<=1697?[[i+1,ch.id,ch.name,ch.country]]:[]))));
- }catch(e){console.log('ORDER_ERROR',String(e),String(e.cause))}finally{await catalogPage.close()}
+ // Exercise the real numbering and lookup map with a deterministic catalogue.
+ const featured=["FicomChannel.id","FieriTv.al","FIFAPlus.uk","FIFAPlusWomen.uk","FightNetwork.ca","FightBox.nl","FilmArts.ar","FilmCafe.hu","FilmNow.ro","FILMBOXPlusComedy.pl","FILMBOXPlusFestival.pl","FILMBOXPlusHits.pl","FILMBOXPlusLoveCrime.pl","FILMBOXPlusOne.pl","Filmex.mx","FilmexClasico.mx","FilmRiseAnime.us","FilmRiseClassicTV.us","FilmRiseForensicFiles.us","FilmRiseWestern.us","FilmUADrama.ua"];
+ const middle=Array.from({length:1674},(_,i)=>'original-'+(i+3));
+ for(const group of [featured,featured.slice(1).reverse()]){
+  const page=await browser.newPage({serviceWorkers:'block'});
+  const source=['DW.de',...middle,...group,'Filstalwelle.de'];
+  const expected=['DW.de',...featured.filter(id=>group.includes(id)),...middle,'Filstalwelle.de'];
+  const fixtureWithOrder=fixture.replace('    if(selectedChannel)selectedNumber=', '    window.testOrder=numberedRows.map(ch=>[ch.id,channelNumbers.get(ch.id)]); if(selectedChannel)selectedNumber=');
+  await page.route('**/*',r=>{
+   const url=r.request().url();
+   if(url.endsWith('/order.html'))return r.fulfill({contentType:'text/html;charset=utf-8',body:fixtureWithOrder});
+   if(url.endsWith('/search.json'))return r.fulfill({json:{fields:['id','name','online','score'],channels:source.map(id=>[id,id==='DW.de'?'DW':id,1,90])}});
+   return r.abort();
+  });
+  await page.goto('http://127.0.0.1:9001/order.html');
+  await page.evaluate(()=>{document.body.classList.remove('locked');document.getElementById('liveFlasher').click()});
+  await page.waitForFunction(()=>window.testOrder?.length>1,null,{timeout:8000});
+  const order=await page.evaluate(()=>window.testOrder.slice(1));
+  assert.equal(order.length,expected.length);
+  order.forEach(([id,n],i)=>{assert.equal(id,expected[i]);assert.equal(n,i+2)});
+  console.log('PASS pinned order',group.length,order[0],order[1],order[group.length],order.at(-1));
+  await page.close();
+ }
  for(const [width,height] of [[320,720],[390,844],[844,390],[1366,768],[1920,1080]]){
  const page=await browser.newPage({viewport:{width,height},serviceWorkers:'block'});page.setDefaultTimeout(7000);
  page.on('pageerror',err=>console.log('page error',err.message));
