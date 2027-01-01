@@ -78,6 +78,11 @@
   return false;
  }
 
+ function focusLiveMenu(){
+  const menu=document.querySelector('#sakSiteVideoPreview .sak-tv-list');
+  const target=menu?.getClientRects().length?menu:$('loginLiveChannelsButton');
+  target?.focus({preventScroll:true});
+ }
  function setLiveOpen(open,event){
   if(event){
    event.preventDefault();
@@ -121,7 +126,7 @@
    }
    launcher?.setAttribute('aria-expanded','false');
    loginTrigger?.setAttribute('aria-expanded','false');
-   if(event)launcher?.focus();
+   if(event)focusLiveMenu();
   }
   return true;
  }
@@ -199,7 +204,7 @@
     if(open===!!currentlyOpen)return;
     const active=document.activeElement;
     setLiveOpen(open);
-    if(!open&&(active===document.body||active===$('closePopup')||popup?.contains(active)))$('liveFlasher')?.focus({preventScroll:true});
+    if(!open&&(active===document.body||active===$('closePopup')||popup?.contains(active)))focusLiveMenu();
    },0);
   };
   window.addEventListener('pointerup',event=>{

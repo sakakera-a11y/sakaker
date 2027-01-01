@@ -394,14 +394,14 @@ try {
         if (row.shoppingDialogOpened) await page.keyboard.press("Escape");
       } else row.shoppingDialogOpened = false;
 
-      row.liveChannelsButtonIndependent = await page.evaluate(() => {
+      row.liveChannelsShortcutHidden = await page.evaluate(() => {
         const dock = document.getElementById("sakakerAllIconsDock");
         const button = document.getElementById("liveFlasher");
-        return !!button && (!dock || !dock.contains(button)) && button.parentElement?.id === "sakakerTopCenterActions";
+        return !!button && !button.getClientRects().length && (!dock || !dock.contains(button)) && button.parentElement?.id === "sakakerTopCenterActions";
       });
-      const liveButton = page.locator("#liveFlasher");
+      const liveButton = page.locator("#sakSiteVideoPreview .sak-tv-list");
       if (await liveButton.count()) {
-        await liveButton.click({ timeout: 5000, force: true });
+        await liveButton.press("Enter", { timeout: 5000 });
         await page.waitForTimeout(250);
         row.liveChannelsOpened = await page.evaluate(() => {
           const trigger = document.getElementById("liveFlasher"), popup = document.getElementById("livePopup");
@@ -413,7 +413,7 @@ try {
         await page.waitForTimeout(100);
         row.liveChannelsClosed = await page.evaluate(() => {
           const trigger = document.getElementById("liveFlasher"), popup = document.getElementById("livePopup");
-          return trigger?.getAttribute("aria-expanded") === "false" && (!popup || getComputedStyle(popup).display === "none");
+          return document.activeElement?.matches("#sakSiteVideoPreview .sak-tv-list") && !trigger?.getClientRects().length && trigger?.getAttribute("aria-expanded") === "false" && (!popup || getComputedStyle(popup).display === "none");
         });
       } else {
         row.liveChannelsOpened = false;
@@ -649,7 +649,7 @@ try {
       if (!row.registry.exists || row.registry.live !== "top" || row.registry.videoLibrary !== "index" || row.registry.creative !== "index" || row.registry.facebook !== "index" || row.registry.ship !== "index" || row.registry.football !== "station") addFailure(row, "launcher registry is missing or misclassified");
       if (!row.layout.menuButton || !row.menuOpened || !row.menuClosedByEscape || !row.dockCloseButtonVisible || !row.dockClosedByButton || !row.dockReopenButtonVisible || !row.dockReopenedByButton || !row.dockOpenForTargetTests) addFailure(row, "main dock close/reopen interaction failed");
       if (!row.layout.paymentButtonHidden) addFailure(row, "payment launcher is visible");
-      if (!row.liveChannelsButtonIndependent || !row.liveChannelsOpened || !row.liveChannelsClosed || !row.liveCloseButtonVisible) addFailure(row, "live channels launcher open/close interaction failed");
+      if (!row.liveChannelsShortcutHidden || !row.liveChannelsOpened || !row.liveChannelsClosed || !row.liveCloseButtonVisible) addFailure(row, "live channels launcher open/close interaction failed");
       if (!row.videoLibraryUnified||!row.videoLibraryBackToSections||JSON.stringify(row.mediaSectionKeys)!==JSON.stringify(["movies","umm-kulthum","video-library"])) addFailure(row, "unified castle media sections or redundant dock icon failed");
       if (!row.libraryOpenedByKeyboard || !row.libraryClosedAndFocusRestored) addFailure(row, "video library keyboard/open/close interaction failed");
       if (!row.trioOpen||!row.trioClosed||!row.trioReopened||!row.trioEscape) addFailure(row,"Dock tools visibility, order or hit testing failed");

@@ -101,7 +101,7 @@ try {
 
   const before = await page.evaluate(snapshot);
   const hitTest = await page.evaluate(() => {
-    const button = document.getElementById('liveFlasher');
+    const button = document.querySelector('#sakSiteVideoPreview .sak-tv-list');
     if (!button) return null;
     const r = button.getBoundingClientRect();
     const x = Math.max(0, Math.min(innerWidth - 1, r.left + r.width / 2));
@@ -128,7 +128,7 @@ try {
     window.closeLivePopup?.();
     window.__sakPointerTrace.length = 0;
     window.__sakTraceEnabled = true;
-    document.getElementById('liveFlasher')?.click();
+    document.querySelector('#sakSiteVideoPreview .sak-tv-list')?.click();
   });
   await page.waitForTimeout(500);
   const afterDomClick = await page.evaluate(snapshot);
