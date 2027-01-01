@@ -39054,55 +39054,6 @@ html body #sakakerWatermarkClock>time{font-size:11px!important;max-width:190px;p
 @media(max-width:1000px){html body #sakakerWatermarkClock{top:calc(44px + env(safe-area-inset-top))!important;width:min(560px,calc(100vw - 20px))!important;grid-template-columns:1fr 1fr!important;gap:4px!important}html body #sakakerWatermarkClock>time{grid-column:1/-1;max-width:none;font-size:10px!important}}
 @media(max-height:500px) and (min-width:601px){html body #sakakerWatermarkClock{grid-template-columns:1fr 1fr 1fr!important}html body #sakakerWatermarkClock>time{grid-column:auto}}
 </style>
-<script id="sak-celestial-countdown-js">
-(()=>{
- const host=document.getElementById('sakakerWatermarkClock');if(!host)return;
- // Midnight in the visitor's local timezone; holidays follow the Gregorian calendar.
- function remaining(now,month,day){
-  let target=new Date(now.getFullYear(),month,day);
-  const celebrating=now.getMonth()===month&&now.getDate()===day;
-  if(!celebrating&&target<=now)target=new Date(now.getFullYear()+1,month,day);
-  const seconds=Math.max(0,Math.ceil((target-now)/1000));
-  return {celebrating,year:target.getFullYear(),parts:[Math.floor(seconds/86400),Math.floor(seconds%86400/3600),Math.floor(seconds%3600/60),seconds%60]};
- }
- const holidays=[{month:0,day:1,ar:'رأس السنة',en:'New Year',symbol:'✦',greetingAr:'عام جديد سعيد',greetingEn:'Happy New Year'}];
- const cards=holidays.map(()=>{const card=document.createElement('section');card.id='sakNewYearCountdown';card.className='sak-festival';card.setAttribute('role','timer');card.setAttribute('aria-live','off');host.append(card);return card;});
- let lastLanguage='',numberLocale='',number,timer=0;
- function setText(el,value){if(el.textContent===value)return;if(el.childNodes.length===1&&el.firstChild.nodeType===3)el.firstChild.data=value;else el.textContent=value;}
- function setAttr(el,key,value){if(el.getAttribute(key)!==value)el.setAttribute(key,value);}
- function render(){
-  const ar=document.documentElement.lang!=='en',language=ar?'ar':'en',now=new Date();
-  const labels=ar?['يوم','ساعة','دقيقة','ثانية']:['Days','Hours','Min','Sec'];
-  if(numberLocale!==language){numberLocale=language;number=new Intl.NumberFormat(ar?'ar-SA':'en-GB',{minimumIntegerDigits:2,useGrouping:false});}
-  cards.forEach((card,i)=>{
-   const holiday=holidays[i],state=remaining(now,holiday.month,holiday.day),title=`${holiday.symbol} ${ar?holiday.ar:holiday.en} ${state.year}`;
-   const mode=language+state.celebrating;
-   if(card.dataset.mode!==mode){
-    card.replaceChildren();const heading=document.createElement('span');heading.className='sak-festival-title';card.append(heading);
-    const digits=document.createElement('span');digits.className=state.celebrating?'sak-year-display':'sak-festival-digits';card.append(digits);
-    if(!state.celebrating)labels.forEach(label=>{const unit=document.createElement('span');unit.className='sak-festival-unit';const value=document.createElement('b'),caption=document.createElement('small');caption.textContent=label;unit.append(value,caption);digits.append(unit);});
-    card.dataset.mode=mode;
-   }
-   setText(card.firstElementChild,title);setAttr(card,'dir',ar?'rtl':'ltr');
-   setAttr(card,'title',ar?'حسب التوقيت المحلي لجهازك':'Based on your device’s local time');
-   setAttr(card,'aria-label',title+' — '+(state.celebrating?(ar?holiday.greetingAr:holiday.greetingEn):state.parts.map((value,j)=>number.format(value)+' '+labels[j]).join('، ')));
-   if(state.celebrating)setText(card.lastElementChild,'2027');
-   else card.querySelectorAll('b').forEach((value,j)=>{setText(value,number.format(state.parts[j]));});
-  });
-  if(lastLanguage!==language){lastLanguage=language;window.dispatchEvent(new Event('resize'));}
- }
- function update(){
-  clearTimeout(timer);timer=0;
-  if(document.hidden||document.body.classList.contains('locked'))return;
-  render();timer=setTimeout(update,1000-Date.now()%1000+20);
- }
- render();update();
- let locked=document.body.classList.contains('locked');
- new MutationObserver(()=>{const next=document.body.classList.contains('locked');if(next!==locked){locked=next;update();}}).observe(document.body,{attributes:true,attributeFilter:['class']});
- new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- document.addEventListener('visibilitychange',update);
-})();
-</script>
 <style id="sak-festive-header-payment-layout">
 html body #sakFestiveHeader{position:fixed!important;top:max(6px,env(safe-area-inset-top))!important;left:max(6px,env(safe-area-inset-left))!important;right:max(6px,env(safe-area-inset-right))!important;display:grid;grid-template-columns:118px minmax(210px,1fr) minmax(140px,210px) minmax(100px,150px);gap:8px;align-items:center;direction:ltr;z-index:900501;pointer-events:none}
 html body #sakFestiveHeader #sakakerTopTools{position:static!important;inset:auto!important;transform:none!important;max-width:100%!important;gap:4px!important}
@@ -39145,10 +39096,8 @@ html body #sakPaymentPanel{position:absolute;left:0;bottom:calc(100% + 8px);widt
 (()=>{
  const clock=document.getElementById('sakakerWatermarkClock');
  const header=document.createElement('div');header.id='sakFestiveHeader';
- const holidays=document.createElement('div');holidays.id='sakHolidayCountdowns';
- clock?.querySelectorAll('.sak-festival').forEach(card=>holidays.append(card));
  const tools=document.getElementById('sakakerTopTools'),profile=document.getElementById('userProfile');
- [tools,holidays,clock,profile].filter(Boolean).forEach(el=>header.append(el));document.body.append(header);
+ [tools,clock,profile].filter(Boolean).forEach(el=>header.append(el));document.body.append(header);
  const footer=document.querySelector('.sakaker-copyright');
  function measure(){if(footer)document.body.style.setProperty('--sak-copyright-clearance',Math.ceil(innerHeight-footer.getBoundingClientRect().top+5)+'px');window.dispatchEvent(new Event('resize'));}
  const observer=new ResizeObserver(measure);observer.observe(header);if(footer)observer.observe(footer);
@@ -42399,7 +42348,7 @@ html body #sakakerWatermarkClock{
  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;
 }
 html body #sakakerWatermarkClock>time{grid-column:1/-1!important;grid-row:1!important}
-html body #sakakerWatermarkClock>#sakNewYearCountdown{grid-column:1/-1!important;grid-row:2!important}
+
 @media(max-width:600px){
  html body #sakCastleIndexIcon{top:3px!important;left:82px!important;right:auto!important;width:54px!important;height:58px!important}
  html body #sakCastleIndexIcon .sak-index-orb{width:42px!important;height:42px!important;flex-basis:42px!important}
@@ -42858,7 +42807,7 @@ html body.locked #videoBoxFixed{
    const row=actions.getBoundingClientRect();
    if(row.width&&row.height&&row.top>vh/2&&x<row.right&&x+width>row.left)maxY=Math.min(maxY,row.top-8);
    let gap=10;
-   for(const id of ['sakEmeraldChessIcon','sakakerVisitorCounter','sakNewYearCorner','sakakerBottomTimeDock']){
+   for(const id of ['sakEmeraldChessIcon','sakakerVisitorCounter','sakakerBottomTimeDock']){
     const box=document.getElementById(id)?.getBoundingClientRect();
     if(box?.height&&box.width&&box.right+6>row.left&&box.left<row.right+6&&box.top>innerHeight/2)
      gap=Math.max(gap,Math.ceil(innerHeight-box.top+6));
@@ -43050,16 +42999,10 @@ html body #sakakerBottomTimeDock #sakBottomHolidayCountdowns .sak-festival-unit 
  'use strict';
  function place(){
   const clock=document.getElementById('sakakerWatermarkClock');
-  const holidays=document.getElementById('sakHolidayCountdowns');
-  const header=document.getElementById('sakFestiveHeader');
-  if(!clock||!holidays)return false;
+  if(!clock)return false;
   let dock=document.getElementById('sakakerBottomTimeDock');
-  if(!dock){dock=document.createElement('section');dock.id='sakakerBottomTimeDock';dock.setAttribute('aria-label','Clock and holiday countdowns');document.body.append(dock);}
-  let cards=document.getElementById('sakBottomHolidayCountdowns');
-  if(!cards){cards=document.createElement('div');cards.id='sakBottomHolidayCountdowns';dock.append(cards);}
+  if(!dock){dock=document.createElement('section');dock.id='sakakerBottomTimeDock';dock.setAttribute('aria-label','Clock');document.body.append(dock);}
   dock.prepend(clock);
-  holidays.querySelectorAll('.sak-festival').forEach(card=>cards.append(card));
-  if(holidays.parentElement===header&&holidays.children.length===0)holidays.remove();
   return true;
  }
  if(!place()){
@@ -43840,8 +43783,8 @@ html body.locked #loginOverlay #loginPianoKeyboardHint{
 </style><script id="sakaker-login-clock-above-panel-countdowns-below-v1-script">
 (()=> {
   'use strict';
-  const overlayId='loginOverlay',clockId='sakakerWatermarkClock',boxId='loginBox',cardsId='sakBottomHolidayCountdowns';
-  let busy=false, savedCards=null;
+  const overlayId='loginOverlay',clockId='sakakerWatermarkClock',boxId='loginBox';
+  let busy=false;
   function arrange(){
     if(busy)return;
     const overlay=document.getElementById(overlayId);
@@ -43851,17 +43794,14 @@ html body.locked #loginOverlay #loginPianoKeyboardHint{
     if(!overlay||!box)return;
     const loginVisible=document.body.classList.contains('locked') &&
       getComputedStyle(overlay).display!=='none' && overlay.getAttribute('aria-hidden')!=='true';
-    const cards=document.getElementById(cardsId)||savedCards;
-    if(cards)savedCards=cards;
     busy=true;
     try{
       if(clock){
         if(loginVisible){
           if(clock.parentElement!==overlay)overlay.insertBefore(clock,box);
-          else if(clock.nextElementSibling!==box && clock.nextElementSibling!==cards)overlay.insertBefore(clock,cards&&cards.parentElement===overlay?cards:box);
+          else if(clock.nextElementSibling!==box)overlay.insertBefore(clock,box);
         }else if(clock.parentElement!==document.body)document.body.appendChild(clock);
       }
-      if(cards&&dock&&cards.parentElement!==dock)dock.appendChild(cards);
       if(dock){
         dock.style.removeProperty('display');dock.style.removeProperty('visibility');
       }
@@ -43878,8 +43818,8 @@ html body.locked #loginOverlay #loginPianoKeyboardHint{
         arrange();return;
       }
       for(const node of [...record.addedNodes,...record.removedNodes]){
-        if(node.nodeType===1 && (node.matches('#loginOverlay,#loginBox,#sakakerWatermarkClock,#sakBottomHolidayCountdowns,#sakakerBottomTimeDock') ||
-            node.querySelector('#loginOverlay,#loginBox,#sakakerWatermarkClock,#sakBottomHolidayCountdowns,#sakakerBottomTimeDock'))){
+        if(node.nodeType===1 && (node.matches('#loginOverlay,#loginBox,#sakakerWatermarkClock,#sakakerBottomTimeDock') ||
+            node.querySelector('#loginOverlay,#loginBox,#sakakerWatermarkClock,#sakakerBottomTimeDock'))){
           arrange();return;
         }
       }
@@ -46129,36 +46069,6 @@ html body #sakakerAllIconsDock.sakaker-main-menu-collapsed #sakThoughtsStoriesDo
 
 
 
-<style id="sakaker-login-2027-final-celebration">
-/* 2027 celebration belongs to the New Year card after its countdown completes */
-html body.locked #loginOverlay #sakBottomHolidayCountdowns .sak-year-display{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  min-height:38px!important;width:100%!important;box-sizing:border-box!important;
-  margin:3px auto 0!important;padding:4px 8px!important;
-  font:900 clamp(25px,6vw,38px)/1 Tahoma,Arial,sans-serif!important;
-  letter-spacing:3px!important;direction:ltr!important;
-  color:#fff3b0!important;
-  background:linear-gradient(110deg,#fff7c7 0%,#e9c96a 28%,#fff4b5 50%,#c9a23b 75%,#fff0a6 100%)!important;
-  -webkit-background-clip:text!important;background-clip:text!important;
-  -webkit-text-fill-color:transparent!important;
-  filter:drop-shadow(0 0 5px rgba(255,220,120,.75)) drop-shadow(0 0 13px rgba(255,190,65,.45))!important;
-  animation:sakLogin2027Glow 2.4s ease-in-out infinite alternate!important;
-}
-html body.locked #loginOverlay #sakBottomHolidayCountdowns .sak-year-display::before,
-html body.locked #loginOverlay #sakBottomHolidayCountdowns .sak-year-display::after{
-  content:"✦"!important;display:inline-block!important;margin:0 9px!important;
-  font:700 13px/1 Tahoma,Arial,sans-serif!important;
-  color:#f7df91!important;-webkit-text-fill-color:#f7df91!important;
-  text-shadow:0 0 9px rgba(255,220,120,.9)!important;
-}
-@keyframes sakLogin2027Glow{
-  from{transform:scale(.98);filter:drop-shadow(0 0 4px rgba(255,220,120,.55))}
-  to{transform:scale(1.04);filter:drop-shadow(0 0 9px rgba(255,230,145,.95)) drop-shadow(0 0 18px rgba(255,190,65,.55))}
-}
-@media(prefers-reduced-motion:reduce){
-  html body.locked #loginOverlay #sakBottomHolidayCountdowns .sak-year-display{animation:none!important}
-}
-</style>
 
 <!-- SAKAKER DIGITAL DEVICE CLOCK + MINUTE COLOR CYCLE 2026-12-13 -->
 <style id="sakaker-digital-clock-minute-colors">
@@ -46629,118 +46539,10 @@ html body #sakakerAllIconsDock .icon-card{flex:0 0 54px!important}
 </script>
 
 
-<!-- Sakaker New Year greeting: temporary 48-hour display above Business icon -->
-<style id="sakaker-newyear-2027-style">
-  #sakakerNewYearGreeting{
-    position:fixed;
-    z-index:2147483647;
-    width:min(210px,42vw);
-    height:auto;
-    display:block;
-    border:2px solid #e8c76a;
-    border-radius:14px;
-    box-shadow:0 0 10px rgba(232,199,106,.8),0 0 24px rgba(232,199,106,.35);
-    object-fit:contain;
-    pointer-events:none;
-    opacity:0;
-    transition:opacity .35s ease;
-  }
-  #sakakerNewYearGreeting.is-visible{opacity:1}
-  @media(max-width:480px){
-    #sakakerNewYearGreeting{width:min(168px,40vw);border-width:1.5px;border-radius:11px}
-  }
-</style>
-<script id="sakaker-newyear-2027-script">
-(function(){
-  'use strict';
-  var END_AT=Date.parse('2027-01-03T00:50:39+03:00');
-  var remaining=END_AT-Date.now();
-  if(remaining<=0) return;
-
-  function mount(){
-    var icon=document.getElementById('sakakerBusinessIcon');
-    if(!icon) return;
-    var img=document.getElementById('sakakerNewYearGreeting');
-    if(!img){
-      img=document.createElement('img');
-      img.id='sakakerNewYearGreeting';
-      img.src='https://raw.githubusercontent.com/sakakera-a11y/sakaker/main/file_000000002ab8920892221bcad583c03d.png';
-      img.alt='Happy New Year 2027 — Abu Alqamar Zumrad | sakaker';
-      img.decoding='async';
-      document.body.appendChild(img);
-    }
-    function place(){
-      var r=icon.getBoundingClientRect();
-      var w=img.getBoundingClientRect().width||Math.min(210,window.innerWidth*.42);
-      img.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.left+r.width/2-w/2))+'px';
-      img.style.top=Math.max(8,r.top-img.getBoundingClientRect().height-12)+'px';
-      img.classList.add('is-visible');
-    }
-    if(img.complete) place();
-    else img.addEventListener('load',place,{once:true});
-    window.addEventListener('resize',place,{passive:true});
-    window.addEventListener('scroll',place,{passive:true});
-    window.setTimeout(function(){img.remove();},Math.max(0,remaining));
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mount,{once:true});
-  else mount();
-  var observer=new MutationObserver(function(){
-    if(!document.getElementById('sakakerNewYearGreeting') && Date.now()<END_AT) mount();
-  });
-  observer.observe(document.documentElement,{childList:true,subtree:true});
-  window.setTimeout(function(){observer.disconnect();},Math.max(0,remaining)+1000);
-})();
-</script>
 
 </body>
 </html>
 
-<style id="sakaker-new-year-2027-celebration-v1">
-/* Replace the completed New Year countdown with a distinctive 2027 celebration */
-html body #sakakerWatermarkClock .sak-year-display{
- display:flex!important;align-items:center!important;justify-content:center!important;
- min-height:35px!important;margin-top:3px!important;padding:2px 8px!important;
- font:900 clamp(25px,5vw,36px)/1 Tahoma,Arial,sans-serif!important;
- letter-spacing:3px!important;direction:ltr!important;
- color:#fff3b0!important;
- background:linear-gradient(110deg,#fff7c7 0%,#e9c96a 28%,#fff4b5 50%,#c9a23b 75%,#fff0a6 100%);
- -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;
- filter:drop-shadow(0 0 5px rgba(255,220,120,.75)) drop-shadow(0 0 13px rgba(255,190,65,.45));
- animation:sak2027Glow 2.4s ease-in-out infinite alternate!important;
-}
-@keyframes sak2027Glow{from{transform:scale(.98);filter:drop-shadow(0 0 4px rgba(255,220,120,.55))}to{transform:scale(1.04);filter:drop-shadow(0 0 9px rgba(255,230,145,.95)) drop-shadow(0 0 18px rgba(255,190,65,.55))}}
-@media(prefers-reduced-motion:reduce){html body #sakakerWatermarkClock .sak-year-display{animation:none!important}}
-</style>
-
-<!-- SAKAKER COUNTDOWN COLOR CYCLE MATCHES DIGITAL CLOCK -->
-<style id="sakaker-countdown-minute-colors">
-html body #sakBottomHolidayCountdowns .sak-festival{border:1px solid color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 68%,transparent)!important;box-shadow:0 0 9px color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 24%,transparent),inset 0 0 12px color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 8%,transparent)!important;transition:border-color .8s ease,box-shadow .8s ease!important}
-html body #sakBottomHolidayCountdowns .sak-festival-title,html body #sakBottomHolidayCountdowns .sak-festival-unit b{color:var(--sak-countdown-accent,#39f5d0)!important;text-shadow:0 0 7px color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 55%,transparent)!important;transition:color .8s ease,text-shadow .8s ease!important}
-html body #sakBottomHolidayCountdowns .sak-festival-unit{border-color:color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 42%,transparent)!important;transition:border-color .8s ease!important}
-</style>
-
-
-
-<!-- SAKAKER COUNTDOWN FULL COLOR SYNC WITH DIGITAL CLOCK 2026-12-13 -->
-<style id="sakaker-countdown-full-color-sync">
-html body #sakBottomHolidayCountdowns .sak-festival{
- border-color:var(--sak-countdown-accent,#39f5d0)!important;
- box-shadow:0 0 12px color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 30%,transparent),inset 0 0 14px color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 10%,transparent)!important;
- transition:border-color .8s ease,box-shadow .8s ease,background .8s ease!important;
-}
-html body #sakBottomHolidayCountdowns .sak-festival-title,
-html body #sakBottomHolidayCountdowns .sak-festival-unit,
-html body #sakBottomHolidayCountdowns .sak-festival-unit b,
-html body #sakBottomHolidayCountdowns .sak-festival-unit small{
- color:var(--sak-countdown-accent,#39f5d0)!important;
- text-shadow:0 0 7px color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 65%,transparent)!important;
- transition:color .8s ease,text-shadow .8s ease!important;
-}
-html body #sakBottomHolidayCountdowns .sak-festival-unit{
- border-color:color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 72%,transparent)!important;
- background:color-mix(in srgb,var(--sak-countdown-accent,#39f5d0) 9%,rgba(0,8,16,.78))!important;
-}
-</style>
 
 
 
@@ -46807,7 +46609,6 @@ html body #sakPianoPlayHint{
   clearTimeout(timer);
   if(document.hidden)return;
   const now=Date.now(),color=colors[Math.floor(now/60000)%colors.length];
-  apply(document.documentElement,'--sak-countdown-accent',color);
   apply(document.getElementById('sakakerWatermarkClock'),'--sak-clock-accent',color);
   apply(document.getElementById('sakPianoPlayHint'),'--sak-piano-accent',color);
   timer=setTimeout(sync,60000-now%60000+20);

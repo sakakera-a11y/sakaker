@@ -87,7 +87,7 @@ try {
       },null,{timeout:15000});
       const initialTitleState=await titleState();
       row.siteOnlyHiddenAtLogin=await page.evaluate(()=>{
-        const ids=['sakMediaLibraryButton','sakBottomHolidayCountdowns','sakSiteVideoPreview','sakAcademyLauncher','sakNewYearCorner'];
+        const ids=['sakMediaLibraryButton','sakSiteVideoPreview','sakAcademyLauncher'];
         const station=document.getElementById('sakEmeraldChessIcon');
         if(station && getComputedStyle(station).display!=='none')return false;
         return ids.every(id=>{const e=document.getElementById(id);return !!e&&getComputedStyle(e).display==='none'&&!e.closest('#loginOverlay');});
@@ -180,16 +180,16 @@ try {
         const get=id=>document.getElementById(id);
         const rect=id=>get(id)?.getBoundingClientRect();
         const visible=id=>{const e=get(id),r=rect(id);return !!e&&r.width>0&&r.height>0&&getComputedStyle(e).visibility==='visible'&&getComputedStyle(e).display!=='none'&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1;};
-        const m=rect('sakMediaLibraryButton'),lang=rect('siteLangToggle'),a=rect('sakAcademyLauncher'),v=rect('sakSiteVideoPreview'),d=rect('sakakerDockReopenButton'),year=rect('sakNewYearCountdown');
-        if(!m||!lang||!a||!v||!d||!year)return {ok:false};
+        const m=rect('sakMediaLibraryButton'),lang=rect('siteLangToggle'),a=rect('sakAcademyLauncher'),v=rect('sakSiteVideoPreview'),d=rect('sakakerDockReopenButton');
+        if(!m||!lang||!a||!v||!d)return {ok:false};
         const circle=get('sakSiteVideoPreview').querySelector('.video-circle'),style=circle&&getComputedStyle(circle);
         const media=visible('sakMediaLibraryButton')&&get('sakMediaLibraryButton').parentElement?.id==='sakakerTopTools'&&m.left>=lang.right&&m.left-lang.right<=12&&Math.abs(m.top+m.height/2-lang.top-lang.height/2)<=2;
         const video=visible('sakSiteVideoPreview')&&Math.abs(v.left+v.width/2-document.documentElement.clientWidth/2)<=1&&v.top>=12&&v.top<innerHeight/3&&(!d.height||v.left>=d.right||v.right<=d.left||v.top>=d.bottom||v.bottom<=d.top)&&v.left>=12&&v.right<=document.documentElement.clientWidth-12&&v.bottom<=document.documentElement.clientHeight-12&&Math.abs(circle.offsetWidth/circle.offsetHeight-16/9)<.035&&style?.clipPath==='none'&&style?.borderRadius==='12px';
-        const c=rect('sakakerVisitorCounter'),n=rect('sakNewYearCorner'),l=rect('loginCopyright');
-        const countdowns=!get('sakChristmasCountdown')&&!!n&&visible('sakNewYearCountdown')&&get('sakNewYearCorner').querySelectorAll('.sak-festival').length===1&&Math.abs(year.left-n.left)<=1&&Math.abs(year.right-n.right)<=1;
-        const newYear=!!c&&!!n&&visible('sakNewYearCorner')&&visible('sakakerVisitorCounter')&&Math.abs(n.right-c.right)<=1&&n.top-c.bottom>=5&&n.top-c.bottom<=8&&!!get('sakNewYearCountdown')?.closest('#sakNewYearCorner');
-        const logo=!!l&&visible('loginCopyright')&&l.left<=3&&l.bottom>=innerHeight-12&&(l.right<=year.left||l.top-year.bottom>=4)&&l.right<=innerWidth/2;
-        return {ok:media&&video&&countdowns&&newYear&&logo,checks:{media,video,countdowns,newYear,logo},footer:[l?.x,l?.y,l?.width,l?.height],counter:[c?.x,c?.y,c?.width,c?.height],newYear:[n?.x,n?.y,n?.width,n?.height],media:[m.x,m.y,m.width,m.height],video:[v.x,v.y,v.width,v.height],countdowns:[year.x,year.y,year.width,year.height],dock:[d.x,d.y,d.width,d.height]};
+        const c=rect('sakakerVisitorCounter'),l=rect('loginCopyright');
+        const seasonalRemoved=!document.querySelector('#sakChristmasCountdown,#sakNewYearCountdown,#sakNewYearCorner,#sakakerNewYearGreeting,.sak-festival');
+        const visitor=!!c&&visible('sakakerVisitorCounter');
+        const logo=!!c&&!!l&&visible('loginCopyright')&&l.left<=3&&l.bottom>=innerHeight-12&&(l.right<=c.left||l.top-c.bottom>=4)&&l.right<=innerWidth/2;
+        return {ok:media&&video&&seasonalRemoved&&visitor&&logo,checks:{media,video,seasonalRemoved,visitor,logo},footer:[l?.x,l?.y,l?.width,l?.height],counter:[c?.x,c?.y,c?.width,c?.height],media:[m.x,m.y,m.width,m.height],video:[v.x,v.y,v.width,v.height],dock:[d.x,d.y,d.width,d.height]};
       });
       await page.locator('#sakMediaLibraryButton').click({timeout:8000});
       row.siteMediaDialogOpens=await page.locator('#sakMediaLibraryDialog[open]').isVisible();
@@ -291,13 +291,7 @@ try {
         await page.locator('#sakakerAIToolsModal .sakaker-ai-tools-close').click({timeout:5000});
         await page.locator('#sakakerAIToolsModal').waitFor({state:'hidden',timeout:5000});
       }
-      row.clearTimers=await page.evaluate(()=>!document.getElementById('sakChristmasCountdown')&&['sakNewYearCountdown'].every(id=>{
-        const card=document.getElementById(id);
-        return card&&[card,...card.querySelectorAll('.sak-festival-unit')].every(el=>{
-          const s=getComputedStyle(el);
-          return s.backgroundImage==='none'&&s.backgroundColor==='rgba(0, 0, 0, 0)';
-        });
-      }));
+      row.clearTimers=await page.evaluate(()=>!document.querySelector('#sakChristmasCountdown,#sakNewYearCountdown,#sakakerNewYearGreeting,.sak-festival'));
 
       const dockClose = page.locator("#sakakerDockCloseButton");
       row.dockCloseButtonVisible = await dockClose.isVisible().catch(() => false);
@@ -649,7 +643,7 @@ try {
       if (!row.loginTitleRemoved) addFailure(row,"login lock/title remains visible or controls are missing");
       if(!row.loginStartup) addFailure(row,"hidden video or checkout SDK loaded before login, or login startup geometry/CLS failed");
       if(!row.emeraldLoginPanel) addFailure(row,"Emerald login panel colors, sizing or control accessibility failed");
-      if(!row.siteOnlyHiddenAtLogin||!row.siteOnlyPlacement?.ok||!row.siteMediaDialogOpens||!row.siteMediaDialogCloses)addFailure(row,"site-only media/countdown/video placement or dialog interaction failed");
+      if(!row.siteOnlyHiddenAtLogin||!row.siteOnlyPlacement?.ok||!row.siteMediaDialogOpens||!row.siteMediaDialogCloses)addFailure(row,"site-only media/visitor/video placement or dialog interaction failed");
       if (!row.loginNatureBackground?.ok||([390,1366].includes(width)&&!row.loginNatureBackground.reducedMotion)) addFailure(row,"responsive animated castle background, reduced motion or sizing failed");
       if (row.layout.documentWidth > width + 1) addFailure(row, "horizontal overflow");
       if (!row.registry.exists || row.registry.live !== "top" || row.registry.videoLibrary !== "index" || row.registry.creative !== "index" || row.registry.facebook !== "index" || row.registry.ship !== "index" || row.registry.football !== "station") addFailure(row, "launcher registry is missing or misclassified");
@@ -659,7 +653,7 @@ try {
       if (!row.videoLibraryUnified||!row.videoLibraryBackToSections||JSON.stringify(row.mediaSectionKeys)!==JSON.stringify(["movies","umm-kulthum","video-library"])) addFailure(row, "unified castle media sections or redundant dock icon failed");
       if (!row.libraryOpenedByKeyboard || !row.libraryClosedAndFocusRestored) addFailure(row, "video library keyboard/open/close interaction failed");
       if (!row.trioOpen||!row.trioClosed||!row.trioReopened||!row.trioEscape) addFailure(row,"Dock tools visibility, order or hit testing failed");
-      if (!row.clearTimers) addFailure(row,"Countdown backgrounds must be transparent");
+      if (!row.clearTimers) addFailure(row,"Seasonal timers and greeting must stay removed");
       if(!row.layout.standaloneFootballAbsent)addFailure(row,"Standalone football icon returned");
       if (!row.dockTargets.count) addFailure(row, "no visible dock targets found");
       if (!row.compactDock?.inViewport || row.compactDock.columns<3 || row.compactDock.gap>6 || row.compactDock.rowGap>6) addFailure(row,"compact dock layout failed");
