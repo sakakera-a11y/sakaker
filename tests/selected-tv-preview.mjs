@@ -6,28 +6,37 @@ const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const extract=(tag,id)=>html.match(new RegExp('<'+tag+' id="'+id+'">[\\s\\S]*?<\\/'+tag+'>'))[0];
 const previewMarkup=html.slice(html.indexOf('<div id="sakSiteVideoPreview"'),html.indexOf('<div id="videoBoxFixed">'));
 const fixture='<!doctype html><html lang="en"><head><meta charset="utf-8">'+extract('style','sakaker-global-live-directory-final')+extract('style','sak-site-only-media-countdowns-video')+extract('style','sak-tv-numeric-tuner-style')+'<style>body{margin:0;background:#eee}#livePopup{display:none}body.locked #sakSiteVideoPreview{display:none!important}</style></head><body class="locked"><button id="liveFlasher">Live</button>'+previewMarkup+'<div id="livePopup"><div id="liveVideosContainer"></div></div>'+extract('script','sakaker-global-live-directory-js')+extract('script','sakaker-site-channel-circle-positioner')+'</body></html>';
-// Inspect only public catalogue metadata, never request any broadcast.
 {
- const rows=await (await fetch('https://dearbulut.github.io/iptv/api/v1/channels.json',{signal:AbortSignal.timeout(45000)})).json();
- const hostname=u=>{try{return new URL(u).hostname.replace(/^www\\./,'')}catch{return ''}};
- const fields=Object.keys(rows[0]);
- const domains=new Map(),owners=new Map(),groups=new Map();
- for(const row of rows){
-  const hosts=[...new Set((row.streams||[]).map(s=>hostname(s.url)).filter(Boolean))];
-  const owner=(row.owners||[]).join('|')||row.network||'';
-  for(const h of hosts)domains.set(h,(domains.get(h)||0)+1);
-  if(owner)owners.set(owner,(owners.get(owner)||0)+1);
-  let group=hosts.join(',')||'-';
-  if(!groups.has(group))groups.set(group,[]);
-  groups.get(group).push(row.id);
+  // Apply terms to the supplying service, not to every channel with a similar name.
+  function restrictedFeed(host){
+    return /(^|\.)(?:klowdtv\.com|antenaplay\.ro|xumo\.(?:com|tv)|tubi\.(?:tv|io)|tubitv\.com|plex\.tv|digionline\.ro|filmboxplus\.(?:stream|com)|filmandarts\.tv|fifa\.com|shahid\.(?:net|mbc\.net)|aljazeera\.(?:net|com)|euronews\.com|foxnews\.com|aloula\.sba\.sa|fast\.nbcuni\.com)$/i.test(host) ||
+      /^(?:shd-(?:amg-fast|gcp-live)\.edgenextcdn\.net|cdn-euronews\.akamaized\.net|live-hls-[\w-]+\.(?:getaj\.net|thehlive\.com))$/i.test(host) ||
+      /(?:^|[.-])(?:xumo|plex)(?:[.-][a-z0-9.-]*)?\.(?:amagi\.tv|wurl\.tv|otteravision\.com)$/i.test(host);
+  }
+
+ const base='https://dearbulut.github.io/iptv/api/v1/';
+ const [rows,search]=await Promise.all(['channels.json','search.json'].map(async name=>(await fetch(base+name,{signal:AbortSignal.timeout(45000)})).json()));
+ const ids=new Set(search.channels.map(r=>r[search.fields.indexOf('id')]));
+ const blocked=[],mixed=[],redirects={},byHost={};let total=0,noSources=0,matched=0;
+ for(const ch of rows){
+  if(!ids.has(ch.id))continue;
+  matched++;
+  if(!ch.streams?.length){noSources++;continue}
+  let restricted=0,pluto=0;
+  for(const s of ch.streams){
+   total++;
+   try{
+    const {hostname:host,pathname:path}=new URL(s.url);
+    if(host==='jmp2.uk'){const prefix=path.match(/^\/(\w{1,12})-/)?.[1]||'other';redirects[prefix]=(redirects[prefix]||0)+1}
+    if(host==='jmp2.uk'&&path.startsWith('/plu-')||/(^|\.)pluto\.tv$/.test(host)||path.includes('/plutotv/'))pluto++;
+    else if(restrictedFeed(host)){restricted++;byHost[host]=(byHost[host]||0)+1}
+   }catch{}
+  }
+  if(restricted)(restricted+pluto===ch.streams.length?blocked:mixed).push(ch.id);
  }
- const top=m=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,120);
- console.log('SUMMARY '+JSON.stringify([rows.length,fields,domains.size,owners.size,rows.filter(x=>!x.streams?.length).length]));
- console.log('TOPHOSTS '+JSON.stringify(top(domains)));
- console.log('TOPOWNERS '+JSON.stringify(top(owners)));
- const records=[];
- for(const [hosts,ids] of groups)for(let i=0;i<ids.length;i+=100)records.push([hosts,ids.slice(i,i+100)]);
- for(let i=0;i<records.length;i+=12)console.log('CATROWS '+JSON.stringify(records.slice(i,i+12)));
+ console.log('RXSTAT '+JSON.stringify({total,noSources,matched,search:ids.size,fields:search.fields,redirects,blocked:blocked.length,mixed:mixed.length,restrictedCount:Object.values(byHost).reduce((a,b)=>a+b,0)}));
+ console.log('RXBLOCK '+JSON.stringify(blocked));
+ console.log('RXMIX '+JSON.stringify(mixed));
 }
 const browser=await chromium.launch({headless:true});
 try{
