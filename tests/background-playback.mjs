@@ -156,4 +156,62 @@ try{
      console.log('PASS live player',mode,'fallback, frames, pause, stall recovery, switch and close');
    }finally{await p.close()}
  }
+ const css=html.match(/<style[^>]*>[\s\S]*?<\/style>/gi).filter(l=>l.includes('sakGlobalVideoWrap')||l.includes('sakSiteVideoPreview#sakSiteVideoPreview')).join('');
+ const icon=html.slice(html.indexOf('<div id="sakSiteVideoPreview"'),html.indexOf('<div id="videoBoxFixed">'));
+ const chrome=await chromium.launch({channel:'chrome',headless:true});
+ const feeds={3:'https://jmp2.uk/plu-5d2c571faeb3e2738ae27933.m3u8',4:'https://jmp2.uk/plu-662a69daa0a74e00087a1c72.m3u8',5:'https://jmp2.uk/plu-5ca525b650be2571e3943c63.m3u8',9:'https://bbc-antiquesroadshowuk-1-us.roku.wurl.tv/playlist.m3u8'};
+ async function trial(n,mobile,typed,link,kind){
+   const p=await chrome.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile});
+   try{
+    const cd=await p.context().newCDPSession(p);
+    await cd.send('Media.enable');
+    const issues=new Set();
+    await cd.send('Network.enable');
+    cd.on('Network.loadingFailed',e=>issues.add(e.corsErrorStatus?.corsError||e.errorText));
+    const url='https://sakaker.co/preview-fixture';
+    await p.route(url,r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">'+css+'<body>'+icon+'<button style="position:fixed;top:0;left:0;z-index:2147483647">Tune</button></body>'}));
+    await p.goto(url);
+    await p.addScriptTag({url:typed?'https://cdn.jsdelivr.net/npm/shaka-player@4.12.8/dist/shaka-player.compiled.js':'https://cdn.jsdelivr.net/npm/video.js@8.23.4/dist/video.min.js'});
+    await p.evaluate(async ({link,typed})=>{
+      const holder=document.querySelector('#sakSiteVideoPreview .video-circle');
+      const v=document.createElement('video');v.id='sakGlobalVideo';v.muted=true;v.playsInline=true;v.controls=true;
+      holder.replaceChildren(v);
+      for(let el=v;el&&el!==document.body;el=el.parentElement){el.hidden=false;el.style.setProperty('display','block','important');el.style.setProperty('visibility','visible','important');el.style.setProperty('opacity','1','important')}
+      let player;
+      if(typed){
+        shaka.polyfill.installAll();
+        player=new shaka.Player();
+        await player.attach(v);
+        player.configure({manifest:{retryParameters:{maxAttempts:2}},streaming:{preferNativeHls:false}});
+        player.addEventListener('error',e=>window.playError=e.detail.code);
+      }else{
+        player=videojs(v,{controls:false,muted:true,html5:{vhs:{overrideNative:true},nativeAudioTracks:false,nativeVideoTracks:false}});
+        player.on('error',()=>window.playError=player.error()?.code);
+      }
+      document.querySelector('body>button:last-of-type').onclick=async()=>{
+       try{
+        if(typed){await player.load(link,null,'application/x-mpegURL');await v.play()}
+        else{player.src({type:'application/x-mpegURL',src:link});await player.play()}
+       }catch(e){window.playError=e.code||e.name}
+      };
+    },{link,typed});
+    await p.getByText('Tune',{exact:true}).click({timeout:4000});
+    await p.waitForFunction(()=>{const v=document.querySelector('#sakSiteVideoPreview .video-circle video');return window.playError||v.error||v.currentTime>7&&v.getVideoPlaybackQuality().totalVideoFrames>80},null,{timeout:21000}).catch(()=>{});
+    const state=await p.evaluate(()=>{const v=document.querySelector('#sakSiteVideoPreview .video-circle video');return [v.currentTime,v.videoWidth,v.getVideoPlaybackQuality().totalVideoFrames,v.error?.code,window.playError,v.getBoundingClientRect().width]});
+    console.log('BEN_TEST',n,mobile?'phone':'desktop',typed?'Shaka':'VideoJS',kind,JSON.stringify(state),JSON.stringify([...issues].slice(-4)));
+    if(state[2]>80&&!mobile){const thumb=await p.locator('#sakSiteVideoPreview .video-circle video').screenshot({type:'jpeg',quality:45,timeout:2500});console.log('BEN_THUMB',n,typed,thumb.toString('base64'))}
+   }catch(e){console.log('BEN_EXCEPTION',n,e.name,e.message.split('http')[0].split('\\n')[0].slice(0,90))}
+   finally{await p.close()}
+ }
+ for(const [n,source] of Object.entries(feeds)){
+    const test=async(link,kind)=>Promise.all([false,true].flatMap(mobile=>[true,false].map(typed=>trial(n,mobile,typed,link,kind))));
+    await test(source,'public');
+    if(n==='9')continue;
+    try{
+      const r=await fetch(source,{redirect:'manual',signal:AbortSignal.timeout(10000)});
+      const target=new URL(r.headers.get('location'));
+      if(target.origin==='https://ipv4.pluto.tv'&&target.pathname.includes(source.slice(-29,-5)))await test(target.href,'destination');
+    }catch(e){console.log('BEN_EXCEPTION',n,e.name)}
+ }
+ await chrome.close();
 }finally{await browser.close()}
