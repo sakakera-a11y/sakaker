@@ -22,7 +22,11 @@ export async function onRequestGet({request}){
     }
     const playlist=await fetch(target.href,{redirect:'manual',signal:controller.signal});
     const status=playlist.status,cors=playlist.headers.get('access-control-allow-origin');
-    if(!playlist.ok)return reply(200,{status,cors});
+    if(!playlist.ok){
+      const msg=(await playlist.text()).slice(0,1500);
+      const categories=msg.match(/(missing|invalid|signature|expired|jwt|session|country|geographic|region|client|token|parameter|device|request|user.agent|ip.address|channel|not.available|blocked|not.allowed|forbidden|geo|origin|referer|malformed|bad request|unauthorized|server|timestamp|not found|header|encoding|not supported)/gi);
+      return reply(200,{status,cors,categories,type:playlist.headers.get('content-type')});
+    }
     const body=await playlist.text();
     const variants=body.split(/\r?\n/).filter(s=>s&&!s.startsWith('#'));
     const info=lines=>[...new Set(lines.map(line=>new URL(line,target).hostname))];
