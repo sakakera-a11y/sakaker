@@ -23307,6 +23307,18 @@ html body #sakGlobalStreamDetails{
           }
         );
 
+      const tv=document.documentElement.hasAttribute('data-sak-tv');
+      const plutoBrowser=!tv && isPluto(ch);
+      if(plutoBrowser && sorted.some(s=>plutoLink(s.url))){
+        // Prefer same-channel direct feeds. Preserve the directory's ordering
+        // within each group and never promote a blocked or unusable stream.
+        const priority=s=>{
+          if(!usable(s))return 3;
+          if(/^(blocked|offline)$/i.test(s.health?.status||''))return 2;
+          return plutoLink(s.url) ? 1 : 0;
+        };
+        sorted.sort((a,b)=>priority(a)-priority(b));
+      }
       const stream = sorted[0];
       if(!stream){
         message.textContent = isEn() ? 'No playable stream URL.' : 'لا يوجد رابط بث صالح.';
@@ -23444,8 +23456,15 @@ html body #sakGlobalStreamDetails{
       }
 
       // Serial retries, bounded to this channel and cancelled on retune/logout.
-      const choices=[...new Set(sorted.filter(usable).map(s=>s.url))].slice(0,3);
-      const tv=document.documentElement.hasAttribute('data-sak-tv');
+      const sources=[...new Set(sorted.filter(usable).map(s=>s.url))];
+      const choices=sources.slice(0,3);
+      if(plutoBrowser){
+        // Exhaust further direct alternatives once, without parallel requests.
+        for(const source of sources.slice(3)){
+          if(choices.length>=8)break;
+          if(!plutoLink(source))choices.push(source);
+        }
+      }
       let attempt=0, retries=0;
       function startSource(){
         if(!active())return;
@@ -23513,7 +23532,7 @@ html body #sakGlobalStreamDetails{
           if(suspended()){pendingFailure=true;return}
           cleanup();
           if(browserPluto)offerPlutoOptions(url);
-          if(attempt<choices.length){
+          if(attempt<(retries ? Math.min(3,choices.length) : choices.length)){
             info.textContent=countryName(ch.country);
             details.textContent=(isEn()?'Alternate source ':'مصدر بديل ')+attempt;
             startSource();
