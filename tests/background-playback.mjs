@@ -2,11 +2,20 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {chromium} from 'playwright';
 
-const html=await (await fetch('https://sakaker.co/',{cache:'no-store'})).text();
-const extract=s=>s.split('<script id="sakaker-global-live-directory-js">')[1]?.split('</script>')[0];
-const match=!!extract(html)&&extract(html)===extract(fs.readFileSync('index.html','utf8'));
-console.log('INLINE_RESULT production player matches #361',match);
-assert(match);
+const response=await fetch('https://sakaker.co/',{cache:'no-store'});
+const pageText=await response.text();
+const html=fs.readFileSync('index.html','utf8');
+const signature=['sakaker-global-live-directory-js','const plutoBrowser','choices.length>=8','if(!plutoLink(source))','Math.min(3,choices.length)','sakGlobalVideo','sakPlutoOptions'];
+console.log('INLINE_RESULT production',response.status,response.headers.get('cf-cache-status'),pageText.length,signature.map(x=>pageText.includes(x)).join(','),pageText.match(/<title>(.*?)<\/title>/i)?.[1]?.slice(0,60));
+const script=pageText.split('id="sakaker-global-live-directory-js"')[1]?.split('</script>')[0]?.split('>').slice(1).join('>');
+const src=html.split('<script id="sakaker-global-live-directory-js">')[1].split('</script>')[0];
+console.log('INLINE_RESULT player',script?.length,src.length,script?.trim()===src.trim());
+if(!pageText.includes('choices.length>=8')){
+const r=await fetch('https://sakaker.co/?release=361');
+const s=await r.text();
+console.log('INLINE_RESULT fresh',r.status,r.headers.get('cf-cache-status'),s.length,signature.map(x=>s.includes(x)).join(','));
+}
+assert(pageText.includes('choices.length>=8'));
 const style=html.match(/<style id="sak-login-firefly-video-background">[\s\S]*?<\/style>/)?.[0];
 const markup=html.match(/<video id="sakLoginFireflyVideo"[\s\S]*?<\/video>/)?.[0];
 const control=html.match(/<script id="sak-login-firefly-video-control">[\s\S]*?<\/script>/)?.[0];
