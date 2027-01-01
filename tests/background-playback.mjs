@@ -136,7 +136,7 @@ try{
  const originPreview='https://sakaker.co';
  const base='https://dearbulut.github.io/iptv/api/v1/';
  const data=await (await fetch(base+'search.json')).json();
- const details={};
+ const details={},candidates=[];
  async function runPreview(mode,name,url){
    const mobile=mode==='phone';
    const p=await chrome.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile});
@@ -160,18 +160,34 @@ try{
     await p.goto(originPreview+'/preview-fixture');
     if(name!=='control')await p.addScriptTag({url:'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js'});
     await p.addScriptTag({content:directory.replace(/\}\)\(\);\s*$/,
-      'window.liveTest={openGlobalChannel,closePlayer,set(data){fieldIndex={};data.fields.forEach((key,i)=>fieldIndex[key]=i);allRows=data.channels.map(rowObject);directoryReady=true;rebuildNumbering();return numberedRows.filter(ch=>ch&&isPluto(ch)).map(ch=>[numberedRows.indexOf(ch)+1,ch.id,ch.name,ch.streams])},play(n){return openGlobalChannel(numberedRows[n-1])}};})();')});
+      'window.liveTest={openGlobalChannel,closePlayer,set(data){fieldIndex={};data.fields.forEach((key,i)=>fieldIndex[key]=i);allRows=data.channels.map(rowObject);directoryReady=true;rebuildNumbering();return numberedRows.filter(isPluto).map(ch=>[numberedRows.indexOf(ch)+1,ch.id,ch.name,ch.streams])},play(n){return openGlobalChannel(numberedRows[n-1])}};})();')});
     const rows=await p.evaluate(data=>liveTest.set(data),data);
     if(name==='index'){
       console.log('DIRECTORY',rows.length,JSON.stringify(rows.slice(0,12)));
-      const work=rows.filter(r=>r[0]<=14||r[3]>1);
+      const work=rows.slice();
+      const alt=await (await fetch('https://iptv-org.github.io/api/streams.json')).json();
+      const group=new Map();
+      for(const s of alt)if(s.channel && !s.referrer && !s.user_agent && /^https:\/\//.test(s.url) && !/jmp2\.uk|pluto\.tv|plutotv\.net/.test(s.url) && /\.m3u8/i.test(s.url)){
+        if(!group.has(s.channel))group.set(s.channel,[]);
+        group.get(s.channel).push(s.url);
+      }
       await Promise.all([1,2,3,4].map(async()=>{
         while(work.length){
          const [n,id]=work.shift();
          try{
           const d=await (await fetch(base+'channels/'+encodeURIComponent(id)+'.json')).json();
           details[n]=d;
-          console.log('DETAIL',n,id,JSON.stringify(d.streams.map(s=>[new URL(s.url).hostname,new URL(s.url).pathname.slice(0,108),s.browser_playable,s.health?.status,s.rank,s.browser_blocker])).slice(0,720));
+          const direct=s=>s.browser_playable!==false&&!s.browser_blocker&&!s.referrer&&!s.user_agent&&/^https:/.test(s.url)&&!/jmp2\.uk|pluto\.tv/.test(s.url);
+          if(d.streams.some(s=>s.url.includes('jmp2.uk/plu-'))){
+             const newUrls=(group.get(id)||[]).filter(u=>!d.streams.some(s=>s.url===u));
+             const count=d.streams.filter(direct).length;
+             console.log('COUNT',n,id,count,newUrls.length);
+             if(newUrls.length&&!count){
+               console.log('CANDIDATE',n,id,JSON.stringify(newUrls.map(u=>new URL(u).hostname)));
+               candidates.push(n);
+               d.streams=newUrls.map(url=>({url}));
+             }
+          }
          }catch{console.log('DETAIL_FAIL',n)}
         }
       }));
@@ -188,14 +204,14 @@ try{
         return {w:r.width,h:r.height,visible:getComputedStyle(v).visibility==='visible'&&r.width>0&&r.height>0,muted:v.muted,time:v.currentTime,frames:v.getVideoPlaybackQuality().totalVideoFrames,videoWidth:v.videoWidth,error:v.error?.code,h264:v.canPlayType('video/mp4; codecs="avc1.64001f"')};
       };
     },Number(name));
-    await p.waitForFunction(()=>readPreview().visible && readPreview().frames>1,null,{timeout:26000}).catch(()=>{});
+    await p.waitForFunction(()=>readPreview().visible && readPreview().frames>1,null,{timeout:11500}).catch(()=>{});
     const a=await p.evaluate(()=>readPreview());
     const samples=[];
-    if(a.frames>0)for(let i=0;i<4;i++){
+    if(a.frames>0)for(let i=0;i<2;i++){
       await p.waitForTimeout(5000);
       const preview=p.locator('#sakSiteVideoPreview .video-circle #sakGlobalVideo');
       const img=await preview.screenshot({timeout:3500});
-      if(i===2 && mode==='desktop'){
+      if(i===1 && mode==='desktop'){
         const thumb=await preview.screenshot({type:'jpeg',quality:48,timeout:3500});
         console.log('INLINE_THUMB','ch'+name,i,thumb.toString('base64'));
       }
@@ -218,7 +234,8 @@ try{
    finally{await p.close()}
  }
  await runPreview('desktop','index');
- for(const n of [9,12,4])await Promise.all(['phone','desktop'].map(mode=>runPreview(mode,n)));
+ console.log('CANDIDATES',candidates.length);
+ await Promise.all([1,2,3].map(async()=>{let n;while(n=candidates.shift())await runPreview('desktop',n)}));
  await chrome.close();
 }finally{await browser.close()}
 
