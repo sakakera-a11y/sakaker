@@ -151,6 +151,10 @@ try{
    const responses=[],errors=[];
    p.on('response',r=>{if(['xhr','fetch','media'].includes(r.request().resourceType()))responses.push(r.status())});
    p.on('requestfailed',r=>errors.push(r.failure()?.errorText?.split(' ')[0]));
+   const markers=new Set();
+   p.on('response',r=>{const path=new URL(r.url()).pathname;
+     for(const match of path.match(/slate|fallback|offline|unsupported|restricted|unavailable|channel-not|geo-block|bumpers|countdown/gi)||[])markers.add(match);
+   });
    p.on('pageerror',e=>errors.push(e.name));
    try{
     await p.route(origin+'/preview-fixture',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html lang="en"><meta name="viewport" content="width=device-width">'+css+'<body>'+icon+'<button id="liveFlasher"></button><div id="liveVideosContainer"></div></body></html>'}));
@@ -176,13 +180,17 @@ try{
         return {w:r.width,h:r.height,visible:getComputedStyle(v).visibility==='visible'&&r.width>0&&r.height>0,muted:v.muted,time:v.currentTime,frames:v.getVideoPlaybackQuality().totalVideoFrames,videoWidth:v.videoWidth,error:v.error?.code,h264:v.canPlayType('video/mp4; codecs="avc1.64001f"')};
       };
     },name);
-    await p.waitForFunction(()=>readPreview().frames>1,null,{timeout:21000}).catch(()=>{});
+    await p.waitForFunction(()=>readPreview().visible && readPreview().frames>1,null,{timeout:21000}).catch(()=>{});
     const a=await p.evaluate(()=>readPreview());
     const samples=[];
-    if(a.frames>0)for(let i=0;i<(name==='clasicas'?8:4);i++){
+    if(a.frames>0)for(let i=0;i<(name==='clasicas'?17:5);i++){
       await p.waitForTimeout(5000);
       const preview=p.locator('#sakSiteVideoPreview .video-circle #sakGlobalVideo');
       const img=await preview.screenshot({timeout:3500});
+      if(mode==='desktop' && [2,4,9,16].includes(i)){
+        const thumb=await preview.screenshot({type:'jpeg',quality:48,timeout:3500});
+        console.log('INLINE_THUMB',name,i,thumb.toString('base64'));
+      }
       const stats=await p.evaluate(async b64=>{
         const im=new Image();im.src='data:image/png;base64,'+b64;await im.decode();
         const ctx=document.createElement('canvas').getContext('2d');ctx.drawImage(im,0,0,64,36);
@@ -194,7 +202,7 @@ try{
       },img.toString('base64'));
       samples.push(stats);
     }
-    console.log('MOTION_RESULT',mode,name,JSON.stringify(samples));
+    console.log('MOTION_RESULT',mode,name,JSON.stringify([...markers]),JSON.stringify(samples));
     const b=await p.evaluate(()=>readPreview());
     const pass=a.visible&&b.visible&&b.muted&&b.time>a.time+1&&b.frames>a.frames&&b.videoWidth>0;
     console.log('INLINE_RESULT',mode,name,JSON.stringify({pass,a,b,responses:responses.slice(0,12),errors:errors.slice(0,5)}));
