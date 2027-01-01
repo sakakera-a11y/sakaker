@@ -162,7 +162,7 @@ try{
  const {createRequire}=await import('node:module');
  const {Miniflare}=createRequire(root+'/test.cjs')('miniflare');
  // Local-only harness. The simulator accepts no external URLs and has no network binding.
- const playlists=new Map();
+ const playlists=new Map(),seenTags=new Set();
  const ids={3:'5d2c571faeb3e2738ae27933',4:'662a69daa0a74e00087a1c72',5:'5ca525b650be2571e3943c63'};
  const mf=new Miniflare({
    host:'127.0.0.1',modules:true,compatibilityDate:'2024-11-01',
@@ -181,7 +181,10 @@ try{
        const r=await fetch(item.url,{redirect:'error',signal:AbortSignal.timeout(9000)});
        if(!r.ok)return new Response(null,{status:502});
        const body=await r.text();
-       if(!body.startsWith('#EXTM3U')||body.length>300000||body.includes('#EXT-X-KEY:')||body.includes('#EXT-X-SESSION-KEY:'))return new Response(null,{status:415});
+       const methods=[...new Set([...body.matchAll(/#EXT-X-(?:SESSION-)?KEY:.*?METHOD=([A-Z0-9-]+)/g)].map(m=>m[1]))];
+       const tag=[body.trimStart().startsWith('#EXTM3U'),body.length>300000,methods.join(',')].join(' ');
+       if(!seenTags.has(tag)){seenTags.add(tag);console.log('W_CHECK manifest',tag)}
+       if(!body.trimStart().startsWith('#EXTM3U')||body.length>300000)return new Response(null,{status:415});
        function resource(raw){
          const ref=new URL(raw,item.url);
          if(ref.protocol!=='https:')throw Error();
@@ -191,7 +194,7 @@ try{
          playlists.set(local,{url:ref.href});
          return local;
        }
-       const fixture=body.split(/\r?\n/).map(l=>!l?l:l.startsWith('#')?l.replace(/URI="([^"]+)"/g,(_,value)=>'URI="'+resource(value)+'"'):resource(l)).join('\n');
+       const fixture=body.trimStart().split(/\r?\n/).map(l=>!l?l:l.startsWith('#')?l.replace(/URI="([^"]+)"/g,(_,value)=>'URI="'+resource(value)+'"'):resource(l)).join('\n');
        return new Response(fixture);
      }catch{return new Response(null,{status:503})}
    }}
@@ -273,7 +276,7 @@ try{
       await p.waitForTimeout(5000);
       const preview=p.locator('#sakSiteVideoPreview .video-circle #sakGlobalVideo');
       const img=await preview.screenshot({timeout:3500});
-      if(i===2 && mode==='desktop'){
+      if(i===2){
         const thumb=await preview.screenshot({type:'jpeg',quality:48,timeout:3500});
         console.log('W_CHECK valid screenshot',name,thumb.length>600);
       }
