@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const html=fs.readFileSync(process.argv[2]||'index.html','utf8');
 const sw=fs.readFileSync(process.argv[3]||'sw.js','utf8');
 const script=id=>{const match=html.match(new RegExp('<script id="'+id+'">([\\s\\S]*?)<\\/script>'));assert(match,id);return match[1]};
-const ids=['sak-login-castle-motion','sakaker-watermark-clock-js','sak-celestial-countdown-js','sakCastleMediaColorTimer'];
+const ids=['sak-login-castle-motion','sakaker-watermark-clock-js','sakCastleMediaColorTimer'];
 for(const id of ids)new vm.Script(script(id));
 new vm.Script(sw);
 const cacheName=sw.match(/const CACHE = '(sakaker-static-v\d+-\d{8}-[a-z0-9-]+)'/);
@@ -68,8 +68,7 @@ for(const ext of ['js','css','mjs','json'])assert(headers.includes('/*.'+ext+'\n
 assert(headers.includes('/sw.js\n  ! Cache-Control\n  Cache-Control: no-cache, must-revalidate'));
 assert(!script('sakaker-watermark-clock-js').includes('setInterval'));
 assert(script('sakaker-watermark-clock-js').includes('label.data=value'));
-assert(script('sak-celestial-countdown-js').includes('el.firstChild.data=value'));
-assert(script('sak-celestial-countdown-js').includes("document.hidden||document.body.classList.contains('locked')"));
+assert(!html.includes('sak-celestial-countdown-js')&&!html.includes('sakakerNewYearGreeting'));
 assert(!script('sakCastleMediaColorTimer').includes('setInterval'));
 {
  let fetches=0,handler;const cached={id:'cached'},fresh=new Response('fresh',{headers:{'Cache-Control':'no-store'}});
@@ -157,7 +156,7 @@ assert(html.includes('window.sakLoadPayPalSDK=function()')&&html.includes('await
 assert(html.includes("media=\"print\" onload=\"this.media='all'\""));
 assert(fs.readFileSync('assets/live-media-refresh.js','utf8').includes("document.body?.classList.contains('locked')||scheduled"));
 assert(fs.readFileSync('assets/shopping/launcher.js','utf8').includes("queued||document.body.classList.contains('locked')"));
-console.log('PASS: responsive castle artwork, bounded image sizes, visibility/reduced motion, efficient clock/countdowns, and repeat-visit cache');
+console.log('PASS: responsive castle artwork, bounded image sizes, visibility/reduced motion, efficient clock, and repeat-visit cache');
 
 // The existing gold hint must have its final geometry in the head, not after the body.
 assert(html.indexOf('id="sak-login-gold-message-at-brand-position-20261225"')<html.indexOf('</head>'));
