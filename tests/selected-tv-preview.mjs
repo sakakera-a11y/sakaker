@@ -9,13 +9,13 @@ const fixture='<!doctype html><html lang="en"><head><meta charset="utf-8">'+extr
 const browser=await chromium.launch({headless:true});
 try{
  // Exercise the real numbering and lookup map with a deterministic catalogue.
- const featured=["FicomChannel.id","FieriTv.al","FIFAPlus.uk","FIFAPlusWomen.uk","FightNetwork.ca","FightBox.nl","FilmArts.ar","FilmCafe.hu","FilmNow.ro","FILMBOXPlusComedy.pl","FILMBOXPlusFestival.pl","FILMBOXPlusHits.pl","FILMBOXPlusLoveCrime.pl","FILMBOXPlusOne.pl","Filmex.mx","FilmexClasico.mx","FilmRiseAnime.us","FilmRiseClassicTV.us","FilmRiseForensicFiles.us","FilmRiseWestern.us","FilmUADrama.ua"];
+ const featured=["FicomChannel.id","FieriTv.al","FIFAPlus.uk","FIFAPlusWomen.uk","FightNetwork.ca","FightBox.nl","FilmArts.ar","FilmCafe.hu","FilmNow.ro","FILMBOXPlusComedy.pl","FILMBOXPlusFestival.pl","FILMBOXPlusHits.pl","FILMBOXPlusLoveCrime.pl","FILMBOXPlusOne.pl","FilmRiseAnime.us","FilmRiseClassicTV.us","FilmRiseForensicFiles.us","FilmRiseWestern.us","FilmUADrama.ua"];
  const middle=Array.from({length:1674},(_,i)=>'original-'+(i+3));
  for(const group of [featured,featured.slice(1).reverse()]){
   const page=await browser.newPage({serviceWorkers:'block'});
-  const source=['DW.de',...middle,...group,'Filstalwelle.de'];
+  const source=['DW.de','Filmex.mx','FilmexClasico.mx','AlJazeera.qa','MBC4.ae','Antena1.ro','AWE.us',...middle,...group,'Filstalwelle.de'];
   const expected=['DW.de',...featured.filter(id=>group.includes(id)),...middle,'Filstalwelle.de'];
-  const fixtureWithOrder=fixture.replace('    if(selectedChannel)selectedNumber=', '    window.testOrder=numberedRows.map(ch=>[ch.id,channelNumbers.get(ch.id)]); if(selectedChannel)selectedNumber=');
+  const fixtureWithOrder=fixture.replace('    if(selectedChannel)selectedNumber=', '    window.testExcluded=excludedSource; window.testOrder=numberedRows.map(ch=>[ch.id,channelNumbers.get(ch.id)]); if(selectedChannel)selectedNumber=');
   await page.route('**/*',r=>{
    const url=r.request().url();
    if(url.endsWith('/order.html'))return r.fulfill({contentType:'text/html;charset=utf-8',body:fixtureWithOrder});
@@ -26,6 +26,12 @@ try{
   await page.evaluate(()=>{document.body.classList.remove('locked');document.getElementById('liveFlasher').click()});
   await page.waitForFunction(()=>window.testOrder?.length>1,null,{timeout:8000});
   const order=await page.evaluate(()=>window.testOrder.slice(1));
+  const flags=await page.evaluate(()=>[
+   'filmex-filmex-xumo.amagi.tv','a-cdn.klowdtv.com','live.antenaplay.ro','shd-gcp-live.edgenextcdn.net',
+   'live-hls-web-aja.getaj.net','cdn-euronews.akamaized.net','cdn.tubitv.com','cdn.plex.tv.',
+   'xumo.com.example.org','notxumo.amagi.tv','other.amagi.tv','dwamdstream102.akamaized.net'
+  ].map(host=>window.testExcluded('https://'+host+'/stream.m3u8')));
+  assert.deepEqual(flags,[true,true,true,true,true,true,true,true,false,false,false,false]);
   assert.equal(order.length,expected.length);
   order.forEach(([id,n],i)=>{assert.equal(id,expected[i]);assert.equal(n,i+2)});
   console.log('PASS pinned order',group.length,order[0],order[1],order[group.length],order.at(-1));
@@ -62,6 +68,7 @@ try{
  await page.route('**/api/v1/index.json',r=>r.fulfill({json:{counts:{channels:3}}}));
  await page.route('**/api/v1/channels/*.json',r=>{details++;let id=r.request().url().match(/channels\/(.*)\.json/)[1];return r.fulfill({json:{streams:id==='24.sk'?[{url:'http://example.org/stvr.m3u8',browser_playable:false}]:id==='fail'?[]:[
    ...(id==='alpha'?[
+    {url:'https://a-cdn.klowdtv.com/restricted.webm',rank:999,health:{status:'online'}},
     {url:'http://invalid.example/blocked.m3u8',browser_playable:false,rank:100,health:{status:'online'}},
     {url:'http://127.0.0.1:9001/broken.webm',rank:90,health:{status:'online'}}
    ]:[]),
