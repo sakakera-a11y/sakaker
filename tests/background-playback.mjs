@@ -156,4 +156,147 @@ try{
      console.log('PASS live player',mode,'fallback, frames, pause, stall recovery, switch and close');
    }finally{await p.close()}
  }
+ const {execFileSync}=await import('node:child_process');
+ const root=fs.mkdtempSync('/tmp/sak-worker-test-');
+ execFileSync('npm',['install','--prefix',root,'--no-fund','--no-audit','miniflare@3'],{stdio:'inherit',timeout:75000});
+ const {createRequire}=await import('node:module');
+ const {Miniflare}=createRequire(root+'/test.cjs')('miniflare');
+ // Local-only harness. The simulator accepts no external URLs and has no network binding.
+ const playlists=new Map();
+ const ids={3:'5d2c571faeb3e2738ae27933',4:'662a69daa0a74e00087a1c72',5:'5ca525b650be2571e3943c63'};
+ const mf=new Miniflare({
+   host:'127.0.0.1',modules:true,compatibilityDate:'2024-11-01',
+   script:`export default {async fetch(req,env){
+      const u=new URL(req.url);
+      if(req.method!=='GET'||u.search||!u.pathname.startsWith('/test-only/'))return new Response(null,{status:404});
+      const r=await env.FIXTURE.fetch(req);
+      if(!r.ok)return r;
+      return new Response(r.body,{headers:{'Content-Type':'application/vnd.apple.mpegurl','Cache-Control':'private, no-store'}});
+   }}`,
+   serviceBindings:{FIXTURE:async req=>{
+     const path=new URL(req.url).pathname;
+     const item=playlists.get(path);
+     if(!item)return new Response(null,{status:404});
+     try{
+       const r=await fetch(item.url,{redirect:'error',signal:AbortSignal.timeout(9000)});
+       if(!r.ok)return new Response(null,{status:502});
+       const body=await r.text();
+       if(!body.startsWith('#EXTM3U')||body.length>300000||body.includes('#EXT-X-KEY:')||body.includes('#EXT-X-SESSION-KEY:'))return new Response(null,{status:415});
+       function resource(raw){
+         const ref=new URL(raw,item.url);
+         if(ref.protocol!=='https:')throw Error();
+         if(!item.master)return ref.href;
+         if(ref.hostname!=='ipv4.pluto.tv'||!ref.pathname.endsWith('.m3u8'))throw Error();
+         const local='/test-only/'+crypto.randomUUID()+'.m3u8';
+         playlists.set(local,{url:ref.href});
+         return local;
+       }
+       const fixture=body.split(/\r?\n/).map(l=>!l?l:l.startsWith('#')?l.replace(/URI="([^"]+)"/g,(_,value)=>'URI="'+resource(value)+'"'):resource(l)).join('\n');
+       return new Response(fixture);
+     }catch{return new Response(null,{status:503})}
+   }}
+ });
+ await mf.ready;
+ console.log('W_CHECK emulator ready');
+ const css=html.match(/<style[^>]*>[\s\S]*?<\/style>/gi).filter(l=>l.includes('sakGlobalVideoWrap')||l.includes('sakSiteVideoPreview#sakSiteVideoPreview')).join('');
+ const icon=html.slice(html.indexOf('<div id="sakSiteVideoPreview"'),html.indexOf('<div id="videoBoxFixed">'));
+ const id='662a69daa0a74e00087a1c72';
+ const chrome=await chromium.launch({channel:'chrome',headless:true});
+ const originPreview='https://sakaker.co';
+ const base='https://dearbulut.github.io/iptv/api/v1/';
+ const data=await (await fetch(base+'search.json')).json();
+ const details={};
+ async function runPreview(mode,name,url){
+   const mobile=mode==='phone';
+   const p=await chrome.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile});
+   const responses=[],errors=[];
+   const hosts=new Set();
+   p.on('response',r=>{if(['xhr','fetch','media'].includes(r.request().resourceType()))hosts.add(new URL(r.url()).hostname+' '+r.status())});
+   p.on('response',r=>{if(r.url().endsWith('/api/pluto-classics'))console.log('INLINE_API',mode,r.status(),r.headers()['content-type'])});
+   const cdp=await p.context().newCDPSession(p);
+   await cdp.send('Network.enable');
+   cdp.on('Network.loadingFailed',e=>errors.push([e.corsErrorStatus?.corsError,e.blockedReason,e.errorText]));
+   p.on('response',r=>{if(r.url().includes(id)) console.log('INLINE_HTTP',name,mode,new URL(r.url()).hostname,r.status(),r.headers()['access-control-allow-origin'])});
+   p.on('response',r=>{if(['xhr','fetch','media'].includes(r.request().resourceType()))responses.push(r.status())});
+   p.on('requestfailed',r=>errors.push(r.failure()?.errorText?.split(' ')[0]));
+   const markers=new Set();
+   p.on('response',r=>{const path=new URL(r.url()).pathname;
+     for(const match of path.match(/slate|fallback|offline|unsupported|restricted|unavailable|channel-not|geo-block|bumpers|countdown/gi)||[])markers.add(match);
+   });
+   p.on('pageerror',e=>errors.push(e.name));
+   try{
+    await p.route(originPreview+'/preview-fixture',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html lang="en"><meta name="viewport" content="width=device-width">'+css+'<body>'+icon+'<button id="liveFlasher"></button><div id="liveVideosContainer"></div></body></html>'}));
+    await p.goto(originPreview+'/preview-fixture');
+    if(name!=='control')await p.addScriptTag({url:'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js'});
+    await p.addScriptTag({content:directory.replace('!tv && plutoLink(url) &&','!tv && (url.includes("/test-only/") || plutoLink(url)) &&').replace(/\}\)\(\);\s*$/,
+      'window.liveTest={openGlobalChannel,closePlayer,set(data){fieldIndex={};data.fields.forEach((key,i)=>fieldIndex[key]=i);allRows=data.channels.map(rowObject);directoryReady=true;rebuildNumbering();return numberedRows.filter(isPluto).map(ch=>[numberedRows.indexOf(ch)+1,ch.id,ch.name,ch.streams])},play(n){return openGlobalChannel(numberedRows[n-1])}};})();')});
+    const rows=await p.evaluate(data=>liveTest.set(data),data);
+    if(name==='index'){
+      console.log('DIRECTORY',rows.length,JSON.stringify(rows.slice(0,12)));
+      for(const n of [3,4,5]){
+        if(rows.find(x=>x[0]===n)?.[1]!==({3:'5Cops.us',4:'PlutoTVTelenovelasClasicas.de',5:'80sRewind.us'})[n])continue;
+        const r=await fetch('https://jmp2.uk/plu-'+ids[n]+'.m3u8',{redirect:'manual'});
+        console.log('W_CHECK redirect',n,r.status);
+        if(!r.headers.has('location'))continue;
+        const target=new URL(r.headers.get('location'));
+        if(target.origin==='https://ipv4.pluto.tv'&&target.pathname.includes(ids[n]))details[n]=target.href;
+      }
+      return;
+    }
+    if(!details[name])return;
+    const path='/test-only/'+crypto.randomUUID()+'.m3u8';
+    playlists.set(path,{url:details[name],master:true});
+    const summary={calls:0,bytes:0,statuses:{}};
+    await p.route(originPreview+'/test-only/**',async route=>{
+      const r=await mf.dispatchFetch(route.request().url());
+      const body=await r.text();
+      summary.calls++;
+      summary.bytes+=body.length;
+      summary.statuses[r.status]=(summary.statuses[r.status]||0)+1;
+      await route.fulfill({status:r.status,body,contentType:'application/vnd.apple.mpegurl',headers:{'Cache-Control':'no-store'}});
+    });
+    await p.route(base+'channels/**',r=>r.fulfill({json:{streams:[{url:originPreview+path}]}}));
+    await p.evaluate(async n=>{
+      await liveTest.play(n);
+      liveTest.closePlayer(true);
+      window.readPreview=()=>{
+        const v=document.querySelector('#sakSiteVideoPreview .video-circle #sakGlobalVideo');
+        if(!v)return {missing:true};
+        const r=v.getBoundingClientRect();
+        return {w:r.width,h:r.height,visible:getComputedStyle(v).visibility==='visible'&&r.width>0&&r.height>0,muted:v.muted,time:v.currentTime,frames:v.getVideoPlaybackQuality().totalVideoFrames,videoWidth:v.videoWidth,error:v.error?.code,h264:v.canPlayType('video/mp4; codecs="avc1.64001f"')};
+      };
+    },Number(name));
+    await p.waitForFunction(()=>readPreview().visible && readPreview().frames>1,null,{timeout:26000}).catch(()=>{});
+    const a=await p.evaluate(()=>readPreview());
+    const samples=[];
+    if(a.frames>0)for(let i=0;i<4;i++){
+      await p.waitForTimeout(5000);
+      const preview=p.locator('#sakSiteVideoPreview .video-circle #sakGlobalVideo');
+      const img=await preview.screenshot({timeout:3500});
+      if(i===2 && mode==='desktop'){
+        const thumb=await preview.screenshot({type:'jpeg',quality:48,timeout:3500});
+        console.log('W_CHECK valid screenshot',name,thumb.length>600);
+      }
+      const stats=await p.evaluate(async b64=>{
+        const im=new Image();im.src='data:image/png;base64,'+b64;await im.decode();
+        const ctx=document.createElement('canvas').getContext('2d');ctx.drawImage(im,0,0,64,36);
+        const data=ctx.getImageData(0,0,64,36).data;
+        let diff=0;
+        if(window.previous)for(let n=0;n<data.length;n+=4)if(Math.abs(previous[n]-data[n])>18)diff++;
+        window.previous=data;
+        return [Math.round(readPreview().time),diff,document.getElementById('sakGlobalVideo').webkitAudioDecodedByteCount>0];
+      },img.toString('base64'));
+      samples.push(stats);
+    }
+    console.log('W_CHECK',mode,name,JSON.stringify(summary),JSON.stringify([...markers,...hosts]),JSON.stringify(samples));
+    const b=await p.evaluate(()=>readPreview());
+    const pass=a.visible&&b.visible&&b.muted&&b.time>a.time+1&&b.frames>a.frames&&b.videoWidth>0;
+    console.log('W_CHECK frames',mode,name,pass,b.frames,JSON.stringify(errors.slice(0,5)));
+   }catch(e){console.log('INLINE_EXCEPTION',mode,name,e.name,errors)}
+   finally{await p.close()}
+ }
+ await runPreview('desktop','index');
+ for(const n of [3,4,5])await Promise.all(['phone','desktop'].map(mode=>runPreview(mode,n)));
+ await chrome.close();await mf.dispose();
 }finally{await browser.close()}
+
