@@ -23447,7 +23447,25 @@ html body #sakGlobalStreamDetails{
       const choices=[...new Set(sorted.filter(usable).map(s=>s.url))].slice(0,3);
       const tv=document.documentElement.hasAttribute('data-sak-tv');
       let attempt=0, retries=0;
-      function startSource(){
+      const classics=!tv && ch.id==='PlutoTVTelenovelasClasicas.de' &&
+        choices[0]==='https://jmp2.uk/plu-662a69daa0a74e00087a1c72.m3u8';
+      // Try the resolved playlist first. Keep the public URL for retries and links.
+      async function resolveClassics(){
+        const controller=new AbortController();
+        const timer=setTimeout(()=>controller.abort(),6000);
+        cancelAttempt=()=>controller.abort();
+        try{
+          const response=await fetch('/api/pluto-classics',{
+            cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal
+          });
+          if(!response.ok)return;
+          const data=await response.json();
+          if(typeof data.url==='string' && data.url.startsWith(
+            'https://ipv4.pluto.tv/api/tn/video/playout/v2/stitch/hls/channel/662a69daa0a74e00087a1c72/master.m3u8?'
+          ))return data.url;
+        }catch(_){}finally{clearTimeout(timer)}
+      }
+      function startSource(resolved){
         if(!active())return;
         const url=choices[attempt++];
         const browserPluto=!tv && plutoLink(url);
@@ -23512,6 +23530,11 @@ html body #sakGlobalStreamDetails{
           if(!valid())return;
           if(suspended()){pendingFailure=true;return}
           cleanup();
+          if(resolved && !started){
+            attempt=0;
+            startSource();
+            return;
+          }
           if(browserPluto)offerPlutoOptions(url);
           if(attempt<choices.length){
             info.textContent=countryName(ch.country);
@@ -23550,9 +23573,9 @@ html body #sakGlobalStreamDetails{
           video.addEventListener('playing',playing);
           watch=setInterval(checkPicture,4000);
         }
-        playStream(url,message,valid,failed,tv,retries).catch(failed);
+        playStream(resolved || url,message,valid,failed,tv,retries).catch(failed);
       }
-      startSource();
+      startSource(classics ? await resolveClassics() : undefined);
 
     }catch(e){
       if(!active())return;
