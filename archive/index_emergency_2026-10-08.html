@@ -21334,7 +21334,10 @@ html body #sakGlobalStreamDetails{
       const script=document.createElement('script');
       script.src='/assets/tv-remote.js?v=20261230-1';
       script.onload=()=>{remote=script.installRemote({
-        el,digits,showControls,closeFullscreenTV,tuneNumber,stepChannel,isEn,
+        el,digits,showControls,closeFullscreenTV,stepChannel,isEn,
+        // Match the homepage form on first OK without changing directory or player shortcuts.
+        tuneNumber:value=>tuneNumber(value,introVisible()&&
+          !el('livePopup')?.getClientRects().length&&!el('sakGlobalPlayerOverlay')?.getClientRects().length),
         count:()=>directoryReady?numberedRows.length:Infinity,status:()=>tunerStatus,
         closeTV:playing=>{++tuneRequest;if(playing)closePlayer();else el('closePopup').click();}
       });};
