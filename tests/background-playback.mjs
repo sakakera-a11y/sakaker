@@ -174,7 +174,7 @@ try{
     await p.addScriptTag({url:typed?'https://cdn.jsdelivr.net/npm/shaka-player@4.12.8/dist/shaka-player.compiled.js':'https://cdn.jsdelivr.net/npm/video.js@8.23.4/dist/video.min.js'});
     await p.evaluate(async ({link,typed})=>{
       const holder=document.querySelector('#sakSiteVideoPreview .video-circle');
-      const v=document.createElement('video');v.id='sakGlobalVideo';v.muted=true;v.playsInline=true;v.controls=true;
+      const v=document.createElement('video');v.id='sakGlobalVideo';v.style.cssText='width:100%;height:100%;object-fit:contain';v.muted=true;v.playsInline=true;v.controls=true;
       holder.replaceChildren(v);
       for(let el=v;el&&el!==document.body;el=el.parentElement){el.hidden=false;el.style.setProperty('display','block','important');el.style.setProperty('visibility','visible','important');el.style.setProperty('opacity','1','important')}
       let player;
@@ -185,13 +185,13 @@ try{
         player.configure({manifest:{retryParameters:{maxAttempts:2}},streaming:{preferNativeHls:false}});
         player.addEventListener('error',e=>window.playError=e.detail.code);
       }else{
-        player=videojs(v,{controls:false,muted:true,html5:{vhs:{overrideNative:true},nativeAudioTracks:false,nativeVideoTracks:false}});
+        player=videojs(v,{fill:true,controls:false,muted:true,html5:{vhs:{overrideNative:true},nativeAudioTracks:false,nativeVideoTracks:false}});
         player.on('error',()=>window.playError=player.error()?.code);
       }
       document.querySelector('body>button:last-of-type').onclick=async()=>{
        try{
-        if(typed){await player.load(link,null,'application/x-mpegURL');await v.play()}
-        else{player.src({type:'application/x-mpegURL',src:link});await player.play()}
+        if(typed){await player.load(link,null,'application/vnd.apple.mpegurl');await v.play()}
+        else{player.src({type:'application/vnd.apple.mpegurl',src:link});await player.play()}
        }catch(e){window.playError=e.code||e.name}
       };
     },{link,typed});
@@ -203,12 +203,13 @@ try{
    }catch(e){console.log('BEN_EXCEPTION',n,e.name,e.message.split('http')[0].split('\\n')[0].slice(0,90))}
    finally{await p.close()}
  }
- for(const [n,source] of Object.entries(feeds)){
+ for(const [n,source] of ['4','5','3','9'].map(n=>[n,feeds[n]])){
     const test=async(link,kind)=>Promise.all([false,true].flatMap(mobile=>[true,false].map(typed=>trial(n,mobile,typed,link,kind))));
-    await test(source,'public');
-    if(n==='9')continue;
+    if(n==='9'){await test(source,'public');continue}
     try{
       const r=await fetch(source,{redirect:'manual',signal:AbortSignal.timeout(10000)});
+      console.log('BEN_TEST redirect',n,r.status);
+      if(!r.headers.has('location'))continue;
       const target=new URL(r.headers.get('location'));
       if(target.origin==='https://ipv4.pluto.tv'&&target.pathname.includes(source.slice(-29,-5)))await test(target.href,'destination');
     }catch(e){console.log('BEN_EXCEPTION',n,e.name)}
