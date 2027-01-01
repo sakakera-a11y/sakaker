@@ -6,48 +6,16 @@ const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const extract=(tag,id)=>html.match(new RegExp('<'+tag+' id="'+id+'">[\\s\\S]*?<\\/'+tag+'>'))[0];
 const previewMarkup=html.slice(html.indexOf('<div id="sakSiteVideoPreview"'),html.indexOf('<div id="videoBoxFixed">'));
 const fixture='<!doctype html><html lang="en"><head><meta charset="utf-8">'+extract('style','sakaker-global-live-directory-final')+extract('style','sak-site-only-media-countdowns-video')+extract('style','sak-tv-numeric-tuner-style')+'<style>body{margin:0;background:#eee}#livePopup{display:none}body.locked #sakSiteVideoPreview{display:none!important}</style></head><body class="locked"><button id="liveFlasher">Live</button>'+previewMarkup+'<div id="livePopup"><div id="liveVideosContainer"></div></div>'+extract('script','sakaker-global-live-directory-js')+extract('script','sakaker-site-channel-circle-positioner')+'</body></html>';
-{
-  // Apply terms to the supplying service, not to every channel with a similar name.
-  function restrictedFeed(host){
-    return /(^|\.)(?:klowdtv\.com|antenaplay\.ro|xumo\.(?:com|tv)|tubi\.(?:tv|io)|tubitv\.com|plex\.tv|digionline\.ro|filmboxplus\.(?:stream|com)|filmandarts\.tv|fifa\.com|shahid\.(?:net|mbc\.net)|aljazeera\.(?:net|com)|euronews\.com|foxnews\.com|aloula\.sba\.sa|fast\.nbcuni\.com)$/i.test(host) ||
-      /^(?:shd-(?:amg-fast|gcp-live)\.edgenextcdn\.net|cdn-euronews\.akamaized\.net|live-hls-[\w-]+\.(?:getaj\.net|thehlive\.com))$/i.test(host) ||
-      /(?:^|[.-])(?:xumo|plex)(?:[.-][a-z0-9.-]*)?\.(?:amagi\.tv|wurl\.tv|otteravision\.com)$/i.test(host);
-  }
-
- const base='https://dearbulut.github.io/iptv/api/v1/';
- const [rows,search]=await Promise.all(['channels.json','search.json'].map(async name=>(await fetch(base+name,{signal:AbortSignal.timeout(45000)})).json()));
- const ids=new Set(search.channels.map(r=>r[search.fields.indexOf('id')]));
- const blocked=[],mixed=[],redirects={},byHost={};let total=0,noSources=0,matched=0;
- for(const ch of rows){
-  if(!ids.has(ch.id))continue;
-  matched++;
-  if(!ch.streams?.length){noSources++;continue}
-  let restricted=0,pluto=0;
-  for(const s of ch.streams){
-   total++;
-   try{
-    const {hostname:host,pathname:path}=new URL(s.url);
-    if(host==='jmp2.uk'){const prefix=path.match(/^\/(\w{1,12})-/)?.[1]||'other';redirects[prefix]=(redirects[prefix]||0)+1}
-    if(host==='jmp2.uk'&&path.startsWith('/plu-')||/(^|\.)pluto\.tv$/.test(host)||path.includes('/plutotv/'))pluto++;
-    else if(restrictedFeed(host)){restricted++;byHost[host]=(byHost[host]||0)+1}
-   }catch{}
-  }
-  if(restricted)(restricted+pluto===ch.streams.length?blocked:mixed).push(ch.id);
- }
- console.log('RXSTAT '+JSON.stringify({total,noSources,matched,search:ids.size,fields:search.fields,redirects,blocked:blocked.length,mixed:mixed.length,restrictedCount:Object.values(byHost).reduce((a,b)=>a+b,0)}));
- console.log('RXBLOCK '+JSON.stringify(blocked));
- console.log('RXMIX '+JSON.stringify(mixed));
-}
 const browser=await chromium.launch({headless:true});
 try{
  // Exercise the real numbering and lookup map with a deterministic catalogue.
- const featured=["FicomChannel.id","FieriTv.al","FIFAPlus.uk","FIFAPlusWomen.uk","FightNetwork.ca","FightBox.nl","FilmArts.ar","FilmCafe.hu","FilmNow.ro","FILMBOXPlusComedy.pl","FILMBOXPlusFestival.pl","FILMBOXPlusHits.pl","FILMBOXPlusLoveCrime.pl","FILMBOXPlusOne.pl","Filmex.mx","FilmexClasico.mx","FilmRiseAnime.us","FilmRiseClassicTV.us","FilmRiseForensicFiles.us","FilmRiseWestern.us","FilmUADrama.ua"];
+ const featured=["FicomChannel.id","FieriTv.al","FIFAPlus.uk","FIFAPlusWomen.uk","FightNetwork.ca","FightBox.nl","FilmArts.ar","FilmCafe.hu","FilmNow.ro","FILMBOXPlusComedy.pl","FILMBOXPlusFestival.pl","FILMBOXPlusHits.pl","FILMBOXPlusLoveCrime.pl","FILMBOXPlusOne.pl","FilmRiseAnime.us","FilmRiseClassicTV.us","FilmRiseForensicFiles.us","FilmRiseWestern.us","FilmUADrama.ua"];
  const middle=Array.from({length:1674},(_,i)=>'original-'+(i+3));
  for(const group of [featured,featured.slice(1).reverse()]){
   const page=await browser.newPage({serviceWorkers:'block'});
-  const source=['DW.de',...middle,...group,'Filstalwelle.de'];
+  const source=['DW.de','Filmex.mx','FilmexClasico.mx','AlJazeera.qa','MBC4.ae','Antena1.ro','AWE.us',...middle,...group,'Filstalwelle.de'];
   const expected=['DW.de',...featured.filter(id=>group.includes(id)),...middle,'Filstalwelle.de'];
-  const fixtureWithOrder=fixture.replace('    if(selectedChannel)selectedNumber=', '    window.testOrder=numberedRows.map(ch=>[ch.id,channelNumbers.get(ch.id)]); if(selectedChannel)selectedNumber=');
+  const fixtureWithOrder=fixture.replace('    if(selectedChannel)selectedNumber=', '    window.testExcluded=excludedSource; window.testOrder=numberedRows.map(ch=>[ch.id,channelNumbers.get(ch.id)]); if(selectedChannel)selectedNumber=');
   await page.route('**/*',r=>{
    const url=r.request().url();
    if(url.endsWith('/order.html'))return r.fulfill({contentType:'text/html;charset=utf-8',body:fixtureWithOrder});
@@ -58,6 +26,12 @@ try{
   await page.evaluate(()=>{document.body.classList.remove('locked');document.getElementById('liveFlasher').click()});
   await page.waitForFunction(()=>window.testOrder?.length>1,null,{timeout:8000});
   const order=await page.evaluate(()=>window.testOrder.slice(1));
+  const flags=await page.evaluate(()=>[
+   'filmex-filmex-xumo.amagi.tv','a-cdn.klowdtv.com','live.antenaplay.ro','shd-gcp-live.edgenextcdn.net',
+   'live-hls-web-aja.getaj.net','cdn-euronews.akamaized.net','cdn.tubitv.com','cdn.plex.tv.',
+   'xumo.com.example.org','notxumo.amagi.tv','other.amagi.tv','dwamdstream102.akamaized.net'
+  ].map(host=>window.testExcluded('https://'+host+'/stream.m3u8')));
+  assert.deepEqual(flags,[true,true,true,true,true,true,true,true,false,false,false,false]);
   assert.equal(order.length,expected.length);
   order.forEach(([id,n],i)=>{assert.equal(id,expected[i]);assert.equal(n,i+2)});
   console.log('PASS pinned order',group.length,order[0],order[1],order[group.length],order.at(-1));
@@ -94,6 +68,7 @@ try{
  await page.route('**/api/v1/index.json',r=>r.fulfill({json:{counts:{channels:3}}}));
  await page.route('**/api/v1/channels/*.json',r=>{details++;let id=r.request().url().match(/channels\/(.*)\.json/)[1];return r.fulfill({json:{streams:id==='24.sk'?[{url:'http://example.org/stvr.m3u8',browser_playable:false}]:id==='fail'?[]:[
    ...(id==='alpha'?[
+    {url:'https://a-cdn.klowdtv.com/restricted.webm',rank:999,health:{status:'online'}},
     {url:'http://invalid.example/blocked.m3u8',browser_playable:false,rank:100,health:{status:'online'}},
     {url:'http://127.0.0.1:9001/broken.webm',rank:90,health:{status:'online'}}
    ]:[]),
