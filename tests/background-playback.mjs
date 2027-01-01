@@ -129,4 +129,56 @@ try{
      console.log('PASS live player',mode,'fallback, frames, pause, stall recovery, switch and close');
    }finally{await p.close()}
  }
+
+ // Temporary diagnostic. No session links, user account or production mutations.
+ const css=html.match(/<style[^>]*>[\s\S]*?<\/style>/gi).filter(l=>l.includes('sakGlobalVideoWrap')||l.includes('sakSiteVideoPreview#sakSiteVideoPreview')).join('');
+ const icon=html.slice(html.indexOf('<div id="sakSiteVideoPreview"'),html.indexOf('<div id="videoBoxFixed">'));
+ const id='662a69daa0a74e00087a1c72';
+ const streams={
+   control:origin+'/assets/login-castle/login-background-v1.webm',
+   stitcher:'https://stitcher.pluto.tv/stitch/hls/channel/'+id+'/master.m3u8',
+   alternate:'https://jmp2.uk/plu-'+id+'-alt.m3u8',
+   playout:'https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/'+id+'/master.m3u8',
+   dw:'https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8'
+ };
+ async function runPreview(mode,name,url){
+   const mobile=mode==='phone';
+   const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile});
+   const responses=[],errors=[];
+   p.on('response',r=>{if(['xhr','fetch','media'].includes(r.request().resourceType()))responses.push(r.status())});
+   p.on('requestfailed',r=>errors.push(r.failure()?.errorText?.split(' ')[0]));
+   p.on('pageerror',e=>errors.push(e.name));
+   try{
+    await p.route(origin+'/preview-fixture',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html lang="en"><meta name="viewport" content="width=device-width">'+css+'<body>'+icon+'<button id="liveFlasher"></button><div id="liveVideosContainer"></div></body></html>'}));
+    await p.goto(origin+'/preview-fixture');
+    if(name!=='control')await p.addScriptTag({url:'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js'});
+    await p.evaluate(url=>{
+      const real=window.fetch.bind(window);
+      window.fetch=(u,opt)=>String(u).includes('dearbulut.github.io/iptv/api/v1/channels/')?Promise.resolve(new Response(JSON.stringify({streams:[{url}]}))):real(u,opt);
+    },url);
+    await p.addScriptTag({content:directory.replace(/\}\)\(\);\s*$/,
+      'window.liveTest={openGlobalChannel,closePlayer,set(rows){allRows=rows;rebuildNumbering();return numberedRows[3]}};})();')});
+    await p.evaluate(async dw=>{
+      const ch={id:'PlutoTVTelenovelasClasicas.de',name:'Pluto TV Telenovelas Clasicas',country:'DE',score:100,browser:true,online:true};
+      const fourth=liveTest.set([{...ch,id:'DW.de',name:'DW'},{...ch,id:'5Cops.us',name:'5 Cops',search:'pluto'},ch]);
+      if(fourth.id!==ch.id)throw Error('Wrong channel number');
+      await liveTest.openGlobalChannel(dw?{...ch,id:'DW.de',name:'DW'}:fourth);
+      liveTest.closePlayer(true);
+      window.readPreview=()=>{
+        const v=document.querySelector('#sakSiteVideoPreview .video-circle #sakGlobalVideo');
+        if(!v)return {missing:true};
+        const r=v.getBoundingClientRect();
+        return {w:r.width,h:r.height,visible:getComputedStyle(v).visibility==='visible'&&r.width>0&&r.height>0,muted:v.muted,time:v.currentTime,frames:v.getVideoPlaybackQuality().totalVideoFrames,videoWidth:v.videoWidth,error:v.error?.code};
+      };
+    },name==='dw');
+    await p.waitForFunction(()=>readPreview().frames>1,null,{timeout:23000}).catch(()=>{});
+    const a=await p.evaluate(()=>readPreview());
+    await p.waitForTimeout(2400);
+    const b=await p.evaluate(()=>readPreview());
+    const pass=a.visible&&b.visible&&b.muted&&b.time>a.time+1&&b.frames>a.frames&&b.videoWidth>0;
+    console.log('INLINE_RESULT',mode,name,JSON.stringify({pass,a,b,responses:responses.slice(0,12),errors:errors.slice(0,5)}));
+   }catch(e){console.log('INLINE_EXCEPTION',mode,name,e.name,e.message.split('\n')[0].split('?')[0].slice(0,130),errors)}
+   finally{await p.close()}
+ }
+ for(const [name,url] of Object.entries(streams))await Promise.all(['phone','desktop'].map(mode=>runPreview(mode,name,url)));
 }finally{await browser.close()}
