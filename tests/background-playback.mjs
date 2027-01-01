@@ -134,16 +134,18 @@ try{
  const css=html.match(/<style[^>]*>[\s\S]*?<\/style>/gi).filter(l=>l.includes('sakGlobalVideoWrap')||l.includes('sakSiteVideoPreview#sakSiteVideoPreview')).join('');
  const icon=html.slice(html.indexOf('<div id="sakSiteVideoPreview"'),html.indexOf('<div id="videoBoxFixed">'));
  const id='662a69daa0a74e00087a1c72';
+ const chrome=await chromium.launch({channel:'chrome',headless:true});
  const streams={
    control:origin+'/assets/login-castle/login-background-v1.webm',
    stitcher:'https://stitcher.pluto.tv/stitch/hls/channel/'+id+'/master.m3u8',
+   original:'https://jmp2.uk/plu-'+id+'.m3u8',
    alternate:'https://jmp2.uk/plu-'+id+'-alt.m3u8',
    playout:'https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/'+id+'/master.m3u8',
    dw:'https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8'
  };
  async function runPreview(mode,name,url){
    const mobile=mode==='phone';
-   const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile});
+   const p=await chrome.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile});
    const responses=[],errors=[];
    p.on('response',r=>{if(['xhr','fetch','media'].includes(r.request().resourceType()))responses.push(r.status())});
    p.on('requestfailed',r=>errors.push(r.failure()?.errorText?.split(' ')[0]));
@@ -168,10 +170,10 @@ try{
         const v=document.querySelector('#sakSiteVideoPreview .video-circle #sakGlobalVideo');
         if(!v)return {missing:true};
         const r=v.getBoundingClientRect();
-        return {w:r.width,h:r.height,visible:getComputedStyle(v).visibility==='visible'&&r.width>0&&r.height>0,muted:v.muted,time:v.currentTime,frames:v.getVideoPlaybackQuality().totalVideoFrames,videoWidth:v.videoWidth,error:v.error?.code};
+        return {w:r.width,h:r.height,visible:getComputedStyle(v).visibility==='visible'&&r.width>0&&r.height>0,muted:v.muted,time:v.currentTime,frames:v.getVideoPlaybackQuality().totalVideoFrames,videoWidth:v.videoWidth,error:v.error?.code,h264:v.canPlayType('video/mp4; codecs="avc1.64001f"')};
       };
     },name==='dw');
-    await p.waitForFunction(()=>readPreview().frames>1,null,{timeout:23000}).catch(()=>{});
+    await p.waitForFunction(()=>readPreview().frames>1,null,{timeout:21000}).catch(()=>{});
     const a=await p.evaluate(()=>readPreview());
     await p.waitForTimeout(2400);
     const b=await p.evaluate(()=>readPreview());
@@ -181,4 +183,5 @@ try{
    finally{await p.close()}
  }
  for(const [name,url] of Object.entries(streams))await Promise.all(['phone','desktop'].map(mode=>runPreview(mode,name,url)));
+ await chrome.close();
 }finally{await browser.close()}
