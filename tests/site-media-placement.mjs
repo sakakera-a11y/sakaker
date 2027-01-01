@@ -124,9 +124,18 @@ try{
   assert.equal(tvIndexRequests,0,'channel index must not load at startup');
   const splash=page.locator('#sakSiteVideoPreview .sak-castle-tv-intro');
   assert(await splash.isVisible());
+  assert(await splash.evaluate(async el=>{
+   const poster=document.querySelector('video[poster$="home-video-poster-v1.webp"]');
+   if(!poster||!getComputedStyle(el).backgroundImage.includes(poster.poster))return false;
+   const image=new Image();
+   image.src=poster.poster;
+   await image.decode();
+   return image.naturalWidth>0;
+  }),'reuse the decodable moonlit castle poster');
   assert.match(await splash.textContent(),/تلفزيون القلعة/);
   assert.match(await splash.textContent(),/Castle TV/);
   assert.equal(await page.locator('#sakSiteVideoPreview iframe.miniVideo').getAttribute('src'),'about:blank');
+  if([320,1366].includes(page.viewportSize().width))console.log('CASTLE_PREVIEW',page.viewportSize().width,(await page.locator('#sakSiteVideoPreview').screenshot({type:'jpeg',quality:80})).toString('base64'));
   await tuner.locator('.sak-tv-start').click();
   await page.waitForFunction(()=>document.querySelector('#sakSiteVideoPreview iframe.miniVideo').src.includes('n7eQejkXbnM'));
   assert(!await splash.isVisible());
