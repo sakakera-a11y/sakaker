@@ -116,30 +116,34 @@ try{
        const engines=[];
        // Simulate a browser advertising native HLS and a failed manifest on both engines.
        v.canPlayType=()=> 'maybe';
-       Object.defineProperty(v,'src',{configurable:true,set(){engines.push('native');queueMicrotask(()=>v.dispatchEvent(new Event('error')))}});
+       Object.defineProperty(v,'src',{configurable:true,set(src){
+         if(src.startsWith('https://stitcher.pluto.tv/')){
+           const feed=new URL(src);
+           engines.push(feed.pathname.endsWith('/662a69daa0a74e00087a1c72/master.m3u8') &&
+             feed.searchParams.get('appName')==='Sakaker' && feed.searchParams.has('sid') ? 'direct' : 'invalid');
+         }else engines.push('native');
+         queueMicrotask(()=>v.dispatchEvent(new Event('error')))}});
        window.Hls={isSupported(){engines.push('mse');return false}};
        await liveTest.openGlobalChannel(channel);
        await new Promise(resolve=>setTimeout(resolve,2400));
        const file=document.querySelector('#sakPlutoOptions a[download]');
-       const hasSource=!!file && decodeURIComponent(file.href).endsWith(url+'\n');
+       const hasSource=!!file && decodeURIComponent(file.href).endsWith(url+'\n') &&
+         document.getElementById('sakGlobalOpenStream').href===url;
        liveTest.closePlayer(false);
        return {engines,hasSource,cleared:!document.getElementById('sakPlutoOptions')};
      });
-     assert.deepEqual(plutoResult,{engines:mode==='tv'?['native','mse']:['mse','native'],hasSource:mode!=='tv',cleared:true});
+     assert.deepEqual(plutoResult,{engines:mode==='tv'?['native','mse']:['direct','mse','mse','native'],hasSource:mode!=='tv',cleared:true});
      console.log('PASS live player',mode,'fallback, frames, pause, stall recovery, switch and close');
    }finally{await p.close()}
  }
-
- // Temporary diagnostic. No session links, user account or production mutations.
  const css=html.match(/<style[^>]*>[\s\S]*?<\/style>/gi).filter(l=>l.includes('sakGlobalVideoWrap')||l.includes('sakSiteVideoPreview#sakSiteVideoPreview')).join('');
  const icon=html.slice(html.indexOf('<div id="sakSiteVideoPreview"'),html.indexOf('<div id="videoBoxFixed">'));
  const id='662a69daa0a74e00087a1c72';
  const chrome=await chromium.launch({channel:'chrome',headless:true});
  const streams={
-   control:origin+'/assets/login-castle/login-background-v1.webm',
-   stitcher:'https://stitcher.pluto.tv/stitch/hls/channel/'+id+'/master.m3u8',
-   playout:'https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/'+id+'/master.m3u8',
-   dw:'https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8'
+   clasicas:'https://jmp2.uk/plu-'+id+'.m3u8',
+   cops:'https://jmp2.uk/plu-5d2c571faeb3e2738ae27933.m3u8',
+   rewind:'https://jmp2.uk/plu-5ca525b650be2571e3943c63.m3u8'
  };
  async function runPreview(mode,name,url){
    const mobile=mode==='phone';
@@ -153,25 +157,17 @@ try{
     await p.goto(origin+'/preview-fixture');
     if(name!=='control')await p.addScriptTag({url:'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js'});
     await p.evaluate(url=>{
-      const source=new URL(url);
-      if(source.hostname.endsWith('.pluto.tv')){
-        const params={deviceType:'web',deviceMake:'Chrome',deviceModel:'web',
-          deviceVersion:navigator.userAgent.match(/Chrome\/([0-9.]+)/)?.[1]||'',
-          appName:'Sakaker',appVersion:'1',deviceDNT:'1',
-          deviceId:crypto.randomUUID(),sid:crypto.randomUUID()};
-        source.search=new URLSearchParams(params).toString();
-        url=source.href;
-      }
       const real=window.fetch.bind(window);
       window.fetch=(u,opt)=>String(u).includes('dearbulut.github.io/iptv/api/v1/channels/')?Promise.resolve(new Response(JSON.stringify({streams:[{url}]}))):real(u,opt);
     },url);
     await p.addScriptTag({content:directory.replace(/\}\)\(\);\s*$/,
       'window.liveTest={openGlobalChannel,closePlayer,set(rows){allRows=rows;rebuildNumbering();return numberedRows[3]}};})();')});
-    await p.evaluate(async dw=>{
+    await p.evaluate(async name=>{
       const ch={id:'PlutoTVTelenovelasClasicas.de',name:'Pluto TV Telenovelas Clasicas',country:'DE',score:100,browser:true,online:true};
       const fourth=liveTest.set([{...ch,id:'DW.de',name:'DW'},{...ch,id:'5Cops.us',name:'5 Cops',search:'pluto'},ch]);
       if(fourth.id!==ch.id)throw Error('Wrong channel number');
-      await liveTest.openGlobalChannel(dw?{...ch,id:'DW.de',name:'DW'}:fourth);
+      const selected=name==='cops'?{...ch,id:'5Cops.us',name:'5 Cops'}:name==='rewind'?{...ch,id:'80sRewind.us',name:'80s Rewind'}:fourth;
+      await liveTest.openGlobalChannel(selected);
       liveTest.closePlayer(true);
       window.readPreview=()=>{
         const v=document.querySelector('#sakSiteVideoPreview .video-circle #sakGlobalVideo');
@@ -179,10 +175,26 @@ try{
         const r=v.getBoundingClientRect();
         return {w:r.width,h:r.height,visible:getComputedStyle(v).visibility==='visible'&&r.width>0&&r.height>0,muted:v.muted,time:v.currentTime,frames:v.getVideoPlaybackQuality().totalVideoFrames,videoWidth:v.videoWidth,error:v.error?.code,h264:v.canPlayType('video/mp4; codecs="avc1.64001f"')};
       };
-    },name==='dw');
+    },name);
     await p.waitForFunction(()=>readPreview().frames>1,null,{timeout:21000}).catch(()=>{});
     const a=await p.evaluate(()=>readPreview());
-    await p.waitForTimeout(2400);
+    const samples=[];
+    if(a.frames>0)for(let i=0;i<(name==='clasicas'?8:4);i++){
+      await p.waitForTimeout(5000);
+      const preview=p.locator('#sakSiteVideoPreview .video-circle #sakGlobalVideo');
+      const img=await preview.screenshot({timeout:3500});
+      const stats=await p.evaluate(async b64=>{
+        const im=new Image();im.src='data:image/png;base64,'+b64;await im.decode();
+        const ctx=document.createElement('canvas').getContext('2d');ctx.drawImage(im,0,0,64,36);
+        const data=ctx.getImageData(0,0,64,36).data;
+        let diff=0;
+        if(window.previous)for(let n=0;n<data.length;n+=4)if(Math.abs(previous[n]-data[n])>18)diff++;
+        window.previous=data;
+        return [Math.round(readPreview().time),diff,document.getElementById('sakGlobalVideo').webkitAudioDecodedByteCount>0];
+      },img.toString('base64'));
+      samples.push(stats);
+    }
+    console.log('MOTION_RESULT',mode,name,JSON.stringify(samples));
     const b=await p.evaluate(()=>readPreview());
     const pass=a.visible&&b.visible&&b.muted&&b.time>a.time+1&&b.frames>a.frames&&b.videoWidth>0;
     console.log('INLINE_RESULT',mode,name,JSON.stringify({pass,a,b,responses:responses.slice(0,12),errors:errors.slice(0,5)}));
@@ -192,3 +204,4 @@ try{
  for(const [name,url] of Object.entries(streams))await Promise.all(['phone','desktop'].map(mode=>runPreview(mode,name,url)));
  await chrome.close();
 }finally{await browser.close()}
+
