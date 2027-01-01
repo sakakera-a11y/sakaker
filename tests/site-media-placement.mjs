@@ -68,6 +68,16 @@ try{
    if(device==='remote')await start.press('Enter');else if(device==='touch')await start.tap();else await start.click();
    await page.waitForFunction(()=>document.querySelector('#sakSiteVideoPreview iframe.miniVideo').src.includes('n7eQejkXbnM'));
    assert(!await cover.isVisible());
+   const list=host.locator('.sak-tv-list');
+   assert(await page.locator('#liveFlasher').isHidden());
+   if(device==='remote')await list.press('Enter');else if(device==='touch')await list.tap();else await list.click();
+   await page.locator('#livePopup').waitFor({state:'visible'});
+   const close=page.locator('#closePopup');
+   if(device==='remote')await close.press('Enter');else if(device==='touch')await close.tap();else await close.click();
+   await page.locator('#livePopup').waitFor({state:'hidden'});
+   await page.waitForFunction(()=>document.activeElement?.matches('#sakSiteVideoPreview .sak-tv-list'));
+   assert(await page.locator('#liveFlasher').isHidden());
+   console.log('PASS preview menu and focus',device);
    console.log('PASS Castle TV',device,'single poster, inline moving video, Start');
    await page.close();continue;
   }
