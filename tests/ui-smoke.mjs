@@ -129,7 +129,7 @@ try {
         const signature=bg?.querySelector(".sak-nature-signature");
         if(!bg||!video||!source||!signature)return {ok:false};
         const style=getComputedStyle(video),hostStyle=getComputedStyle(bg),r=bg.getBoundingClientRect(),sr=signature.getBoundingClientRect();
-        const ok=source.dataset.src==="/3c36bf17-f44a-4221-ad37-695c82e178ba.mp4?v=20261224-home-video-v2"&&source.type==="video/mp4"&&
+        const ok=source.dataset.src==="/gemini_video_birds_login.mp4"&&source.type==="video/mp4"&&
           video.muted&&video.loop&&video.playsInline&&style.objectFit==="cover"&&style.position==="absolute"&&
           hostStyle.display!=="none"&&hostStyle.pointerEvents==="none"&&r.width>=innerWidth-1&&r.height>=innerHeight-1&&
           signature.textContent==="sakaker.co"&&
@@ -153,7 +153,7 @@ try {
       const paperButton=page.locator('#sakCastleNewspaperLauncher');
       if(await paperButton.isVisible())addFailure(row,'newspaper visible on login');
       row.loginLayoutShift=await page.evaluate(()=>window.__sakLoginLayoutShifts.reduce((sum,value)=>sum+value,0));
-      row.loginStartup=row.loginStartup&&row.loginLayoutShift<=0.15&&!lockedRequests.some(url=>url.includes('gemini_video_birds_login.mp4')||url.includes('gemini_generated_video_5b142333.mp4')||url.includes('paypal.com/sdk/js')||url.includes('/assets/shopping/launcher.js'));
+      row.loginStartup=row.loginStartup&&row.loginLayoutShift<=0.15&&!lockedRequests.some(url=>url.includes('3c36bf17-f44a-4221-ad37-695c82e178ba.mp4')||url.includes('Firefly%20.mp4')||url.includes('home-background-v1.webm')||url.includes('gemini_generated_video_5b142333.mp4')||url.includes('paypal.com/sdk/js')||url.includes('/assets/shopping/launcher.js'));
       await page.evaluate(() => {
         document.body.classList.remove("locked");
         const login = document.getElementById("loginOverlay");
