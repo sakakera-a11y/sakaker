@@ -160,7 +160,7 @@ try{
  const icon=html.slice(html.indexOf('<div id="sakSiteVideoPreview"'),html.indexOf('<div id="videoBoxFixed">'));
  const chrome=await chromium.launch({channel:'chrome',headless:true});
  const feeds={3:'https://jmp2.uk/plu-5d2c571faeb3e2738ae27933.m3u8',4:'https://jmp2.uk/plu-662a69daa0a74e00087a1c72.m3u8',5:'https://jmp2.uk/plu-5ca525b650be2571e3943c63.m3u8',9:'https://bbc-antiquesroadshowuk-1-us.roku.wurl.tv/playlist.m3u8'};
- async function trial(n,mobile,typed){
+ async function trial(n,mobile,typed,link){
    const p=await chrome.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile});
    try{
     const cd=await p.context().newCDPSession(p);
@@ -180,15 +180,34 @@ try{
        if(typed){const src=document.createElement('source');src.type='application/vnd.apple.mpegurl';src.src=link;v.append(src)}else v.src=link;
        v.load();v.play().catch(e=>window.playError=e.name);
       };
-    },{link:feeds[n],typed});
+    },{link,typed});
     await p.getByText('Tune',{exact:true}).click({timeout:4000});
     await p.waitForFunction(()=>{const v=document.querySelector('#sakGlobalVideo');return v.error||v.currentTime>7&&v.getVideoPlaybackQuality().totalVideoFrames>80},null,{timeout:15500}).catch(()=>{});
-    const state=await p.evaluate(()=>{const v=document.querySelector('#sakGlobalVideo');return [v.currentTime,v.videoWidth,v.getVideoPlaybackQuality().totalVideoFrames,v.error?.code,window.playError,v.getBoundingClientRect().width]});
+    const state=await p.evaluate(()=>{const v=document.querySelector('#sakGlobalVideo');return [v.currentTime,v.videoWidth,v.getVideoPlaybackQuality().totalVideoFrames,v.error?.code,v.webkitAudioDecodedByteCount>0,window.playError,v.getBoundingClientRect().width]});
     console.log('BEN_TEST',n,mobile,typed,JSON.stringify(state),JSON.stringify([...issues].slice(-4)));
     if(state[2]>80&&!mobile){const thumb=await p.locator('#sakGlobalVideo').screenshot({type:'jpeg',quality:45,timeout:2500});console.log('BEN_THUMB',n,typed,thumb.toString('base64'))}
    }catch(e){console.log('BEN_EXCEPTION',n,e.name,e.message.split('http')[0].split('\\n')[0].slice(0,90))}
    finally{await p.close()}
  }
- for(const n of Object.keys(feeds))await Promise.all([false,true].flatMap(mobile=>[true,false].map(typed=>trial(n,mobile,typed))));
+ for(const n of [4,3,5]){
+  try{
+   const res=await fetch(feeds[n],{signal:AbortSignal.timeout(12000)});
+   const master=await res.text();
+   const lines=master.split(/\r?\n/).map(x=>x.trim());
+   const variants=[];
+   for(let i=0;i<lines.length;i++){
+    const l=lines[i];
+    if(!l.startsWith('#EXT-X-STREAM-INF:'))continue;
+    const u=new URL(lines[i+1],res.url);
+    if(u.protocol!=='https:'||!u.hostname.endsWith('.pluto.tv'))continue;
+    const size=l.match(/RESOLUTION=(\d+x\d+)/)?.[1];
+    const codec=l.match(/CODECS="([^"]+)"/)?.[1];
+    console.log('VARIANT',n,size,codec,l.includes('AUDIO='));
+    variants.push({url:u.href,size});
+   }
+   const chosen=[...new Set([variants[0],variants.at(-1)])].filter(Boolean);
+   await Promise.all(chosen.flatMap(v=>[false,true].map(m=>trial(n+'_'+v.size,m,true,v.url))));
+  }catch(e){console.log('BEN_EXCEPTION',n,e.name)}
+ }
  await chrome.close();
 }finally{await browser.close()}
