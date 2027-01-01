@@ -212,8 +212,8 @@ start.onclick=async()=>{
  const data=await (await fetch('/api/pluto-source?id=662a69daa0a74e00087a1c72')).json();
  if(!data.url)return log(data.error);
  log('Resolved');
- await playStream(data.url,m,()=>true,()=>log('failed'),false,0);
- if(currentHls)currentHls.on(Hls.Events.ERROR,(_,d)=>log(d.details+' '+d.response?.code));
+ await playStream(data.url,m,()=>true,()=>log('failed'),false,1);
+ log(currentHls?'HLS.js':'native');if(currentHls)currentHls.on(Hls.Events.ERROR,(_,d)=>log(d.details+' '+d.response?.code));
  }catch(e){log(e.name)}
 };
 sakGlobalVideo.onplaying=()=>log('playing');
