@@ -154,7 +154,7 @@ try {
     await page.keyboard.press('Escape');
   }
 
-  const live = page.locator('#liveFlasher');
+  const live = page.locator('#sakSiteVideoPreview .sak-tv-list');
   if (await live.count()) {
     await live.click({ force: true });
     await page.waitForTimeout(250);
