@@ -209,13 +209,14 @@ const isEn=()=>true, log=t=>result.textContent+=t+'\n';
 
 start.onclick=async()=>{
  try{
- const data=await (await fetch('/api/pluto-source?id=662a69daa0a74e00087a1c72')).json();
+ const data={url:'https://jmp2.uk/plu-662a69daa0a74e00087a1c72.m3u8'};
  if(!data.url)return log(data.error);
  log('Resolved');
- await playStream(data.url,m,()=>true,()=>log('failed'),false,1);
+ await playStream(data.url,m,()=>true,()=>log('failed'),false,0);
  log(currentHls?'HLS.js':'native');if(currentHls)currentHls.on(Hls.Events.ERROR,(_,d)=>log(d.details+' '+d.response?.code));
  }catch(e){log(e.name)}
 };
+sakGlobalVideo.onerror=()=>log('error '+sakGlobalVideo.error?.code);
 sakGlobalVideo.onplaying=()=>log('playing');
 sakGlobalVideo.ontimeupdate=()=>{start.textContent='Time '+sakGlobalVideo.currentTime.toFixed(2)+' frames '+sakGlobalVideo.getVideoPlaybackQuality().totalVideoFrames};
 </script>
