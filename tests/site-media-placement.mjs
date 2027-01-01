@@ -127,8 +127,6 @@ try{
   assert.match(await splash.textContent(),/تلفزيون القلعة/);
   assert.match(await splash.textContent(),/Castle TV/);
   assert.equal(await page.locator('#sakSiteVideoPreview iframe.miniVideo').getAttribute('src'),'about:blank');
-  const artImage=await page.locator('#sakSiteVideoPreview').screenshot({type:'jpeg',quality:80});
-  console.log('CASTLE_PREVIEW',page.viewportSize().width,artImage.toString('base64'));
   await tuner.locator('.sak-tv-start').click();
   await page.waitForFunction(()=>document.querySelector('#sakSiteVideoPreview iframe.miniVideo').src.includes('n7eQejkXbnM'));
   assert(!await splash.isVisible());
