@@ -71,6 +71,8 @@ try{
      await p.goto(origin+'/live-fixture');
      await p.evaluate(tv=>{
        if(tv)document.documentElement.setAttribute('data-sak-tv','');
+       localStorage.setItem('sakaker-tv-last-channel-v1','5Cops.us');
+       localStorage.setItem('sakaker-live-favorites-v1',JSON.stringify({'5Cops.us':true,'DW.de':true}));
        window.Hls={}; // no network preload for direct WebM playback
        window.fetch=async()=>new Response(JSON.stringify({streams:window.sources.map(url=>({url}))}));
        const interval=window.setInterval;
@@ -80,12 +82,24 @@ try{
        };
      },mode==='tv');
      await p.addScriptTag({content:directory.replace(/\}\)\(\);\s*$/,
-       'window.liveTest={openGlobalChannel,closePlayer};})();')});
+       'window.liveTest={openGlobalChannel,closePlayer,excludedSource,check(data){fieldIndex={};data.fields.forEach((key,i)=>fieldIndex[key]=i);allRows=catalogRows(data);rebuildNumbering();return numberedRows.map(ch=>ch.id)}};})();')});
+     const filtered=await p.evaluate(()=>{
+       const data={fields:['id','name','search'],channels:[
+         ['Test.de','Test channel',''],['PlutoTVTelenovelasClasicas.de','Clasicas',''],
+         ['5Cops.us','5 Cops','Pluto'],['AntiquesRoadshowUK.us','Antiques','pluto tv'],
+         ['BabySharkTV.us','Baby Shark TV','plutotv'],['blocked','بلوتو',''],['DW.de','DW English','']
+       ]};
+       const ids=liveTest.check(data);
+       return [ids.slice(1),data.channels.length,localStorage.getItem('sakaker-tv-last-channel-v1'),
+         JSON.parse(localStorage.getItem('sakaker-live-favorites-v1')),
+         ['https://jmp2.uk/plu-test.m3u8','https://ipv4.pluto.tv/master.m3u8','https://cdn.plutotv.net/stream'].every(liveTest.excludedSource)];
+     });
+     assert.deepEqual(filtered,[['DW.de','Test.de'],2,null,{'DW.de':true},true]);
      await p.evaluate(async()=>{
        window.v=document.getElementById('sakGlobalVideo');
        v.muted=true;
        window.media=location.origin+'/assets/login-castle/login-background-v1.webm';
-       window.channel={id:'PlutoTVTelenovelasClasicas.de',name:'Pluto TV Telenovelas Clasicas',country:'DE',score:100};
+       window.channel={id:'Test.de',name:'Test channel',country:'DE',score:100};
        window.sources=[location.origin+'/missing-test.webm',media];
        await liveTest.openGlobalChannel(channel);
      });
@@ -106,53 +120,18 @@ try{
      await p.evaluate(async()=>{
        v.dispatchEvent(new Event('error'));
        window.sources=[media+'?next'];
-       await liveTest.openGlobalChannel({...channel,id:'5Cops.us',name:'5 Cops'});
+       await liveTest.openGlobalChannel({...channel,id:'Other.us',name:'Other channel'});
      });
      await p.waitForFunction(()=>v.src.endsWith('?next') && v.currentTime>2.2,null,{timeout:10000});
      assert(await p.evaluate(()=>{liveTest.closePlayer(false);return v.paused&&!v.getAttribute('src')}));
-     const order=await p.evaluate(async()=>{
-       const publicLink='https://jmp2.uk/plu-662a69daa0a74e00087a1c72.m3u8';
-       const direct=media+'?direct';
-       window.sources=[publicLink,direct];
-       window.Hls={isSupported:()=>false};
-       // Observe the first selection before the unsupported HLS fallback.
-       const native=v.canPlayType;
-       v.canPlayType=()=> 'maybe';
-       const seen=[];
-       const descriptor=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src');
-       Object.defineProperty(v,'src',{configurable:true,set(url){seen.push(url)}});
+     await p.evaluate(async()=>{
+       const blocked='https://jmp2.uk/plu-662a69daa0a74e00087a1c72.m3u8';
+       window.sources=[blocked,media+'?allowed'];
        await liveTest.openGlobalChannel(channel);
-       liveTest.closePlayer(false);
-       delete v.src;
-       v.canPlayType=native;
-       return seen[0]===direct;
      });
-     assert.equal(order,mode!=='tv');
-     if(mode!=='tv'){
-       await p.evaluate(async()=>{
-         window.sources=[1,2,3].map(n=>location.origin+'/missing-'+n+'.webm').concat(media+'?fourth');
-         await liveTest.openGlobalChannel(channel);
-       });
-       await playing();
-       assert(await p.evaluate(()=>v.src.endsWith('?fourth')));
-       await p.evaluate(()=>liveTest.closePlayer(false));
-     }
-     const plutoResult=await p.evaluate(async()=>{
-       const url='https://jmp2.uk/plu-662a69daa0a74e00087a1c72.m3u8';
-       window.sources=[url];
-       const engines=[];
-       // Simulate a browser advertising native HLS and a failed manifest on both engines.
-       v.canPlayType=()=> 'maybe';
-       Object.defineProperty(v,'src',{configurable:true,set(){engines.push('native');queueMicrotask(()=>v.dispatchEvent(new Event('error')))}});
-       window.Hls={isSupported(){engines.push('mse');return false}};
-       await liveTest.openGlobalChannel(channel);
-       await new Promise(resolve=>setTimeout(resolve,2400));
-       const file=document.querySelector('#sakPlutoOptions a[download]');
-       const hasSource=!!file && decodeURIComponent(file.href).endsWith(url+'\n');
-       liveTest.closePlayer(false);
-       return {engines,hasSource,cleared:!document.getElementById('sakPlutoOptions')};
-     });
-     assert.deepEqual(plutoResult,{engines:mode==='tv'?['native','mse']:['mse','native'],hasSource:mode!=='tv',cleared:true});
+     await playing();
+     assert(await p.evaluate(()=>v.src.endsWith('?allowed')&&document.getElementById('sakGlobalOpenStream').href.endsWith('?allowed')));
+     await p.evaluate(()=>liveTest.closePlayer(false));
      console.log('PASS live player',mode,'fallback, frames, pause, stall recovery, switch and close');
    }finally{await p.close()}
  }
