@@ -23573,7 +23573,7 @@ html body #sakGlobalStreamDetails{
           video.addEventListener('playing',playing);
           watch=setInterval(checkPicture,4000);
         }
-        playStream(resolved || url,message,valid,failed,tv,retries).catch(failed);
+        playStream(resolved || url,message,valid,failed,tv,retries,!!resolved).catch(failed);
       }
       startSource(classics ? await resolveClassics() : undefined);
 
@@ -23646,7 +23646,7 @@ html body #sakGlobalStreamDetails{
     );
   }
 
-  async function playStream(url,message,active,failed,tv,retries){
+  async function playStream(url,message,active,failed,tv,retries,resolvedClassics=false){
     if(!active())return;
     const video =
       document.getElementById(
@@ -23702,7 +23702,7 @@ html body #sakGlobalStreamDetails{
     ){
       // Chromium can advertise native HLS without actually decoding this playlist.
       // Keep Safari and TV native-first. Try the other engine on the first retry.
-      const preferMse=!tv && plutoLink(url) && /Chrome|Chromium|Edg\//i.test(navigator.userAgent);
+      const preferMse=!tv && (resolvedClassics || plutoLink(url)) && /Chrome|Chromium|Edg\//i.test(navigator.userAgent);
       const useMse=window.MediaSource && (preferMse ? retries!==1 : retries===1);
       if(video.canPlayType('application/vnd.apple.mpegurl') && !useMse){
         video.src = url;
