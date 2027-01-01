@@ -110,6 +110,33 @@ try{
      });
      await p.waitForFunction(()=>v.src.endsWith('?next') && v.currentTime>2.2,null,{timeout:10000});
      assert(await p.evaluate(()=>{liveTest.closePlayer(false);return v.paused&&!v.getAttribute('src')}));
+     const order=await p.evaluate(async()=>{
+       const publicLink='https://jmp2.uk/plu-662a69daa0a74e00087a1c72.m3u8';
+       const direct=media+'?direct';
+       window.sources=[publicLink,direct];
+       window.Hls={isSupported:()=>false};
+       // Observe the first selection before the unsupported HLS fallback.
+       const native=v.canPlayType;
+       v.canPlayType=()=> 'maybe';
+       const seen=[];
+       const descriptor=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src');
+       Object.defineProperty(v,'src',{configurable:true,set(url){seen.push(url)}});
+       await liveTest.openGlobalChannel(channel);
+       liveTest.closePlayer(false);
+       delete v.src;
+       v.canPlayType=native;
+       return seen[0]===direct;
+     });
+     assert.equal(order,mode!=='tv');
+     if(mode!=='tv'){
+       await p.evaluate(async()=>{
+         window.sources=[1,2,3].map(n=>location.origin+'/missing-'+n+'.webm').concat(media+'?fourth');
+         await liveTest.openGlobalChannel(channel);
+       });
+       await playing();
+       assert(await p.evaluate(()=>v.src.endsWith('?fourth')));
+       await p.evaluate(()=>liveTest.closePlayer(false));
+     }
      const plutoResult=await p.evaluate(async()=>{
        const url='https://jmp2.uk/plu-662a69daa0a74e00087a1c72.m3u8';
        window.sources=[url];
