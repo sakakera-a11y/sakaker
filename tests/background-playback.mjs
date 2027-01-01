@@ -110,6 +110,22 @@ try{
      });
      await p.waitForFunction(()=>v.src.endsWith('?next') && v.currentTime>2.2,null,{timeout:10000});
      assert(await p.evaluate(()=>{liveTest.closePlayer(false);return v.paused&&!v.getAttribute('src')}));
+     const plutoResult=await p.evaluate(async()=>{
+       const url='https://jmp2.uk/plu-662a69daa0a74e00087a1c72.m3u8';
+       window.sources=[url];
+       const engines=[];
+       // Simulate a browser advertising native HLS and a failed manifest on both engines.
+       v.canPlayType=()=> 'maybe';
+       Object.defineProperty(v,'src',{configurable:true,set(){engines.push('native');queueMicrotask(()=>v.dispatchEvent(new Event('error')))}});
+       window.Hls={isSupported(){engines.push('mse');return false}};
+       await liveTest.openGlobalChannel(channel);
+       await new Promise(resolve=>setTimeout(resolve,2400));
+       const file=document.querySelector('#sakPlutoOptions a[download]');
+       const hasSource=!!file && decodeURIComponent(file.href).endsWith(url+'\n');
+       liveTest.closePlayer(false);
+       return {engines,hasSource,cleared:!document.getElementById('sakPlutoOptions')};
+     });
+     assert.deepEqual(plutoResult,{engines:mode==='tv'?['native','mse']:['mse','native'],hasSource:mode!=='tv',cleared:true});
      console.log('PASS live player',mode,'fallback, frames, pause, stall recovery, switch and close');
    }finally{await p.close()}
  }
