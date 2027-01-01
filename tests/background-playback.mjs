@@ -110,6 +110,33 @@ try{
      });
      await p.waitForFunction(()=>v.src.endsWith('?next') && v.currentTime>2.2,null,{timeout:10000});
      assert(await p.evaluate(()=>{liveTest.closePlayer(false);return v.paused&&!v.getAttribute('src')}));
+     const order=await p.evaluate(async()=>{
+       const publicLink='https://jmp2.uk/plu-662a69daa0a74e00087a1c72.m3u8';
+       const direct=media+'?direct';
+       window.sources=[publicLink,direct];
+       window.Hls={isSupported:()=>false};
+       // Observe the first selection before the unsupported HLS fallback.
+       const native=v.canPlayType;
+       v.canPlayType=()=> 'maybe';
+       const seen=[];
+       const descriptor=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src');
+       Object.defineProperty(v,'src',{configurable:true,set(url){seen.push(url)}});
+       await liveTest.openGlobalChannel(channel);
+       liveTest.closePlayer(false);
+       delete v.src;
+       v.canPlayType=native;
+       return seen[0]===direct;
+     });
+     assert.equal(order,mode!=='tv');
+     if(mode!=='tv'){
+       await p.evaluate(async()=>{
+         window.sources=[1,2,3].map(n=>location.origin+'/missing-'+n+'.webm').concat(media+'?fourth');
+         await liveTest.openGlobalChannel(channel);
+       });
+       await playing();
+       assert(await p.evaluate(()=>v.src.endsWith('?fourth')));
+       await p.evaluate(()=>liveTest.closePlayer(false));
+     }
      const plutoResult=await p.evaluate(async()=>{
        const url='https://jmp2.uk/plu-662a69daa0a74e00087a1c72.m3u8';
        window.sources=[url];
@@ -136,7 +163,7 @@ try{
  const originPreview='https://sakaker.co';
  const base='https://dearbulut.github.io/iptv/api/v1/';
  const data=await (await fetch(base+'search.json')).json();
- const details={},candidates=[];
+ const details={};
  async function runPreview(mode,name,url){
    const mobile=mode==='phone';
    const p=await chrome.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile});
@@ -164,35 +191,21 @@ try{
     const rows=await p.evaluate(data=>liveTest.set(data),data);
     if(name==='index'){
       console.log('DIRECTORY',rows.length,JSON.stringify(rows.slice(0,12)));
-      const work=rows.slice();
-      const alt=await (await fetch('https://iptv-org.github.io/api/streams.json')).json();
-      const group=new Map();
-      for(const s of alt)if(s.channel && !s.referrer && !s.user_agent && /^https:\/\//.test(s.url) && !/jmp2\.uk|pluto\.tv|plutotv\.net/.test(s.url) && /\.m3u8/i.test(s.url)){
-        if(!group.has(s.channel))group.set(s.channel,[]);
-        group.get(s.channel).push(s.url);
-      }
+      const work=rows.filter(r=>[9,12,13].includes(r[0]));
       await Promise.all([1,2,3,4].map(async()=>{
         while(work.length){
          const [n,id]=work.shift();
          try{
           const d=await (await fetch(base+'channels/'+encodeURIComponent(id)+'.json')).json();
           details[n]=d;
-          const direct=s=>s.browser_playable!==false&&!s.browser_blocker&&!s.referrer&&!s.user_agent&&/^https:/.test(s.url)&&!/jmp2\.uk|pluto\.tv/.test(s.url);
-          if(d.streams.some(s=>s.url.includes('jmp2.uk/plu-'))){
-             const newUrls=(group.get(id)||[]).filter(u=>!d.streams.some(s=>s.url===u));
-             const count=d.streams.filter(direct).length;
-             console.log('COUNT',n,id,count,newUrls.length);
-             if(newUrls.length&&!count){
-               console.log('CANDIDATE',n,id,JSON.stringify(newUrls.map(u=>new URL(u).hostname)));
-               candidates.push(n);
-               d.streams=newUrls.map(url=>({url}));
-             }
-          }
+          if(n===13)d.streams=d.streams.slice(0,4);
+          console.log('DETAIL',n,id,JSON.stringify(d.streams.map(s=>[new URL(s.url).hostname,new URL(s.url).pathname.slice(0,108),s.browser_playable,s.health?.status,s.rank,s.browser_blocker])).slice(0,720));
          }catch{console.log('DETAIL_FAIL',n)}
         }
       }));
       return;
     }
+    if(name===13)for(const s of details[name].streams.slice(0,3))await p.route(s.url,r=>r.fulfill({status:404,body:''}));
     await p.route(base+'channels/**',r=>r.fulfill({json:details[name]}));
     await p.evaluate(async n=>{
       await liveTest.play(n);
@@ -204,14 +217,14 @@ try{
         return {w:r.width,h:r.height,visible:getComputedStyle(v).visibility==='visible'&&r.width>0&&r.height>0,muted:v.muted,time:v.currentTime,frames:v.getVideoPlaybackQuality().totalVideoFrames,videoWidth:v.videoWidth,error:v.error?.code,h264:v.canPlayType('video/mp4; codecs="avc1.64001f"')};
       };
     },Number(name));
-    await p.waitForFunction(()=>readPreview().visible && readPreview().frames>1,null,{timeout:11500}).catch(()=>{});
+    await p.waitForFunction(()=>readPreview().visible && readPreview().frames>1,null,{timeout:26000}).catch(()=>{});
     const a=await p.evaluate(()=>readPreview());
     const samples=[];
-    if(a.frames>0)for(let i=0;i<2;i++){
+    if(a.frames>0)for(let i=0;i<4;i++){
       await p.waitForTimeout(5000);
       const preview=p.locator('#sakSiteVideoPreview .video-circle #sakGlobalVideo');
       const img=await preview.screenshot({timeout:3500});
-      if(i===1 && mode==='desktop'){
+      if(i===2 && mode==='desktop'){
         const thumb=await preview.screenshot({type:'jpeg',quality:48,timeout:3500});
         console.log('INLINE_THUMB','ch'+name,i,thumb.toString('base64'));
       }
@@ -234,8 +247,7 @@ try{
    finally{await p.close()}
  }
  await runPreview('desktop','index');
- console.log('CANDIDATES',candidates.length);
- await Promise.all([1,2,3].map(async()=>{let n;while(n=candidates.shift())await runPreview('desktop',n)}));
+ for(const n of [9,12,13])await Promise.all(['phone','desktop'].map(mode=>runPreview(mode,n)));
  await chrome.close();
 }finally{await browser.close()}
 
