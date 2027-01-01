@@ -138,8 +138,6 @@ try{
  const streams={
    control:origin+'/assets/login-castle/login-background-v1.webm',
    stitcher:'https://stitcher.pluto.tv/stitch/hls/channel/'+id+'/master.m3u8',
-   original:'https://jmp2.uk/plu-'+id+'.m3u8',
-   alternate:'https://jmp2.uk/plu-'+id+'-alt.m3u8',
    playout:'https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/'+id+'/master.m3u8',
    dw:'https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8'
  };
@@ -155,6 +153,15 @@ try{
     await p.goto(origin+'/preview-fixture');
     if(name!=='control')await p.addScriptTag({url:'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js'});
     await p.evaluate(url=>{
+      const source=new URL(url);
+      if(source.hostname.endsWith('.pluto.tv')){
+        const params={deviceType:'web',deviceMake:'Chrome',deviceModel:'web',
+          deviceVersion:navigator.userAgent.match(/Chrome\/([0-9.]+)/)?.[1]||'',
+          appName:'Sakaker',appVersion:'1',deviceDNT:'1',
+          deviceId:crypto.randomUUID(),sid:crypto.randomUUID()};
+        source.search=new URLSearchParams(params).toString();
+        url=source.href;
+      }
       const real=window.fetch.bind(window);
       window.fetch=(u,opt)=>String(u).includes('dearbulut.github.io/iptv/api/v1/channels/')?Promise.resolve(new Response(JSON.stringify({streams:[{url}]}))):real(u,opt);
     },url);
