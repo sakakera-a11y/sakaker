@@ -1,6 +1,9 @@
 (()=>{'use strict';
-// TV uses the inline poster without starting a second video decoder.
-if(document.documentElement?.hasAttribute?.('data-sak-tv'))return;
+const tv=document.documentElement.hasAttribute('data-sak-tv');
+function channelActive(){
+ const preview=document.getElementById('sakSiteVideoPreview');
+ return tv&&(preview?.classList.contains('sak-tv-mini-active')||preview?.classList.contains('sak-tv-player-open'));
+}
 const POSTER='/assets/login-nature/emerald-gateway-wide-v1.webp';
 const VIDEO='/Firefly%20.mp4?v=20261227-background-swap-v1';
 const WEBM='/assets/login-castle/home-background-v1.webm';
@@ -32,7 +35,7 @@ function installStyle(){
  document.head.appendChild(style);
 }
 function applyPoster(){
- if(!document.body||isLogin())return;
+ if(tv||!document.body||isLogin())return;
  const body=document.body;
  body.style.setProperty('background-color','#02090b','important');
  body.style.setProperty('background-image',`url("${POSTER}")`,'important');
@@ -44,7 +47,7 @@ function applyPoster(){
 function connectionIsConstrained(){
  return !!(connection&&(connection.saveData||/^(slow-2g|2g)$/.test(connection.effectiveType||'')));
 }
-function active(){return !isLogin()&&!document.hidden&&!motion.matches&&!connectionIsConstrained();}
+function active(){return !isLogin()&&!document.hidden&&!motion.matches&&!connectionIsConstrained()&&!channelActive();}
 function scheduleVideoLoad(video){
  if(video.dataset.sakLoadScheduled==='1'||video.dataset.sakVideoLoaded==='1')return;
  if(!active())return;
@@ -53,7 +56,9 @@ function scheduleVideoLoad(video){
   video.dataset.sakLoadScheduled='0';
   if(!video.isConnected||!active())return;
   video.dataset.sakVideoLoaded='1';
-  for(const [src,type] of [[WEBM,'video/webm'],[VIDEO,'video/mp4']]){
+  const formats=[[WEBM,'video/webm'],[VIDEO,'video/mp4']];
+  if(tv)formats.reverse();
+  for(const [src,type] of formats){
    const source=document.createElement('source');source.src=src;source.type=type;video.appendChild(source);
   }
   video.load();
@@ -71,12 +76,12 @@ function ensureVideo(){
   video.id=VIDEO_ID;video.muted=true;video.defaultMuted=true;video.loop=true;video.autoplay=false;video.playsInline=true;
   video.setAttribute('muted','');video.setAttribute('loop','');video.setAttribute('playsinline','');
   video.preload='none';video.setAttribute('aria-hidden','true');video.tabIndex=-1;video.poster=POSTER;
-  video.addEventListener('canplay',()=>{if(active())video.classList.add('sak-video-ready');});
+  if(!tv)video.addEventListener('canplay',()=>{if(active())video.classList.add('sak-video-ready');});
   video.addEventListener('playing',()=>{if(active())video.classList.add('sak-video-ready');});
   video.addEventListener('error',()=>video.classList.remove('sak-video-ready'));
   document.body.prepend(video);
  }
- if(video.readyState>=3)video.classList.add('sak-video-ready');
+ if(!tv&&video.readyState>=3)video.classList.add('sak-video-ready');
  if(video.dataset.sakVideoLoaded==='1'&&video.paused&&!document.hidden){
   const result=video.play?.();
   if(result?.catch)result.catch(()=>{});
@@ -88,7 +93,14 @@ function sync(){
  if(!isLogin())applyPoster();
  if(!active()){
   const v=document.getElementById(VIDEO_ID);
-  if(v){try{v.pause();}catch(_){}v.classList.remove('sak-video-ready');}
+  if(v){
+   v.pause();v.classList.remove('sak-video-ready');
+   // Release the TV decoder before starting the login video or a channel.
+   if(tv&&v.dataset.sakVideoLoaded==='1'){
+    v.dataset.sakVideoLoaded='0';
+    v.querySelectorAll('source').forEach(source=>source.remove());v.load();
+   }
+  }
   return;
  }
  ensureVideo();
@@ -98,7 +110,14 @@ function install(){
  installStyle();removeOldMainVideos();sync();
  if(!observerStarted){
   observerStarted=true;
-  new MutationObserver(records=>{
+  if(tv){
+   const preview=document.getElementById('sakSiteVideoPreview');
+   if(preview)new MutationObserver(sync).observe(preview,{attributes:true,attributeFilter:['class']});
+   const retry=()=>{if(document.getElementById(VIDEO_ID)?.paused&&active())ensureVideo();};
+   document.addEventListener('keydown',retry,true);
+   document.addEventListener('click',retry,true);
+  }
+  if(!tv)new MutationObserver(records=>{
    for(const record of records)for(const node of record.addedNodes){
     if(node.nodeType!==1)continue;
     if(RETIRED.includes(node.id)){try{node.pause?.();}catch(_){}node.querySelectorAll?.('source').forEach(source=>source.remove());node.removeAttribute?.('src');node.remove?.();}

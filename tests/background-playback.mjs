@@ -8,6 +8,9 @@ const markup=html.match(/<video id="sakLoginFireflyVideo"[\s\S]*?<\/video>/)?.[0
 const control=html.match(/<script id="sak-login-firefly-video-control">[\s\S]*?<\/script>/)?.[0];
 assert(style&&markup&&control,'actual login markup, style and controller required');
 const fixture='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;}#loginOverlay,#sakLoginNatureBackground{position:fixed;inset:0;}#loginOverlay{z-index:10;}body:not(.locked) #loginOverlay{display:none;}</style>'+style+'</head><body class="locked"><div id="loginOverlay"><div id="sakLoginNatureBackground">'+markup+'</div></div>'+control+'<script src="/assets/site-background.js"></script></body></html>';
+const tvStyle=html.match(/<style id="sak-tv-home">[\s\S]*?<\/style>/)[0];
+const tvDetect=html.match(/<script id="sak-tv-display">[\s\S]*?<\/script>/)[0];
+const tvFixture=fixture.replace('</head>',tvStyle+'</head>').replace(control,tvDetect+'<div id="sakSiteVideoPreview"></div>'+control);
 const sizes=[[320,720],[360,800],[390,844],[430,932],[844,390],[768,1024],[1024,768],[1366,768],[1920,1080],[2560,1440]];
 const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined});
 const origin='http://127.0.0.1:9001';
@@ -26,9 +29,10 @@ async function waitPlay(page,id){
 }
 try{
  for(const [width,height] of sizes){
-  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
+  const tv=width===1920;
+  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,userAgent:tv?'Nadko Ben Browser':undefined});
   const requests=[],responses=[];page.on('request',r=>requests.push(r.url()));page.on('response',r=>{if(/\.(mp4|webm)(\?|$)/.test(r.url()))responses.push({path:new URL(r.url()).pathname,status:r.status()})});
-  await page.route(origin+'/background-fixture',r=>r.fulfill({status:200,contentType:'text/html',body:fixture}));
+  await page.route(origin+'/background-fixture',r=>r.fulfill({status:200,contentType:'text/html',body:tv?tvFixture:fixture}));
   const row={viewport:width+'x'+height};
   try{
    await page.goto(origin+'/background-fixture',{waitUntil:'domcontentloaded',timeout:20000});
@@ -42,6 +46,18 @@ try{
     await page.waitForTimeout(200);
     row.reducedMotion=await page.evaluate(id=>{const v=document.getElementById(id);return !!v&&v.paused&&getComputedStyle(v).display==='none'},homeId);
     await page.emulateMedia({reducedMotion:'no-preference'});
+   }
+   if(tv){
+    assert(await page.evaluate(()=>document.documentElement.hasAttribute('data-sak-tv')&&!document.querySelector('#sakLoginFireflyVideo source[src]')));
+    for(const mode of ['sak-tv-mini-active','sak-tv-player-open']){
+     await page.evaluate(mode=>document.getElementById('sakSiteVideoPreview').classList.add(mode),mode);
+     await page.waitForFunction(id=>{const v=document.getElementById(id);return v.paused&&!v.querySelector('source')},homeId,{timeout:3000});
+     await page.evaluate(mode=>document.getElementById('sakSiteVideoPreview').classList.remove(mode),mode);
+     assert((await waitPlay(page,homeId)).time>0);
+    }
+    await page.evaluate(()=>document.body.classList.add('locked'));
+    assert((await waitPlay(page,loginId)).time>0);
+    assert(await page.evaluate(id=>document.getElementById(id).paused,homeId));
    }
    row.responses=responses;
    const valid=v=>v&&v.ready>=2&&!v.paused&&v.time>0&&v.muted&&v.loop&&v.inline&&v.cover&&v.fit==='cover'&&v.opacity==='1';

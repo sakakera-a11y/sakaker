@@ -5150,10 +5150,14 @@ html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
 <script id="sak-login-firefly-video-control">
 (()=>{
  'use strict';
- if(document.documentElement?.hasAttribute?.('data-sak-tv'))return;
+ const tv=document.documentElement.hasAttribute('data-sak-tv');
  const video=document.getElementById('sakLoginFireflyVideo');
  const sources=Array.from(video?.querySelectorAll('source[data-src]')||[]);
  if(!sources.length)return;
+ if(tv){
+   const mp4=video.querySelector('source[type="video/mp4"]');
+   if(mp4)video.insertBefore(mp4,sources[0]);
+ }
  video.muted=true;video.defaultMuted=true;
  const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)')||{matches:false};
  const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
@@ -5163,11 +5167,17 @@ html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
  const start=()=>{
    if(!active())return;
    if(!sources[0].hasAttribute('src')){for(const source of sources)source.src=source.dataset.src;video.load();}
-   if(video.readyState>=2)video.classList.add('sak-login-video-ready');
+   if(!tv&&video.readyState>=2)video.classList.add('sak-login-video-ready');
    if(video.paused){const p=video.play();if(p?.catch)p.catch(()=>{});}
  };
  const sync=()=>{
-   if(!active()){video.pause();video.classList.remove('sak-login-video-ready');return;}
+   if(!active()){
+     video.pause();video.classList.remove('sak-login-video-ready');
+     if(tv&&sources[0].hasAttribute('src')){
+       sources.forEach(source=>source.removeAttribute('src'));video.load();
+     }
+     return;
+   }
    if(sources[0].hasAttribute('src')){start();return;}
    if(scheduled||document.readyState==='loading')return;
    scheduled=true;
@@ -5181,7 +5191,12 @@ html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
  if(motion.addEventListener)motion.addEventListener('change',sync);else motion.addListener?.(sync);
  connection?.addEventListener?.('change',sync);
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
- video.addEventListener('canplay',()=>{if(active())video.classList.add('sak-login-video-ready');});
+ if(tv){
+   const retry=()=>{if(video.paused&&active())start();};
+   document.addEventListener('keydown',retry,true);
+   document.addEventListener('click',retry,true);
+ }
+ video.addEventListener(tv?'playing':'canplay',()=>{if(active())video.classList.add('sak-login-video-ready');});
  video.addEventListener('error',()=>video.classList.remove('sak-login-video-ready'));
  sync();
 })();
@@ -46562,10 +46577,8 @@ html[data-sak-tv] body:not(.locked){
   background-repeat:no-repeat!important;
   background-attachment:scroll!important;
 }
-html[data-sak-tv] body.locked #loginOverlay #sakLoginFireflyVideo,
-html[data-sak-tv] body:not(.locked) #sakakerHomepageVideoBackground{display:none!important}
 </style>
-<script id="sak-site-background-loader" src="/assets/site-background.js?v=20261230-tv1" defer></script>
+<script id="sak-site-background-loader" src="/assets/site-background.js?v=20270101-tv2" defer></script>
 
 
 <style id="sakaker-tv-dock-compatibility-fix-20261231">
