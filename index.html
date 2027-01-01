@@ -23116,6 +23116,21 @@ html body #sakGlobalStreamDetails{
   function plutoLink(url){
     return /^https:\/\/jmp2\.uk\/plu-[a-f0-9]{24}\.m3u8$/i.test(url);
   }
+  // Keep session-specific player parameters out of copied links and storage.
+  function plutoPlaybackUrl(url){
+    if(!plutoLink(url) || !window.crypto?.randomUUID)return url;
+    const id=url.match(/plu-([a-f0-9]{24})/i)[1];
+    const ua=navigator.userAgent;
+    const browser=ua.match(/(Edg|Firefox|Chrome|CriOS|FxiOS|Version)\/([\d.]+)/);
+    if(!browser)return url;
+    const make=({Edg:'Edge',Version:'Safari',CriOS:'Chrome',FxiOS:'Firefox'})[browser[1]]||browser[1];
+    const params=new URLSearchParams({
+      deviceType:'web',deviceMake:make,deviceModel:'web',deviceVersion:browser[2],
+      appName:'Sakaker',appVersion:'1',deviceDNT:'1',
+      deviceId:crypto.randomUUID(),sid:crypto.randomUUID()
+    });
+    return 'https://stitcher.pluto.tv/stitch/hls/channel/'+id+'/master.m3u8?'+params;
+  }
   function offerPlutoOptions(url){
     if(document.getElementById('sakPlutoOptions'))return;
     const group=document.createElement('span');
@@ -23447,10 +23462,11 @@ html body #sakGlobalStreamDetails{
       const choices=[...new Set(sorted.filter(usable).map(s=>s.url))].slice(0,3);
       const tv=document.documentElement.hasAttribute('data-sak-tv');
       let attempt=0, retries=0;
-      function startSource(){
+      function startSource(useDirectory=false){
         if(!active())return;
         const url=choices[attempt++];
         const browserPluto=!tv && plutoLink(url);
+        const playbackUrl=browserPluto && !useDirectory ? plutoPlaybackUrl(url) : url;
         document.getElementById('sakPlutoOptions')?.remove();
         currentStreamUrl=url;
         openBtn.href=url;
@@ -23512,6 +23528,12 @@ html body #sakGlobalStreamDetails{
           if(!valid())return;
           if(suspended()){pendingFailure=true;return}
           cleanup();
+          // If the direct playlist fails, try the original feed before changing channels.
+          if(playbackUrl!==url){
+            attempt--;
+            startSource(true);
+            return;
+          }
           if(browserPluto)offerPlutoOptions(url);
           if(attempt<choices.length){
             info.textContent=countryName(ch.country);
@@ -23550,7 +23572,7 @@ html body #sakGlobalStreamDetails{
           video.addEventListener('playing',playing);
           watch=setInterval(checkPicture,4000);
         }
-        playStream(url,message,valid,failed,tv,retries).catch(failed);
+        playStream(playbackUrl,message,valid,failed,tv,retries).catch(failed);
       }
       startSource();
 
