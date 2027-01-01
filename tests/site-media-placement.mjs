@@ -3,8 +3,11 @@ import assert from 'node:assert/strict';
 const geometryOnly=process.argv.includes('--geometry-only');
 const browser=await chromium.launch({headless:true});
 try{
- for(const [width,height] of [[320,720],[390,844],[844,390],[1366,768],[1920,1080]]){
-  const page=await browser.newPage({viewport:{width,height},serviceWorkers:'block'});
+ const cases=[[320,720],[390,844],[844,390],[1366,768],[1920,1080]];
+ if(geometryOnly)cases.push([390,844,'touch'],[1366,768,'desktop'],[1920,1080,'remote']);
+ for(const [width,height,device] of cases){
+  const page=await browser.newPage({viewport:{width,height},serviceWorkers:'block',hasTouch:device==='touch',isMobile:device==='touch',
+   ...(device==='remote'?{userAgent:'Mozilla/5.0 (Linux; Android TV) AppleWebKit/537.36 Chrome/122.0 Open Browser Safari/537.36'}:{})});
   page.setDefaultTimeout(10000);
   await page.route(/^https?:\/\/(?!127\.0\.0\.1:9001\/)/,route=>route.abort());
   let tvIndexRequests=0;
@@ -22,6 +25,8 @@ try{
   // Small synthetic, silent WebM exercises successful playback without any external stream.
   await page.route('**/tuner-fixture.webm',route=>route.fulfill({contentType:'video/webm',body:Buffer.from('GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAALDEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEjTbuMU6uEHFO7a1OsggKt7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuNy4xMDNXQYxMYXZmNjEuNy4xMDNEiYhAn0AAAAAAABZUrmvIrgEAAAAAAAA/14EBc8WI9kTWL0ykc2acgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4QL68IA4JCwgUC6gSSagQJVsIRVuYEBElTDZ/tzc59jwIBnyJlFo4dFTkNPREVSRIeMTGF2ZjYxLjcuMTAzc3PWY8CLY8WI9kTWL0ykc2ZnyKFFo4dFTkNPREVSRIeUTGF2YzYxLjE5LjEwMSBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAyLjAwMDAwMDAwMAAfQ7Z1QQTngQCjqIEAAICwAgCdASpAACQAAEcIhYWIhYSIAgIABo5PzMeb8VgA/v+rUICjloEAyADRAQABEBAAGAAYWC/0AAiMAACjloEBkADRAQABEBAAGAAYWC/0AAiMAACjloECWADRAQABEBAAGAAYWC/0AAiMAACjloEDIADRAQABEBAAGAAYWC/0AAiMAACjloED6ADRAQABEBAAGAAYWC/0AAiMAACjloEEsADRAQABEBAAGAAYWC/0AAiMAACjlYEFeACxAQABEBAUYABhYL/QACIwAKOWgQZAANEBAAEQEAAYABhYL/QACIwAAKOWgQcIANEBAAEQEAAYABhYL/QACIwAABxTu2uRu4+zgQC3iveBAfGCAaPwgQM=','base64')}));
   await page.route('**/api/v1/channels/tuner-test-*.json',route=>route.fulfill({json:{streams:[{url:'http://127.0.0.1:9001/tuner-fixture.webm',health:{status:'online'}}]}}));
+  let posters=0;
+  if(device)page.on('request',r=>{if(r.url().endsWith('/home-video-poster-v1.webp'))posters++});
   await page.goto('http://127.0.0.1:9001/index.html',{waitUntil:'commit',timeout:20000});
   await page.waitForFunction(()=>document.readyState!=='loading',null,{timeout:20000});
   await page.waitForFunction(()=>['sakCastleIndexIcon','sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher','sakNewYearCorner','sakCastleNewspaperLauncher','sakBusinessGoldAnchor','sakakerBusinessIcon'].every(id=>document.getElementById(id)),null,{timeout:20000});
@@ -35,6 +40,37 @@ try{
   await page.evaluate(()=>window.SakakerLauncherRegistry.refresh());
   await page.waitForFunction(()=>document.getElementById('sakSiteVideoPreview')?.style.getPropertyValue('--sak-site-video-y'));
   await page.waitForTimeout(800);
+  if(device){
+   const host=page.locator('#sakSiteVideoPreview'),cover=host.locator('.sak-castle-tv-intro');
+   const start=host.locator('.sak-tv-start'),input=host.locator('.sak-tv-tuner input');
+   await cover.waitFor({state:'visible'});
+   if(device==='remote')await page.waitForFunction(()=>document.documentElement.hasAttribute('data-sak-tv')&&Array.from(document.scripts).some(s=>s.src.includes('tv-remote.js')&&s.installRemote));
+   assert.equal(posters,1);
+   assert.equal(tvIndexRequests,0);
+   if(device==='remote'){
+    await start.focus();
+    await page.keyboard.press('2');
+    await page.locator('#sakRemoteNumber').waitFor({state:'visible'});
+    await page.keyboard.press('Enter');
+   }else{
+    await input.fill('٢');
+    if(device==='touch')await start.tap();else await input.press('Enter');
+   }
+   await page.waitForFunction(()=>document.querySelector('#sakSiteVideoPreview #sakGlobalVideo')?.currentTime>0);
+   assert(!await page.locator('#sakGlobalPlayerOverlay').isVisible());
+   assert(!await cover.isVisible());
+   assert.equal(await input.inputValue(),'2');
+   assert.equal(tvIndexRequests,1);
+   await signOut();
+   await page.waitForFunction(()=>document.getElementById('sakSiteVideoPreview').hasAttribute('data-castle-intro'));
+   await page.evaluate(()=>{document.body.classList.remove('locked');document.getElementById('loginOverlay').style.setProperty('display','none','important')});
+   await cover.waitFor({state:'visible'});
+   if(device==='remote')await start.press('Enter');else if(device==='touch')await start.tap();else await start.click();
+   await page.waitForFunction(()=>document.querySelector('#sakSiteVideoPreview iframe.miniVideo').src.includes('n7eQejkXbnM'));
+   assert(!await cover.isVisible());
+   console.log('PASS Castle TV',device,'single poster, inline moving video, Start');
+   await page.close();continue;
+  }
   const result=await page.evaluate(()=>{
    const g=id=>document.getElementById(id),r=id=>g(id).getBoundingClientRect();
    const visible=id=>{const e=g(id),b=r(id),s=getComputedStyle(e);return s.display!=='none'&&s.visibility==='visible'&&b.width>0&&b.height>0&&b.left>=-1&&b.right<=innerWidth+1&&b.top>=-1&&b.bottom<=innerHeight+1;};
