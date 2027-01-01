@@ -156,4 +156,39 @@ try{
      console.log('PASS live player',mode,'fallback, frames, pause, stall recovery, switch and close');
    }finally{await p.close()}
  }
+ const css=html.match(/<style[^>]*>[\s\S]*?<\/style>/gi).filter(l=>l.includes('sakGlobalVideoWrap')||l.includes('sakSiteVideoPreview#sakSiteVideoPreview')).join('');
+ const icon=html.slice(html.indexOf('<div id="sakSiteVideoPreview"'),html.indexOf('<div id="videoBoxFixed">'));
+ const chrome=await chromium.launch({channel:'chrome',headless:true});
+ const feeds={3:'https://jmp2.uk/plu-5d2c571faeb3e2738ae27933.m3u8',4:'https://jmp2.uk/plu-662a69daa0a74e00087a1c72.m3u8',5:'https://jmp2.uk/plu-5ca525b650be2571e3943c63.m3u8',9:'https://bbc-antiquesroadshowuk-1-us.roku.wurl.tv/playlist.m3u8'};
+ async function trial(n,mobile,typed){
+   const p=await chrome.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile});
+   try{
+    const cd=await p.context().newCDPSession(p);
+    await cd.send('Media.enable');
+    const issues=new Set();
+    cd.on('Media.playerErrorsRaised',e=>{for(const x of e.errors)issues.add([x.errorType,x.code,x.message?.split('http')[0]?.slice(0,95),x.stack?.[0]?.file,x.stack?.[0]?.line].join(' '))});
+    cd.on('Media.playerMessagesLogged',e=>{for(const x of e.messages)if(x.level==='error'||x.level==='warning')issues.add(x.message.split('http')[0].split('?')[0].slice(0,90))});
+    const url='https://sakaker.co/preview-fixture';
+    await p.route(url,r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">'+css+'<body>'+icon+'<button style="position:fixed;top:0;left:0;z-index:2147483647">Tune</button></body>'}));
+    await p.goto(url);
+    await p.evaluate(({link,typed})=>{
+      const holder=document.querySelector('#sakSiteVideoPreview .video-circle');
+      const v=document.createElement('video');v.id='sakGlobalVideo';v.muted=true;v.playsInline=true;v.controls=true;
+      holder.replaceChildren(v);
+      for(let el=v;el&&el!==document.body;el=el.parentElement){el.hidden=false;el.style.setProperty('display','block','important');el.style.setProperty('visibility','visible','important');el.style.setProperty('opacity','1','important')}
+      document.querySelector('body>button:last-of-type').onclick=()=>{
+       if(typed){const src=document.createElement('source');src.type='application/vnd.apple.mpegurl';src.src=link;v.append(src)}else v.src=link;
+       v.load();v.play().catch(e=>window.playError=e.name);
+      };
+    },{link:feeds[n],typed});
+    await p.getByText('Tune',{exact:true}).click({timeout:4000});
+    await p.waitForFunction(()=>{const v=document.querySelector('#sakGlobalVideo');return v.error||v.currentTime>7&&v.getVideoPlaybackQuality().totalVideoFrames>80},null,{timeout:15500}).catch(()=>{});
+    const state=await p.evaluate(()=>{const v=document.querySelector('#sakGlobalVideo');return [v.currentTime,v.videoWidth,v.getVideoPlaybackQuality().totalVideoFrames,v.error?.code,window.playError,v.getBoundingClientRect().width]});
+    console.log('BEN_TEST',n,mobile,typed,JSON.stringify(state),JSON.stringify([...issues].slice(-4)));
+    if(state[2]>80&&!mobile){const thumb=await p.locator('#sakGlobalVideo').screenshot({type:'jpeg',quality:45,timeout:2500});console.log('BEN_THUMB',n,typed,thumb.toString('base64'))}
+   }catch(e){console.log('BEN_EXCEPTION',n,e.name,e.message.split('http')[0].split('\\n')[0].slice(0,90))}
+   finally{await p.close()}
+ }
+ for(const n of Object.keys(feeds))await Promise.all([false,true].flatMap(mobile=>[true,false].map(typed=>trial(n,mobile,typed))));
+ await chrome.close();
 }finally{await browser.close()}
