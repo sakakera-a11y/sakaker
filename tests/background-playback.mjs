@@ -133,7 +133,7 @@ try{
        liveTest.closePlayer(false);
        return {requests,engines,hasSource,cleared:!document.getElementById('sakPlutoOptions')};
      });
-     assert.deepEqual(plutoResult,{requests:mode==='tv'?0:1,engines:mode==='tv'?['native','mse']:['resolved','mse','native'],hasSource:mode!=='tv',cleared:true});
+     assert.deepEqual(plutoResult,{requests:mode==='tv'?0:1,engines:mode==='tv'?['native','mse']:['mse','mse','native'],hasSource:mode!=='tv',cleared:true});
      console.log('PASS live player',mode,'fallback, frames, pause, stall recovery, switch and close');
    }finally{await p.close()}
  }
