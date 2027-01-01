@@ -5133,8 +5133,8 @@ html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
 <div id="sakLoginNatureBackground" aria-hidden="true">
   <video id="sakLoginFireflyVideo" muted loop playsinline webkit-playsinline preload="none"
     poster="/assets/login-castle/home-video-poster-v1.webp">
-    <source data-src="/assets/login-castle/login-background-v1.webm" type="video/webm">
-    <source data-src="/3c36bf17-f44a-4221-ad37-695c82e178ba.mp4?v=20261224-home-video-v2" type="video/mp4">
+    <source data-src="/assets/login-castle/birds-v1.webm" type="video/webm">
+    <source data-src="/gemini_video_birds_login.mp4" type="video/mp4">
   </video>
   <div class="sak-nature-shade"></div>
   <span class="sak-nature-signature" dir="ltr">sakaker.co</span>
@@ -5156,10 +5156,7 @@ html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
  if(!sources.length)return;
  if(tv){
    const mp4=video.querySelector('source[type="video/mp4"]');
-   if(mp4){
-     mp4.dataset.src='/gemini_video_birds_login.mp4';
-     video.insertBefore(mp4,sources[0]);
-   }
+   if(mp4)video.insertBefore(mp4,sources[0]);
  }
  video.muted=true;video.defaultMuted=true;
  const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)')||{matches:false};
