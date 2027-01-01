@@ -23195,6 +23195,7 @@ html body #sakGlobalStreamDetails{
     }
     const controller = new AbortController();
     pendingDetails = controller;
+    const detailsTimeout=setTimeout(()=>controller.abort(),15000);
     try{
       const response =
         await fetch(
@@ -23425,15 +23426,14 @@ html body #sakGlobalStreamDetails{
         let lastTime=0, lastFrames=0;
         function cleanup(){
           live=false;
-          clearTimeout(timer);
           clearInterval(watch);
           video.removeEventListener('playing',playing);
           video.removeEventListener('error',failed);
-          video.removeEventListener('loadeddata',ready);
+          video.removeEventListener('ended',failed);
           cancelAttempt=null;
         }
-        function ready(){clearTimeout(timer)}
         function playing(){
+          pendingFailure=false;
           started=true;
           stalled=0;
           lastTime=video.currentTime;
@@ -23475,13 +23475,13 @@ html body #sakGlobalStreamDetails{
         }
         function failed(){
           if(!valid())return;
-          if(tv && suspended()){pendingFailure=true;return}
+          if(suspended()){pendingFailure=true;return}
           cleanup();
           if(attempt<choices.length){
             info.textContent=countryName(ch.country);
             details.textContent=(isEn()?'Alternate source ':'مصدر بديل ')+attempt;
             startSource();
-          }else if(tv && retries<3){
+          }else if(retries<(tv ? 3 : 2)){
             attempt=0;
             const delay=2000*(2**retries++);
             message.style.setProperty('display','flex','important');
@@ -23496,18 +23496,16 @@ html body #sakGlobalStreamDetails{
             cancelAttempt=()=>{clearTimeout(retry);cancelAttempt=null};
           }else{
             message.style.setProperty('display','flex','important');
-            if(tv){try{currentHls?.stopLoad?.()}catch(_){}}
+            try{currentHls?.stopLoad?.()}catch(_){}
             message.textContent=isEn()?'Playback failed. Try the official website or stream link.':
               'تعذّر التشغيل. جرّب الموقع الرسمي أو رابط البث.';
           }
         }
-        const timer=tv ? null : setTimeout(()=>{
-          if(valid() && !previewSuspended && !document.hidden && video.readyState<2 && attempt<choices.length)failed();
-        },15000);
-        cancelAttempt=cleanup;
-        video.addEventListener('error',failed);
-        video.addEventListener('loadeddata',ready);
-        if(tv){
+        // A single watch for the selected stream, including single-source mobile feeds.
+        if(!/youtube\.com\/watch|youtu\.be\//i.test(url)){
+          cancelAttempt=cleanup;
+          video.addEventListener('error',failed);
+          video.addEventListener('ended',failed);
           video.addEventListener('playing',playing);
           watch=setInterval(checkPicture,4000);
         }
@@ -23523,6 +23521,9 @@ html body #sakGlobalStreamDetails{
         isEn()
           ? 'The channel details could not be loaded right now. Try again later.'
           : 'تعذر تحميل تفاصيل القناة الآن. حاول مرة أخرى لاحقًا.';
+    }finally{
+      clearTimeout(detailsTimeout);
+      if(pendingDetails===controller)pendingDetails=null;
     }
   }
 
@@ -23638,7 +23639,7 @@ html body #sakGlobalStreamDetails{
       if(
         video.canPlayType(
           'application/vnd.apple.mpegurl'
-        ) && !(tv && retries===1 && window.MediaSource)
+        ) && !(retries===1 && window.MediaSource)
       ){
         video.src = url;
 
