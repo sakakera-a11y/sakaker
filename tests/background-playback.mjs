@@ -60,4 +60,57 @@ try{
  assert(reducedInitial,'reduced-motion preference must not fetch video');
  assert(reports.every(r=>r.pass),'one or more video background playback checks failed');
  console.log('PASS: both video backgrounds play, fill all ten viewport sizes, and respect visibility and reduced motion.');
+
+ // Exercise the production live player with deterministic local media.
+ const directory=html.split('<script id="sakaker-global-live-directory-js">')[1].split('</script>')[0];
+ for(const [mode,width,height] of [['phone',390,844],['desktop',1366,768],['tv',1920,1080]]){
+   const p=await browser.newPage({viewport:{width,height},isMobile:mode==='phone',hasTouch:mode==='phone'});
+   try{
+     await p.route(origin+'/live-fixture',r=>r.fulfill({contentType:'text/html',body:
+       '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><body><button id="liveFlasher"></button><div id="liveVideosContainer"></div></body></html>'}));
+     await p.goto(origin+'/live-fixture');
+     await p.evaluate(tv=>{
+       if(tv)document.documentElement.setAttribute('data-sak-tv','');
+       window.Hls={}; // no network preload for direct WebM playback
+       window.fetch=async()=>new Response(JSON.stringify({streams:window.sources.map(url=>({url}))}));
+       const interval=window.setInterval;
+       window.setInterval=(fn,delay,...args)=>{
+         if(fn.name==='checkPicture')window.checkStream=fn;
+         return interval(fn,delay,...args);
+       };
+     },mode==='tv');
+     await p.addScriptTag({content:directory.replace(/\}\)\(\);\s*$/,
+       'window.liveTest={openGlobalChannel,closePlayer};})();')});
+     await p.evaluate(async()=>{
+       window.v=document.getElementById('sakGlobalVideo');
+       v.muted=true;
+       window.media=location.origin+'/assets/login-castle/login-background-v1.webm';
+       window.channel={id:'PlutoTVTelenovelasClasicas.de',name:'Pluto TV Telenovelas Clasicas',country:'DE',score:100};
+       window.sources=[location.origin+'/missing-test.webm',media];
+       await liveTest.openGlobalChannel(channel);
+     });
+     const playing=()=>p.waitForFunction(()=>v.currentTime>0.25 && v.getVideoPlaybackQuality().totalVideoFrames>1 && getComputedStyle(v).visibility==='visible',null,{timeout:10000});
+     await playing();
+     await p.evaluate(()=>{
+       v.pause();
+       for(let i=0;i<6;i++)checkStream();
+       if(v.src!==media || !v.paused)throw Error('manual pause lost');
+       return v.play();
+     });
+     await p.evaluate(()=>{
+       for(let i=0;i<6;i++)checkStream();
+       if(!document.getElementById('sakGlobalPlayerMessage').textContent.includes('Reconnecting'))throw Error('stall did not trigger recovery');
+     });
+     await p.waitForFunction(()=>v.src.endsWith('/missing-test.webm') || document.getElementById('sakGlobalPlayerMessage').style.display==='none',null,{timeout:8000});
+     await playing();
+     await p.evaluate(async()=>{
+       v.dispatchEvent(new Event('error'));
+       window.sources=[media+'?next'];
+       await liveTest.openGlobalChannel({...channel,id:'5Cops.us',name:'5 Cops'});
+     });
+     await p.waitForFunction(()=>v.src.endsWith('?next') && v.currentTime>2.2,null,{timeout:10000});
+     assert(await p.evaluate(()=>{liveTest.closePlayer(false);return v.paused&&!v.getAttribute('src')}));
+     console.log('PASS live player',mode,'fallback, frames, pause, stall recovery, switch and close');
+   }finally{await p.close()}
+ }
 }finally{await browser.close()}
