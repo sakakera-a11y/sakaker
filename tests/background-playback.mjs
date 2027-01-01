@@ -113,19 +113,27 @@ try{
      const plutoResult=await p.evaluate(async()=>{
        const url='https://jmp2.uk/plu-662a69daa0a74e00087a1c72.m3u8';
        window.sources=[url];
+       const directoryFetch=window.fetch;
+       let requests=0;
+       const destination='https://ipv4.pluto.tv/api/tn/video/playout/v2/stitch/hls/channel/662a69daa0a74e00087a1c72/master.m3u8?test=1';
+       window.fetch=async (path,opts)=>{
+         if(path!=='/api/pluto-classics')return directoryFetch(path,opts);
+         requests++;
+         return Response.json({url:destination});
+       };
        const engines=[];
        // Simulate a browser advertising native HLS and a failed manifest on both engines.
        v.canPlayType=()=> 'maybe';
-       Object.defineProperty(v,'src',{configurable:true,set(){engines.push('native');queueMicrotask(()=>v.dispatchEvent(new Event('error')))}});
+       Object.defineProperty(v,'src',{configurable:true,set(value){engines.push(value===destination?'resolved':'native');queueMicrotask(()=>v.dispatchEvent(new Event('error')))}});
        window.Hls={isSupported(){engines.push('mse');return false}};
        await liveTest.openGlobalChannel(channel);
        await new Promise(resolve=>setTimeout(resolve,2400));
        const file=document.querySelector('#sakPlutoOptions a[download]');
        const hasSource=!!file && decodeURIComponent(file.href).endsWith(url+'\n');
        liveTest.closePlayer(false);
-       return {engines,hasSource,cleared:!document.getElementById('sakPlutoOptions')};
+       return {requests,engines,hasSource,cleared:!document.getElementById('sakPlutoOptions')};
      });
-     assert.deepEqual(plutoResult,{engines:mode==='tv'?['native','mse']:['mse','native'],hasSource:mode!=='tv',cleared:true});
+     assert.deepEqual(plutoResult,{requests:mode==='tv'?0:1,engines:mode==='tv'?['native','mse']:['resolved','mse','native'],hasSource:mode!=='tv',cleared:true});
      console.log('PASS live player',mode,'fallback, frames, pause, stall recovery, switch and close');
    }finally{await p.close()}
  }
@@ -136,26 +144,12 @@ try{
  const streams={
    clasicas:'https://jmp2.uk/plu-'+id+'.m3u8',
  };
- try{
-   let u=streams.clasicas;
-   for(let i=0;i<5;i++){
-     const x=await fetch(u,{redirect:'manual',signal:AbortSignal.timeout(11000)});
-     const h=k=>x.headers.get(k);
-     console.log('INLINE_STEP',new URL(u).hostname,x.status,h('content-type'),h('access-control-allow-origin'),h('x-frame-options'),h('cross-origin-resource-policy'));
-     if(!h('location')){
-       const txt=await x.text();
-       console.log('INLINE_MANIFEST',txt.startsWith('#EXTM3U'),txt.length,txt.includes('slate'),txt.includes('#EXT-X-STREAM-INF'));
-       break;
-     }
-     const next=new URL(h('location'),u);
-     if(next.protocol!=='https:'||!next.hostname.endsWith('.pluto.tv')||!next.pathname.includes(id))break;
-     u=next.href;streams.resolved=u;
-   }
- }catch(e){console.log('INLINE_FAILURE',e.name)}
+ const originPreview='https://d9660f17.sakaker-pages-test.pages.dev';
  async function runPreview(mode,name,url){
    const mobile=mode==='phone';
    const p=await chrome.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile});
    const responses=[],errors=[];
+   p.on('response',r=>{if(r.url().endsWith('/api/pluto-classics'))console.log('INLINE_API',mode,r.status(),r.headers()['content-type'])});
    const cdp=await p.context().newCDPSession(p);
    await cdp.send('Network.enable');
    cdp.on('Network.loadingFailed',e=>errors.push([e.corsErrorStatus?.corsError,e.blockedReason,e.errorText]));
@@ -168,8 +162,8 @@ try{
    });
    p.on('pageerror',e=>errors.push(e.name));
    try{
-    await p.route(origin+'/preview-fixture',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html lang="en"><meta name="viewport" content="width=device-width">'+css+'<body>'+icon+'<button id="liveFlasher"></button><div id="liveVideosContainer"></div></body></html>'}));
-    await p.goto(origin+'/preview-fixture');
+    await p.route(originPreview+'/preview-fixture',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html lang="en"><meta name="viewport" content="width=device-width">'+css+'<body>'+icon+'<button id="liveFlasher"></button><div id="liveVideosContainer"></div></body></html>'}));
+    await p.goto(originPreview+'/preview-fixture');
     if(name!=='control')await p.addScriptTag({url:'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js'});
     await p.evaluate(url=>{
       const real=window.fetch.bind(window);
