@@ -142,8 +142,6 @@ try{
  const chrome=await chromium.launch({channel:'chrome',headless:true});
  const streams={
    clasicas:'https://jmp2.uk/plu-'+id+'.m3u8',
-   cops:'https://jmp2.uk/plu-5d2c571faeb3e2738ae27933.m3u8',
-   rewind:'https://jmp2.uk/plu-5ca525b650be2571e3943c63.m3u8'
  };
  async function runPreview(mode,name,url){
    const mobile=mode==='phone';
@@ -164,7 +162,7 @@ try{
       const real=window.fetch.bind(window);
       window.fetch=(u,opt)=>String(u).includes('dearbulut.github.io/iptv/api/v1/channels/')?Promise.resolve(new Response(JSON.stringify({streams:[{url}]}))):real(u,opt);
     },url);
-    await p.addScriptTag({content:directory.replace(/\}\)\(\);\s*$/,
+    await p.addScriptTag({content:directory.replace('https://stitcher.pluto.tv/', 'https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/').replace(/\}\)\(\);\s*$/,
       'window.liveTest={openGlobalChannel,closePlayer,set(rows){allRows=rows;rebuildNumbering();return numberedRows[3]}};})();')});
     await p.evaluate(async name=>{
       const ch={id:'PlutoTVTelenovelasClasicas.de',name:'Pluto TV Telenovelas Clasicas',country:'DE',score:100,browser:true,online:true};
@@ -183,13 +181,13 @@ try{
     await p.waitForFunction(()=>readPreview().visible && readPreview().frames>1,null,{timeout:21000}).catch(()=>{});
     const a=await p.evaluate(()=>readPreview());
     const samples=[];
-    if(a.frames>0)for(let i=0;i<(name==='clasicas'?17:5);i++){
+    if(a.frames>0)for(let i=0;i<7;i++){
       await p.waitForTimeout(5000);
       const preview=p.locator('#sakSiteVideoPreview .video-circle #sakGlobalVideo');
       const img=await preview.screenshot({timeout:3500});
-      if(mode==='desktop' && [2,4,9,16].includes(i)){
+      if([2,5].includes(i)){
         const thumb=await preview.screenshot({type:'jpeg',quality:48,timeout:3500});
-        console.log('INLINE_THUMB',name,i,thumb.toString('base64'));
+        console.log('INLINE_THUMB',mode,i,thumb.toString('base64'));
       }
       const stats=await p.evaluate(async b64=>{
         const im=new Image();im.src='data:image/png;base64,'+b64;await im.decode();
