@@ -272,13 +272,13 @@ try{
     await p.waitForFunction(()=>readPreview().visible && readPreview().frames>1,null,{timeout:26000}).catch(()=>{});
     const a=await p.evaluate(()=>readPreview());
     const samples=[];
-    if(a.frames>0)for(let i=0;i<4;i++){
+    if(a.frames>0)for(let i=0;i<9;i++){
       await p.waitForTimeout(5000);
       const preview=p.locator('#sakSiteVideoPreview .video-circle #sakGlobalVideo');
       const img=await preview.screenshot({timeout:3500});
-      if(i===2){
+      if(i===7){
         const thumb=await preview.screenshot({type:'jpeg',quality:48,timeout:3500});
-        console.log('W_CHECK valid screenshot',name,thumb.length>600);
+        console.log('PREVIEW_SAMPLE',name,mode,thumb.toString('base64'));
       }
       const stats=await p.evaluate(async b64=>{
         const im=new Image();im.src='data:image/png;base64,'+b64;await im.decode();
@@ -293,7 +293,7 @@ try{
     }
     console.log('W_CHECK',mode,name,JSON.stringify(summary),JSON.stringify([...markers,...hosts]),JSON.stringify(samples));
     const b=await p.evaluate(()=>readPreview());
-    const pass=a.visible&&b.visible&&b.muted&&b.time>a.time+1&&b.frames>a.frames&&b.videoWidth>0;
+    const pass=a.visible&&b.visible&&b.muted&&b.time>a.time+39&&b.frames>a.frames+350&&b.videoWidth>0&&samples.at(-1)?.[2]&&!markers.has('slate');
     console.log('W_CHECK frames',mode,name,pass,b.frames,JSON.stringify(errors.slice(0,5)));
    }catch(e){console.log('INLINE_EXCEPTION',mode,name,e.name,errors)}
    finally{await p.close()}
