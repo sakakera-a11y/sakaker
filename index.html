@@ -22257,6 +22257,7 @@ html body #sakGlobalStreamDetails{
     }
     restorePlayerVideo();
     ++channelRequest;
+    document.getElementById('sakPlutoOptions')?.remove();
     cancelAttempt?.();
     pendingDetails?.abort();
     pendingDetails = null;
@@ -23111,6 +23112,37 @@ html body #sakGlobalStreamDetails{
     hideLiveChannelLauncher();
   }
 
+  // Only offer external playback for the directory's public, unsigned Pluto links.
+  function plutoLink(url){
+    return /^https:\/\/jmp2\.uk\/plu-[a-f0-9]{24}\.m3u8$/i.test(url);
+  }
+  function offerPlutoOptions(url){
+    if(document.getElementById('sakPlutoOptions'))return;
+    const group=document.createElement('span');
+    group.id='sakPlutoOptions';
+    group.style.cssText='display:flex;gap:6px;flex-wrap:wrap;justify-content:center';
+    function option(label,href){
+      const link=document.createElement('a');
+      link.className='sak-global-player-btn';
+      link.textContent=label;
+      link.href=href;
+      group.appendChild(link);
+      return link;
+    }
+    const ua=navigator.userAgent;
+    const vlc=isEn()?'Open in VLC':'فتح في VLC';
+    if(/Android/i.test(ua)){
+      option(vlc,'intent://'+url.slice(8)+'#Intent;scheme=https;package=org.videolan.vlc;end');
+    }else if(/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){
+      option(vlc,'vlc-x-callback://x-callback-url/stream?url='+encodeURIComponent(url));
+    }
+    const playlist='#EXTM3U\n#EXTINF:-1,Pluto TV\n'+url+'\n';
+    option(isEn()?'Download M3U for VLC':'تنزيل ملف القناة لـ VLC',
+      'data:audio/x-mpegurl;charset=utf-8,'+encodeURIComponent(playlist)).download='Pluto-TV.m3u';
+    document.getElementById('sakGlobalPlayerActions').prepend(group);
+    showControls(false);
+  }
+
   async function openGlobalChannel(ch,card){
     ++tuneRequest;
     buildPlayer();
@@ -23418,6 +23450,8 @@ html body #sakGlobalStreamDetails{
       function startSource(){
         if(!active())return;
         const url=choices[attempt++];
+        const browserPluto=!tv && plutoLink(url);
+        document.getElementById('sakPlutoOptions')?.remove();
         currentStreamUrl=url;
         openBtn.href=url;
         let live=true;
@@ -23434,6 +23468,7 @@ html body #sakGlobalStreamDetails{
         }
         function playing(){
           pendingFailure=false;
+          if(browserPluto)document.getElementById('sakPlutoOptions')?.remove();
           started=true;
           stalled=0;
           lastTime=video.currentTime;
@@ -23477,11 +23512,12 @@ html body #sakGlobalStreamDetails{
           if(!valid())return;
           if(suspended()){pendingFailure=true;return}
           cleanup();
+          if(browserPluto)offerPlutoOptions(url);
           if(attempt<choices.length){
             info.textContent=countryName(ch.country);
             details.textContent=(isEn()?'Alternate source ':'مصدر بديل ')+attempt;
             startSource();
-          }else if(retries<(tv ? 3 : 2)){
+          }else if(retries<(tv ? 3 : browserPluto && !started ? 1 : 2)){
             attempt=0;
             const delay=2000*(2**retries++);
             message.style.setProperty('display','flex','important');
@@ -23497,6 +23533,11 @@ html body #sakGlobalStreamDetails{
           }else{
             message.style.setProperty('display','flex','important');
             try{currentHls?.stopLoad?.()}catch(_){}
+            if(browserPluto){
+              message.textContent=isEn()?'This browser could not load Pluto TV. Open the channel file with VLC or try Pluto TV directly.':
+                'تعذّر تحميل بلوتو في المتصفح. افتح ملف القناة ببرنامج VLC أو جرّب موقع بلوتو الرسمي.';
+              return;
+            }
             message.textContent=isEn()?'Playback failed. Try the official website or stream link.':
               'تعذّر التشغيل. جرّب الموقع الرسمي أو رابط البث.';
           }
@@ -23636,11 +23677,11 @@ html body #sakGlobalStreamDetails{
       lower.includes('.m3u8') ||
       lower.includes('m3u8?')
     ){
-      if(
-        video.canPlayType(
-          'application/vnd.apple.mpegurl'
-        ) && !(retries===1 && window.MediaSource)
-      ){
+      // Chromium can advertise native HLS without actually decoding this playlist.
+      // Keep Safari and TV native-first. Try the other engine on the first retry.
+      const preferMse=!tv && plutoLink(url) && /Chrome|Chromium|Edg\//i.test(navigator.userAgent);
+      const useMse=window.MediaSource && (preferMse ? retries!==1 : retries===1);
+      if(video.canPlayType('application/vnd.apple.mpegurl') && !useMse){
         video.src = url;
 
         message.style.setProperty('display','none','important');
