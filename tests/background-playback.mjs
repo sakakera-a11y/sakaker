@@ -79,8 +79,7 @@ try{
          return interval(fn,delay,...args);
        };
      },mode==='tv');
-     const code=url==='native'?directory.replace('const preferMse=!tv','const preferMse=false && !tv'):directory;
-    await p.addScriptTag({content:code.replace(/\}\)\(\);\s*$/,
+     await p.addScriptTag({content:directory.replace(/\}\)\(\);\s*$/,
        'window.liveTest={openGlobalChannel,closePlayer};})();')});
      await p.evaluate(async()=>{
        window.v=document.getElementById('sakGlobalVideo');
@@ -187,7 +186,8 @@ try{
     await p.route(originPreview+'/preview-fixture',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html lang="en"><meta name="viewport" content="width=device-width">'+css+'<body>'+icon+'<button id="liveFlasher"></button><div id="liveVideosContainer"></div></body></html>'}));
     await p.goto(originPreview+'/preview-fixture');
     if(name!=='control')await p.addScriptTag({url:'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js'});
-    await p.addScriptTag({content:directory.replace(/\}\)\(\);\s*$/,
+    const code=url==='native'?directory.replace('const preferMse=!tv','const preferMse=false && !tv'):directory;
+    await p.addScriptTag({content:code.replace(/\}\)\(\);\s*$/,
       'window.liveTest={openGlobalChannel,closePlayer,set(data){fieldIndex={};data.fields.forEach((key,i)=>fieldIndex[key]=i);allRows=data.channels.map(rowObject);directoryReady=true;rebuildNumbering();return numberedRows.filter(isPluto).map(ch=>[numberedRows.indexOf(ch)+1,ch.id,ch.name,ch.streams])},play(n){return openGlobalChannel(numberedRows[n-1])}};})();')});
     const rows=await p.evaluate(data=>liveTest.set(data),data);
     if(name==='index'){
