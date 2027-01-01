@@ -29,8 +29,8 @@ try{
   if(device)page.on('request',r=>{if(r.url().endsWith('/home-video-poster-v1.webp'))posters++});
   await page.goto('http://127.0.0.1:9001/index.html',{waitUntil:'commit',timeout:20000});
   await page.waitForFunction(()=>document.readyState!=='loading',null,{timeout:20000});
-  await page.waitForFunction(()=>['sakCastleIndexIcon','sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher','sakNewYearCorner','sakCastleNewspaperLauncher','sakBusinessGoldAnchor','sakakerBusinessIcon'].every(id=>document.getElementById(id)),null,{timeout:20000});
-  const ids=['sakCastleIndexIcon','sakMediaLibraryButton','sakSiteVideoPreview','sakBottomHolidayCountdowns','sakAcademyLauncher','sakNewYearCorner','sakCastleNewspaperLauncher','sakBusinessGoldAnchor','sakakerBusinessIcon'];
+  await page.waitForFunction(()=>['sakCastleIndexIcon','sakMediaLibraryButton','sakSiteVideoPreview','sakAcademyLauncher','sakCastleNewspaperLauncher','sakBusinessGoldAnchor','sakakerBusinessIcon'].every(id=>document.getElementById(id)),null,{timeout:20000});
+  const ids=['sakCastleIndexIcon','sakMediaLibraryButton','sakSiteVideoPreview','sakAcademyLauncher','sakCastleNewspaperLauncher','sakBusinessGoldAnchor','sakakerBusinessIcon'];
   // Restore the complete signed-out presentation, as the real auth callback does.
   const signOut=()=>page.evaluate(()=>{const login=document.getElementById('loginOverlay');document.body.classList.add('locked');login.style.setProperty('display','flex','important');login.removeAttribute('aria-hidden');});
   const hidden=()=>page.evaluate(ids=>ids.every(id=>{const e=document.getElementById(id);return e&&!e.closest('#loginOverlay')&&(getComputedStyle(e).display==='none'||!e.getClientRects().length);}),ids);
@@ -75,8 +75,8 @@ try{
    const g=id=>document.getElementById(id),r=id=>g(id).getBoundingClientRect();
    const visible=id=>{const e=g(id),b=r(id),s=getComputedStyle(e);return s.display!=='none'&&s.visibility==='visible'&&b.width>0&&b.height>0&&b.left>=-1&&b.right<=innerWidth+1&&b.top>=-1&&b.bottom<=innerHeight+1;};
    const studio=r('sakCastleIndexIcon');
-   const m=r('sakMediaLibraryButton'),lang=r('siteLangToggle'),a=r('sakAcademyLauncher'),v=r('sakSiteVideoPreview'),ai=r('sakakerAIToolsLauncher'),b=r('sakakerBusinessIcon'),year=r('sakNewYearCountdown');
-   const c=r('sakakerVisitorCounter'),n=r('sakNewYearCorner'),l=r('loginCopyright');
+   const m=r('sakMediaLibraryButton'),lang=r('siteLangToggle'),a=r('sakAcademyLauncher'),v=r('sakSiteVideoPreview'),ai=r('sakakerAIToolsLauncher'),b=r('sakakerBusinessIcon');
+   const c=r('sakakerVisitorCounter'),l=r('loginCopyright');
    const row=r('sakakerTopCenterActions'),centered=box=>Math.abs(box.left+box.width/2-document.documentElement.clientWidth/2)<=1;
    const circle=g('sakSiteVideoPreview').querySelector('.video-circle'),frame=circle.querySelector('iframe'),style=getComputedStyle(circle),fs=getComputedStyle(frame);
    const tuner=g('sakSiteVideoPreview').querySelector('.sak-tv-tuner'),t=tuner?.getBoundingClientRect();
@@ -88,12 +88,12 @@ try{
     media:visible('sakMediaLibraryButton')&&g('sakMediaLibraryButton').parentElement?.id==='sakakerTopTools'&&m.left>=lang.right&&m.left-lang.right<=12&&Math.abs(m.top+m.height/2-lang.top-lang.height/2)<=2,
     academy:['sakAcademyLauncher','sakakerAIToolsLauncher'].every(id=>g(id)?.closest('#sakakerAllIconsDock')&&!g(id).getClientRects().length)&&!g('sakSiteRatingLauncher'),
     video:visible('sakSiteVideoPreview')&&centered(v)&&v.top>=12&&v.top<innerHeight/3&&visible('sakBusinessGoldAnchor')&&visible('sakakerBusinessIcon')&&centered(row)&&row.bottom>innerHeight/2&&row.bottom<=innerHeight&&row.top>v.bottom&&v.left>=12&&v.right<=document.documentElement.clientWidth-12&&v.bottom<=document.documentElement.clientHeight-12,
-    countdowns:!g('sakChristmasCountdown')&&visible('sakNewYearCountdown')&&g('sakNewYearCorner').querySelectorAll('.sak-festival').length===1&&Math.abs(year.left-n.left)<=1&&Math.abs(year.right-n.right)<=1,
-    newYear:visible('sakNewYearCorner')&&visible('sakakerVisitorCounter')&&Math.abs(n.right-c.right)<=1&&n.top-c.bottom>=5&&n.top-c.bottom<=8&&!!g('sakNewYearCountdown')?.closest('#sakNewYearCorner'),
-    logo:visible('loginCopyright')&&l.left<=3&&l.bottom>=innerHeight-12&&(l.right<=year.left||l.top-year.bottom>=4)&&l.right<=innerWidth/2,
-    rects:{logo:[l.x,l.y,l.width,l.height],counter:[c.x,c.y,c.width,c.height],year:[n.x,n.y,n.width,n.height],m:[m.x,m.y,m.width,m.height],v:[v.x,v.y,v.width,v.height],countdown:[year.x,year.y,year.width,year.height],actions:[row.x,row.y,row.width,row.height]}};
+    seasonalRemoved:!document.querySelector('#sakChristmasCountdown,#sakNewYearCountdown,#sakNewYearCorner,#sakakerNewYearGreeting,.sak-festival'),
+    visitor:visible('sakakerVisitorCounter'),
+    logo:visible('loginCopyright')&&l.left<=3&&l.bottom>=innerHeight-12&&(l.right<=c.left||l.top-c.bottom>=4)&&l.right<=innerWidth/2,
+    rects:{logo:[l.x,l.y,l.width,l.height],counter:[c.x,c.y,c.width,c.height],m:[m.x,m.y,m.width,m.height],v:[v.x,v.y,v.width,v.height],actions:[row.x,row.y,row.width,row.height]}};
   });
-  console.log(width,height,JSON.stringify(result));assert(result.studio&&result.media&&result.academy&&result.video&&result.countdowns&&result.rectangle&&result.tunerFits&&result.newYear&&result.logo,'site placements and original rectangular preview');
+  console.log(width,height,JSON.stringify(result));assert(result.studio&&result.media&&result.academy&&result.video&&result.seasonalRemoved&&result.rectangle&&result.tunerFits&&result.visitor&&result.logo,'site placements and original rectangular preview');
   if(geometryOnly){
    const business=page.locator('#sakakerBusinessIcon');
    assert(await business.evaluate(el=>{const a=el.parentElement,r=el.getBoundingClientRect(),image=el.querySelector('#sakYachtPaymentImage'),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return a?.parentElement?.id==='sakakerTopCenterActions'&&document.querySelectorAll('#sakakerBusinessIcon').length===1&&r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&el.contains(hit)&&getComputedStyle(a,'::before').clipPath.startsWith('polygon(')&&image?.getAttribute('src')==='/file_00000000e530821086e1b6135c3db20e.png'&&image.getBoundingClientRect().width>20}), 'business star at former newspaper position with original image');
@@ -268,4 +268,4 @@ try{
   await page.close();
  }
 }finally{await browser.close();}
-console.log('PASS: site-only media, countdown and video placement with login transitions'+(geometryOnly?' (geometry only)':''));
+console.log('PASS: site-only media, visitor counter and video placement with login transitions'+(geometryOnly?' (geometry only)':''));
