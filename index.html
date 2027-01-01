@@ -5156,7 +5156,10 @@ html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
  if(!sources.length)return;
  if(tv){
    const mp4=video.querySelector('source[type="video/mp4"]');
-   if(mp4)video.insertBefore(mp4,sources[0]);
+   if(mp4){
+     mp4.dataset.src='/gemini_video_birds_login.mp4';
+     video.insertBefore(mp4,sources[0]);
+   }
  }
  video.muted=true;video.defaultMuted=true;
  const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)')||{matches:false};

@@ -48,6 +48,7 @@ try{
     await page.emulateMedia({reducedMotion:'no-preference'});
    }
    if(tv){
+    if(row.login.mp4)assert.equal(new URL(row.login.src).pathname,'/gemini_video_birds_login.mp4');
     assert(await page.evaluate(()=>document.documentElement.hasAttribute('data-sak-tv')&&!document.querySelector('#sakLoginFireflyVideo source[src]')));
     for(const mode of ['sak-tv-mini-active','sak-tv-player-open']){
      await page.evaluate(mode=>document.getElementById('sakSiteVideoPreview').classList.add(mode),mode);
@@ -61,7 +62,7 @@ try{
    }
    row.responses=responses;
    const valid=v=>v&&v.ready>=2&&!v.paused&&v.time>0&&v.muted&&v.loop&&v.inline&&v.cover&&v.fit==='cover'&&v.opacity==='1';
-   row.pass=!!(valid(row.login)&&valid(row.home)&&/login-background-v1\.webm|3c36bf17/.test(row.login.src)&&/home-background-v1\.webm|Firefly%20\.mp4/.test(row.home.src)&&row.noHomeLoad&&row.loginPaused&&row.reducedMotion!==false);
+   row.pass=!!(valid(row.login)&&valid(row.home)&&(tv?/gemini_video_birds_login\.mp4|login-background-v1\.webm/:/login-background-v1\.webm|3c36bf17/).test(row.login.src)&&/home-background-v1\.webm|Firefly%20\.mp4/.test(row.home.src)&&row.noHomeLoad&&row.loginPaused&&row.reducedMotion!==false);
   }catch(e){row.error=String(e);row.pass=false}
   console.log('VIDEO BACKGROUND '+JSON.stringify(row));reports.push(row);await page.close();
  }
