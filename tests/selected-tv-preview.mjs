@@ -8,6 +8,17 @@ const previewMarkup=html.slice(html.indexOf('<div id="sakSiteVideoPreview"'),htm
 const fixture='<!doctype html><html lang="en"><head><meta charset="utf-8">'+extract('style','sakaker-global-live-directory-final')+extract('style','sak-site-only-media-countdowns-video')+extract('style','sak-tv-numeric-tuner-style')+'<style>body{margin:0;background:#eee}#livePopup{display:none}body.locked #sakSiteVideoPreview{display:none!important}</style></head><body class="locked"><button id="liveFlasher">Live</button>'+previewMarkup+'<div id="livePopup"><div id="liveVideosContainer"></div></div>'+extract('script','sakaker-global-live-directory-js')+extract('script','sakaker-site-channel-circle-positioner')+'</body></html>';
 const browser=await chromium.launch({headless:true});
 try{
+ const catalogPage=await browser.newPage({serviceWorkers:'block'});
+ try{
+  const response=await fetch('https://dearbulut.github.io/iptv/api/v1/search.json',{signal:AbortSignal.timeout(25000)});
+  assert(response.ok,'Directory HTTP '+response.status);
+  const catalog=await response.json();
+  await catalogPage.route('**/*',r=>r.request().url().endsWith('/index.html')?r.fulfill({contentType:'text/html;charset=utf-8',body:html.replace('channelNumbers = new Map(numberedRows.map','window.snapshotRows=numberedRows;channelNumbers = new Map(numberedRows.map')}):r.request().url().endsWith('/search.json')?r.fulfill({json:catalog}):r.abort());
+  await catalogPage.goto('http://127.0.0.1:9001/index.html');
+  await catalogPage.evaluate(()=>{document.body.classList.remove('locked');document.getElementById('liveFlasher').click()});
+  await catalogPage.waitForFunction(()=>window.snapshotRows?.length>=1697,null,{timeout:9000});
+  console.log('ORDER_CHECK '+JSON.stringify(await catalogPage.evaluate(()=>window.snapshotRows.flatMap((ch,i)=>i===1||i>=1675&&i<=1697?[[i+1,ch.id,ch.name,ch.country]]:[]))));
+ }catch(e){console.log('ORDER_ERROR',String(e),String(e.cause))}finally{await catalogPage.close()}
  for(const [width,height] of [[320,720],[390,844],[844,390],[1366,768],[1920,1080]]){
  const page=await browser.newPage({viewport:{width,height},serviceWorkers:'block'});page.setDefaultTimeout(7000);
  page.on('pageerror',err=>console.log('page error',err.message));
