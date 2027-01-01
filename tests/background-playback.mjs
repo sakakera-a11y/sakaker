@@ -129,4 +129,98 @@ try{
      console.log('PASS live player',mode,'fallback, frames, pause, stall recovery, switch and close');
    }finally{await p.close()}
  }
+ const css=html.match(/<style[^>]*>[\s\S]*?<\/style>/gi).filter(l=>l.includes('sakGlobalVideoWrap')||l.includes('sakSiteVideoPreview#sakSiteVideoPreview')).join('');
+ const icon=html.slice(html.indexOf('<div id="sakSiteVideoPreview"'),html.indexOf('<div id="videoBoxFixed">'));
+ const id='662a69daa0a74e00087a1c72';
+ const chrome=await chromium.launch({channel:'chrome',headless:true});
+ const streams={
+   clasicas:'https://jmp2.uk/plu-'+id+'.m3u8',
+ };
+ try{
+   let u=streams.clasicas;
+   for(let i=0;i<5;i++){
+     const x=await fetch(u,{redirect:'manual',signal:AbortSignal.timeout(11000)});
+     const h=k=>x.headers.get(k);
+     console.log('INLINE_STEP',new URL(u).hostname,x.status,h('content-type'),h('access-control-allow-origin'),h('x-frame-options'),h('cross-origin-resource-policy'));
+     if(!h('location')){
+       const txt=await x.text();
+       console.log('INLINE_MANIFEST',txt.startsWith('#EXTM3U'),txt.length,txt.includes('slate'),txt.includes('#EXT-X-STREAM-INF'));
+       break;
+     }
+     const next=new URL(h('location'),u);
+     if(next.protocol!=='https:'||!next.hostname.endsWith('.pluto.tv')||!next.pathname.includes(id))break;
+     u=next.href;streams.resolved=u;
+   }
+ }catch(e){console.log('INLINE_FAILURE',e.name)}
+ async function runPreview(mode,name,url){
+   const mobile=mode==='phone';
+   const p=await chrome.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile});
+   const responses=[],errors=[];
+   const cdp=await p.context().newCDPSession(p);
+   await cdp.send('Network.enable');
+   cdp.on('Network.loadingFailed',e=>errors.push([e.corsErrorStatus?.corsError,e.blockedReason,e.errorText]));
+   p.on('response',r=>{if(r.url().includes(id)) console.log('INLINE_HTTP',name,mode,new URL(r.url()).hostname,r.status(),r.headers()['access-control-allow-origin'])});
+   p.on('response',r=>{if(['xhr','fetch','media'].includes(r.request().resourceType()))responses.push(r.status())});
+   p.on('requestfailed',r=>errors.push(r.failure()?.errorText?.split(' ')[0]));
+   const markers=new Set();
+   p.on('response',r=>{const path=new URL(r.url()).pathname;
+     for(const match of path.match(/slate|fallback|offline|unsupported|restricted|unavailable|channel-not|geo-block|bumpers|countdown/gi)||[])markers.add(match);
+   });
+   p.on('pageerror',e=>errors.push(e.name));
+   try{
+    await p.route(origin+'/preview-fixture',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html lang="en"><meta name="viewport" content="width=device-width">'+css+'<body>'+icon+'<button id="liveFlasher"></button><div id="liveVideosContainer"></div></body></html>'}));
+    await p.goto(origin+'/preview-fixture');
+    if(name!=='control')await p.addScriptTag({url:'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js'});
+    await p.evaluate(url=>{
+      const real=window.fetch.bind(window);
+      window.fetch=(u,opt)=>String(u).includes('dearbulut.github.io/iptv/api/v1/channels/')?Promise.resolve(new Response(JSON.stringify({streams:[{url}]}))):real(u,opt);
+    },url);
+    await p.addScriptTag({content:directory.replace(/\}\)\(\);\s*$/,
+      'window.liveTest={openGlobalChannel,closePlayer,set(rows){allRows=rows;rebuildNumbering();return numberedRows[3]}};})();')});
+    await p.evaluate(async name=>{
+      const ch={id:'PlutoTVTelenovelasClasicas.de',name:'Pluto TV Telenovelas Clasicas',country:'DE',score:100,browser:true,online:true};
+      const fourth=liveTest.set([{...ch,id:'DW.de',name:'DW'},{...ch,id:'5Cops.us',name:'5 Cops',search:'pluto'},ch]);
+      if(fourth.id!==ch.id)throw Error('Wrong channel number');
+      const selected=name==='cops'?{...ch,id:'5Cops.us',name:'5 Cops'}:name==='rewind'?{...ch,id:'80sRewind.us',name:'80s Rewind'}:fourth;
+      await liveTest.openGlobalChannel(selected);
+      liveTest.closePlayer(true);
+      window.readPreview=()=>{
+        const v=document.querySelector('#sakSiteVideoPreview .video-circle #sakGlobalVideo');
+        if(!v)return {missing:true};
+        const r=v.getBoundingClientRect();
+        return {w:r.width,h:r.height,visible:getComputedStyle(v).visibility==='visible'&&r.width>0&&r.height>0,muted:v.muted,time:v.currentTime,frames:v.getVideoPlaybackQuality().totalVideoFrames,videoWidth:v.videoWidth,error:v.error?.code,h264:v.canPlayType('video/mp4; codecs="avc1.64001f"')};
+      };
+    },name);
+    await p.waitForFunction(()=>readPreview().visible && readPreview().frames>1,null,{timeout:26000}).catch(()=>{});
+    const a=await p.evaluate(()=>readPreview());
+    const samples=[];
+    if(a.frames>0)for(let i=0;i<7;i++){
+      await p.waitForTimeout(5000);
+      const preview=p.locator('#sakSiteVideoPreview .video-circle #sakGlobalVideo');
+      const img=await preview.screenshot({timeout:3500});
+      if([2,5].includes(i)){
+        const thumb=await preview.screenshot({type:'jpeg',quality:48,timeout:3500});
+        console.log('INLINE_THUMB',mode,i,thumb.toString('base64'));
+      }
+      const stats=await p.evaluate(async b64=>{
+        const im=new Image();im.src='data:image/png;base64,'+b64;await im.decode();
+        const ctx=document.createElement('canvas').getContext('2d');ctx.drawImage(im,0,0,64,36);
+        const data=ctx.getImageData(0,0,64,36).data;
+        let diff=0;
+        if(window.previous)for(let n=0;n<data.length;n+=4)if(Math.abs(previous[n]-data[n])>18)diff++;
+        window.previous=data;
+        return [Math.round(readPreview().time),diff,document.getElementById('sakGlobalVideo').webkitAudioDecodedByteCount>0];
+      },img.toString('base64'));
+      samples.push(stats);
+    }
+    console.log('MOTION_RESULT',mode,name,JSON.stringify([...markers]),JSON.stringify(samples));
+    const b=await p.evaluate(()=>readPreview());
+    const pass=a.visible&&b.visible&&b.muted&&b.time>a.time+1&&b.frames>a.frames&&b.videoWidth>0;
+    console.log('INLINE_RESULT',mode,name,JSON.stringify({pass,a,b,responses:responses.slice(0,12),errors:errors.slice(0,5)}));
+   }catch(e){console.log('INLINE_EXCEPTION',mode,name,e.name,errors)}
+   finally{await p.close()}
+ }
+ for(const [name,url] of Object.entries(streams))await Promise.all(['phone','desktop'].map(mode=>runPreview(mode,name,url)));
+ await chrome.close();
 }finally{await browser.close()}
+
