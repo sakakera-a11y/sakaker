@@ -51,9 +51,18 @@ try{
  await page.evaluate(()=>document.body.classList.remove('locked'));
  const host=page.locator('#sakSiteVideoPreview'),number=host.locator('input'),video=page.locator('#sakGlobalVideo'),label=host.locator('.sak-tv-preview-label'),overlay=page.locator('#sakGlobalPlayerOverlay');
  const play=async n=>{await number.fill(String(n));await number.press('Enter');await overlay.waitFor({state:'visible'});await page.waitForFunction(()=>document.querySelector('#sakGlobalVideo').readyState>=2);};
- await page.waitForFunction(()=>document.querySelector('#sakSiteVideoPreview iframe').src.includes('n7eQejkXbnM'));
+ const welcome=host.locator('.sak-castle-tv-intro');
+ await welcome.waitFor({state:'visible'});
+ assert.equal(await host.locator('iframe').getAttribute('src'),'about:blank');
+ assert.equal(await label.isVisible(),false);
+ assert.match(await host.locator('.video-circle').getAttribute('aria-label'),/Castle TV/);
  assert.equal(dir,0);assert.match(await label.textContent(),/#1/);
- await play(2);assert.equal(attempts,1);assert.equal(dir,1);assert.equal(details,1);
+ await number.fill('٢');
+ if(width===390)await host.locator('.sak-tv-start').click();else await number.press('Enter');
+ await page.waitForFunction(()=>document.querySelector('#sakSiteVideoPreview #sakGlobalVideo')?.readyState>=2);
+ assert(!await welcome.isVisible());assert(!await overlay.isVisible());
+ await host.locator('.video-circle').click();await overlay.waitFor({state:'visible'});
+ assert.equal(attempts,1);assert.equal(dir,1);assert.equal(details,1);
  await page.locator('#sakGlobalPlayerClose').click();await host.locator('#sakGlobalVideo').waitFor({state:'visible'});
  assert.equal(await number.inputValue(),'2');assert.match(await label.textContent(),/#2.*First channel/);
  assert(await video.evaluate(v=>v.muted&&!v.controls&&v.currentSrc.includes('alpha.webm')));
@@ -130,7 +139,7 @@ try{
  await page.evaluate(()=>{document.getElementById('livePopup').style.display='none'});
  await play(2);await page.locator('#sakGlobalPlayerClose').click();
  await page.evaluate(()=>document.body.classList.add('locked'));await page.waitForFunction(()=>document.querySelector('#sakGlobalVideo').getAttribute('src')===null&&document.querySelector('#sakSiteVideoPreview iframe').getAttribute('src')==='about:blank');
- assert.equal(await number.inputValue(),'1');await page.close();
+ assert.equal(await number.inputValue(),'1');assert(await host.evaluate(h=>h.hasAttribute('data-castle-intro')));await page.close();
  console.log('PASS',width,height,'single source, close, reopen, change channel, unavailable, Start, logout');
  }
 }finally{await browser.close()}
