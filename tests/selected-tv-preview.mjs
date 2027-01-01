@@ -6,6 +6,29 @@ const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const extract=(tag,id)=>html.match(new RegExp('<'+tag+' id="'+id+'">[\\s\\S]*?<\\/'+tag+'>'))[0];
 const previewMarkup=html.slice(html.indexOf('<div id="sakSiteVideoPreview"'),html.indexOf('<div id="videoBoxFixed">'));
 const fixture='<!doctype html><html lang="en"><head><meta charset="utf-8">'+extract('style','sakaker-global-live-directory-final')+extract('style','sak-site-only-media-countdowns-video')+extract('style','sak-tv-numeric-tuner-style')+'<style>body{margin:0;background:#eee}#livePopup{display:none}body.locked #sakSiteVideoPreview{display:none!important}</style></head><body class="locked"><button id="liveFlasher">Live</button>'+previewMarkup+'<div id="livePopup"><div id="liveVideosContainer"></div></div>'+extract('script','sakaker-global-live-directory-js')+extract('script','sakaker-site-channel-circle-positioner')+'</body></html>';
+// Inspect only public catalogue metadata, never request any broadcast.
+{
+ const rows=await (await fetch('https://dearbulut.github.io/iptv/api/v1/channels.json',{signal:AbortSignal.timeout(45000)})).json();
+ const hostname=u=>{try{return new URL(u).hostname.replace(/^www\\./,'')}catch{return ''}};
+ const fields=Object.keys(rows[0]);
+ const domains=new Map(),owners=new Map(),groups=new Map();
+ for(const row of rows){
+  const hosts=[...new Set((row.streams||[]).map(s=>hostname(s.url)).filter(Boolean))];
+  const owner=(row.owners||[]).join('|')||row.network||'';
+  for(const h of hosts)domains.set(h,(domains.get(h)||0)+1);
+  if(owner)owners.set(owner,(owners.get(owner)||0)+1);
+  let group=hosts.join(',')||'-';
+  if(!groups.has(group))groups.set(group,[]);
+  groups.get(group).push(row.id);
+ }
+ const top=m=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,120);
+ console.log('SUMMARY '+JSON.stringify([rows.length,fields,domains.size,owners.size,rows.filter(x=>!x.streams?.length).length]));
+ console.log('TOPHOSTS '+JSON.stringify(top(domains)));
+ console.log('TOPOWNERS '+JSON.stringify(top(owners)));
+ const records=[];
+ for(const [hosts,ids] of groups)for(let i=0;i<ids.length;i+=100)records.push([hosts,ids.slice(i,i+100)]);
+ for(let i=0;i<records.length;i+=12)console.log('CATROWS '+JSON.stringify(records.slice(i,i+12)));
+}
 const browser=await chromium.launch({headless:true});
 try{
  // Exercise the real numbering and lookup map with a deterministic catalogue.
