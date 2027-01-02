@@ -47199,7 +47199,7 @@ html body .sakaker-copyright{position:fixed!important;inset:auto!important;left:
 html body .sakaker-copyright-inner{margin:0!important;transform:none!important;translate:none!important;justify-content:flex-start!important;max-width:100%!important}
 </style>
 <script id="sak-footer-cleanup-enforce">
-(()=>{function apply(){const footer=document.querySelector('.sakaker-copyright');if(footer){for(const [k,v] of Object.entries({left:'auto',right:'max(6px,env(safe-area-inset-right))',bottom:'max(5px,env(safe-area-inset-bottom))',transform:'none',translate:'none'})){if(footer.style.getPropertyValue(k)!==v||footer.style.getPropertyPriority(k)!=='important')footer.style.setProperty(k,v,'important');}}}apply();const observer=new MutationObserver(apply);observer.observe(document.body,{childList:true,subtree:true});observer.observe(document.body,{attributes:true,attributeFilter:['class']});window.addEventListener('load',apply,{once:true});})();
+(()=>{function apply(){const footer=document.querySelector('.sakaker-copyright');if(footer){for(const [k,v] of Object.entries({left:'auto',right:'max(6px,env(safe-area-inset-right))',bottom:'calc(145px + env(safe-area-inset-bottom))',transform:'none',translate:'none'})){if(footer.style.getPropertyValue(k)!==v||footer.style.getPropertyPriority(k)!=='important')footer.style.setProperty(k,v,'important');}}}apply();const observer=new MutationObserver(apply);observer.observe(document.body,{childList:true,subtree:true});observer.observe(document.body,{attributes:true,attributeFilter:['class']});window.addEventListener('load',apply,{once:true});})();
 </script>
 
 <style id="sakMediaLoginFinalOverride">
@@ -48067,5 +48067,26 @@ html body #sakakerVisitorCounter#sakakerVisitorCounter{
 html body #sakEmeraldChessIcon#sakEmeraldChessIcon{
  left:max(6px,env(safe-area-inset-left))!important;right:auto!important;
  bottom:max(5px,env(safe-area-inset-bottom))!important;
+}
+</style>
+
+
+<style id="sakaker-certificate-above-counter-20270102">
+/* Keep the site certificate visibly above the weekly visitor counter. */
+html body .sakaker-copyright{
+ position:fixed!important;inset:auto!important;
+ left:auto!important;right:max(6px,env(safe-area-inset-right))!important;
+ bottom:calc(145px + env(safe-area-inset-bottom))!important;
+ z-index:800800!important;
+}
+html body #sakakerVisitorCounter#sakakerVisitorCounter{
+ position:fixed!important;inset:auto!important;
+ left:auto!important;right:max(6px,env(safe-area-inset-right))!important;
+ bottom:calc(92px + env(safe-area-inset-bottom))!important;
+ z-index:800700!important;
+}
+@media(max-width:600px){
+ html body .sakaker-copyright{bottom:calc(145px + env(safe-area-inset-bottom))!important;max-width:56vw!important}
+ html body #sakakerVisitorCounter#sakakerVisitorCounter{bottom:calc(92px + env(safe-area-inset-bottom))!important}
 }
 </style>
