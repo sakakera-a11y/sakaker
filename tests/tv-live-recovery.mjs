@@ -4,13 +4,13 @@ import vm from 'node:vm';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const player=html.split('<script id="sakaker-global-live-directory-js">')[1].split('</script>')[0];
 new vm.Script(player);
-const src=player.slice(player.indexOf('const tv=document.documentElement',player.indexOf('// Serial retries')),player.indexOf('\n    }catch',player.indexOf('// Serial retries')));
+const src=player.slice(player.indexOf('let attempt=0, retries=0;',player.indexOf('// Serial retries')),player.indexOf('\n    }catch',player.indexOf('// Serial retries')));
 function fixture(tv=true,choices=['station']){
  const video=Object.assign(new EventTarget(),{currentTime:0,paused:false,readyState:3,frames:10,getVideoPlaybackQuality(){return {totalVideoFrames:this.frames}}});
  const timers=new Map(),urls=[];
  let seq=0;
  const schedule=(fn,ms)=>{timers.set(++seq,{fn,ms});return seq};
- const env={video,choices,document:{hidden:false,documentElement:{hasAttribute:()=>tv}},navigator:{onLine:true},previewSuspended:false,active:()=>true,currentHls:null,
+ const env={tv,video,choices,hiddenCount:0,hideUnavailable(){env.hiddenCount++},document:{hidden:false,documentElement:{hasAttribute:()=>tv}},navigator:{onLine:true},previewSuspended:false,active:()=>true,currentHls:null,
  openBtn:{},message:{style:{setProperty(){}}},info:{},details:{},ch:{},countryName:()=>'',isEn:()=>true,
  setTimeout:schedule,setInterval:schedule,clearInterval:id=>timers.delete(id),clearTimeout:id=>timers.delete(id),
  playStream:async url=>{urls.push(url);video.dispatchEvent(new Event('playing'))}};
@@ -39,12 +39,12 @@ function fixture(tv=true,choices=['station']){
  assert.equal(urls.length,2);
 }
 {
- const {video,urls,tick,timers}=fixture();
+ const {video,urls,tick,timers,env}=fixture();
  for(const delay of [2000,4000,8000,16000]){video.dispatchEvent(new Event('error'));tick(delay)}
- assert.equal(urls.length,4);assert.equal(timers.size,0);
+ assert.equal(env.hiddenCount,1);assert.equal(urls.length,4);assert.equal(timers.size,0);
 }
 {
  const {video,timers}=fixture(false);
- video.dispatchEvent(new Event('loadeddata'));assert.equal(timers.size,0);
+ video.dispatchEvent(new Event('loadeddata'));assert.equal(timers.size,1);
 }
 console.log('PASS: progress, pause, hidden, suspended preview, AV stall, frozen frames, offline, failover, cancellation, retry cap and desktop');

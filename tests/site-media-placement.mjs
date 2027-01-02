@@ -20,7 +20,7 @@ try{
   tvRows[5][6]=100;tvRows[6][6]=95;
   tvRows[7]=['tuner-test-7','DW Español','DE','news','spa',1,100];
   tvRows[8][6]=0;
-  await page.route('**/api/v1/search.json',route=>{tvIndexRequests++;return route.fulfill({json:{fields:['id','name','country','categories','languages','online','score'],channels:[...tvRows,tvRows[3]]}})});
+  await page.route('**/api/v1/search.json',route=>{tvIndexRequests++;return route.fulfill({json:{fields:['id','name','country','categories','languages','online','score','browser','streams'],channels:[...tvRows,tvRows[3]].map(row=>[...row,1,1])}})});
   await page.route('**/api/v1/index.json',route=>route.fulfill({json:{counts:{channels:125}}}));
   // Small synthetic, silent WebM exercises successful playback without any external stream.
   await page.route('**/tuner-fixture.webm',route=>route.fulfill({contentType:'video/webm',body:Buffer.from('GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAALDEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEjTbuMU6uEHFO7a1OsggKt7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuNy4xMDNXQYxMYXZmNjEuNy4xMDNEiYhAn0AAAAAAABZUrmvIrgEAAAAAAAA/14EBc8WI9kTWL0ykc2acgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4QL68IA4JCwgUC6gSSagQJVsIRVuYEBElTDZ/tzc59jwIBnyJlFo4dFTkNPREVSRIeMTGF2ZjYxLjcuMTAzc3PWY8CLY8WI9kTWL0ykc2ZnyKFFo4dFTkNPREVSRIeUTGF2YzYxLjE5LjEwMSBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAyLjAwMDAwMDAwMAAfQ7Z1QQTngQCjqIEAAICwAgCdASpAACQAAEcIhYWIhYSIAgIABo5PzMeb8VgA/v+rUICjloEAyADRAQABEBAAGAAYWC/0AAiMAACjloEBkADRAQABEBAAGAAYWC/0AAiMAACjloECWADRAQABEBAAGAAYWC/0AAiMAACjloEDIADRAQABEBAAGAAYWC/0AAiMAACjloED6ADRAQABEBAAGAAYWC/0AAiMAACjloEEsADRAQABEBAAGAAYWC/0AAiMAACjlYEFeACxAQABEBAUYABhYL/QACIwAKOWgQZAANEBAAEQEAAYABhYL/QACIwAAKOWgQcIANEBAAEQEAAYABhYL/QACIwAABxTu2uRu4+zgQC3iveBAfGCAaPwgQM=','base64')}));
@@ -200,10 +200,10 @@ try{
   await page.waitForFunction(()=>document.getElementById('sakGlobalVideo')?.readyState>=2&&getComputedStyle(document.getElementById('sakGlobalPlayerMessage')).display==='none');
   await page.locator('#sakTvPlayerStart').click();
   assert.equal(tvIndexRequests,1,'only one lazy load for channel 2');
-  await number.fill('١٢٦');
+  await number.fill('١٢٣');
   await tuner.locator('.sak-tv-open').click();
-  await page.waitForFunction(()=>document.getElementById('sakGlobalPlayerTitle')?.textContent.startsWith('#126'));
-  assert((await page.locator('#sakGlobalPlayerTitle').innerText()).includes('Tuner test 0'),'offline channel remains at last number');
+  await page.waitForFunction(()=>document.getElementById('sakGlobalPlayerTitle')?.textContent.startsWith('#123'));
+  assert((await page.locator('#sakGlobalPlayerTitle').innerText()).includes('Tuner test 2'),'last number is available');
   await page.waitForFunction(()=>document.getElementById('sakGlobalVideo')?.readyState>=2&&getComputedStyle(document.getElementById('sakGlobalPlayerMessage')).display==='none');
   assert.equal(tvIndexRequests,1,'one lazy directory fetch');
   // Closing the expanded player must keep the same selected channel in the homepage preview.
@@ -211,15 +211,15 @@ try{
   const activeSource=await page.locator('#sakGlobalVideo').evaluate(v=>v.currentSrc);
   await page.locator('#sakGlobalPlayerClose').click();
   await miniVideo.waitFor({state:'visible'});
-  assert.equal(await number.inputValue(),'126');
-  assert.match(await preview.locator('.sak-tv-preview-label').innerText(),/#126.*Tuner test 0/);
+  assert.equal(await number.inputValue(),'123');
+  assert.match(await preview.locator('.sak-tv-preview-label').innerText(),/#123.*Tuner test 2/);
   assert(await miniVideo.evaluate(v=>v.muted&&!v.controls&&v.currentSrc.includes('tuner-fixture.webm')));
   assert.equal(await miniVideo.evaluate(v=>v.currentSrc),activeSource);
   assert.equal(await page.locator('#sakGlobalVideo').count(),1,'reuse the same media element');
   await page.waitForFunction(()=>document.querySelector('#sakSiteVideoPreview iframe.miniVideo')?.getAttribute('src')==='about:blank');
   await preview.locator('.video-circle').click();
   await page.locator('#sakGlobalPlayerOverlay').waitFor({state:'visible'});
-  assert.match(await page.locator('#sakGlobalPlayerTitle').innerText(),/#126.*Tuner test 0/);
+  assert.match(await page.locator('#sakGlobalPlayerTitle').innerText(),/#123.*Tuner test 2/);
   assert.equal(await page.locator('#sakGlobalVideo').evaluate(v=>v.currentSrc),activeSource);
   await page.locator('#sakGlobalPlayerClose').click();
   // Directly tune another channel from the rectangular preview without resetting the list.
@@ -228,20 +228,20 @@ try{
   await page.waitForFunction(()=>document.getElementById('sakGlobalVideo')?.readyState>=2);
   await page.locator('#sakGlobalPlayerClose').click();
   await miniVideo.waitFor({state:'visible'});
-  assert.match(await preview.locator('.sak-tv-preview-label').innerText(),/#5.*Tuner test 5/);
+  assert.match(await preview.locator('.sak-tv-preview-label').innerText(),/#5.*Tuner test 6/);
   assert.equal(await number.inputValue(),'5');
   await preview.locator('.video-circle').click();
   await page.locator('#sakGlobalPlayerOverlay').waitFor({state:'visible'});
-  assert.match(await page.locator('#sakGlobalPlayerTitle').innerText(),/#5.*Tuner test 5/);
+  assert.match(await page.locator('#sakGlobalPlayerTitle').innerText(),/#5.*Tuner test 6/);
 
   const count=page.locator('#sakGlobalTvCount');
-  assert.match(await count.textContent(),/126.*1–126/,'count includes primary channel and actual last number');
+  assert.match(await count.textContent(),/123.*1–123/,'count includes primary channel and actual last number');
 
   await page.locator('#sakTvPlayerStart').click();
   assert.equal(await number.inputValue(),'1');
   assert.equal(await preview.locator('#sakGlobalVideo').count(),0);
   await page.waitForFunction(()=>document.querySelector('#sakSiteVideoPreview iframe.miniVideo')?.getAttribute('src')?.includes('n7eQejkXbnM'));
-  await number.fill('127');await number.press('Enter');
+  await number.fill('124');await number.press('Enter');
   await page.waitForFunction(()=>document.querySelector('#sakSiteVideoPreview .sak-tv-tuner input')?.getAttribute('aria-invalid')==='true');
   assert(!await page.locator('#sakGlobalPlayerOverlay').isVisible());
   await tuner.locator('.sak-tv-start').click();
@@ -249,22 +249,22 @@ try{
   await tuner.locator('.sak-tv-list').click();
   await count.waitFor({state:'visible'});
   assert(!(await page.locator('#sakBusinessGoldAnchor').isVisible()),'business must not cover channel list controls');
-  assert.match(await count.innerText(),/126.*1–126/,'total remains visible in channel list after Start');
+  assert.match(await count.innerText(),/123.*1–123/,'total remains visible in channel list after Start');
   const cards=page.locator('#sakGlobalLiveResults .sak-global-channel-card');
   const ordered=()=>cards.evaluateAll(nodes=>nodes.map(node=>[node.dataset.channelNumber,node.dataset.channelId]));
   const first=await ordered();
-  assert.deepEqual(first.slice(0,7),[['1','sakaker-primary-tv'],['2','tuner-test-7'],['3','tuner-test-3'],['4','tuner-test-4'],['5','tuner-test-5'],['6','tuner-test-6'],['7','tuner-test-9']],'primary, all DW, online ordered by score');
+  assert.deepEqual(first.slice(0,7),[['1','sakaker-primary-tv'],['2','tuner-test-7'],['3','tuner-test-3'],['4','tuner-test-5'],['5','tuner-test-6'],['6','tuner-test-9'],['7','tuner-test-10']],'primary, all DW, online ordered by score');
   await page.locator('#sakGlobalMoreBtn').click();await page.locator('#sakGlobalMoreBtn').click();
   const full=await ordered();
-  assert.equal(full.length,126,'all unique channels retained');
-  assert.deepEqual(full.map(row=>Number(row[0])),Array.from({length:126},(_,i)=>i+1),'continuous numbering');
-  assert.deepEqual(full.slice(-4).map(row=>row[1]),['tuner-test-8','tuner-test-2','tuner-test-1','tuner-test-0'],'remaining online, intermittent, unchecked, then offline');
+  assert.equal(full.length,123,'unique available channels retained');
+  assert.deepEqual(full.map(row=>Number(row[0])),Array.from({length:123},(_,i)=>i+1),'continuous numbering');
+  assert.deepEqual(full.slice(-4).map(row=>row[1]),['tuner-test-123','tuner-test-124','tuner-test-8','tuner-test-2'],'unavailable channels skipped');
   await page.locator('#sakGlobalLiveFilters button[data-filter="dw"]').click();
-  assert.deepEqual(await ordered(),first.slice(1,4),'DW filter preserves assigned channel numbers');
+  assert.deepEqual(await ordered(),first.slice(1,3),'DW filter preserves assigned channel numbers');
   await page.locator('#sakGlobalLiveFilters button[data-filter="all"]').click();
   await page.locator('#sakGlobalLiveSearch').fill('Tuner test 124');
   await page.locator('#sakGlobalLiveSearchBtn').click();
-  assert.match(await count.innerText(),/126.*1–126/,'total does not change with search filters');
+  assert.match(await count.innerText(),/123.*1–123/,'total does not change with search filters');
   assert.equal(tvIndexRequests,1,'opening list and displaying count do not refetch directory');
   await page.locator('#closePopup').click();
   await page.locator('#sakBusinessGoldAnchor').waitFor({state:'visible'});

@@ -99,19 +99,19 @@ try{
        };
      },mode==='tv');
      await p.addScriptTag({content:directory.replace(/\}\)\(\);\s*$/,
-       'window.liveTest={openGlobalChannel,closePlayer,excludedSource,check(data){fieldIndex={};data.fields.forEach((key,i)=>fieldIndex[key]=i);allRows=catalogRows(data);rebuildNumbering();return numberedRows.map(ch=>ch.id)}};})();')});
+       'window.liveTest={openGlobalChannel,closePlayer,usableSource,check(data){fieldIndex={};data.fields.forEach((key,i)=>fieldIndex[key]=i);allRows=catalogRows(data);rebuildNumbering();return numberedRows.map(ch=>ch.id)}};})();')});
      const filtered=await p.evaluate(()=>{
-       const data={fields:['id','name','search'],channels:[
-         ['Test.de','Test channel',''],['PlutoTVTelenovelasClasicas.de','Clasicas',''],
-         ['5Cops.us','5 Cops','Pluto'],['AntiquesRoadshowUK.us','Antiques','pluto tv'],
-         ['BabySharkTV.us','Baby Shark TV','plutotv'],['blocked','بلوتو',''],['DW.de','DW English','']
+       const data={fields:['id','name','search','online','browser','streams'],channels:[
+         ['Test.de','Test channel','',1,1,1],['5Cops.us','5 Cops','Pluto',1,1,1],
+         ['MBC4.ae','MBC 4','',1,1,1],['DW.de','DW English','',1,1,1],
+         ['no','No link','',1,1,0],['external','External','',1,0,1],['down','Down','',0,1,1]
        ]};
        const ids=liveTest.check(data);
-       return [ids.slice(1),data.channels.length,localStorage.getItem('sakaker-tv-last-channel-v1'),
+       return [ids.slice(1),localStorage.getItem('sakaker-tv-last-channel-v1'),
          JSON.parse(localStorage.getItem('sakaker-live-favorites-v1')),
-         ['https://jmp2.uk/plu-test.m3u8','https://ipv4.pluto.tv/master.m3u8','https://cdn.plutotv.net/stream'].every(liveTest.excludedSource)];
+         ['https://jmp2.uk/plu-test.m3u8','https://ipv4.pluto.tv/master.m3u8','https://cdn.plutotv.net/stream'].every(url=>liveTest.usableSource({url}))];
      });
-     assert.deepEqual(filtered,[['DW.de','Test.de'],2,null,{'DW.de':true},true]);
+     assert.deepEqual(filtered,[['DW.de','Test.de','5Cops.us','MBC4.ae'],'5Cops.us',{'5Cops.us':true,'DW.de':true},true]);
      await p.evaluate(async()=>{
        window.v=document.getElementById('sakGlobalVideo');
        v.muted=true;
@@ -142,7 +142,7 @@ try{
      await p.waitForFunction(()=>v.src.endsWith('?next') && v.currentTime>2.2,null,{timeout:10000});
      assert(await p.evaluate(()=>{liveTest.closePlayer(false);return v.paused&&!v.getAttribute('src')}));
      await p.evaluate(async()=>{
-       const blocked='https://jmp2.uk/plu-662a69daa0a74e00087a1c72.m3u8';
+       const blocked='http://example.org/unsupported.m3u8';
        window.sources=[blocked,media+'?allowed'];
        await liveTest.openGlobalChannel(channel);
      });

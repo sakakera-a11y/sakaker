@@ -5021,7 +5021,7 @@ html body:not(.locked) #sakLoginFireflyVideo{display:none!important}
   html body.locked #loginOverlay #sakLoginFireflyVideo{display:none!important}
 }
 </style>
-<script src="/assets/live-channel-reliability.js?v=20261230-player-watch" defer></script>
+<script src="/assets/live-channel-reliability.js?v=20270102-availability" defer></script>
 </head>
 <body class="locked">
 <script id="sak-tv-recovery">
@@ -21177,9 +21177,6 @@ html body #sakGlobalStreamDetails{
   const SEARCH_URL =
     BASE + '/api/v1/search.json';
 
-  const INDEX_URL =
-    BASE + '/api/v1/index.json';
-
   const container =
     document.getElementById('liveVideosContainer');
 
@@ -21236,7 +21233,7 @@ html body #sakGlobalStreamDetails{
   async function resumeLast(){
     if(!lastId||document.body.classList.contains('locked'))return;
     const ticket=++tuneRequest,id=lastId;
-    try{if(!directoryReady&&!numberedRows.some(ch=>ch.id===id))await loadGlobalData()}
+    try{if(id!==primaryChannel.id)await loadGlobalData()}
     catch(e){if(ticket===tuneRequest){tunerStatus='error';updateTuners()}return}
     if(ticket!==tuneRequest||document.body.classList.contains('locked'))return;
     const ch=numberedRows.find(row=>row.id===id);
@@ -21387,77 +21384,77 @@ html body #sakGlobalStreamDetails{
     if(ch.online)return ch.score>0&&ch.score<65?1:0;
     return ch.score>0?3:2;
   }
-  // Reject provider-tagged rows before numbering, search, favorites or resume.
-  // 2027-01-01 catalogue snapshot: all indexed sources matched the restrictions below
-  // or the existing Pluto exclusions. Check individual URLs again even for mixed rows.
-  const restrictedIds=new Set([
-    "AbsoluteRealitybyWETV.us","AccesDirect.ro","Aflam.sa","AfricanewsFrench.fr","AlJazeera.qa",
-    "AlJazeera2.qa","AlJazeeraDocumentary.qa","AlJazeeraMubasher.qa","AlJazeeraMubasher24.qa","AlJazeeraMubasherBroadcast2.qa",
-    "AlSaudiyaAlaan.sa","AlSouriyaTV.sy","Antena1.ro","Antena3CNN.ro","AntenaInternational.ro",
-    "AntenaMonden.ro","AntenaPlayEvents.ro","AntenaSport.ro","AntenaStars.ro","AWE.us",
-    "AWEInternational.us","B1.ro","BabAlHara.sa","BigTimePlus.sa","CarsTV.us",
-    "CelebrityNameGame.us","Chefilacutite.ro","Chefiro.ro","ChristmasMagic.ro","CinemaratonPlus.ro",
-    "CineWow.ro","ClubbingTV.us","ComedyPlay.ro","ComedyTV.us","DeParintiro.ro",
-    "DesignatedSurvivor.us","ESTV.us","EtnoTV.ro","Euronews.pl","EuronewsGreek.fr",
-    "EuronewsRomania.ro","Fairuz.sa","FastTV.us","FavoritTV.ro","Filmex.mx",
-    "FilmexClasico.mx","FoxDeportes.us","FoxNewsRadio.us","GamePlus.ca","GameShowNetwork.us",
-    "GreatEntertainmentTelevision.us","HappyChannel.ro","HBCUGOSports.us","IneditTV.ro","InPuiiMei.ro",
-    "INSP.us","Insulanonstop.ro","iRoast.ro","iUmor.ro","JusticeCentralTV.us",
-    "KapitalTV.ro","LacrosseTV.us","MajidAlMohandis.sa","Maraya.sa","MBC1.ae",
-    "MBC1Egypt.eg","MBC1USA.us","MBC3USA.us","MBC4.ae","MBC5.ae",
-    "MBCBollywood.ae","MBCDrama.ae","MBCDramaUSA.us","MBCIraq.iq","MBCMasr2.eg",
-    "MBCMasrDrama.sa","MBCMasrUSA.us","MBCMood.sa","MBCPlusDrama.sa","MediCOOLTV.ro",
-    "MedikaTV.ro","Mireasa.ro","MireasaExtra.ro","MireasaPlus.ro","MoviesAction.sa",
-    "MoviesThriller.sa","MyDestinationTV.us","National24Plus.ro","NationalTV.ro","NBAAntenaPlay.ro",
-    "NBCComedyVault.us","NCN.ro","NHLAntenaPlay.ro","NOST.us","NostalgiaTV.ro",
-    "ObservatorNews.ro","OrizontTV.ro","PartyMix.ro","PetsTV.us","PrimaNews.ro",
-    "PursuitChannel.us","RabehSaqer.sa","RadioZU.ro","RapsodiaTV.ro","RecipeTV.us",
-    "Reelz.us","RomaniaTV.ro","RomanticFM.ro","SaudiThaqafiyaTV.sa","SonyMovies.us",
-    "StoriesbyAMC.us","SwerveSports.us","Tarab.sa","TarafTV.ro","TheConners.us",
-    "TraLaLaDSN.ro","TraLaLaTV.ro","TravelMix.ro","TrinitasTV.ro","TVAS.ro",
-    "wedotvCars.ch","WSOCNow.us"
-  ]);
-  const excludedIds=new Set(restrictedIds);
-  // Apply terms to the supplying service, not to every channel with a similar name.
-  function restrictedFeed(host){
-    return /(^|\.)(?:klowdtv\.com|antenaplay\.ro|xumo\.(?:com|tv)|tubi\.(?:tv|io)|tubitv\.com|plex\.tv|digionline\.ro|filmboxplus\.(?:stream|com)|filmandarts\.tv|fifa\.com|shahid\.(?:net|mbc\.net)|aljazeera\.(?:net|com)|euronews\.com|foxnews\.com|aloula\.sba\.sa|fast\.nbcuni\.com)$/i.test(host) ||
-      /^(?:shd-(?:amg-fast|gcp-live)\.edgenextcdn\.net|cdn-euronews\.akamaized\.net|live-hls-[\w-]+\.(?:getaj\.net|thehlive\.com))$/i.test(host) ||
-      /(?:^|[.-])(?:xumo|plex)(?:[.-][a-z0-9.-]*)?\.(?:amagi\.tv|wurl\.tv|otteravision\.com)$/i.test(host);
+  // Rebuild from the current availability snapshot, never from a permanent deny list.
+  const refreshDelay=15*60*1000;
+  const failures=new Map();
+  const failureKey='sakaker-live-failed-v1';
+  // Keep device-specific failures across reloads without touching favorites or watch history.
+  try{
+    for(const [id,at] of JSON.parse(sessionStorage.getItem(failureKey)||'[]')){
+      if(typeof id==='string'&&Number.isFinite(at)&&at<=Date.now())failures.set(id,at);
+    }
+  }catch(_){}
+  function storeFailures(){
+    try{sessionStorage.setItem(failureKey,JSON.stringify(Array.from(failures)))}catch(_){}
   }
-
-  function excludedSource(value){
-    if(!value)return false;
-    try{
-      const u=new URL(value,location.href);
-      const host=u.hostname.replace(/\.$/,'');
-      return restrictedFeed(host) || /(^|\.)(pluto\.tv|plutotv\.(net|com|tv))$/i.test(host) ||
-        (/(^|\.)jmp2\.uk$/i.test(host) && /^\/plu-/i.test(decodeURIComponent(u.pathname))) ||
-        /\/plutotv\//i.test(u.pathname);
-    }catch(_){return true}
-  }
-  function excludedChannel(ch){
-    return excludedIds.has(ch.id) || /\bpluto\b|plutotv|بلوتو/i.test([ch.id,ch.name,ch.search].join(' ')) ||
-      (ch.website && /pluto|jmp2\.uk/i.test(ch.website) && excludedSource(ch.website)) || (ch.logo && /pluto\.tv|plutotv\.net/i.test(ch.logo) && excludedSource(ch.logo));
+  let refreshedAt=0,refreshTimer;
+  function usableSource(s){
+    return s && !s.referrer && !s.user_agent && !s.browser_blocker && s.browser_playable!==false &&
+      (/^https:\/\//i.test(s.url) || (location.protocol==='http:' && /^http:\/\/(localhost|127\.0\.0\.1):/.test(s.url)));
   }
   function catalogRows(data){
-    const rows=[],raw=[];
-    for(const row of data.channels||[]){
-      const ch=rowObject(row);
-      if(excludedChannel(ch)){excludedIds.add(ch.id);continue}
-      rows.push(ch);
-      raw.push(row);
+    const rows=[];
+    for(const row of data.channels){
+      // Skip unavailable rows before allocating names, categories and language lists.
+      if(!Number(rowValue(row,'online')) || !Number(rowValue(row,'browser')) ||
+         !(Number(rowValue(row,'streams'))>0))continue;
+      const id=String(rowValue(row,'id')||'');
+      if(!id||failures.has(id))continue;
+      rows.push(rowObject(row));
     }
-    data.channels=raw.filter(row=>!excludedIds.has(String(rowValue(row,'id'))));
-    if(excludedIds.has(lastId)){
-      lastId='';
-      try{localStorage.removeItem(lastKey)}catch(_){}
-    }
-    let changed=false;
-    for(const id of Object.keys(favorites)){
-      if(excludedIds.has(id)&&!restrictedIds.has(id)){delete favorites[id];changed=true}
-    }
-    if(changed)try{localStorage.setItem(favoriteKey,JSON.stringify(favorites))}catch(_){}
-    return rows.filter(ch=>!excludedIds.has(ch.id));
+    return rows;
+  }
+  function refreshWhenVisible(){
+    clearTimeout(refreshTimer);
+    if(!directoryReady||document.hidden||document.body.classList.contains('locked')||
+       !visible(el('livePopup'))||navigator.onLine===false)return;
+    refreshTimer=setTimeout(()=>{
+      if(document.hidden||document.body.classList.contains('locked')||!visible(el('livePopup')))return;
+      loadGlobalData().catch(()=>{refreshTimer=setTimeout(refreshWhenVisible,60000)});
+    },Math.max(1000,refreshedAt+refreshDelay-Date.now()));
+  }
+  function hideUnavailable(ch){
+    if(!directoryReady||!channelNumbers.has(ch.id)||ch.videoId||navigator.onLine===false)return;
+    failures.set(ch.id,Date.now());storeFailures();
+    allRows=allRows.filter(row=>row.id!==ch.id);
+    closePlayer(false);
+    selectNumber(primaryChannel,true);
+    tunerStatus='unavailable';
+    rebuildNumbering();
+    render();
+  }
+  async function recheckFailures(data){
+    if(!failures.size)return false;
+    const before=failures.size;
+    const due=Array.from(failures).filter(([,at])=>Date.now()-at>=refreshDelay).slice(0,3);
+    await Promise.all(due.map(async ([id,at])=>{
+      const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),5000);
+      try{
+        const response=await fetch(BASE+'/api/v1/channels/'+encodeURIComponent(id)+'.json',
+          {cache:'no-cache',signal:controller.signal});
+        if(!response.ok)return;
+        const detail=await response.json();
+        const recovered=detail.streams?.some(s=>usableSource(s)&&s.health?.status==='online'&&
+          (Date.parse(s.health.checked_at)>at||(!s.health.checked_at&&Date.parse(data.generated_at)>at)));
+        if(recovered&&failures.get(id)===at)failures.delete(id);
+      }catch(_){}finally{
+        clearTimeout(timeout);
+        // Round-robin for long sessions, with no scanner on page startup.
+        if(failures.get(id)===at){failures.delete(id);failures.set(id,at)}
+      }
+    }));
+    if(due.length)storeFailures();
+    return before!==failures.size;
   }
 
   // Snapshot of channels 1677–1697. Follow their IDs across catalogue updates.
@@ -21498,7 +21495,7 @@ html body #sakGlobalStreamDetails{
     const seen = new Set([primaryChannel.id]);
     const dw=[], tested=new Map(), tiers=[[],[],[],[],[]];
     for(const ch of [...legacyStreams,...allRows]){
-      if(!ch.id||seen.has(ch.id)||excludedIds.has(ch.id))continue;
+      if(!ch.id||seen.has(ch.id))continue;
       seen.add(ch.id);
       const tier=channelHealthTier(ch);
       if(isDW(ch))dw.push({ch,tier});
@@ -21515,6 +21512,7 @@ html body #sakGlobalStreamDetails{
     numberedRows=numberedRows.concat(Array.from(testedSources.keys(),id=>tested.get(id)).filter(Boolean),tiers.flat());
     numberedRows=placeFeaturedChannels(numberedRows);
     channelNumbers = new Map(numberedRows.map((ch,i)=>[ch.id,i+1]));
+    if(inspectedChannel&&!channelNumbers.has(inspectedChannel.id))inspectedChannel=null;
     if(selectedChannel)selectedNumber=channelNumbers.get(selectedChannel.id)||1;
     updateTuners();
     updateSmartTV();
@@ -21569,6 +21567,7 @@ html body #sakGlobalStreamDetails{
       reset.setAttribute('aria-label',reset.title);
       const list=form.querySelector('.sak-tv-list');if(list){list.title=isEn()?'Channel list':'قائمة القنوات';list.setAttribute('aria-label',list.title)}
       const labels={
+        unavailable:tr('Channel temporarily unavailable. List updated.','القناة غير متاحة مؤقتًا. تم تحديث القائمة.'),
         loading:isEn()?'Loading channels…':'جارٍ تحميل القنوات…',
         invalid:isEn()?'Enter a number from 1 to '+numberedRows.length+'.':'أدخل رقمًا من 1 إلى '+numberedRows.length+'.',
         error:isEn()?'Could not load channels. Try again.':'تعذر تحميل القنوات، حاول مجددًا.'
@@ -21643,7 +21642,7 @@ html body #sakGlobalStreamDetails{
     if(!Number.isSafeInteger(n)||n<1){
       tunerStatus='invalid';updateTuners();return;
     }
-    if(n>1&&!directoryReady){
+    if(n>1&&(!directoryReady||Date.now()-refreshedAt>=refreshDelay)){
       tunerStatus='loading';updateTuners();
       try{await loadGlobalData()}catch(e){
         if(ticket===tuneRequest){tunerStatus='error';updateTuners()}return;
@@ -21875,8 +21874,6 @@ html body #sakGlobalStreamDetails{
       ['all','الكل','All'],
       ['online','🟢 يعمل','🟢 Online'],
       ['intermittent','🟠 متقطع','🟠 Intermittent'],
-      ['offline','🔴 متوقف','🔴 Offline'],
-      ['unchecked','⚪ غير مفحوص','⚪ Unchecked'],
       ['dw','DW','DW'],
       ['news','📰 أخبار','📰 News'],
       ['sports','⚽ رياضة','⚽ Sports'],
@@ -22448,7 +22445,7 @@ html body #sakGlobalStreamDetails{
      تحميل البيانات العالمية
   ======================================================= */
   async function loadGlobalData(){
-    if(searchData){
+    if(searchData&&Date.now()-refreshedAt<refreshDelay){
       return searchData;
     }
 
@@ -22464,7 +22461,7 @@ html body #sakGlobalStreamDetails{
             'sakGlobalLiveMeta'
           );
 
-        if(meta){
+        if(meta&&!directoryReady){
           meta.textContent =
             isEn()
               ? 'Loading the worldwide channel directory…'
@@ -22486,49 +22483,50 @@ html body #sakGlobalStreamDetails{
         const data =
           await response.json();
 
-        searchData =
-          data;
-
-        fieldIndex = {};
-
-        (data.fields || [])
-          .forEach(function(name,index){
-            fieldIndex[name] = index;
-          });
-
-        allRows = catalogRows(data);
+        if(!Array.isArray(data.channels)||!data.channels.length||!Array.isArray(data.fields)||
+           !['id','name','online','browser','streams'].every(key=>data.fields?.includes(key))){
+          throw new Error('Invalid live catalogue');
+        }
+        const recovered=await recheckFailures(data);
+        if(!recovered&&data.generated_at&&searchData?.generated_at===data.generated_at){
+          refreshedAt=Date.now();
+          refreshWhenVisible();
+          return searchData;
+        }
+        fieldIndex=Object.fromEntries(data.fields.map((key,i)=>[key,i]));
+        const rows=catalogRows(data);
+        const previous=selectedNumber;
+        allRows=rows;
+        searchData={generated_at:data.generated_at};
+        refreshedAt=Date.now();
         directoryReady=true;
+        if(meta)meta.dataset.generated=data.generated_at||'';
         rebuildNumbering();
-        render();
-
+        if(!channelNumbers.has(selectedChannel.id)){
+          closePlayer(false);
+          selectNumber(primaryChannel,true);
+        }else if(previous!==selectedNumber){
+          document.querySelectorAll('.sak-tv-tuner input').forEach(input=>{
+            if(input!==document.activeElement)input.value=String(selectedNumber);
+          });
+          syncPreviewLabel();
+          const title=el('sakGlobalPlayerTitle');
+          if(title)title.textContent=numberLabel(selectedChannel)+selectedChannel.name;
+        }
         buildSelects();
-
-        try{
-          const indexResponse =
-            await fetch(
-              INDEX_URL,
-              {cache:'no-cache'}
-            );
-
-          if(indexResponse.ok){
-            const idx =
-              await indexResponse.json();
-
-            if(meta && idx){
-              meta.dataset.generated =
-                idx.generated_at || '';
-
-              meta.dataset.total = numberedRows.length;
-              meta.dataset.online = allRows.reduce((n,ch)=>n+Number(ch.online),0);
-            }
-          }
-        }catch(e){}
-
-        return data;
+        render();
+        refreshWhenVisible();
+        return searchData;
       })();
 
     try{
       return await loadingPromise;
+    } catch(error) {
+      // An index outage must not invalidate previously working channel numbers.
+      if(!directoryReady)throw error;
+      refreshedAt=Date.now()-refreshDelay+60000;
+      refreshWhenVisible();
+      return searchData;
     } finally {
       loadingPromise = null;
     }
@@ -23167,8 +23165,7 @@ html body #sakGlobalStreamDetails{
 
     const total = numberedRows.length;
 
-    const online =
-      Number(meta.dataset.online || 0);
+    const online = numberedRows.length-legacyStreams.length;
 
     const generated =
       meta.dataset.generated || '';
@@ -23247,7 +23244,7 @@ html body #sakGlobalStreamDetails{
   }
 
   async function openGlobalChannel(ch,card,inline=false){
-    if(!ch||excludedChannel(ch))return;
+    if(!ch||failures.has(ch.id)||(directoryReady&&!channelNumbers.has(ch.id)))return;
     ++tuneRequest;
     buildPlayer();
     closePlayer(false);
@@ -23357,27 +23354,14 @@ html body #sakGlobalStreamDetails{
 
       const streams =
         Array.isArray(detail.streams)
-          ? detail.streams.filter(s=>s && !excludedSource(s.url))
+          ? detail.streams.filter(s=>s && /^https?:\/\//i.test(s.url))
           : [];
 
-      const usable = s=>s && !s.referrer && !s.user_agent && !s.browser_blocker &&
-        s.browser_playable!==false && (/^https:\/\//i.test(s.url) || /^http:\/\/(localhost|127\.0\.0\.1):/.test(s.url) && location.protocol==='http:');
-      if(ch.id==='24.sk' && !streams.some(usable)){
-        websiteBtn.href='https://www.stvr.sk/televizia/live-24';
-        websiteBtn.textContent=isEn()?'Watch on STVR':'شاهد البث على STVR';
-        websiteBtn.style.display='inline-flex';
-        message.textContent=isEn()?'Use the official STVR player below.':'للمشاهدة افتح مشغّل STVR الرسمي من الزر أدناه.';
+      const usable=usableSource;
+      if(!streams.some(usable)){
+        hideUnavailable(ch);
         return;
       }
-      if(!streams.length){
-        message.textContent =
-          isEn()
-            ? 'No playable stream URL is currently indexed for this channel.'
-            : 'لا يوجد رابط بث قابل للتشغيل مسجل حاليًا لهذه القناة.';
-
-        return;
-      }
-
       // Break ties between healthy sources according to connection constraints.
       const connection = navigator.connection;
       const conserve = connection?.saveData || /2g/.test(connection?.effectiveType || '');
@@ -23495,7 +23479,7 @@ html body #sakGlobalStreamDetails{
           ? 'inline-flex'
           : 'none';
 
-      if(detail.website&&!excludedSource(detail.website)){
+      if(/^https?:\/\//i.test(detail.website)){
         websiteBtn.href =
           detail.website;
 
@@ -23638,6 +23622,7 @@ html body #sakGlobalStreamDetails{
             try{currentHls?.stopLoad?.()}catch(_){}
             message.textContent=isEn()?'Playback failed. Try the official website or stream link.':
               'تعذّر التشغيل. جرّب الموقع الرسمي أو رابط البث.';
+            hideUnavailable(ch);
           }
         }
         // A single watch for the selected stream, including single-source mobile feeds.
@@ -24076,13 +24061,15 @@ html body #sakGlobalStreamDetails{
   const livePopup =
     document.getElementById('livePopup');
 
+  document.addEventListener('visibilitychange',refreshWhenVisible);
+  window.addEventListener('online',refreshWhenVisible);
   if(livePopup){
     new MutationObserver(
       async function(){
+        refreshWhenVisible();
         if(
           getComputedStyle(livePopup)
             .display !== 'none' &&
-          !searchData &&
           !loadingPromise
         ){
           try{
