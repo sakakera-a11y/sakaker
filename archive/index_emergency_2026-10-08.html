@@ -48259,3 +48259,63 @@ html body #sakMapLauncher > span{
   text-shadow:none!important;pointer-events:none!important;
 }
 </style>
+
+<!-- sakaker-signature-order-color-cycle-20270102 -->
+<style id="sakaker-signature-order-color-cycle-20270102">
+/* One consistent left-to-right signature on the login screen and the main site. */
+html body #loginCopyright .sakaker-copyright-inner,
+html body .sakaker-copyright .sakaker-copyright-inner{
+  direction:ltr!important;
+  unicode-bidi:isolate!important;
+  justify-content:center!important;
+  text-align:center!important;
+}
+html body #loginCopyright .sakaker-signature,
+html body .sakaker-copyright .sakaker-signature{
+  display:inline-block!important;
+  direction:ltr!important;
+  unicode-bidi:isolate!important;
+  white-space:nowrap!important;
+  font-weight:800!important;
+  letter-spacing:.15px!important;
+  color:#00ffd0!important;
+  animation:sakakerSignatureColorCycle 9s linear infinite!important;
+  text-shadow:0 0 7px currentColor,0 0 14px color-mix(in srgb,currentColor 55%,transparent)!important;
+}
+@keyframes sakakerSignatureColorCycle{
+  0%,100%{color:#00ffd0}
+  33.333%{color:#ffd700}
+  66.666%{color:#b58cff}
+}
+@media(prefers-reduced-motion:reduce){
+  html body #loginCopyright .sakaker-signature,
+  html body .sakaker-copyright .sakaker-signature{animation:none!important;color:#00ffd0!important}
+}
+</style>
+<script id="sakaker-signature-order-color-cycle-20270102-runtime">
+(function(){
+  const signatureMarkup='<bdi class="sakaker-signature" dir="ltr">Sakaker.co&nbsp;2026–2027&nbsp;©</bdi>';
+  function update(root){
+    if(!root||!root.querySelectorAll)return;
+    if(root.matches&&root.matches('.sakaker-copyright-inner, #loginCopyright .sakaker-copyright-inner')){
+      root.innerHTML=signatureMarkup;
+    }
+    root.querySelectorAll('.sakaker-copyright-inner, #loginCopyright .sakaker-copyright-inner').forEach(function(el){
+      el.innerHTML=signatureMarkup;
+    });
+  }
+  function start(){
+    update(document);
+    const observer=new MutationObserver(function(records){
+      records.forEach(function(record){
+        record.addedNodes.forEach(function(node){
+          if(node.nodeType===1)update(node);
+        });
+      });
+    });
+    observer.observe(document.body,{childList:true,subtree:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
+})();
+</script>
