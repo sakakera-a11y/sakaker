@@ -64,3 +64,13 @@ test("GMT week includes Thursday and excludes the next Thursday, including at Ne
 test("GET reports missing D1 binding", async () => { const r=await counter.onRequestGet({request:makeRequest(),env:{}}); assert.equal(r.status,503); assert.deepEqual(await r.json(),{error:"counter_not_configured"}); });
 test("rejects cross-origin requests", async () => { const req=new Request("https://sakaker-pages-test.pages.dev/api/visitor-counter",{headers:{Origin:"https://attacker.example"}}); const r=await counter.onRequestGet({request:req,env:{VISITOR_DB:fakeD1()}}); assert.equal(r.status,403); assert.deepEqual(await r.json(),{error:"origin_not_allowed"}); });
 test("rejects missing visitor identifiers", async () => { const r=await counter.onRequestPost({request:makeRequest("POST",{sessionId:ids.sessionId}),env:{VISITOR_DB:fakeD1()}}); assert.equal(r.status,400); assert.deepEqual(await r.json(),{error:"invalid_visit_id"}); });
+test("the home page loads one versioned weekly counter and isolates the signature", () => {
+  const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+  const html = read("index.html");
+  const entries = [...html.matchAll(/<script[^>]+src="\/?assets\/((?:visitor-counter|sakaker-live)\.js[^"]*)"/g)];
+  assert.equal(entries.length, 1);
+  assert.match(entries[0][1], /^visitor-counter\.js\?v=.+/);
+  assert.ok(read("assets/sakaker-live.js").includes('import "./' + entries[0][1] + '"'));
+  assert.doesNotMatch(html, /id="svc(?:Today|Online|Total)"/);
+  assert.match(html, /<bdi dir="ltr">[^\n]*Sakaker\.co<\/span> © <span id="sakSignatureYears"/);
+});
