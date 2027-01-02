@@ -18,7 +18,7 @@
 <link rel="preload" as="image" href="/assets/login-castle/home-video-poster-v1.webp" fetchpriority="high">
 <link rel="preload" as="style" href="/assets/live-media-refresh.css?v=20261214-live-popup-final3">
 <link rel="preload" as="style" href="/assets/responsive-compatibility.css?v=20261205-1">
-<link rel="preload" as="style" href="/assets/castle-index.css?v=20261228-new-year-only">
+<link rel="preload" as="style" href="/assets/castle-index.css?v=20270102-weekly-footer">
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js">
 <link rel="modulepreload" fetchpriority="low" crossorigin href="https://www.gstatic.com/firebasejs/12.16.0/firebase-analytics.js">
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js">
@@ -5297,12 +5297,7 @@ birdBtn.addEventListener('click',async e=>{
 <button id="sakMediaLibraryButton" type="button" aria-haspopup="dialog">🎬 أغاني وأفلام القلعة</button>
 <div id="loginCopyright" aria-label="هوية الموقع">
   <div class="sakaker-copyright-inner">
-    <span class="sakaker-copyright-symbol">©</span>
-    <span class="sakaker-year">2026</span>
-    <span class="sakaker-name">أبو القمر زمرد</span>
-    <span class="sakaker-dash">—</span>
-    <span class="sakaker-site-dot"></span>
-    <span class="sakaker-site">sakaker</span>
+    <bdi dir="ltr">© <span id="sakSignatureYears" class="sakaker-year">2026–2027</span> <span class="sakaker-site">Sakaker.co</span></bdi>
   </div>
 </div>
 
@@ -6074,24 +6069,13 @@ html[data-sak-google-return] body #facebookVideoPopup:not([data-user-open]){disp
 })();
 </script>
 
-<div id="sakakerVisitorCounter" aria-label="عداد زوار موقع ساككر">
+<div id="sakakerVisitorCounter" role="status" aria-live="polite" aria-label="زيارات الأسبوع الماضي">
   <div class="svc-item">
-    <span class="svc-icon">🟢</span>
-    <span class="svc-label" data-ar="المتواجدون الآن" data-en="Online Now">المتواجدون الآن</span>
-    <strong id="svcOnline">0</strong>
+    <span class="svc-icon" aria-hidden="true">👥</span>
+    <span class="svc-label" data-ar="زيارات الأسبوع الماضي" data-en="Last week's visits">زيارات الأسبوع الماضي</span>
+    <strong id="svcWeekly">—</strong>
   </div>
-  <div class="svc-sep"></div>
-  <div class="svc-item">
-    <span class="svc-icon">👁️</span>
-    <span class="svc-label" data-ar="إجمالي الزوار الفريدين" data-en="Unique Visitors">إجمالي الزوار الفريدين</span>
-    <strong id="svcTotal">—</strong>
-  </div>
-  <div class="svc-sep"></div>
-  <div class="svc-item">
-    <span class="svc-icon">📅</span>
-    <span class="svc-label" data-ar="زيارات اليوم" data-en="Today's Visits">زيارات اليوم</span>
-    <strong id="svcToday">—</strong>
-  </div>
+  <span id="svcWeekDates" dir="ltr"></span>
 </div>
 
 <style>
@@ -7685,6 +7669,8 @@ function showAbout(el){
 
 const yearElement=document.getElementById('year');
 if(yearElement) yearElement.textContent=new Date().getFullYear();
+const signatureYears=document.getElementById('sakSignatureYears');
+if(signatureYears) signatureYears.textContent='2026–'+new Date().getUTCFullYear();
 
 /* ==================================================
    زر ESC
@@ -21214,6 +21200,7 @@ html body #sakGlobalStreamDetails{
   let restoreMuted = false;
   let tunerStatus = '';
   let directoryReady = false;
+  let menuReturnTarget = null;
   const lastKey='sakaker-tv-last-channel-v1';
   let lastId='', inspectedChannel=null, controlsTimer=0;
   try{lastId=localStorage.getItem(lastKey)||''}catch(e){}
@@ -21596,7 +21583,11 @@ html body #sakGlobalStreamDetails{
     form.append(input,open,reset);
     if(home){
       const list=document.createElement('button');list.type='button';list.className='sak-tv-list';list.textContent='☰';
-      list.addEventListener('click',()=>{liveIcon.click();document.getElementById('sakLiveVideoTab')?.click()});
+      list.addEventListener('click',()=>{
+        menuReturnTarget=list;
+        liveIcon.click();
+        document.getElementById('sakLiveVideoTab')?.click();
+      });
       form.appendChild(list);
     }
     form.appendChild(status);
@@ -24061,17 +24052,37 @@ html body #sakGlobalStreamDetails{
   const livePopup =
     document.getElementById('livePopup');
 
+  function restoreMenuFocus(opener){
+    // A synthesized click can blur the opener after touch dismissal. Complete
+    // the focus return after that click unless the user has moved on.
+    const cancel=()=>{
+      clearTimeout(timer);
+      window.removeEventListener('pointerdown',cancel,true);
+      window.removeEventListener('keydown',cancel,true);
+    };
+    const timer=setTimeout(()=>{
+      cancel();
+      if(document.body.classList.contains('locked')||visible(livePopup)||
+         visible(el('sakGlobalPlayerOverlay'))||!opener.getClientRects().length||
+         document.querySelector('dialog[open]'))return;
+      opener.focus({preventScroll:true});
+    },100);
+    window.addEventListener('pointerdown',cancel,true);
+    window.addEventListener('keydown',cancel,true);
+  }
   document.addEventListener('visibilitychange',refreshWhenVisible);
   window.addEventListener('online',refreshWhenVisible);
   if(livePopup){
     new MutationObserver(
       async function(){
         refreshWhenVisible();
-        if(
-          getComputedStyle(livePopup)
-            .display !== 'none' &&
-          !loadingPromise
-        ){
+        if(getComputedStyle(livePopup).display==='none'){
+          const opener=menuReturnTarget;
+          menuReturnTarget=null;
+          if(opener)restoreMenuFocus(opener);
+          return;
+        }
+        if(!loadingPromise){
           try{
             await loadGlobalData();
             render();
@@ -38042,7 +38053,12 @@ html body .sakaker-copyright-inner .sakaker-copyright-symbol{font-size:18px!impo
 html body #sakakerVisitorCounter{position:fixed!important;inset:auto!important;right:max(4px,env(safe-area-inset-right))!important;left:auto!important;bottom:max(5px,env(safe-area-inset-bottom))!important;width:max-content!important;max-width:54vw!important;min-height:30px!important;height:auto!important;max-height:38px!important;direction:rtl!important;display:flex!important;justify-content:flex-start!important;align-items:center!important;transform:none!important;translate:none!important;gap:8px!important;padding:2px!important;overflow:visible!important;color:#e7fff9!important;text-shadow:0 2px 3px #000,0 0 7px #50ffd3!important}
 html body #sakakerVisitorCounter :is(.svc-item,.svc-label,.svc-icon,strong){display:inline-flex!important;align-items:center!important;opacity:1!important;visibility:visible!important;color:inherit!important;text-shadow:inherit!important;line-height:1.3!important;font-size:11px!important;font-weight:800!important;gap:3px!important;min-width:0!important;max-width:none!important}
 html body #sakakerVisitorCounter strong{font-size:14px!important;min-width:12px!important}
-html body #sakakerVisitorCounter #svcOnline[data-state="error"]{font-size:10px!important;color:#ffe5a5!important}
+html body #sakakerVisitorCounter #svcWeekDates{display:block!important;font:600 11px/1.25 Tahoma,Arial,sans-serif!important;color:#d4fff8!important;white-space:nowrap!important}
+html body #sakakerVisitorCounter .svc-item:first-child{flex:0 0 auto!important;padding:0!important;flex-direction:row!important}
+@media(max-width:720px){
+ html body #sakakerVisitorCounter#sakakerVisitorCounter{flex-direction:column!important;align-items:center!important;gap:1px!important}
+ html body #sakakerVisitorCounter #svcWeekDates{font-size:10px!important}
+}
 html body #sakakerAllIconsDock{bottom:calc(48px + env(safe-area-inset-bottom))!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
 html body #sakakerAllIconsDock :is(.icon-card,#facebookVideoIcon,#liveFlasher,#emeraldLibraryButton,#pongGame-btn,#shipIcon_new,#emOpenBtn,#sakakerBusinessIcon,.launcher),
 html body #sakakerAllIconsDock #sakUtilityRow :is(.launcher,#sakakerBusinessIcon){background:transparent!important;background-image:none!important;backdrop-filter:none!important;color:#fff!important;text-shadow:0 2px 4px #000,0 0 5px #8fffe2!important;border-color:#d9fff2!important;box-shadow:inset 0 0 5px #cafff055,0 0 8px #8affd788!important}
@@ -41837,7 +41853,7 @@ html body .sak-index-link span{font-size:22px!important}
  html body .sak-index-link{font-size:10.5px!important;min-height:62px!important}
 }
 </style>
-<link rel="stylesheet" href="/assets/castle-index.css?v=20261228-new-year-only">
+<link rel="stylesheet" href="/assets/castle-index.css?v=20270102-weekly-footer">
 <script defer src="/assets/castle-index.js?v=20261230-index46"></script>
 
 
@@ -41975,7 +41991,7 @@ html body .cards #castleStoriesIndexCard:focus-visible{
 
 
 
-<script defer src="/assets/visitor-counter.js?v=20261201-daily-online-no-total"></script>
+<script defer src="/assets/visitor-counter.js?v=20270102-weekly-visits"></script>
 
 
 

@@ -75,7 +75,14 @@ try{
    const close=page.locator('#closePopup');
    if(device==='remote')await close.press('Enter');else if(device==='touch')await close.tap();else await close.click();
    await page.locator('#livePopup').waitFor({state:'hidden'});
-   await page.waitForFunction(()=>document.activeElement?.matches('#sakSiteVideoPreview .sak-tv-list'));
+   await page.waitForFunction(()=>document.activeElement?.matches('#sakSiteVideoPreview .sak-tv-list')).catch(async error=>{
+    console.log('Menu focus diagnostic',device,await page.evaluate(()=>{
+     const menu=document.querySelector('#sakSiteVideoPreview .sak-tv-list');
+     return [document.activeElement?.id,document.activeElement?.className,document.body.className,
+       menu?.getBoundingClientRect(),menu&&getComputedStyle(menu).visibility,document.querySelector('dialog[open]')?.id];
+    }));
+    throw error;
+   });
    assert(await page.locator('#liveFlasher').isHidden());
    console.log('PASS preview menu and focus',device);
    console.log('PASS Castle TV',device,'single poster, inline moving video, Start');
@@ -99,7 +106,7 @@ try{
     academy:['sakAcademyLauncher','sakakerAIToolsLauncher'].every(id=>g(id)?.closest('#sakakerAllIconsDock')&&!g(id).getClientRects().length)&&!g('sakSiteRatingLauncher'),
     video:visible('sakSiteVideoPreview')&&centered(v)&&v.top>=12&&v.top<innerHeight/3&&visible('sakBusinessGoldAnchor')&&visible('sakakerBusinessIcon')&&centered(row)&&row.bottom>innerHeight/2&&row.bottom<=innerHeight&&row.top>v.bottom&&v.left>=12&&v.right<=document.documentElement.clientWidth-12&&v.bottom<=document.documentElement.clientHeight-12,
     seasonalRemoved:!document.querySelector('#sakChristmasCountdown,#sakNewYearCountdown,#sakNewYearCorner,#sakakerNewYearGreeting,.sak-festival'),
-    visitor:visible('sakakerVisitorCounter'),
+    visitor:visible('sakakerVisitorCounter')&&Math.abs(c.bottom-l.bottom)<2&&c.left>=l.right&&!!g('svcWeekly')&&!g('svcToday')&&!g('svcOnline'),
     logo:visible('loginCopyright')&&l.left<=3&&l.bottom>=innerHeight-12&&(l.right<=c.left||l.top-c.bottom>=4)&&l.right<=innerWidth/2,
     rects:{logo:[l.x,l.y,l.width,l.height],counter:[c.x,c.y,c.width,c.height],m:[m.x,m.y,m.width,m.height],v:[v.x,v.y,v.width,v.height],actions:[row.x,row.y,row.width,row.height]}};
   });
