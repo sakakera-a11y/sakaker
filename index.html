@@ -24052,25 +24052,34 @@ html body #sakGlobalStreamDetails{
   const livePopup =
     document.getElementById('livePopup');
 
+  function restoreMenuFocus(opener){
+    // A synthesized click can blur the opener after touch dismissal. Complete
+    // the focus return after that click unless the user has moved on.
+    const cancel=()=>{
+      clearTimeout(timer);
+      window.removeEventListener('pointerdown',cancel,true);
+      window.removeEventListener('keydown',cancel,true);
+    };
+    const timer=setTimeout(()=>{
+      cancel();
+      if(document.body.classList.contains('locked')||visible(livePopup)||
+         visible(el('sakGlobalPlayerOverlay'))||!opener.getClientRects().length||
+         document.querySelector('dialog[open]'))return;
+      opener.focus({preventScroll:true});
+    },100);
+    window.addEventListener('pointerdown',cancel,true);
+    window.addEventListener('keydown',cancel,true);
+  }
   document.addEventListener('visibilitychange',refreshWhenVisible);
   window.addEventListener('online',refreshWhenVisible);
   if(livePopup){
     new MutationObserver(
       async function(){
         refreshWhenVisible();
-        // Touch and click may dismiss the same popup through different handlers.
-        // Restore the opener after layout unless another control has taken focus.
         if(getComputedStyle(livePopup).display==='none'){
           const opener=menuReturnTarget;
           menuReturnTarget=null;
-          if(opener)requestAnimationFrame(()=>{
-            if(document.body.classList.contains('locked')||visible(livePopup)||
-               visible(el('sakGlobalPlayerOverlay'))||!opener.getClientRects().length)return;
-            const active=document.activeElement;
-            if(!active||active===document.body||active===liveIcon||livePopup.contains(active)){
-              opener.focus({preventScroll:true});
-            }
-          });
+          if(opener)restoreMenuFocus(opener);
           return;
         }
         if(!loadingPromise){
