@@ -48123,3 +48123,29 @@ html body #sakakerVisitorCounter#sakakerVisitorCounter{
  window.addEventListener('orientationchange',apply,{passive:true});
 })();
 </script>
+
+
+<style id="sakaker-certificate-place-above-counter-20270102">
+html body .sakaker-copyright{bottom:auto!important}
+</style>
+<script id="sakaker-certificate-place-above-counter-runtime-20270102">
+(()=> {
+ const apply=()=>{
+  const footer=document.querySelector('.sakaker-copyright');
+  const counter=document.querySelector('#sakakerVisitorCounter');
+  if(!footer||!counter)return;
+  const rect=counter.getBoundingClientRect();
+  const top=Math.max(4,rect.top-footer.getBoundingClientRect().height-10);
+  const value=top+'px';
+  if(footer.style.getPropertyValue('top')!==value||footer.style.getPropertyPriority('top')!=='important')footer.style.setProperty('top',value,'important');
+  footer.style.setProperty('bottom','auto','important');
+  footer.style.setProperty('right','max(6px,env(safe-area-inset-right))','important');
+  footer.style.setProperty('left','auto','important');
+ };
+ apply();
+ const observer=new MutationObserver(()=>apply());
+ observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class']});
+ window.addEventListener('resize',apply,{passive:true});
+ window.addEventListener('orientationchange',apply,{passive:true});
+})();
+</script>
