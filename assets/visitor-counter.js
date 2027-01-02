@@ -11,13 +11,35 @@
       return (c === "x" ? r : (r & 3 | 8)).toString(16);
     });
   }
-  function storedId(key) {
+  const VISIT_KEY = "sakaker_visit_30m_v1", IDLE_MS = 30 * 60 * 1000;
+  let visit, pendingId, savedAt = 0;
+  function saveActivity() {
+    if (!visit) return;
     try {
-      const storage = window.localStorage;
-      let value = storage.getItem(key);
-      if (!value || !/^[a-f0-9-]{36}$/i.test(value)) { value = uuid(); storage.setItem(key, value); }
-      return value;
-    } catch (_) { return uuid(); }
+      localStorage.setItem(VISIT_KEY, JSON.stringify(visit));
+      savedAt = visit.at;
+    } catch (_) {}
+  }
+  function activity() {
+    if (document.hidden) return;
+    const now = Date.now();
+    if (visit && now >= savedAt && now - savedAt < 5000) {
+      visit.at = now;
+      return;
+    }
+    try {
+      const shared = JSON.parse(localStorage.getItem(VISIT_KEY));
+      if (shared && /^[a-f0-9-]{36}$/i.test(shared.id) && Number.isFinite(shared.at)
+          && (!visit || shared.at > visit.at)) visit = shared;
+    } catch (_) {}
+    const fresh = !visit || now - visit.at >= IDLE_MS || now < visit.at;
+    if (fresh) visit = {id:uuid(), at:now};
+    visit.at = now;
+    saveActivity();
+    if (fresh || (!snapshot && !pendingId)) {
+      pendingId = visit.id;
+      refresh();
+    }
   }
   function english() { return (document.documentElement.lang || "").toLowerCase().startsWith("en"); }
   function hideLegacyEyeCounter() {
@@ -40,7 +62,6 @@
       document.head.appendChild(style);
     }
   }
-  const visitorId = storedId("sakaker_d1_visitor_id");
   let snapshot, timer, busy = false, resetAt = 0;
   function display() {
     const root = document.getElementById(ROOT_ID);
@@ -66,19 +87,22 @@
     const timeout = setTimeout(() => controller.abort(), 12000);
     let delay = 60000;
     try {
-      const response = await fetch(ENDPOINT, {
-        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({visitorId}),
-        cache:"no-store", signal:controller.signal
+      const visitId = pendingId;
+      const options = {cache:"no-store", signal:controller.signal};
+      if (visitId) Object.assign(options, {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({visitId})
       });
+      const response = await fetch(ENDPOINT, options);
       if (!response.ok) throw new Error("Visitor API returned " + response.status);
       const data = await response.json();
       if (!Number.isInteger(data.weekly) || !data.start || !data.end ||
           !(data.resetInMs > 0 && data.resetInMs <= 604800000)) throw new Error("Invalid visitor counts");
+      if (visitId === pendingId) pendingId = null;
       snapshot = data;
       display();
       // The published week is immutable. Schedule against the server's GMT boundary.
-      delay = data.resetInMs + 50;
-      resetAt = Date.now() + delay;
+      resetAt = Date.now() + data.resetInMs + 50;
+      delay = pendingId ? 50 : data.resetInMs + 50;
     } catch (error) {
       console.warn("Sakaker visitor counter unavailable", error);
     } finally {
@@ -92,17 +116,25 @@
     hideLegacyEyeCounter();
     ensureUi();
     display();
-    refresh();
+    activity();
+    for (const event of ["pointerdown","keydown","wheel","touchstart"]) {
+      document.addEventListener(event, activity, {passive:true, capture:true});
+    }
     window.updateVisitorCounterLanguage = display;
     new MutationObserver(display).observe(document.documentElement, {attributes:true, attributeFilter:["lang"]});
     const resume = () => {
       clearTimeout(timer);
       if (document.hidden || busy) return;
-      if (Date.now() >= resetAt) refresh();
+      activity();
+      if (busy) return;
+      if (pendingId || Date.now() >= resetAt) refresh();
       else timer = setTimeout(refresh, resetAt - Date.now());
     };
     document.addEventListener("visibilitychange", resume);
     window.addEventListener("pageshow", resume);
+    window.addEventListener("pagehide", () => {
+      if (visit && visit.at > savedAt && Date.now() - visit.at < 5000) saveActivity();
+    });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
   else start();

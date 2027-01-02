@@ -43,26 +43,28 @@ const WEEK = 7 * DAY;
 const iso = ms => new Date(ms).toISOString().slice(0, 10);
 
 // Unix epoch was a Thursday at 00:00 GMT. Both ranges are half-open.
-async function counts(db, visitorHash) {
+async function counts(db, visitHash) {
   const now = Date.now();
   const start = Math.floor(now / WEEK) * WEEK;
   const prior = start - WEEK, next = start + WEEK;
-  // Use distinct weekly keys so a legacy Riyadh Thursday mark before 00:00 GMT
-  // cannot prevent that same browser from registering in the new week.
-  const key = "week:" + iso(start);
+  // Reuse the existing indexed key without overwriting any historical daily marks.
+  const key = "visits:" + iso(start);
   // The legacy day is Riyadh-local, so include the next Thursday's date in
   // the indexed lookup and use the recorded timestamp for the exact GMT cutoff.
   const query = db.prepare(`
-    SELECT COUNT(DISTINCT visitor_hash) AS weekly
+    SELECT COUNT(*) AS weekly
     FROM daily_visitor_marks
     WHERE (day BETWEEN ?1 AND ?2 OR day = ?3)
       AND first_seen >= ?4 AND first_seen < ?5
-  `).bind(iso(prior), iso(start), "week:" + iso(prior), prior, start);
+  `).bind(iso(prior), iso(start), "visits:" + iso(prior), prior, start);
   let row;
-  if (visitorHash) {
+  if (visitHash) {
     const insert = db.prepare(
-      "INSERT OR IGNORE INTO daily_visitor_marks (day, visitor_hash, first_seen) VALUES (?1, ?2, ?3)"
-    ).bind(key, visitorHash, now);
+      `INSERT OR IGNORE INTO daily_visitor_marks (day, visitor_hash, first_seen)
+       SELECT ?1, ?2, ?3 WHERE NOT EXISTS (
+         SELECT 1 FROM daily_visitor_marks WHERE day = ?4 AND visitor_hash = ?2
+       )`
+    ).bind(key, visitHash, now, "visits:" + iso(prior));
     const results = await db.batch([insert, query]);
     row = results[1].results[0];
   } else {
@@ -93,7 +95,9 @@ export async function onRequestPost({ request, env }) {
   if (!env.VISITOR_DB) return json(request, { error: "counter_not_configured" }, 503, env);
   try {
     const body = await request.json();
-    if (!validId(body?.visitorId)) return json(request, { error: "invalid_visitor_id" }, 400, env);
-    return json(request, await counts(env.VISITOR_DB, await hashId(body.visitorId)), 200, env);
+    // Older pages send heartbeats. Reuse their session key so they cannot inflate the total.
+    const visitId = body?.visitId ?? (validId(body?.visitorId) ? body.sessionId : null);
+    if (!validId(visitId)) return json(request, { error: "invalid_visit_id" }, 400, env);
+    return json(request, await counts(env.VISITOR_DB, await hashId(visitId)), 200, env);
   } catch (error) { console.error("Visitor counter update failed", error); return json(request, { error: "counter_unavailable" }, 503, env); }
 }
