@@ -21200,6 +21200,7 @@ html body #sakGlobalStreamDetails{
   let restoreMuted = false;
   let tunerStatus = '';
   let directoryReady = false;
+  let menuReturnTarget = null;
   const lastKey='sakaker-tv-last-channel-v1';
   let lastId='', inspectedChannel=null, controlsTimer=0;
   try{lastId=localStorage.getItem(lastKey)||''}catch(e){}
@@ -21582,7 +21583,11 @@ html body #sakGlobalStreamDetails{
     form.append(input,open,reset);
     if(home){
       const list=document.createElement('button');list.type='button';list.className='sak-tv-list';list.textContent='☰';
-      list.addEventListener('click',()=>{liveIcon.click();document.getElementById('sakLiveVideoTab')?.click()});
+      list.addEventListener('click',()=>{
+        menuReturnTarget=list;
+        liveIcon.click();
+        document.getElementById('sakLiveVideoTab')?.click();
+      });
       form.appendChild(list);
     }
     form.appendChild(status);
@@ -24053,11 +24058,22 @@ html body #sakGlobalStreamDetails{
     new MutationObserver(
       async function(){
         refreshWhenVisible();
-        if(
-          getComputedStyle(livePopup)
-            .display !== 'none' &&
-          !loadingPromise
-        ){
+        // Touch and click may dismiss the same popup through different handlers.
+        // Restore the opener after layout unless another control has taken focus.
+        if(getComputedStyle(livePopup).display==='none'){
+          const opener=menuReturnTarget;
+          menuReturnTarget=null;
+          if(opener)requestAnimationFrame(()=>{
+            if(document.body.classList.contains('locked')||visible(livePopup)||
+               visible(el('sakGlobalPlayerOverlay'))||!opener.getClientRects().length)return;
+            const active=document.activeElement;
+            if(!active||active===document.body||active===liveIcon||livePopup.contains(active)){
+              opener.focus({preventScroll:true});
+            }
+          });
+          return;
+        }
+        if(!loadingPromise){
           try{
             await loadGlobalData();
             render();
