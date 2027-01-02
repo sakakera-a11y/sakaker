@@ -15,6 +15,9 @@ function installStyle(){
   #sakakerAllIconsDock .sak-hide-legacy-ship{
     display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;
   }
+  #sakakerVisitorCounter{
+    visibility:hidden!important;opacity:0!important;pointer-events:none!important;
+  }
   #${LAUNCHER_ID}{
     position:fixed!important;inset:auto!important;
     width:82px!important;height:58px!important;min-width:82px!important;min-height:58px!important;
@@ -87,17 +90,13 @@ function ensureLauncher(){
 }
 function placeAbovePayment(){
   const btn=document.getElementById(LAUNCHER_ID);
-  const payment=document.getElementById('sakGlobalPayment');
-  if(!btn) return;
-  const pr=visibleRect(payment);
-  if(!pr){
-    btn.style.setProperty('visibility','hidden','important');
-    btn.style.setProperty('pointer-events','none','important');
-    return;
-  }
-  const w=btn.offsetWidth||54, h=btn.offsetHeight||54;
-  let left=pr.left+(pr.width-w)/2;
-  let top=pr.top-h-8;
+  const counter=document.getElementById('sakakerVisitorCounter');
+  if(!btn||!counter) return;
+  const cr=counter.getBoundingClientRect();
+  if(!cr.width||!cr.height) return;
+  const w=btn.offsetWidth||82, h=btn.offsetHeight||58;
+  let left=cr.left+(cr.width-w)/2;
+  let top=cr.top+(cr.height-h)/2;
   left=Math.max(8,Math.min(innerWidth-w-8,left));
   top=Math.max(8,Math.min(innerHeight-h-8,top));
   btn.style.setProperty('left',Math.round(left)+'px','important');
