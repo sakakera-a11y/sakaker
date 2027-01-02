@@ -72,5 +72,7 @@ test("the home page loads one versioned weekly counter and isolates the signatur
   assert.match(entries[0][1], /^visitor-counter\.js\?v=.+/);
   assert.ok(read("assets/sakaker-live.js").includes('import "./' + entries[0][1] + '"'));
   assert.doesNotMatch(html, /id="svc(?:Today|Online|Total)"/);
-  assert.match(html, /<bdi dir="ltr">[^\n]*Sakaker\.co<\/span> © <span id="sakSignatureYears"/);
+  assert.match(html, /<bdi dir="ltr">© <span id="sakSignatureYears"[^\n]*Sakaker\.co<\/span><\/bdi>/);
+  assert.doesNotMatch(html.split('id="sakakerVisitorCounter"')[1].split("</div>")[0], /svc-icon|👥/);
+  assert.doesNotMatch(read("assets/visitor-counter.js"), /svc-icon|👥/);
 });
