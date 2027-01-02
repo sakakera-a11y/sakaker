@@ -120,7 +120,6 @@
     if (!root.querySelector("#svcWeekly") || !root.querySelector("#svcWeekDates")
         || root.querySelector("#svcToday, #svcOnline, #svcTotal")) {
       root.innerHTML = `<div class="svc-item">
-    <span class="svc-icon" aria-hidden="true">👥</span>
     <span class="svc-label" data-ar="زيارات الأسبوع الماضي" data-en="Last week's visits">زيارات الأسبوع الماضي</span>
     <strong id="svcWeekly">—</strong>
   </div>
