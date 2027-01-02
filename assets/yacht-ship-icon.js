@@ -29,7 +29,6 @@ function installStyle(){
     overflow:visible!important;z-index:2147483005!important;cursor:pointer!important;
     touch-action:manipulation!important;box-sizing:border-box!important;
   }
-  #${LAUNCHER_ID} span{position:relative!important;z-index:2!important;display:block!important;width:52px!important;color:#fff8d5!important;font:900 10px/1.5 Tahoma,Arial,sans-serif!important;text-align:center!important;text-shadow:0 1px 3px #00352f,0 0 6px #f6b83f!important;pointer-events:none!important}
   /* نقل إطار النجمة الملون إلى أيقونة سكاكر بزنس نفسها */
   #${LAUNCHER_ID}::before{
     content:""!important;position:absolute!important;left:2px!important;top:-10px!important;
@@ -47,12 +46,6 @@ function installStyle(){
     opacity:.72!important;
   }
   @keyframes sakBusinessStarTurn{to{filter:hue-rotate(360deg) drop-shadow(0 0 5px #fff) drop-shadow(0 0 12px #ffd76a)}}
-  #${LAUNCHER_ID}::after{
-    content:'abwalqmrzmrd'!important;position:absolute!important;left:50%!important;bottom:-9px!important;
-    transform:translateX(-50%)!important;color:#ffe56b!important;-webkit-text-fill-color:#ffe56b!important;
-    font:700 7px/1 Tajawal,Arial,sans-serif!important;white-space:nowrap!important;
-    text-shadow:0 1px 2px #000,0 0 5px #000!important;pointer-events:none!important;
-  }
   @media(max-width:600px){
     #${LAUNCHER_ID}{width:76px!important;height:52px!important;min-width:76px!important;min-height:52px!important;max-width:76px!important;max-height:52px!important}
     #${LAUNCHER_ID}::before{width:72px!important;height:72px!important;left:2px!important;top:-10px!important}
@@ -96,9 +89,9 @@ function ensureLauncher(){
     btn.addEventListener('click',()=>{window.location.href=BUSINESS_URL;});
     document.body.appendChild(btn);
   }
-  // Remove the ship artwork entirely; keep the glowing star frame and business label.
-  btn.querySelectorAll('img,svg').forEach(node=>node.remove());
-  btn.innerHTML='<span>سكاكر بزنس</span>';
+  // Keep the launcher visually clean: no ship artwork and no text inside the star frame.
+  btn.querySelectorAll('img,svg,span').forEach(node=>node.remove());
+  btn.replaceChildren();
   const en=(document.documentElement.lang||'').toLowerCase().startsWith('en');
   btn.setAttribute('aria-label',en?'Open Sakaker Business':'فتح موقع Sakaker Business');
   btn.title=en?'Open Sakaker Business':'فتح موقع Sakaker Business';
