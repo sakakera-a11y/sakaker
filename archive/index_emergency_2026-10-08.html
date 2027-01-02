@@ -40012,7 +40012,7 @@ html body:not(.locked) #sakakerAllIconsDock#sakakerAllIconsDock#sakakerAllIconsD
      button.addEventListener('click',openPanel);
    }
    if(button.parentElement!==document.body)document.body.appendChild(button);
-   Object.entries({position:'fixed',left:'max(8px, env(safe-area-inset-left))',right:'auto',top:'auto',bottom:'var(--sak-academy-countdown-bottom, 90px)',zIndex:'800701',width:'var(--sak-station-width)',height:'58px',minWidth:'var(--sak-station-width)',minHeight:'58px',boxSizing:'border-box',alignItems:'center',justifyContent:'center',flexDirection:'column',margin:'0',padding:'4px',background:'linear-gradient(145deg,#0d684f,#07382e)',border:'1px solid #e2bc68',borderRadius:'14px',boxShadow:'0 2px 8px #0008',pointerEvents:'auto'}).forEach(([key,value])=>button.style.setProperty(key.replace(/[A-Z]/g,x=>'-'+x.toLowerCase()),value,'important'));
+   Object.entries({position:'fixed',left:'max(6px, env(safe-area-inset-left))',right:'auto',top:'auto',bottom:'max(5px, env(safe-area-inset-bottom))',zIndex:'800701',width:'var(--sak-station-width)',height:'58px',minWidth:'var(--sak-station-width)',minHeight:'58px',boxSizing:'border-box',alignItems:'center',justifyContent:'center',flexDirection:'column',margin:'0',padding:'4px',background:'linear-gradient(145deg,#0d684f,#07382e)',border:'1px solid #e2bc68',borderRadius:'14px',boxShadow:'0 2px 8px #0008',pointerEvents:'auto'}).forEach(([key,value])=>button.style.setProperty(key.replace(/[A-Z]/g,x=>'-'+x.toLowerCase()),value,'important'));
    /* Keep the station clear of the countdowns. */
    const tools=$('sakakerTopTools');
    if(tools&&!$('sakStudioShortcut')){
@@ -47995,5 +47995,56 @@ html body:not(.locked) #sakakerTopCenterActions#sakakerTopCenterActions > #liveF
     width:118px!important;
     height:104px!important;
   }
+}
+</style>
+
+
+<!-- SAKAKER footer/counter/station placement: weekly counter above the site signature; station occupies the former signature position. -->
+<style id="sakaker-footer-counter-station-layout-20270102">
+html body #sakakerVisitorCounter#sakakerVisitorCounter{
+  position:fixed!important;
+  inset:auto!important;
+  left:auto!important;
+  right:max(6px,env(safe-area-inset-right))!important;
+  bottom:calc(48px + env(safe-area-inset-bottom))!important;
+  transform:none!important;translate:none!important;
+  width:max-content!important;max-width:min(54vw,430px)!important;
+  min-height:30px!important;height:auto!important;max-height:none!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex-wrap:wrap!important;overflow:visible!important;
+  z-index:800500!important;
+}
+html body .sakaker-copyright{
+  position:fixed!important;
+  inset:auto!important;
+  left:auto!important;
+  right:max(6px,env(safe-area-inset-right))!important;
+  bottom:max(5px,env(safe-area-inset-bottom))!important;
+  width:max-content!important;max-width:54vw!important;
+  min-height:28px!important;height:auto!important;max-height:none!important;
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  transform:none!important;translate:none!important;
+  margin:0!important;padding:2px 4px!important;
+  z-index:800500!important;pointer-events:auto!important;
+}
+html body .sakaker-copyright-inner{
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  flex-wrap:wrap!important;max-width:100%!important;
+  margin:0!important;padding:0!important;overflow:visible!important;
+}
+html body #sakEmeraldChessIcon#sakEmeraldChessIcon{
+  position:fixed!important;
+  left:max(6px,env(safe-area-inset-left))!important;
+  right:auto!important;top:auto!important;
+  bottom:max(5px,env(safe-area-inset-bottom))!important;
+  width:72px!important;min-width:72px!important;height:58px!important;min-height:58px!important;
+  transform:none!important;translate:none!important;
+  z-index:800701!important;
+}
+@media(max-width:600px){
+ html body #sakakerVisitorCounter#sakakerVisitorCounter{max-width:56vw!important;bottom:calc(46px + env(safe-area-inset-bottom))!important}
+ html body .sakaker-copyright{max-width:56vw!important;min-height:26px!important}
+ html body .sakaker-copyright-inner{font-size:10px!important;gap:2px!important}
+ html body #sakEmeraldChessIcon#sakEmeraldChessIcon{width:64px!important;min-width:64px!important;height:54px!important;min-height:54px!important}
 }
 </style>
