@@ -3,7 +3,7 @@
   if (window.__sakakerD1VisitorCounterStarted) return;
   window.__sakakerD1VisitorCounterStarted = true;
   const ROOT_ID = "sakakerVisitorCounter", STYLE_ID = "sakakerVisitorCounterD1Style";
-  const ENDPOINT = "/api/visitor-counter", ACTIVE_REFRESH_MS = 30000;
+  const ENDPOINT = "/api/visitor-counter";
   function uuid() {
     if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
     return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
@@ -11,8 +11,9 @@
       return (c === "x" ? r : (r & 3 | 8)).toString(16);
     });
   }
-  function storedId(storage, key) {
+  function storedId(key) {
     try {
+      const storage = window.localStorage;
       let value = storage.getItem(key);
       if (!value || !/^[a-f0-9-]{36}$/i.test(value)) { value = uuid(); storage.setItem(key, value); }
       return value;
@@ -26,47 +27,7 @@
     style.textContent = "html body #sakakerRightStats{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}";
     (document.head || document.documentElement).appendChild(style);
   }
-  function removeLifetimeTotal() {
-    const total = document.getElementById("svcTotal");
-    if (total) {
-      const item = total.closest(".svc-item");
-      const previous = item?.previousElementSibling;
-      const next = item?.nextElementSibling;
-      item?.remove();
-      if (previous?.classList.contains("svc-sep")) previous.remove();
-      else if (next?.classList.contains("svc-sep")) next.remove();
-    }
-    document.querySelectorAll("#" + ROOT_ID + " [data-ar*='إجمالي الزوار'],#" + ROOT_ID + " [data-en*='Unique Visitors']").forEach(node => {
-      const item = node.closest(".svc-item");
-      const previous = item?.previousElementSibling;
-      const next = item?.nextElementSibling;
-      item?.remove();
-      if (previous?.classList.contains("svc-sep")) previous.remove();
-      else if (next?.classList.contains("svc-sep")) next.remove();
-    });
-  }
   function ensureUi() {
-    let root = document.getElementById(ROOT_ID);
-    if (!root) {
-      root = document.createElement("div"); root.id = ROOT_ID;
-      root.setAttribute("role", "status"); root.setAttribute("aria-live", "polite");
-      root.setAttribute("aria-label", "إحصاءات زوار موقع سكاكر");
-      (document.body || document.documentElement).appendChild(root);
-    }
-    const metrics = [
-      ["svcToday", "📅", "زيارات اليوم", "Today's visits"],
-      ["svcOnline", "🟢", "متصل الآن", "Online now"]
-    ];
-    for (const [id, icon, ar, en] of metrics) {
-      if (document.getElementById(id)) continue;
-      const item = document.createElement("div"); item.className = "svc-item";
-      const glyph = document.createElement("span"); glyph.className = "svc-icon";
-      glyph.setAttribute("aria-hidden", "true"); glyph.textContent = icon;
-      const label = document.createElement("span"); label.className = "svc-label";
-      label.dataset.ar = ar; label.dataset.en = en; label.textContent = english() ? en : ar;
-      const value = document.createElement("strong"); value.id = id; value.textContent = "—";
-      item.append(glyph, label, value); root.appendChild(item);
-    }
     if (!document.getElementById(STYLE_ID)) {
       const style = document.createElement("style"); style.id = STYLE_ID;
       style.textContent = `
@@ -74,49 +35,74 @@
         body #${ROOT_ID} .svc-item{display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;flex:1 1 130px!important;min-width:0!important;padding:4px!important}
         body #${ROOT_ID} .svc-label{text-align:center!important;white-space:normal!important}
         body #${ROOT_ID} strong{font-size:1.12em!important;color:#71ffe4!important;font-variant-numeric:tabular-nums!important}
-        body #${ROOT_ID} .svc-online-stable strong{color:#80f7a0!important}
         @media(max-width:520px){body #${ROOT_ID}{gap:2px!important;padding:4px!important}body #${ROOT_ID} .svc-item{flex:1 1 29%!important;flex-direction:column!important;gap:2px!important;font-size:10px!important}body #${ROOT_ID} strong{font-size:12px!important}}
       `;
       document.head.appendChild(style);
     }
   }
-  function updateLabels() {
-    document.querySelectorAll("#" + ROOT_ID + " .svc-label").forEach(label => {
-      label.textContent = english() ? label.dataset.en : label.dataset.ar;
-    });
+  const visitorId = storedId("sakaker_d1_visitor_id");
+  let snapshot, timer, busy = false, resetAt = 0;
+  function display() {
+    const root = document.getElementById(ROOT_ID);
+    const label = root.querySelector(".svc-label");
+    const en = english();
+    label.textContent = en ? label.dataset.en : label.dataset.ar;
+    root.setAttribute("aria-label", label.textContent);
+    if (!snapshot) return;
+    const locale = en ? "en-GB" : "ar-EG";
+    const number = n => n.toLocaleString(locale);
+    const date = day => day.split("-").reverse().join("/");
+    const range = period => date(period.start) + " – " + date(period.end);
+    document.getElementById("svcWeekly").textContent = number(snapshot.weekly);
+    document.getElementById("svcWeekDates").textContent = range(snapshot) + " GMT";
+    root.title = en ? "Previous week. Updates Thursday at 00:00 GMT" : "الأسبوع الماضي، يتجدد الخميس الساعة 00:00 بتوقيت غرينتش";
+    root.querySelector(".svc-item").title = root.title;
   }
-  function formatMetric(value) {
-    return value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value))
-      ? Number(value).toLocaleString(english() ? "en-US" : "ar-SA") : "—";
-  }
-  function display(data) {
-    if (!data || !Number.isFinite(Number(data.online))) return;
-    const today = document.getElementById("svcToday");
-    const online = document.getElementById("svcOnline");
-    if (today) today.textContent = formatMetric(data.today);
-    if (online) online.textContent = formatMetric(data.online);
-    online?.closest(".svc-item")?.classList.add("svc-online-stable");
-  }
-  const sessionId = storedId(sessionStorage, "sakaker_d1_session_id");
-  const visitorId = storedId(localStorage, "sakaker_d1_visitor_id");
   async function refresh() {
+    if (busy || document.hidden) return;
+    clearTimeout(timer);
+    busy = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    let delay = 60000;
     try {
       const response = await fetch(ENDPOINT, {
-        method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
-        body: JSON.stringify({ sessionId, visitorId })
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({visitorId}),
+        cache:"no-store", signal:controller.signal
       });
       if (!response.ok) throw new Error("Visitor API returned " + response.status);
-      display(await response.json());
-    } catch (error) { console.warn("Sakaker visitor counter unavailable", error); }
+      const data = await response.json();
+      if (!Number.isInteger(data.weekly) || !data.start || !data.end ||
+          !(data.resetInMs > 0 && data.resetInMs <= 604800000)) throw new Error("Invalid visitor counts");
+      snapshot = data;
+      display();
+      // The published week is immutable. Schedule against the server's GMT boundary.
+      delay = data.resetInMs + 50;
+      resetAt = Date.now() + delay;
+    } catch (error) {
+      console.warn("Sakaker visitor counter unavailable", error);
+    } finally {
+      clearTimeout(timeout);
+      busy = false;
+      if (!document.hidden) timer = setTimeout(refresh, delay);
+    }
   }
   function start() {
+    if (!document.getElementById(ROOT_ID)) return;
     hideLegacyEyeCounter();
-    removeLifetimeTotal();
     ensureUi();
-    removeLifetimeTotal();
-    updateLabels(); refresh(); window.setInterval(refresh, ACTIVE_REFRESH_MS);
-    const observer = new MutationObserver(updateLabels);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    display();
+    refresh();
+    window.updateVisitorCounterLanguage = display;
+    new MutationObserver(display).observe(document.documentElement, {attributes:true, attributeFilter:["lang"]});
+    const resume = () => {
+      clearTimeout(timer);
+      if (document.hidden || busy) return;
+      if (Date.now() >= resetAt) refresh();
+      else timer = setTimeout(refresh, resetAt - Date.now());
+    };
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("pageshow", resume);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
   else start();
