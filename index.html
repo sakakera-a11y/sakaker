@@ -5297,12 +5297,7 @@ birdBtn.addEventListener('click',async e=>{
 <button id="sakMediaLibraryButton" type="button" aria-haspopup="dialog">🎬 أغاني وأفلام القلعة</button>
 <div id="loginCopyright" aria-label="هوية الموقع">
   <div class="sakaker-copyright-inner">
-    <span class="sakaker-copyright-symbol">©</span>
-    <span class="sakaker-year">2026</span>
-    <span class="sakaker-name">أبو القمر زمرد</span>
-    <span class="sakaker-dash">—</span>
-    <span class="sakaker-site-dot"></span>
-    <span class="sakaker-site">sakaker</span>
+    <bdi dir="ltr">© <span id="sakSignatureYears" class="sakaker-year">2026–2027</span> <span class="sakaker-site">Sakaker.co</span></bdi>
   </div>
 </div>
 
@@ -7674,6 +7669,8 @@ function showAbout(el){
 
 const yearElement=document.getElementById('year');
 if(yearElement) yearElement.textContent=new Date().getFullYear();
+const signatureYears=document.getElementById('sakSignatureYears');
+if(signatureYears) signatureYears.textContent='2026–'+new Date().getUTCFullYear();
 
 /* ==================================================
    زر ESC
