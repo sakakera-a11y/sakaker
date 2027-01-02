@@ -1,6 +1,8 @@
 (() => {
   "use strict";
-  if (window.__sakakerD1VisitorCounterStarted) return;
+  // An older cached entry may have already claimed the daily counter flag.
+  if (window.__sakakerWeeklyCounterV2) return;
+  window.__sakakerWeeklyCounterV2 = true;
   window.__sakakerD1VisitorCounterStarted = true;
   const ROOT_ID = "sakakerVisitorCounter", STYLE_ID = "sakakerVisitorCounterD1Style";
   const ENDPOINT = "/api/visitor-counter";
@@ -112,7 +114,18 @@
     }
   }
   function start() {
-    if (!document.getElementById(ROOT_ID)) return;
+    const root = document.getElementById(ROOT_ID);
+    if (!root) return;
+    // Upgrade older cached pages and remove daily widgets inserted by a stale module.
+    if (!root.querySelector("#svcWeekly") || !root.querySelector("#svcWeekDates")
+        || root.querySelector("#svcToday, #svcOnline, #svcTotal")) {
+      root.innerHTML = `<div class="svc-item">
+    <span class="svc-icon" aria-hidden="true">👥</span>
+    <span class="svc-label" data-ar="زيارات الأسبوع الماضي" data-en="Last week's visits">زيارات الأسبوع الماضي</span>
+    <strong id="svcWeekly">—</strong>
+  </div>
+  <span id="svcWeekDates" dir="ltr"></span>`;
+    }
     hideLegacyEyeCounter();
     ensureUi();
     display();
