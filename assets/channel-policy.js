@@ -23,6 +23,8 @@ export function restricted(value){
   try{
     const path=decodeURIComponent(url.pathname);
     if(/(?:^|\.)jmp2\.uk$/i.test(host)&&/^\/+plu-/i.test(path))return true;
+    if(host==='plextv.ott-channels.stingray.com' ||
+       (host.endsWith('.akamaized.net') && /\/channel\(xumo\)\//i.test(path)))return true;
     if(/\/plutotv\//i.test(path))return true;
     return distributorCDN.test(host) && (
       /(?:^|[./_-])(?:xumo|plex|plutotv)(?:[./_-]|$)/i.test(host+path) ||

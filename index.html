@@ -21400,7 +21400,7 @@ html body #sakGlobalStreamDetails{
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2400);
     try{
       const [rules,filter]=await Promise.all([
-        import('/assets/channel-policy.js?v=20270102-1'),
+        import('/assets/channel-policy.js?v=20270102-2'),
         fetch('/api/channel-filter',{signal:controller.signal}).then(async response=>{
           if(!response.ok)throw Error('Filter unavailable');
           return response.json();
@@ -21423,7 +21423,7 @@ html body #sakGlobalStreamDetails{
     }finally{clearTimeout(timer)}
   }
   function usableSource(s){
-    return policy.eligible(s,location.protocol==='http:') &&
+    return !!policy && policy.eligible(s,location.protocol==='http:') &&
       (!s.health?.status || ['online','unknown'].includes(s.health.status));
   }
   function catalogRows(data){

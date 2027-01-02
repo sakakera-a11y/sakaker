@@ -91,7 +91,10 @@ try{
        localStorage.setItem('sakaker-tv-last-channel-v1','5Cops.us');
        localStorage.setItem('sakaker-live-favorites-v1',JSON.stringify({'5Cops.us':true,'DW.de':true}));
        window.Hls={}; // no network preload for direct WebM playback
-       window.fetch=async()=>new Response(JSON.stringify({streams:window.sources.map(url=>({url}))}));
+       const originalFetch=window.fetch.bind(window);
+       window.fetch=async url=>url==='/api/channel-filter'
+         ?originalFetch('/assets/channel-snapshot.json')
+         :new Response(JSON.stringify({streams:window.sources.map(url=>({url}))}));
        const interval=window.setInterval;
        window.setInterval=(fn,delay,...args)=>{
          if(fn.name==='checkPicture')window.checkStream=fn;
@@ -99,8 +102,9 @@ try{
        };
      },mode==='tv');
      await p.addScriptTag({content:directory.replace(/\}\)\(\);\s*$/,
-       'window.liveTest={openGlobalChannel,closePlayer,usableSource,check(data){fieldIndex={};data.fields.forEach((key,i)=>fieldIndex[key]=i);allRows=catalogRows(data);rebuildNumbering();return numberedRows.map(ch=>ch.id)}};})();')});
-     const filtered=await p.evaluate(()=>{
+       'window.liveTest={refreshFilter,openGlobalChannel,closePlayer,usableSource,check(data){fieldIndex={};data.fields.forEach((key,i)=>fieldIndex[key]=i);allRows=catalogRows(data);rebuildNumbering();return numberedRows.map(ch=>ch.id)}};})();')});
+     const filtered=await p.evaluate(async()=>{
+       await liveTest.refreshFilter();
        const data={fields:['id','name','search','online','browser','streams'],channels:[
          ['Test.de','Test channel','',1,1,1],['5Cops.us','5 Cops','Pluto',1,1,1],
          ['MBC4.ae','MBC 4','',1,1,1],['DW.de','DW English','',1,1,1],
@@ -109,9 +113,9 @@ try{
        const ids=liveTest.check(data);
        return [ids.slice(1),localStorage.getItem('sakaker-tv-last-channel-v1'),
          JSON.parse(localStorage.getItem('sakaker-live-favorites-v1')),
-         ['https://jmp2.uk/plu-test.m3u8','https://ipv4.pluto.tv/master.m3u8','https://cdn.plutotv.net/stream'].every(url=>liveTest.usableSource({url}))];
+         ['https://jmp2.uk/plu-test.m3u8','https://ipv4.pluto.tv/master.m3u8','https://cdn.plutotv.net/stream'].every(url=>!liveTest.usableSource({url}))];
      });
-     assert.deepEqual(filtered,[['DW.de','Test.de','5Cops.us','MBC4.ae'],'5Cops.us',{'5Cops.us':true,'DW.de':true},true]);
+     assert.deepEqual(filtered,[['DW.de','Test.de','5Cops.us'],'5Cops.us',{'5Cops.us':true,'DW.de':true},true]);
      await p.evaluate(async()=>{
        window.v=document.getElementById('sakGlobalVideo');
        v.muted=true;
