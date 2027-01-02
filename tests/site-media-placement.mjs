@@ -35,6 +35,15 @@ try{
   const signOut=()=>page.evaluate(()=>{const login=document.getElementById('loginOverlay');document.body.classList.add('locked');login.style.setProperty('display','flex','important');login.removeAttribute('aria-hidden');});
   const hidden=()=>page.evaluate(ids=>ids.every(id=>{const e=document.getElementById(id);return e&&!e.closest('#loginOverlay')&&(getComputedStyle(e).display==='none'||!e.getClientRects().length);}),ids);
   assert(await hidden(),'login elements must be absent');
+  const signature=page.locator('#loginCopyright bdi');
+  assert(await signature.isVisible() && await page.locator('#svcWeekly').isVisible(),'public footer on login');
+  assert.equal(await page.locator('#sakakerVisitorCounter .svc-icon').count(),0);
+  assert(await signature.evaluate(el=>{
+   const year=el.querySelector('#sakSignatureYears'),site=el.querySelector('.sakaker-site');
+   return year.getBoundingClientRect().left<site.getBoundingClientRect().left &&
+    [year,site,...document.querySelectorAll('#sakakerVisitorCounter .svc-label,#svcWeekly,#svcWeekDates')]
+     .every(node=>getComputedStyle(node).color==='rgb(88, 255, 193)');
+  }),'LTR copyright and emerald footer');
   await page.evaluate(()=>{document.body.classList.remove('locked');const login=document.getElementById('loginOverlay');login.style.setProperty('display','none','important');login.setAttribute('aria-hidden','true');});
   await page.waitForFunction(()=>window.SakakerLauncherRegistry&&document.getElementById('sakakerAIToolsLauncher')&&document.getElementById('sakakerBusinessIcon'));
   await page.evaluate(()=>window.SakakerLauncherRegistry.refresh());
@@ -186,7 +195,7 @@ try{
    return image.naturalWidth>0;
   }),'reuse the decodable moonlit castle poster');
   assert.match(await splash.textContent(),/تلفزيون القلعة/);
-  assert.match(await splash.textContent(),/Castle TV/);
+  assert.equal((await splash.locator('.ct-title-en').textContent()).trim(),'CASTLE TV');
   assert.equal(await page.locator('#sakSiteVideoPreview iframe.miniVideo').getAttribute('src'),'about:blank');
   await tuner.locator('.sak-tv-start').click();
   await page.waitForFunction(()=>document.querySelector('#sakSiteVideoPreview iframe.miniVideo').src.includes('n7eQejkXbnM'));
