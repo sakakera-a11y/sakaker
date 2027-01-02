@@ -28,3 +28,17 @@ test('one source must pass technical and publisher checks together; healthy alte
  assert(!eligible({...a,url:'http://127.0.0.1:9001/local'}));
  assert(eligible({...a,url:'http://127.0.0.1:9001/local'},true));
 });
+test('explicit feed limits, branded CDN paths and a more recent health check',()=>{
+ const s=feed('C','https://example.org/play.m3u8');
+ assert(!eligible({...s,allow_embedding:false}));
+ assert(!eligible({...s,redistribution_allowed:false}));
+ assert(restricted('https://channel-klowdtv.amagi.tv/playlist.m3u8'));
+ assert(restricted('https://linear-12.frequency.stream/mt/vizio/12/hls/master/playlist.m3u8'));
+ assert(!restricted('https://stream.vasarhelyitelevizio.hu/live.m3u8'));
+ const failed={C:Date.parse('2027-01-02T08:00:00Z')};
+ assert.deepEqual(unavailable([s],failed),['C']);
+ s.health.checked_at='2027-01-01T08:00:00Z';
+ assert.deepEqual(unavailable([s],failed),['C']);
+ s.health.checked_at='2027-01-02T09:00:00Z';
+ assert.deepEqual(unavailable([s],failed),[]);
+});

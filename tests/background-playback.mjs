@@ -92,7 +92,7 @@ try{
        localStorage.setItem('sakaker-live-favorites-v1',JSON.stringify({'5Cops.us':true,'DW.de':true}));
        window.Hls={}; // no network preload for direct WebM playback
        const originalFetch=window.fetch.bind(window);
-       window.fetch=async url=>url==='/api/channel-filter'
+       window.fetch=async url=>url.startsWith('/api/channel-filter')
          ?originalFetch('/assets/channel-snapshot.json')
          :new Response(JSON.stringify({streams:window.sources.map(url=>({url}))}));
        const interval=window.setInterval;

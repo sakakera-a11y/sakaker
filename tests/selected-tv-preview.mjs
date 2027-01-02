@@ -10,7 +10,7 @@ const policyJs=fs.readFileSync(new URL('../assets/channel-policy.js',import.meta
 const snapshot=JSON.parse(fs.readFileSync(new URL('../assets/channel-snapshot.json',import.meta.url),'utf8'));
 async function servePolicy(page){
  await page.route('**/assets/channel-policy.js*',r=>r.fulfill({contentType:'application/javascript',body:policyJs}));
- await page.route('**/api/channel-filter',r=>r.fulfill({json:snapshot}));
+ await page.route('**/api/channel-filter*',r=>r.fulfill({json:snapshot}));
 }
 const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined});
 try{
