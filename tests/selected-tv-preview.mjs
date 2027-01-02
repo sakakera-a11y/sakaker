@@ -6,6 +6,12 @@ const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const extract=(tag,id)=>html.match(new RegExp('<'+tag+' id="'+id+'">[\\s\\S]*?<\\/'+tag+'>'))[0];
 const previewMarkup=html.slice(html.indexOf('<div id="sakSiteVideoPreview"'),html.indexOf('<div id="videoBoxFixed">'));
 const fixture='<!doctype html><html lang="en"><head><meta charset="utf-8">'+extract('style','sakaker-global-live-directory-final')+extract('style','sak-site-only-media-countdowns-video')+extract('style','sak-tv-numeric-tuner-style')+'<style>body{margin:0;background:#eee}#livePopup{display:none}body.locked #sakSiteVideoPreview{display:none!important}</style></head><body class="locked"><button id="liveFlasher">Live</button>'+previewMarkup+'<div id="livePopup"><div id="liveVideosContainer"></div></div>'+extract('script','sakaker-global-live-directory-js')+extract('script','sakaker-site-channel-circle-positioner')+'</body></html>';
+const policyJs=fs.readFileSync(new URL('../assets/channel-policy.js',import.meta.url),'utf8');
+const snapshot=JSON.parse(fs.readFileSync(new URL('../assets/channel-snapshot.json',import.meta.url),'utf8'));
+async function servePolicy(page){
+ await page.route('**/assets/channel-policy.js*',r=>r.fulfill({contentType:'application/javascript',body:policyJs}));
+ await page.route('**/api/channel-filter',r=>r.fulfill({json:snapshot}));
+}
 const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined});
 try{
  // The same ID returns after a fresh health check, with its favorite intact.
@@ -20,22 +26,23 @@ try{
     requests++;
     if(round===2)return r.fulfill({status:503});
     return r.fulfill({json:{generated_at:'batch-'+round,fields:['id','name','online','browser','streams'],channels:[
-     ['DW.de','DW',1,1,1],['MBC4.ae','MBC 4',Number(round!==1),1,1],
-     ['5Cops.us','5 Cops Pluto',1,1,1],['empty','Empty',1,1,0],['external','External',1,0,1]
+     ['DW.de','DW',1,1,1],['recovering','Test channel',Number(round!==1),1,1],
+     ['mixed','Mixed',1,1,1],['MBC4.ae','Restricted publisher',1,1,1],['empty','Empty',1,1,0],['external','External',1,0,1]
     ]}});
    }
-   if(url.endsWith('/channels/5Cops.us.json'))return r.fulfill({json:{streams:round<3?[]:[
-    {url:'https://jmp2.uk/plu-test.m3u8',health:{status:'online',checked_at:new Date().toISOString()}}
+   if(url.endsWith('/channels/mixed.json'))return r.fulfill({json:{streams:round<3?[]:[
+    {url:'https://jmp2.uk/plu-test.m3u8',health:{status:'online',checked_at:new Date().toISOString()}},
+    {url:'https://allowed.example/media.m3u8',health:{status:'online',checked_at:new Date().toISOString()}}
    ]}});
    return r.abort();
   });
-  await page.addInitScript(()=>localStorage.setItem('sakaker-live-favorites-v1',JSON.stringify({'5Cops.us':true})));
-  await page.goto('http://127.0.0.1:9001/availability.html');
+  await page.addInitScript(()=>localStorage.setItem('sakaker-live-favorites-v1',JSON.stringify({'mixed':true})));
+  await servePolicy(page);await page.goto('http://127.0.0.1:9001/availability.html');
   assert.equal(requests,0);
   await page.evaluate(()=>{document.body.classList.remove('locked');document.getElementById('livePopup').style.display='block'});
   const ids=()=>page.locator('.sak-global-channel-card').evaluateAll(cards=>cards.map(c=>[c.dataset.channelNumber,c.dataset.channelId]));
   await page.waitForSelector('[data-channel-number="4"]',{timeout:5000});
-  assert.deepEqual((await ids()).slice(1),[['2','DW.de'],['3','MBC4.ae'],['4','5Cops.us']]);
+  assert.deepEqual((await ids()).slice(1),[['2','DW.de'],['3','recovering'],['4','mixed']]);
   await page.locator('[data-channel-number="4"]').click();
   await page.waitForFunction(()=>!document.querySelector('[data-channel-number="4"]'),null,{timeout:3000});
   round=1;
@@ -49,8 +56,8 @@ try{
   round=3;
   await page.evaluate(()=>{const real=Date.now;Date.now=()=>real()+61000;document.dispatchEvent(new Event('visibilitychange'))});
   await page.waitForSelector('[data-channel-number="4"]',{timeout:5000});
-  assert.deepEqual((await ids()).slice(1),[['2','DW.de'],['3','MBC4.ae'],['4','5Cops.us']]);
-  assert(await page.evaluate(()=>JSON.parse(localStorage.getItem('sakaker-live-favorites-v1'))['5Cops.us']));
+  assert.deepEqual((await ids()).slice(1),[['2','DW.de'],['3','recovering'],['4','mixed']]);
+  assert(await page.evaluate(()=>JSON.parse(localStorage.getItem('sakaker-live-favorites-v1'))['mixed']));
   await page.close();
   console.log('PASS automatic removal, fresh recovery, stale data on outage, favorites and contiguous numbering');
  }
@@ -60,7 +67,7 @@ try{
  for(const group of [featured,featured.slice(1).reverse()]){
   const page=await browser.newPage({serviceWorkers:'block'});
   const source=['DW.de','Filmex.mx','FilmexClasico.mx','AlJazeera.qa','MBC4.ae','Antena1.ro','AWE.us',...middle,...group,'Filstalwelle.de'];
-  const expected=['DW.de',...featured.filter(id=>group.includes(id)),...source.slice(1,7),...middle,'Filstalwelle.de'];
+  const expected=['DW.de',...featured.filter(id=>group.includes(id)),...source.slice(1,7),...middle,'Filstalwelle.de'].filter(id=>!snapshot.hidden.includes(id)&&!snapshot.publishers.includes(id));
   const fixtureWithOrder=fixture.replace('    if(selectedChannel)selectedNumber=', '    window.testOrder=numberedRows.map(ch=>[ch.id,channelNumbers.get(ch.id)]); if(selectedChannel)selectedNumber=');
   await page.route('**/*',r=>{
    const url=r.request().url();
@@ -68,7 +75,7 @@ try{
    if(url.endsWith('/search.json'))return r.fulfill({json:{fields:['id','name','online','score','browser','streams'],channels:source.map(id=>[id,id==='DW.de'?'DW':id,1,90,1,1])}});
    return r.abort();
   });
-  await page.goto('http://127.0.0.1:9001/order.html');
+  await servePolicy(page);await page.goto('http://127.0.0.1:9001/order.html');
   await page.evaluate(()=>{document.body.classList.remove('locked');document.getElementById('liveFlasher').click()});
   await page.waitForFunction(()=>window.testOrder?.length>1,null,{timeout:8000});
   const order=await page.evaluate(()=>window.testOrder.slice(1));
@@ -108,7 +115,7 @@ try{
  await page.route('**/api/v1/index.json',r=>r.fulfill({json:{counts:{channels:3}}}));
  await page.route('**/api/v1/channels/*.json',r=>{details++;let id=r.request().url().match(/channels\/(.*)\.json/)[1];return r.fulfill({json:{streams:id==='24.sk'?[{url:'http://example.org/stvr.m3u8',browser_playable:false}]:id==='fail'?[]:[
    ...(id==='alpha'?[
-    {url:'https://a-cdn.klowdtv.com/restricted.webm',referrer:'https://example.org',rank:999,health:{status:'online'}},
+    {url:'https://a-cdn.klowdtv.com/restricted.webm',rank:999,health:{status:'online'}},
     {url:'http://invalid.example/blocked.m3u8',browser_playable:false,rank:100,health:{status:'online'}},
     {url:'http://127.0.0.1:9001/broken.webm',rank:90,health:{status:'online'}}
    ]:[]),
@@ -117,7 +124,7 @@ try{
  let attempts=0;
  await page.route('**/broken.webm',r=>{attempts++;return r.fulfill({status:404,body:''})});
  await page.route('**/selected-tv-preview-fixture.html',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:fixture}));
- await page.goto('http://127.0.0.1:9001/selected-tv-preview-fixture.html');
+ await servePolicy(page);await page.goto('http://127.0.0.1:9001/selected-tv-preview-fixture.html');
  await page.evaluate(()=>document.body.classList.remove('locked'));
  const host=page.locator('#sakSiteVideoPreview'),number=host.locator('input'),video=page.locator('#sakGlobalVideo'),label=host.locator('.sak-tv-preview-label'),overlay=page.locator('#sakGlobalPlayerOverlay');
  const play=async n=>{await number.fill(String(n));await number.press('Enter');await overlay.waitFor({state:'visible'});await page.waitForFunction(()=>document.querySelector('#sakGlobalVideo').readyState>=2);};

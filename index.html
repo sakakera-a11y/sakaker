@@ -21394,9 +21394,37 @@ html body #sakGlobalStreamDetails{
     try{sessionStorage.setItem(failureKey,JSON.stringify(Array.from(failures)))}catch(_){}
   }
   let refreshedAt=0,refreshTimer;
+  // Run in parallel with the existing directory fetch, never on the landing page.
+  let policy, hiddenIds=new Set(), filterVersion='';
+  async function refreshFilter(){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2400);
+    try{
+      const [rules,filter]=await Promise.all([
+        import('/assets/channel-policy.js?v=20270102-1'),
+        fetch('/api/channel-filter',{signal:controller.signal}).then(async response=>{
+          if(!response.ok)throw Error('Filter unavailable');
+          return response.json();
+        }).catch(async ()=>{
+          if(policy)return null;
+          const response=await fetch('/assets/channel-snapshot.json?v=20270102-1');
+          if(!response.ok)throw Error('Filter unavailable');
+          return response.json();
+        })
+      ]);
+      if(!filter)return false;
+      if(!Array.isArray(filter.hidden)||!Array.isArray(filter.publishers))throw Error('Invalid filter');
+      const version=filter.updated||filter.generated_at;
+      if(policy&&version&&version===filterVersion)return false;
+      if(policy&&typeof filterVersion==="number"&&!filter.updated)return false;
+      policy=rules;
+      hiddenIds=new Set([...filter.publishers,...filter.hidden]);
+      filterVersion=version;
+      return true;
+    }finally{clearTimeout(timer)}
+  }
   function usableSource(s){
-    return s && !s.referrer && !s.user_agent && !s.browser_blocker && s.browser_playable!==false &&
-      (/^https:\/\//i.test(s.url) || (location.protocol==='http:' && /^http:\/\/(localhost|127\.0\.0\.1):/.test(s.url)));
+    return policy.eligible(s,location.protocol==='http:') &&
+      (!s.health?.status || ['online','unknown'].includes(s.health.status));
   }
   function catalogRows(data){
     const rows=[];
@@ -21405,7 +21433,7 @@ html body #sakGlobalStreamDetails{
       if(!Number(rowValue(row,'online')) || !Number(rowValue(row,'browser')) ||
          !(Number(rowValue(row,'streams'))>0))continue;
       const id=String(rowValue(row,'id')||'');
-      if(!id||failures.has(id))continue;
+      if(!id||failures.has(id)||hiddenIds.has(id))continue;
       rows.push(rowObject(row));
     }
     return rows;
@@ -21432,7 +21460,7 @@ html body #sakGlobalStreamDetails{
   async function recheckFailures(data){
     if(!failures.size)return false;
     const before=failures.size;
-    const due=Array.from(failures).filter(([,at])=>Date.now()-at>=refreshDelay).slice(0,3);
+    const due=Array.from(failures).filter(([id,at])=>!hiddenIds.has(id)&&Date.now()-at>=refreshDelay).slice(0,3);
     await Promise.all(due.map(async ([id,at])=>{
       const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),5000);
       try{
@@ -21440,7 +21468,7 @@ html body #sakGlobalStreamDetails{
           {cache:'no-cache',signal:controller.signal});
         if(!response.ok)return;
         const detail=await response.json();
-        const recovered=detail.streams?.some(s=>usableSource(s)&&s.health?.status==='online'&&
+        const recovered=!policy.publisherRestricted(detail.website)&&detail.streams?.some(s=>usableSource(s)&&s.health?.status==='online'&&
           (Date.parse(s.health.checked_at)>at||(!s.health.checked_at&&Date.parse(data.generated_at)>at)));
         if(recovered&&failures.get(id)===at)failures.delete(id);
       }catch(_){}finally{
@@ -22468,11 +22496,9 @@ html body #sakGlobalStreamDetails{
               : 'جاري تحميل دليل القنوات العالمي…';
         }
 
-        const response =
-          await fetch(
-            SEARCH_URL,
-            {cache:'no-cache'}
-          );
+        const [response,filterChanged]=await Promise.all([
+          fetch(SEARCH_URL,{cache:'no-cache'}),refreshFilter()
+        ]);
 
         if(!response.ok){
           throw new Error(
@@ -22488,7 +22514,7 @@ html body #sakGlobalStreamDetails{
           throw new Error('Invalid live catalogue');
         }
         const recovered=await recheckFailures(data);
-        if(!recovered&&data.generated_at&&searchData?.generated_at===data.generated_at){
+        if(!filterChanged&&!recovered&&data.generated_at&&searchData?.generated_at===data.generated_at){
           refreshedAt=Date.now();
           refreshWhenVisible();
           return searchData;
@@ -23244,7 +23270,7 @@ html body #sakGlobalStreamDetails{
   }
 
   async function openGlobalChannel(ch,card,inline=false){
-    if(!ch||failures.has(ch.id)||(directoryReady&&!channelNumbers.has(ch.id)))return;
+    if(!ch||hiddenIds.has(ch.id)||failures.has(ch.id)||(directoryReady&&!channelNumbers.has(ch.id)))return;
     ++tuneRequest;
     buildPlayer();
     closePlayer(false);
@@ -23310,6 +23336,8 @@ html body #sakGlobalStreamDetails{
 
     details.textContent = '';
 
+    openBtn.removeAttribute('href');
+    websiteBtn.removeAttribute('href');
     openBtn.style.display =
       'none';
 
@@ -23353,8 +23381,8 @@ html body #sakGlobalStreamDetails{
       pendingDetails = null;
 
       const streams =
-        Array.isArray(detail.streams)
-          ? detail.streams.filter(s=>s && /^https?:\/\//i.test(s.url))
+        !policy.publisherRestricted(detail.website) && Array.isArray(detail.streams)
+          ? detail.streams.filter(usableSource)
           : [];
 
       const usable=usableSource;
@@ -23479,7 +23507,7 @@ html body #sakGlobalStreamDetails{
           ? 'inline-flex'
           : 'none';
 
-      if(/^https?:\/\//i.test(detail.website)){
+      if(detail.website&&!policy.restricted(detail.website)){
         websiteBtn.href =
           detail.website;
 
