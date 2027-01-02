@@ -21400,13 +21400,13 @@ html body #sakGlobalStreamDetails{
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2400);
     try{
       const [rules,filter]=await Promise.all([
-        import('/assets/channel-policy.js?v=20270102-2'),
-        fetch('/api/channel-filter',{signal:controller.signal}).then(async response=>{
+        import('/assets/channel-policy.js?v=20270102-3'),
+        fetch('/api/channel-filter?v=20270102-3',{signal:controller.signal}).then(async response=>{
           if(!response.ok)throw Error('Filter unavailable');
           return response.json();
         }).catch(async ()=>{
           if(policy)return null;
-          const response=await fetch('/assets/channel-snapshot.json?v=20270102-1');
+          const response=await fetch('/assets/channel-snapshot.json?v=20270102-3');
           if(!response.ok)throw Error('Filter unavailable');
           return response.json();
         })
@@ -21468,7 +21468,7 @@ html body #sakGlobalStreamDetails{
           {cache:'no-cache',signal:controller.signal});
         if(!response.ok)return;
         const detail=await response.json();
-        const recovered=!policy.publisherRestricted(detail.website)&&detail.streams?.some(s=>usableSource(s)&&s.health?.status==='online'&&
+        const recovered=!policy.prohibitsEmbedding(detail)&&!policy.publisherRestricted(detail.website)&&detail.streams?.some(s=>usableSource(s)&&s.health?.status==='online'&&
           (Date.parse(s.health.checked_at)>at||(!s.health.checked_at&&Date.parse(data.generated_at)>at)));
         if(recovered&&failures.get(id)===at)failures.delete(id);
       }catch(_){}finally{
@@ -21485,8 +21485,6 @@ html body #sakGlobalStreamDetails{
   const featuredChannelIds = [
     'FicomChannel.id',
     'FieriTv.al',
-    'FIFAPlus.uk',
-    'FIFAPlusWomen.uk',
     'FightNetwork.ca',
     'FightBox.nl',
     'FilmArts.ar',
@@ -23381,7 +23379,7 @@ html body #sakGlobalStreamDetails{
       pendingDetails = null;
 
       const streams =
-        !policy.publisherRestricted(detail.website) && Array.isArray(detail.streams)
+        !policy.prohibitsEmbedding(detail) && !policy.publisherRestricted(detail.website) && Array.isArray(detail.streams)
           ? detail.streams.filter(usableSource)
           : [];
 
@@ -38480,37 +38478,22 @@ html body #sakSecondStreamCorner #sakSecondStreamCircleSecure::after{
 </style>
 <script id="sak-shell-crystal-player">
 (()=>{'use strict';
- const stream='https://cffda8ff.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9GSUZBUGx1c3dvbWVuX0hMUw/playlist.m3u8';
  const dialog=document.createElement('dialog');dialog.id='sakCrystalDialog';dialog.setAttribute('aria-labelledby','sakCrystalTitle');
  dialog.innerHTML='<div class="crystal-head"><span id="sakCrystalTitle"></span><button class="crystal-close" type="button" aria-label="إغلاق / Close">×</button></div><div id="sakCrystalStage"></div><p id="sakCrystalStatus" role="status"></p>';
  document.body.append(dialog);
- const stage=dialog.querySelector('#sakCrystalStage'),status=dialog.querySelector('#sakCrystalStatus');let hls=null,ticket=0,focusBefore=null,scrollBefore='',hlsPromise=null;
+ const stage=dialog.querySelector('#sakCrystalStage'),status=dialog.querySelector('#sakCrystalStatus');let ticket=0,focusBefore=null,scrollBefore='';
  const en=()=>document.documentElement.lang==='en';
- function loader(){if(window.Hls)return Promise.resolve(window.Hls);if(hlsPromise)return hlsPromise;hlsPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js';s.onload=()=>resolve(window.Hls);s.onerror=()=>{hlsPromise=null;reject(Error('load'))};document.head.append(s)});return hlsPromise}
- function stop(){ticket++;if(hls){hls.destroy();hls=null}stage.querySelector('video')?.pause();stage.querySelector('audio')?.pause();stage.replaceChildren();status.textContent=''}
+ function stop(){ticket++;stage.querySelector('audio')?.pause();stage.replaceChildren();status.textContent=''}
  function close(){if(dialog.open)dialog.close()}
  dialog.addEventListener('close',()=>{stop();document.body.style.overflow=scrollBefore;focusBefore?.focus?.()});
  dialog.querySelector('button').onclick=close;
  dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
- async function open(kind,trigger){
+ function open(kind,trigger){
   stop();const current=ticket;focusBefore=trigger;scrollBefore=document.body.style.overflow;document.body.style.overflow='hidden';dialog.dir=en()?'ltr':'rtl';dialog.querySelector('#sakCrystalTitle').textContent=kind==='ummkulthum'?(en()?'📻 Umm Kulthum Radio':'📻 إذاعة أم كلثوم'):kind==='radio'?(en()?'✧ Radio':'✧ الإذاعة'):kind==='live'?(en()?'✧ Live stream':'✧ البث المباشر'):(en()?'✧ Video':'✧ الفيديو');dialog.showModal();dialog.querySelector('button').focus();
   if(kind==='ummkulthum'){const audio=document.createElement('audio');audio.controls=true;audio.autoplay=true;audio.preload='none';audio.src='https://stream.zeno.fm/zsgrfxg71s8uv';audio.setAttribute('aria-label',en()?'Umm Kulthum live radio controls':'أزرار تشغيل إذاعة أم كلثوم');audio.style.cssText='display:block;width:min(720px,88%);height:58px;max-width:100%;';audio.addEventListener('error',()=>{if(current===ticket&&dialog.open)status.textContent=en()?'The radio stream could not be loaded.':'تعذر تحميل بث الإذاعة حالياً.';});audio.addEventListener('playing',()=>{status.textContent='';});stage.style.cssText='display:flex;align-items:center;justify-content:center;min-height:220px;background:radial-gradient(ellipse at center,#183e49,#02080c 75%);';stage.append(audio);status.textContent=en()?'Press play if playback does not start automatically.':'اضغط زر التشغيل إذا لم يبدأ البث تلقائياً.';audio.play().catch(()=>{if(current===ticket&&dialog.open)status.textContent=en()?'Press play to start the radio.':'اضغط زر التشغيل لبدء الإذاعة.';});return}
   if(kind==='radio'){const f=document.createElement('iframe');f.src='/live.html?section=radio';f.allow='autoplay; encrypted-media';f.title=en()?'Radio stations':'محطات الإذاعة';f.style.cssText='width:100%;height:100%;min-height:58dvh;border:0;background:#07151a';stage.append(f);return}
   if(kind==='youtube'){const f=document.createElement('iframe');const id=document.querySelector('.video-top-container-fixed .video-circle')?.dataset.video||'n7eQejkXbnM';f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&playsinline=1&rel=0';f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.title=en()?'Video':'الفيديو';stage.append(f);return}
-  dialog.querySelector('#sakCrystalTitle').textContent='FIFA+ · LIVE';
-  const video=document.createElement('video');video.controls=true;video.autoplay=true;video.playsInline=true;stage.append(video);
-  status.textContent=en()?'Loading stream…':'جارٍ تحميل البث…';
-  video.addEventListener('playing',()=>{status.textContent='';});
-  const failure=()=>{if(current===ticket&&dialog.open)status.textContent=en()?'Stream unavailable. Please try again.':'تعذر تحميل البث، حاول مرة أخرى.';};
-  const play=()=>video.play().catch(()=>{if(current===ticket)status.textContent=en()?'Press play to watch.':'اضغط تشغيل للمشاهدة.';});
-  try{
-    if(video.canPlayType('application/vnd.apple.mpegurl')){video.src=stream;video.addEventListener('error',failure);play();return;}
-    const H=await loader();if(current!==ticket||!dialog.open)return;
-    if(!H?.isSupported()){failure();return;}
-    hls=new H({enableWorker:true,backBufferLength:15,maxBufferLength:20});
-    hls.loadSource(stream);hls.attachMedia(video);
-    hls.on(H.Events.MANIFEST_PARSED,play);hls.on(H.Events.ERROR,(_,data)=>{if(data.fatal)failure();});
-  }catch(_){failure();}
+  close();
  }
  window.sakOpenIndexRadio=()=>open('ummkulthum',document.getElementById('sakCastleIndexIcon'));
  /* Capture at window level, before legacy document listeners intercept clicks. */
