@@ -48149,3 +48149,46 @@ html body .sakaker-copyright{bottom:auto!important}
  window.addEventListener('orientationchange',apply,{passive:true});
 })();
 </script>
+
+
+<!-- sakaker-swap-certificate-counter-positions-20270102 -->
+<style id="sakaker-swap-certificate-counter-positions-final">
+html body .sakaker-copyright{
+ position:fixed!important;inset:auto!important;
+ right:max(6px,env(safe-area-inset-right))!important;left:auto!important;
+ bottom:calc(92px + env(safe-area-inset-bottom))!important;
+ top:auto!important;z-index:801000!important;
+}
+html body #sakakerVisitorCounter#sakakerVisitorCounter{
+ position:fixed!important;inset:auto!important;
+ right:max(6px,env(safe-area-inset-right))!important;left:auto!important;
+ bottom:calc(205px + env(safe-area-inset-bottom))!important;
+ top:auto!important;z-index:800900!important;
+}
+</style>
+<script id="sakaker-swap-certificate-counter-runtime">
+(()=> {
+ const apply=()=>{
+  const footer=document.querySelector('.sakaker-copyright');
+  const counter=document.querySelector('#sakakerVisitorCounter');
+  const set=(el,p,v)=>{if(el && (el.style.getPropertyValue(p)!==v || el.style.getPropertyPriority(p)!=='important'))el.style.setProperty(p,v,'important');};
+  set(footer,'position','fixed');
+  set(footer,'top','auto');
+  set(footer,'bottom','calc(92px + env(safe-area-inset-bottom))');
+  set(footer,'right','max(6px,env(safe-area-inset-right))');
+  set(footer,'left','auto');
+  set(footer,'z-index','801000');
+  set(counter,'position','fixed');
+  set(counter,'top','auto');
+  set(counter,'bottom','calc(205px + env(safe-area-inset-bottom))');
+  set(counter,'right','max(6px,env(safe-area-inset-right))');
+  set(counter,'left','auto');
+  set(counter,'z-index','800900');
+ };
+ apply();
+ const observer=new MutationObserver(apply);
+ observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class']});
+ window.addEventListener('resize',apply,{passive:true});
+ window.addEventListener('orientationchange',apply,{passive:true});
+})();
+</script>
