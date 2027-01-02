@@ -47199,7 +47199,7 @@ html body .sakaker-copyright{position:fixed!important;inset:auto!important;left:
 html body .sakaker-copyright-inner{margin:0!important;transform:none!important;translate:none!important;justify-content:flex-start!important;max-width:100%!important}
 </style>
 <script id="sak-footer-cleanup-enforce">
-(()=>{function apply(){const footer=document.querySelector('.sakaker-copyright');if(footer){for(const [k,v] of Object.entries({left:'env(safe-area-inset-left,0px)',right:'auto',bottom:'max(4px,env(safe-area-inset-bottom))',transform:'none',translate:'none'})){if(footer.style.getPropertyValue(k)!==v||footer.style.getPropertyPriority(k)!=='important')footer.style.setProperty(k,v,'important');}}}apply();const observer=new MutationObserver(apply);observer.observe(document.body,{childList:true,subtree:true});observer.observe(document.body,{attributes:true,attributeFilter:['class']});window.addEventListener('load',apply,{once:true});})();
+(()=>{function apply(){const footer=document.querySelector('.sakaker-copyright');if(footer){for(const [k,v] of Object.entries({left:'auto',right:'max(6px,env(safe-area-inset-right))',bottom:'max(5px,env(safe-area-inset-bottom))',transform:'none',translate:'none'})){if(footer.style.getPropertyValue(k)!==v||footer.style.getPropertyPriority(k)!=='important')footer.style.setProperty(k,v,'important');}}}apply();const observer=new MutationObserver(apply);observer.observe(document.body,{childList:true,subtree:true});observer.observe(document.body,{attributes:true,attributeFilter:['class']});window.addEventListener('load',apply,{once:true});})();
 </script>
 
 <style id="sakMediaLoginFinalOverride">
@@ -48046,5 +48046,26 @@ html body #sakEmeraldChessIcon#sakEmeraldChessIcon{
  html body .sakaker-copyright{max-width:56vw!important;min-height:26px!important}
  html body .sakaker-copyright-inner{font-size:10px!important;gap:2px!important}
  html body #sakEmeraldChessIcon#sakEmeraldChessIcon{width:64px!important;min-width:64px!important;height:54px!important;min-height:54px!important}
+}
+</style>
+
+<style id="sakaker-certificate-position-final-fix-20270102">
+/* The certificate sits directly below the weekly counter; the station keeps the former left-side certificate position. */
+html body .sakaker-copyright{
+ position:fixed!important;inset:auto!important;
+ left:auto!important;right:max(6px,env(safe-area-inset-right))!important;
+ bottom:max(5px,env(safe-area-inset-bottom))!important;
+ width:max-content!important;max-width:54vw!important;
+ min-height:28px!important;height:auto!important;max-height:none!important;
+ display:flex!important;align-items:center!important;justify-content:flex-end!important;
+ transform:none!important;translate:none!important;z-index:800500!important;
+}
+html body #sakakerVisitorCounter#sakakerVisitorCounter{
+ right:max(6px,env(safe-area-inset-right))!important;left:auto!important;
+ bottom:calc(48px + env(safe-area-inset-bottom))!important;
+}
+html body #sakEmeraldChessIcon#sakEmeraldChessIcon{
+ left:max(6px,env(safe-area-inset-left))!important;right:auto!important;
+ bottom:max(5px,env(safe-area-inset-bottom))!important;
 }
 </style>
