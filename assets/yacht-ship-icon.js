@@ -30,6 +30,24 @@ function installStyle(){
     touch-action:manipulation!important;box-sizing:border-box!important;
   }
   #${LAUNCHER_ID} svg{display:block!important;width:100%!important;height:100%!important;overflow:visible!important;background:transparent!important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.75)) drop-shadow(0 0 5px rgba(255,213,105,.6))!important;pointer-events:none!important}
+  /* نقل إطار النجمة الملون إلى أيقونة سكاكر بزنس نفسها */
+  #${LAUNCHER_ID}::before{
+    content:""!important;position:absolute!important;left:2px!important;top:-10px!important;
+    width:78px!important;height:78px!important;z-index:0!important;pointer-events:none!important;
+    clip-path:polygon(50% 0%,61.5% 35.2%,98% 35.2%,68.2% 56.8%,79.4% 91%,50% 70%,20.6% 91%,31.8% 56.8%,2% 35.2%,38.5% 35.2%)!important;
+    background:conic-gradient(from 0deg,#fff4a8,#f6b83f,#fff8d8,#25e6bd,#fff4a8,#f6b83f)!important;
+    opacity:.82!important;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 12px #ffd76a)!important;
+    animation:sakBusinessStarTurn 7s linear infinite!important;
+  }
+  #${LAUNCHER_ID}::after{
+    content:""!important;position:absolute!important;left:-1px!important;top:-13px!important;
+    width:84px!important;height:84px!important;z-index:0!important;pointer-events:none!important;
+    clip-path:polygon(50% 0%,61.5% 35.2%,98% 35.2%,68.2% 56.8%,79.4% 91%,50% 70%,20.6% 91%,31.8% 56.8%,2% 35.2%,38.5% 35.2%)!important;
+    background:transparent!important;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 10px #25e6bd)!important;
+    opacity:.72!important;
+  }
+  #${LAUNCHER_ID} svg{position:relative!important;z-index:2!important}
+  @keyframes sakBusinessStarTurn{to{filter:hue-rotate(360deg) drop-shadow(0 0 5px #fff) drop-shadow(0 0 12px #ffd76a)}}
   #${LAUNCHER_ID}::after{
     content:'abwalqmrzmrd'!important;position:absolute!important;left:50%!important;bottom:-9px!important;
     transform:translateX(-50%)!important;color:#ffe56b!important;-webkit-text-fill-color:#ffe56b!important;
@@ -38,7 +56,8 @@ function installStyle(){
   }
   @media(max-width:600px){
     #${LAUNCHER_ID}{width:76px!important;height:52px!important;min-width:76px!important;min-height:52px!important;max-width:76px!important;max-height:52px!important}
-    #${LAUNCHER_ID}::after{font-size:6px!important;bottom:-8px!important}
+    #${LAUNCHER_ID}::before{width:72px!important;height:72px!important;left:2px!important;top:-10px!important}
+    #${LAUNCHER_ID}::after{width:78px!important;height:78px!important;left:-1px!important;top:-13px!important;bottom:auto!important}
   }`;
   document.head.appendChild(st);
 }
