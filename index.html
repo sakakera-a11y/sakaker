@@ -47199,7 +47199,7 @@ html body .sakaker-copyright{position:fixed!important;inset:auto!important;left:
 html body .sakaker-copyright-inner{margin:0!important;transform:none!important;translate:none!important;justify-content:flex-start!important;max-width:100%!important}
 </style>
 <script id="sak-footer-cleanup-enforce">
-(()=>{function apply(){const footer=document.querySelector('.sakaker-copyright');if(footer){for(const [k,v] of Object.entries({left:'auto',right:'max(6px,env(safe-area-inset-right))',bottom:'calc(140px + env(safe-area-inset-bottom))',transform:'none',translate:'none'})){if(footer.style.getPropertyValue(k)!==v||footer.style.getPropertyPriority(k)!=='important')footer.style.setProperty(k,v,'important');}}}apply();const observer=new MutationObserver(apply);observer.observe(document.body,{childList:true,subtree:true});observer.observe(document.body,{attributes:true,attributeFilter:['class']});window.addEventListener('load',apply,{once:true});})();
+(()=>{function apply(){const footer=document.querySelector('.sakaker-copyright');if(footer){for(const [k,v] of Object.entries({left:'auto',right:'max(6px,env(safe-area-inset-right))',bottom:'calc(92px + env(safe-area-inset-bottom))',transform:'none',translate:'none'})){if(footer.style.getPropertyValue(k)!==v||footer.style.getPropertyPriority(k)!=='important')footer.style.setProperty(k,v,'important');}}}apply();const observer=new MutationObserver(apply);observer.observe(document.body,{childList:true,subtree:true});observer.observe(document.body,{attributes:true,attributeFilter:['class']});window.addEventListener('load',apply,{once:true});})();
 </script>
 
 <style id="sakMediaLoginFinalOverride">
@@ -48151,6 +48151,16 @@ html body .sakaker-copyright{bottom:auto!important}
 </script>
 
 
+<style id="sakaker-login-certificate-position-20270102">
+/* Keep the site certificate at the former counter position on the login screen too. */
+html body.locked #loginOverlay .sakaker-copyright,
+html body.locked .sakaker-copyright{
+ position:fixed!important;inset:auto!important;
+ right:max(6px,env(safe-area-inset-right))!important;left:auto!important;
+ bottom:calc(92px + env(safe-area-inset-bottom))!important;
+ top:auto!important;z-index:801000!important;
+}
+</style>
 <!-- sakaker-swap-certificate-counter-positions-20270102 -->
 <style id="sakaker-swap-certificate-counter-positions-final">
 /* Site certificate takes the weekly counter's former position; counter moves above it. */
